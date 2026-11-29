@@ -1327,7 +1327,7 @@ struct Packaged {
     sub: Vec<Packaged>,
 }
 
-/// The packaged commands with their icons (on the shell STA: the icons are files' own icons).
+/// The packaged commands with their icons (on the shell STA).
 fn packaged_commands(shown: Vec<rf_win::pkgverbs::Shown>) -> Vec<Packaged> {
     shown
         .into_iter()
@@ -1335,7 +1335,7 @@ fn packaged_commands(shown: Vec<rf_win::pkgverbs::Shown>) -> Vec<Packaged> {
             id: s.id,
             // (the menu marks no access keys: "&Open in Terminal" is "Open in Terminal")
             title: s.title.replace("&&", "\u{1}").replace('&', "").replace('\u{1}', "&"),
-            icon: s.icon.and_then(|p| rf_win::thumbs::get_image(&p, 32, rf_win::thumbs::Kind::Icon).ok()),
+            icon: s.icon.as_ref().and_then(|spec| rf_win::pkgverbs::load_icon(spec, 32)),
             enabled: s.enabled,
             sub: packaged_commands(s.sub),
         })
