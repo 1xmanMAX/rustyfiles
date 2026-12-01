@@ -14517,5 +14517,29 @@
   "key": "Dock'un saati saniyeleri de gösterir; saat o zaman dakikada bir değil, saniyede bir yeniden çizilir.",
   "tr": "Dock'un saati saniyeleri de gösterir; saat o zaman dakikada bir değil, saniyede bir yeniden çizilir.",
   "en": "The Dock's clock shows the seconds too; it is then drawn again every second instead of once a minute."
+ },
+ {
+  "id": "bc36c19a",
+  "key": "Yüklenirken Windows simgeleri",
+  "tr": "Yüklenirken Windows simgeleri",
+  "en": "Windows' icons while pictures load"
+ },
+ {
+  "id": "4deb6dc5",
+  "key": "Bir öğenin kendi resmi gelene kadar ve önizleme bölmesinde, rustyfiles'ın simgeleri yerine Windows'un o türün simgesi gösterilir (klasörün, dosya türünün, kişiselleştirilmiş simgenin)",
+  "tr": "Bir öğenin kendi resmi gelene kadar ve önizleme bölmesinde, rustyfiles'ın simgeleri yerine Windows'un o türün simgesi gösterilir (klasörün, dosya türünün, kişiselleştirilmiş simgenin)",
+  "en": "Until an item's own picture comes, and in the preview pane, Windows' icon for its type (the folder's, the file type's, a custom one) instead of rustyfiles' own"
+ },
+ {
+  "id": "daad8c01",
+  "key": "ClearType yazı",
+  "tr": "ClearType yazı",
+  "en": "ClearType text"
+ },
+ {
+  "id": "69ae25fc",
+  "key": "Pencereler ve düz menüler opak olur, yazılar Windows'un ClearType yumuşatmasıyla çizilir. Yeniden açılan pencerelerde geçerli olur.",
+  "tr": "Pencereler ve düz menüler opak olur, yazılar Windows'un ClearType yumuşatmasıyla çizilir. Yeniden açılan pencerelerde geçerli olur.",
+  "en": "Windows and solid menus become opaque, and their text is drawn with Windows' ClearType smoothing. Applies to windows opened after the change."
  }
 ]
