@@ -835,6 +835,8 @@ pub const EN: &[(&str, &str)] = &[
     ("Mica masaüstü renginden ton alır; Mica Alt daha renklidir.", "Mica takes a tint from the desktop color; Mica Alt is more colorful."),
     ("Akrilik", "Acrylic"),
     ("Düz", "Solid"),
+    ("Yüklenirken Windows simgeleri", "Windows' icons while pictures load"),
+    ("Bir öğenin kendi resmi gelene kadar ve önizleme bölmesinde, rustyfiles'ın simgeleri yerine Windows'un o türün simgesi gösterilir (klasörün, dosya türünün, kişiselleştirilmiş simgenin)", "Until an item's own picture comes, and in the preview pane, Windows' icon for its type (the folder's, the file type's, a custom one) instead of rustyfiles' own"),
     ("Varsayılan", "Default"),
     ("Arka plan rengi", "Background color"),
     ("Arka plan resmi", "Background image"),

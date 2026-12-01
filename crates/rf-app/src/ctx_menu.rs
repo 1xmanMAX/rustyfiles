@@ -227,6 +227,14 @@ impl FolderView {
                     self.images.update(cx, |images, cx| images.shell_icon_ui(&parsing, 16, cx))
                 })
                 .map(MenuIcon::Image)
+                // Settings › "Windows' icons while pictures load": while that one is on its way, the icon its row shows (one per type,
+                // most often at hand already), or none; never ours
+                .or_else(|| {
+                    if !crate::settings::windows_placeholder_icons() {
+                        return None;
+                    }
+                    Some(items.first().and_then(|p| self.row_icon_of(p, cx)).map(MenuIcon::Image).unwrap_or(MenuIcon::None))
+                })
                 .unwrap_or_else(|| {
                     if single_dir {
                         MenuIcon::Tinted(L::Folder, crate::theme::kind_color(crate::icons::Category::Folder, true))
