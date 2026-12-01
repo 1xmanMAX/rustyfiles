@@ -58,6 +58,7 @@ pub mod explorer_catch;
 pub mod look;
 pub mod listing;
 pub mod localized;
+pub mod mft;
 pub mod nameindex;
 pub mod netprobe;
 pub mod organize;
