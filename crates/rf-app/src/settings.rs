@@ -1930,6 +1930,13 @@ pub fn apply_component_theme(cx: &mut App) {
     // The component root paints the theme background under every window; keep it clear so
     // the Mica backdrop shows through (our own surfaces bring their own fills).
     Theme::update(cx, |t| t.background = gpui_kit::transparent_black());
+    // Selected text in the inputs (the address bar, rename, search) in the accent: the toolkit's own light selection was all but
+    // invisible on our light surfaces (issue 726).
+    Theme::update(cx, |t| {
+        let dark = t.mode.is_dark();
+        let p = if dark { crate::theme::Palette::dark() } else { crate::theme::Palette::light() };
+        t.selection = p.accent.opacity(if dark { 0.45 } else { 0.32 });
+    });
     // the chosen font, else Windows 11's own typeface (optical sizes) when present
     if let Some(f) = cx.global::<Settings>().font.clone() {
         Theme::update(cx, |t| t.font_family = f.into());

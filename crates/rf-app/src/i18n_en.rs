@@ -2331,6 +2331,7 @@ pub const EN: &[(&str, &str)] = &[
     ("Gelen dosyaların klasörünü seçin", "Choose the folder for received files"),
     ("İndirme klasörü", "Download folder"),
     ("İndirmelerin klasörünü seçin", "Choose the folder for downloads"),
+    ("Bu sürücü BitLocker ile kilitli. Kilidini açmak için Windows'un parola penceresi açıldı.", "This drive is locked by BitLocker. Windows' password window opened to unlock it."),
     ("Git durumunu göster", "Show Git status"),
     ("Depoların içinde dosyaların Git durumu, adın yanındaki işaret ve commit sütunları; kapalıyken liste için Git hiç çalıştırılmaz", "Files' Git status inside repositories, the mark after a name and the commit columns; when off, Git is never run for the list"),
     ("Varsayılan satır boyutu", "Default row size"),

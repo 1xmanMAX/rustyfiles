@@ -297,9 +297,18 @@ pub(crate) fn sw(id: &'static str, p: &Palette, on: bool, set: fn(&mut Settings,
 }
 
 /// A button showing the current value; clicking opens the choices in our menu.
-/// The five size steps of the list's rows and of the grid's tiles, by name.
-fn size_steps() -> Vec<(u8, String)> {
-    vec![(0, t!("Çok küçük").into()), (1, t!("Küçük").into()), (2, t!("Orta").into()), (3, t!("Büyük").into()), (4, t!("Çok büyük").into())]
+/// The five size steps of the list's rows or of the grid's tiles, by their height in pixels (names like "Medium" read as other
+/// things in some languages: "Orta" had become "Fair"); the default step is marked.
+fn size_steps(px: [f32; 5], default: u8) -> Vec<(u8, String)> {
+    (0..5u8)
+        .map(|i| {
+            let mut label = format!("{} px", px[i as usize] as u32);
+            if i == default {
+                label = format!("{label} ({})", t!("varsayılan"));
+            }
+            (i, label)
+        })
+        .collect()
 }
 
 pub(crate) fn dropdown<T: Copy + PartialEq + 'static>(id: &'static str, p: &Palette, current: T, options: Vec<(T, String)>, set: fn(&mut Settings, T)) -> AnyElement {
@@ -2560,14 +2569,14 @@ fn layout(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             L::Rows3,
             t!("Varsayılan satır boyutu"),
             Some(t!("Kendi düzeni olmayan klasörler Ayrıntılar ve Liste'de bu boyutta açılır")),
-            dropdown("default-row-size", p, s.default_row_size, size_steps(), |s, v| s.default_row_size = v),
+            dropdown("default-row-size", p, s.default_row_size, size_steps(crate::folder_view::ROW_SIZES, 1), |s, v| s.default_row_size = v),
         ),
         card(
             p,
             L::LayoutGrid,
             t!("Varsayılan simge boyutu"),
             Some(t!("Kendi düzeni olmayan klasörler ızgarada bu boyutta açılır")),
-            dropdown("default-grid-size", p, s.default_grid_size, size_steps(), |s, v| s.default_grid_size = v),
+            dropdown("default-grid-size", p, s.default_grid_size, size_steps(crate::folder_view::GRID_SIZES.map(|g| g.0), 2), |s, v| s.default_grid_size = v),
         ),
         section(p, t!("Sıralama ve gruplama")),
         card(

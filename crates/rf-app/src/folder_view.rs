@@ -1618,6 +1618,35 @@ impl FolderView {
         }
     }
 
+    /// A drive that could not be read because BitLocker keeps it locked: Windows' own unlock window opens, as from Explorer, and
+    /// the folder is read again once the drive is open (Discussion 711).
+    fn offer_bitlocker_unlock(&mut self, cx: &mut Context<Self>) {
+        let Some(letter) = self.location().path().and_then(|p| p.to_str()).and_then(|p| p.chars().next()).filter(|c| c.is_ascii_alphabetic())
+        else {
+            return;
+        };
+        cx.spawn(async move |this, cx| {
+            let locked = cx.background_spawn(async move { rf_win::volume::bitlocker_locked(letter) }).await;
+            if !locked {
+                return;
+            }
+            let _ = this.update(cx, |v, cx| {
+                v.error = Some(t!("Bu sürücü BitLocker ile kilitli. Kilidini açmak için Windows'un parola penceresi açıldı.").to_string());
+                cx.notify();
+            });
+            let open = cx
+                .background_spawn(async move {
+                    let _ = rf_win::volume::bitlocker_unlock_prompt(letter);
+                    !rf_win::volume::bitlocker_locked(letter)
+                })
+                .await;
+            if open {
+                let _ = this.update(cx, |v, cx| v.refresh(cx));
+            }
+        })
+        .detach();
+    }
+
     pub fn refresh(&mut self, cx: &mut Context<Self>) {
         // (a customised folder's icon may have changed without its time or attributes: ask for those again)
         crate::image_cache::refresh_folder_icons();
@@ -2502,6 +2531,7 @@ impl FolderView {
                             cx.emit(FolderEvent::NeedPassword(archive, wrong));
                         } else if e != "İptal edildi" {
                             self.error = Some(e);
+                            self.offer_bitlocker_unlock(cx);
                         }
                     }
                 }
@@ -7517,7 +7547,7 @@ const LIST_CELL_CHROME: f32 = 8. + 20. + 8. + 8. + 12.;
 const LIST_MEASURE_MOST: usize = 4000;
 /// Grid sizes (Ctrl+= / Ctrl+-): tile width, row height, thumbnail pixels. A row is high enough for the picture and two whole lines
 /// of the name (see `tile_name_room`).
-const GRID_SIZES: [(f32, f32, u32); 5] = [(76., 102., 64), (92., 114., 80), (124., 150., 128), (172., 204., 192), (236., 276., 272)];
+pub(crate) const GRID_SIZES: [(f32, f32, u32); 5] = [(76., 102., 64), (92., 114., 80), (124., 150., 128), (172., 204., 192), (236., 276., 272)];
 /// The height of one line of a tile's name. It is set on the label instead of left to the toolkit's default (1.618 of the text size,
 /// 19.4 px): two such lines were higher than the room under the picture, and the second one was cut in half at the tile's edge
 /// with "Compact items" on (a Discord report).
@@ -7567,7 +7597,7 @@ fn tile_name_room(size: usize, compact: bool) -> f32 {
 }
 const DEFAULT_GRID_SIZE: u8 = 2;
 /// Details row heights for the "Size" slider (30 = the classic one; 22 = as tight as File Explorer's compact rows, asked for on Threads).
-const ROW_SIZES: [f32; 5] = [22., 30., 36., 44., 52.];
+pub(crate) const ROW_SIZES: [f32; 5] = [22., 30., 36., 44., 52.];
 /// The same with "Compact items" on (Explorer's compact view: its rows are 22 px at the default size).
 const COMPACT_ROW_SIZES: [f32; 5] = [20., 22., 28., 34., 42.];
 /// What "Compact items" takes off a tile's height: the picture's 4 px frame, the 4 px gap under it and 4 of the cell's 8 px padding.
