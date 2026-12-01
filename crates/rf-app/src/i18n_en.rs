@@ -2027,6 +2027,7 @@ pub const EN: &[(&str, &str)] = &[
     ("Kapalıyken yer sekmenin adına kalır; sekme orta tıkla ya da Ctrl+W ile kapanır", "Off, the room goes to the tab's name; a tab closes with a middle click or Ctrl+W"),
     ("Aç / Kaydet penceresinde de HyperGlass", "HyperGlass in the Open / Save window too"),
     ("Aç / Kaydet penceresinde kenar çubuğu açık", "Sidebar open in the Open / Save window"),
+    ("Yeniden denetle", "Check again"),
     ("Kapalıyken kenar çubuğu bir simge şerididir, üstüne gelince açılır. Pencerede kenarını sürükleyerek de değişir.", "Off, the sidebar is a strip of icons that opens while the pointer is over it. Dragging its edge in a dialog changes this too."),
     ("Kapalıyken pencere mattır: arkasındaki program görünmez, yazılar okunaklı kalır. Açıkken ana pencerenin malzemesi kullanılır.", "Off, the window is matte: the program behind it does not show through and the text stays easy to read. On, it uses the main window's material."),
     ("F2 birden çok öğeyi yerinde yeniden adlandırır", "F2 renames several items in place"),

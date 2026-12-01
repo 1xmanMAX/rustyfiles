@@ -833,10 +833,62 @@ pub fn transfer_then(cx: &mut App, kind: Transfer, sources: Vec<std::path::PathB
 /// over while they are written (`rf_win::vfiles`, which says what is written and what never is). A tracked operation like a copy:
 /// its progress is in bytes when the source told the sizes and in files when it did not, and it can be cancelled. Then `after` on
 /// the UI thread with the top-level items that arrived. Not into an archive.
+///
+/// Names already in the folder are asked about first, as Explorer asks (issue 673: files copied in a Remote Desktop window were
+/// pasted as "test (2).txt" where Explorer offers to replace them): replace, skip, keep both, or cancel the paste.
 pub fn paste_virtual(cx: &mut App, dest: std::path::PathBuf, after: impl FnOnce(Vec<std::path::PathBuf>, &mut App) + 'static) {
     if crate::archive_view::split(&dest).is_some() {
         return;
     }
+    let (tx, rx) = futures::channel::oneshot::channel();
+    let look_in = dest.clone();
+    // (OLE wants a thread of its own, as the paste itself has)
+    let _ = std::thread::Builder::new().name("rf-vfiles-clash".into()).spawn(move || {
+        let _ = tx.send(rf_win::vfiles::clipboard_clashes(&look_in).unwrap_or_default());
+    });
+    cx.spawn(async move |cx| {
+        let clashes = rx.await.unwrap_or_default();
+        let choice = if clashes.is_empty() {
+            Some(rf_win::vfiles::Clash::KeepBoth)
+        } else {
+            let asked = cx.update(|cx| {
+                let window = cx.active_window()?;
+                window
+                    .update(cx, |_, window, cx| {
+                        let message = if clashes.len() == 1 {
+                            format!("{}: {}", t!("Bu ad hedefte zaten var"), clashes[0])
+                        } else {
+                            format!("{} {}", clashes.len(), t!("öğe hedefte zaten var"))
+                        };
+                        let labels = vec![
+                            (t!("Değiştir").into(), crate::prompt::Kind::Primary),
+                            (t!("Atla").into(), crate::prompt::Kind::Normal),
+                            (t!("İkisini de tut").into(), crate::prompt::Kind::Normal),
+                            (t!("İptal").into(), crate::prompt::Kind::Normal),
+                        ];
+                        crate::prompt::pick_rich(t!("Yapıştır"), message, None, labels, window, cx)
+                    })
+                    .ok()
+            });
+            match asked {
+                Some(rx) => match rx.await {
+                    Ok(0) => Some(rf_win::vfiles::Clash::Replace),
+                    Ok(1) => Some(rf_win::vfiles::Clash::Skip),
+                    Ok(2) => Some(rf_win::vfiles::Clash::KeepBoth),
+                    _ => None,
+                },
+                // (no window to ask in: nothing is written over)
+                None => Some(rf_win::vfiles::Clash::KeepBoth),
+            }
+        };
+        if let Some(clash) = choice {
+            cx.update(|cx| paste_virtual_as(cx, dest, clash, after));
+        }
+    })
+    .detach();
+}
+
+fn paste_virtual_as(cx: &mut App, dest: std::path::PathBuf, clash: rf_win::vfiles::Clash, after: impl FnOnce(Vec<std::path::PathBuf>, &mut App) + 'static) {
     let title = format!("{}: {}", t!("Yapıştırılıyor"), short(&dest));
     let unread = t!("Kaynaktan okunamadı").to_string();
     let arrived = Arc::new(std::sync::Mutex::new(Vec::new()));
@@ -845,8 +897,9 @@ pub fn paste_virtual(cx: &mut App, dest: std::path::PathBuf, after: impl FnOnce(
         cx,
         title,
         move |t| {
-            let got = rf_win::vfiles::paste_clipboard(
+            let got = rf_win::vfiles::paste_clipboard_with(
                 &dest,
+                clash,
                 &mut |p| {
                     let current = p.current.map(str::to_string);
                     if p.bytes.1 > 0 {

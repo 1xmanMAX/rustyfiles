@@ -3913,11 +3913,19 @@ fn update_card(p: &Palette, s: &Settings) -> AnyElement {
         State::Ready(_) => button("upd-restart", p, t!("Yeniden başlat ve güncelle"), |_, _| {
             std::thread::spawn(crate::installer::restart_to_update);
         }),
-        // (found while "Download updates automatically" is off: downloaded only when asked)
-        State::Available(_) => button("upd-download", p, t!("İndir"), |window, cx| {
-            download_update_now(cx);
-            window.refresh();
-        }),
+        // (found while "Download updates automatically" is off: downloaded only when asked). Looking again stays possible: a newer
+        // release may have come out since (discussion 675: the card kept offering 1.0.5 while 1.0.6 was out)
+        State::Available(_) => h_flex()
+            .gap_2()
+            .child(button("upd-again", p, t!("Yeniden denetle"), |window, cx| {
+                check_updates_now(cx);
+                window.refresh();
+            }))
+            .child(button("upd-download", p, t!("İndir"), |window, cx| {
+                download_update_now(cx);
+                window.refresh();
+            }))
+            .into_any_element(),
         State::Checking | State::Downloading(..) => div().into_any_element(),
         _ => button("upd-check", p, t!("Güncellemeleri denetle"), |window, cx| {
             check_updates_now(cx);
