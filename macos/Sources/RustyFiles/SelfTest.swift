@@ -70,6 +70,24 @@ enum SelfTest {
         scroll(sv, ended, dx: 0)
         check(swiped.isEmpty, "a short sideways nudge is not a swipe")
 
+        // 0c. a full folder keeps room under its last row whose right click opens the
+        // folder's own menu (Open in Terminal…): the inset below the document
+        let room = SwipeScrollView(frame: NSRect(x: 0, y: 0, width: 400, height: 300))
+        room.documentView = FlippedView(frame: NSRect(x: 0, y: 0, width: 400, height: 2000))
+        room.automaticallyAdjustsContentInsets = false
+        room.contentInsets = NSEdgeInsets(top: 4, left: 0, bottom: 4 + FileListController.tailRoom, right: 0)
+        let roomWin = NSWindow(contentRect: room.frame, styleMask: [.borderless], backing: .buffered, defer: true)
+        roomWin.contentView = room
+        room.contentView.scroll(to: NSPoint(x: 0, y: 2000 - 300 + 4 + FileListController.tailRoom))
+        room.reflectScrolledClipView(room.contentView)
+        let below = room.hitTest(NSPoint(x: 200, y: 20))
+        check(below != nil && below !== room.documentView, "the room under the last row is not a row (\(String(describing: below)))")
+        let marker = NSMenu(title: "folder")
+        room.emptyMenu = { marker }
+        let click = NSEvent.mouseEvent(with: .rightMouseDown, location: NSPoint(x: 200, y: 20), modifierFlags: [], timestamp: 0,
+            windowNumber: roomWin.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)
+        check(click.map { room.menu(for: $0) === marker } ?? false, "a right click there opens the folder's menu")
+
         // 1. copy a file and a folder: both arrive whole
         Transfer(.copy, [a.appendingPathComponent("big.bin"), a.appendingPathComponent("folder")], into: b).start(window: nil) { made in
             check(made.count == 2, "copy reports two new items")
