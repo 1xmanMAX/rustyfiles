@@ -220,8 +220,8 @@ enum SelfTest {
         }
     }
 
-    /// 13. a move to another disk checks a link as a link: a folder holding a link to nothing
-    /// arrives whole on an APFS image, so its source goes.
+    /// 13. links are checked as links: a folder holding a link to nothing arrives whole on an
+    /// APFS image, so its move removes the source, and a copy of it back passes Check copies.
     private static func links(_ root: URL, then done: @escaping () -> Void) {
         let fm = FileManager.default
         let src = root.appendingPathComponent("links")
@@ -241,8 +241,18 @@ enum SelfTest {
             let link = try? fm.destinationOfSymbolicLink(atPath: volume.appendingPathComponent("links/to-nothing").path)
             check(made.count == 1 && !fm.fileExists(atPath: src.path) && link == "/nonexistent",
                   "a move to another disk of a folder holding a link to nothing goes through")
-            _ = hdiutil(["detach", volume.path])
-            done()
+            // Check copies (full) on for this one copy back: the copy is read through, the links compared as links
+            let d = UserDefaults.standard, was = d.object(forKey: "verifyCopies")
+            d.set("full", forKey: "verifyCopies")
+            var back: [URL] = []
+            Transfer(.copy, [volume.appendingPathComponent("links")], into: root).start(window: nil) { back = $0 }
+            if let was { d.set(was, forKey: "verifyCopies") } else { d.removeObject(forKey: "verifyCopies") }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                check(back.count == 1 && fm.fileExists(atPath: src.appendingPathComponent("f.txt").path),
+                      "a checked copy of a folder holding a link to nothing goes through")
+                _ = hdiutil(["detach", volume.path])
+                done()
+            }
         }
     }
 }

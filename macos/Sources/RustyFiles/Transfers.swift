@@ -280,8 +280,8 @@ final class Transfer: @unchecked Sendable {
                     break
                 }
                 if kind == .move {
-                    // (whatever "Check copies" says: the source goes only when every item of it is at the destination, files at the same size)
-                    guard Self.arrivedWhole(step.source, at: step.target) else {
+                    // (whatever "Check copies" says: the source goes only when every file of it is at the destination, its size the same)
+                    guard Self.same(step.source, step.target, full: false) else {
                         throw FileOps.Failure(message: String(localized: "The copy of “\(step.source.lastPathComponent)” does not match the original."))
                     }
                     try fm.removeItem(at: step.source)
@@ -380,37 +380,32 @@ final class Transfer: @unchecked Sendable {
         }
     }
 
-    /// Whether every item under `a` is under `b` too, of the same kind and files of the same size, links taken as links: what a
-    /// move asks before it removes its source. (`same` reads through links, so a link to nothing made a whole move fail.)
-    private static func arrivedWhole(_ a: URL, at b: URL) -> Bool {
-        let fm = FileManager.default
-        func matches(_ x: String, _ y: String) -> Bool {
-            guard let ax = try? fm.attributesOfItem(atPath: x), let ay = try? fm.attributesOfItem(atPath: y) else { return false }
-            let kind = ax[.type] as? FileAttributeType
-            guard kind == ay[.type] as? FileAttributeType else { return false }
-            return kind != .typeRegular || (ax[.size] as? UInt64) == (ay[.size] as? UInt64)
-        }
-        guard matches(a.path, b.path) else { return false }
-        guard (try? fm.attributesOfItem(atPath: a.path))?[.type] as? FileAttributeType == .typeDirectory else { return true }
-        guard let walker = fm.enumerator(atPath: a.path) else { return false }
-        for case let rel as String in walker where !matches(a.path + "/" + rel, b.path + "/" + rel) { return false }
-        return true
-    }
-
     /// Check copies: every file's size (and date: fast) or content (full) against the original.
     private static func same(_ a: URL, _ b: URL, full: Bool) -> Bool {
         let fm = FileManager.default
+        // a link is compared as a link, by where it points: reading through it fails for a link to nothing
+        func sameLink(_ x: URL, _ y: URL) -> Bool? {
+            guard let tx = try? fm.destinationOfSymbolicLink(atPath: x.path) else { return nil }
+            return (try? fm.destinationOfSymbolicLink(atPath: y.path)) == tx
+        }
+        if let link = sameLink(a, b) { return link }
         var pairs: [(URL, URL)] = [(a, b)]
         if (try? a.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true {
-            guard let walker = fm.enumerator(at: a, includingPropertiesForKeys: [.isDirectoryKey], options: []) else { return false }
+            // the walk's own relative paths: the URLs it gives start /private/var where `a` may say /var, and a link to
+            // nothing can't be standardized back, so its counterpart in `b` was looked for in the wrong place
+            guard let walker = fm.enumerator(atPath: a.path) else { return false }
             pairs = []
-            let base = a.standardizedFileURL.path
-            for case let u as URL in walker where (try? u.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) != true {
-                let rel = String(u.standardizedFileURL.path.dropFirst(base.count))
-                pairs.append((u, URL(fileURLWithPath: b.path + rel)))
+            for case let rel as String in walker {
+                let x = a.appendingPathComponent(rel)
+                if (try? x.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true { continue }
+                pairs.append((x, b.appendingPathComponent(rel)))
             }
         }
         for (x, y) in pairs {
+            if let link = sameLink(x, y) {
+                guard link else { return false }
+                continue
+            }
             let vx = try? x.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
             let vy = try? y.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
             guard let vx, let vy, vx.fileSize == vy.fileSize else { return false }
