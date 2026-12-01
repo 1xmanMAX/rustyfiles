@@ -135,6 +135,17 @@ fn gradients_and_noise() {
 }
 
 #[test]
+fn the_ends_of_the_quality_scale() {
+    let px = synthetic(128, 96, 7);
+    check("quality 100", 128, 96, &px, 100.0, 90.0);
+    check("quality 50", 128, 96, &px, 50.0, 40.0);
+    check("quality 0", 128, 96, &px, 0.0, -50.0);
+    // smaller files for lower qualities
+    let sizes: Vec<usize> = [100.0, 90.0, 70.0, 40.0, 10.0].iter().map(|&q| rf_jxl::encode(128, 96, &px, false, q).len()).collect();
+    assert!(sizes.windows(2).all(|w| w[0] > w[1]), "{sizes:?}");
+}
+
+#[test]
 fn stripes_keep_their_direction() {
     let (w, h) = (64u32, 64u32);
     // brightness varies along x only / along y only, one frequency per block
