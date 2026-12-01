@@ -3780,10 +3780,18 @@ impl Workspace {
         // chose for it; a button that is off gives nothing, and the lines next to it are tidied away.
         let order = crate::toolbar_layout::order(&cx.global::<crate::settings::Settings>().toolbar_order, windows_theme);
         let mut slots: Vec<Option<AnyElement>> = Vec::with_capacity(order.len());
+        // the buttons after the gap stand at the right (issue 405)
+        let mut slots_right: Vec<Option<AnyElement>> = Vec::new();
+        let mut right_side = false;
         for name in &order {
+            let slots = if right_side { &mut slots_right } else { &mut slots };
             let el: Option<AnyElement> = match name.as_str() {
                 crate::toolbar_layout::SEP => {
                     slots.push(None);
+                    continue;
+                }
+                crate::toolbar_layout::GAP => {
+                    right_side = true;
                     continue;
                 }
                 "new" => on("new").then(|| {
@@ -3900,6 +3908,7 @@ impl Workspace {
             }
         }
         let left_group: Vec<AnyElement> = crate::toolbar_layout::tidy(slots).into_iter().map(|el| el.unwrap_or_else(|| sep().into_any_element())).collect();
+        let moved_right: Vec<AnyElement> = crate::toolbar_layout::tidy(slots_right).into_iter().map(|el| el.unwrap_or_else(|| sep().into_any_element())).collect();
         let menu_name = crate::i18n::tx("Özel komutlar", "Custom commands");
         let bar_border = if !windows_theme || p.dark || self.glass_shown || theme::light_explorer_uses_material() {
             p.divider
@@ -3978,6 +3987,7 @@ impl Workspace {
                 )
             })
             .child(div().flex_1())
+            .children(moved_right)
             .when(has_groups, |d| {
                 let tip = if all_folded { t!("Tüm grupları genişlet") } else { t!("Tüm grupları daralt") };
                 d.child(

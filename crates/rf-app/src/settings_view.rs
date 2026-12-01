@@ -2260,6 +2260,11 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             ));
             // the left group in its order, lines included
             for (i, name) in bar_order.iter().enumerate() {
+                // where the right side begins: what is under it stands at the right of the bar (issue 405)
+                if name == crate::toolbar_layout::GAP {
+                    rows.push(sub(&pp, t!("Sağ taraf"), Some(t!("Altındaki düğmeler araç çubuğunun sağında durur")), arrows(i).into_any_element()));
+                    continue;
+                }
                 if name == SEP {
                     let o = bar_order.clone();
                     let remove = button(("tb-sep-x", i), &pp, t!("Kaldır"), move |_, cx| set_order(crate::toolbar_layout::without(&o, i), cx));
@@ -3831,17 +3836,40 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         ));
     }
     // the apps whose Open / Save windows stay Windows' own (added with the dialog's own button, issue 371), in a card of their own
-    // that opens: one card per program made the page long (the reporter: "a sub-section ... to keep the menu clean")
-    if !s.dialog_windows_apps.is_empty() {
+    // that opens: one card per program made the page long (the reporter: "a sub-section ... to keep the menu clean"). A program can
+    // be added here too: one whose dialog fails to come up can't be added from the dialog (issue 371: FreeCAD).
+    {
         let apps = s.dialog_windows_apps.clone();
         let pp = *p;
+        let add = button("dlg-windows-add", p, t!("Program ekle…"), |_, cx| {
+            // (on the shell thread, never inside the click: see the index's "Klasör ekle…")
+            let (tx, rx) = futures::channel::oneshot::channel::<Option<std::path::PathBuf>>();
+            let title = t!("Windows'un Aç / Kaydet penceresini alacak program").to_string();
+            let label = t!("Programlar").to_string();
+            rf_win::sta::run(move |owner| {
+                let _ = tx.send(rf_win::dialogs::pick(owner, &title, rf_win::dialogs::Pick::File { filters: &[(&label, "*.exe")] }));
+            });
+            cx.spawn(async move |cx| {
+                let Ok(Some(exe)) = rx.await else { return };
+                let Some(key) = exe.file_name().map(|n| n.to_string_lossy().trim().to_lowercase()).filter(|k| !k.is_empty()) else { return };
+                cx.update(|cx| {
+                    settings::update(cx, move |s| {
+                        if !s.dialog_windows_apps.contains(&key) {
+                            s.dialog_windows_apps.push(key);
+                            s.dialog_windows_apps.sort();
+                        }
+                    })
+                });
+            })
+            .detach();
+        });
         out.push(expander(
             "dlg-windows-apps",
             p,
             L::AppWindow,
             t!("Windows'un Aç / Kaydet penceresini alan programlar"),
             None,
-            None,
+            Some(add),
             move || {
                 apps.iter()
                     .enumerate()
