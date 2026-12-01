@@ -4255,32 +4255,67 @@ fn pick_into(_window: &mut Window, cx: &mut App, title: &str, target: PickTarget
                     .ok()
                     .and_then(|t| crate::settings_transfer::import_text(t.trim_start_matches('\u{feff}'), &crate::settings_transfer::profile()).ok());
                 if let Some((text, dialogs)) = read {
-                    // the file's Open / Save dialog choice, when it has one (issue 432)
+                    // Programs the file would have rustyfiles start, and the Open / Save dialog registration, are asked about first:
+                    // a settings file may come from someone else (a private security report).
                     let classes = rf_win::dialog_reg::CLASSES;
-                    if let Some(want) = dialogs
-                        && want != rf_win::dialog_reg::is_enabled(classes)
-                    {
-                        let r = if want { crate::dialog_registration(crate::DialogReg::Enable).map(|_| ()) } else { rf_win::dialog_reg::disable(classes) };
-                        if let Err(e) = r {
-                            log::warn!("import: Open / Save dialogs: {e:#}");
-                        }
-                        crate::FILE_DIALOGS.store(rf_win::dialog_reg::is_enabled(classes), std::sync::atomic::Ordering::Relaxed);
+                    let current = toml::Table::try_from(cx.global::<Settings>()).unwrap_or_default();
+                    let imported: toml::Table = toml::from_str(&text).unwrap_or_default();
+                    let programs = crate::settings_transfer::changed_programs(&imported, &current);
+                    let dialogs_on = dialogs == Some(true) && !rf_win::dialog_reg::is_enabled(classes);
+                    if programs.is_empty() && !dialogs_on {
+                        crate::settings_transfer::apply_import(text, dialogs, true, cx);
+                        return;
                     }
-                    if let Ok(new) = Settings::parse_lenient_pub(&text) {
-                        // keep this machine's window placement and session
-                        settings::update(cx, |s| {
-                            let (window, tabs, active) = (s.window, s.session_tabs.clone(), s.session_active);
-                            *s = new;
-                            s.window = window;
-                            s.session_tabs = tabs;
-                            s.session_active = active;
-                        });
+                    let Some(window) = cx.active_window() else { return };
+                    let mut what: Vec<String> = programs.iter().map(|k| program_key_name(k).to_string()).collect();
+                    if dialogs_on {
+                        what.push(t!("rustyfiles'ın Aç / Kaydet pencereleri").to_string());
+                    }
+                    let message = format!("{}\n\n• {}", t!("Bu dosya rustyfiles'ın çalıştıracağı programları da değiştiriyor. Yalnızca dosyaya güveniyorsan al:"), what.join("\n• "));
+                    let asked = window.update(cx, |_, window, cx| {
+                        crate::prompt::pick_rich(
+                            t!("Ayarları içe aktar"),
+                            message,
+                            None,
+                            vec![
+                                (t!("Bunları da al").into(), crate::prompt::Kind::Normal),
+                                (t!("Benimkiler kalsın").into(), crate::prompt::Kind::Primary),
+                                (t!("İptal").into(), crate::prompt::Kind::Normal),
+                            ],
+                            window,
+                            cx,
+                        )
+                    });
+                    if let Ok(rx) = asked {
+                        cx.spawn(async move |cx| {
+                            let take = match rx.await {
+                                Ok(0) => true,
+                                Ok(1) => false,
+                                _ => return,
+                            };
+                            cx.update(|cx| crate::settings_transfer::apply_import(text, dialogs, take, cx));
+                        })
+                        .detach();
                     }
                 }
             }
         });
     })
     .detach();
+}
+
+/// What the import question calls a key of [`crate::settings_transfer::PROGRAM_KEYS`].
+fn program_key_name(key: &str) -> &'static str {
+    match key {
+        "git_path" => t!("Git programı"),
+        "ide_path" => t!("Kod düzenleyici"),
+        "terminal_path" => t!("Terminal"),
+        "text_editor_path" => t!("Metin düzenleyici"),
+        "open_rules" => t!("Dosya türlerinin açıldığı programlar"),
+        "toolbar_commands" => t!("Özel komutlar"),
+        "app_icon" => t!("Uygulama simgesi"),
+        _ => t!("Tema klasörü"),
+    }
 }
 
 /// "Local drives' file names are kept in an index … · C:\ 2.1 million entries, 84 MB · E:\ indexing…"
