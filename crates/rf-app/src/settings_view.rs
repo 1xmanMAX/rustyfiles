@@ -297,6 +297,11 @@ pub(crate) fn sw(id: &'static str, p: &Palette, on: bool, set: fn(&mut Settings,
 }
 
 /// A button showing the current value; clicking opens the choices in our menu.
+/// The five size steps of the list's rows and of the grid's tiles, by name.
+fn size_steps() -> Vec<(u8, String)> {
+    vec![(0, t!("Çok küçük").into()), (1, t!("Küçük").into()), (2, t!("Orta").into()), (3, t!("Büyük").into()), (4, t!("Çok büyük").into())]
+}
+
 pub(crate) fn dropdown<T: Copy + PartialEq + 'static>(id: &'static str, p: &Palette, current: T, options: Vec<(T, String)>, set: fn(&mut Settings, T)) -> AnyElement {
     let label = options.iter().find(|(v, _)| *v == current).map(|(_, l)| l.clone()).unwrap_or_default();
     select_box(id, p, label, move |_| {
@@ -2549,6 +2554,21 @@ fn layout(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                 |s, v| s.default_view = v,
             ),
         ),
+        // (Discussion 730: Downloads small in one pane, a new archive opened big in the other)
+        card(
+            p,
+            L::Rows3,
+            t!("Varsayılan satır boyutu"),
+            Some(t!("Kendi düzeni olmayan klasörler Ayrıntılar ve Liste'de bu boyutta açılır")),
+            dropdown("default-row-size", p, s.default_row_size, size_steps(), |s, v| s.default_row_size = v),
+        ),
+        card(
+            p,
+            L::LayoutGrid,
+            t!("Varsayılan simge boyutu"),
+            Some(t!("Kendi düzeni olmayan klasörler ızgarada bu boyutta açılır")),
+            dropdown("default-grid-size", p, s.default_grid_size, size_steps(), |s, v| s.default_grid_size = v),
+        ),
         section(p, t!("Sıralama ve gruplama")),
         card(
             p,
@@ -3289,6 +3309,13 @@ fn dev(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         ),
         terminal_card(p, s),
         text_editor_card(p, s, &editors),
+        card(
+            p,
+            L::GitCompare,
+            t!("Git durumunu göster"),
+            Some(t!("Depoların içinde dosyaların Git durumu, adın yanındaki işaret ve commit sütunları; kapalıyken liste için Git hiç çalıştırılmaz")),
+            sw("git-integration", p, s.git_integration, |s, v| s.git_integration = v),
+        ),
         git_card(p, s, cx),
     ]
 }

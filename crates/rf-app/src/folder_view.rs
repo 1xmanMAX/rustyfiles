@@ -1667,7 +1667,7 @@ impl FolderView {
 
     fn refresh_git(&mut self, cx: &mut Context<Self>) {
         self.git_last = Some(Instant::now());
-        let Some(dir) = self.location().path().map(|p| p.to_path_buf()).filter(|_| !self.is_search()) else {
+        let Some(dir) = self.location().path().map(|p| p.to_path_buf()).filter(|_| !self.is_search() && cx.global::<crate::settings::Settings>().git_integration) else {
             self.git = None;
             return;
         };
@@ -3087,8 +3087,8 @@ impl FolderView {
                         desc: if grid { s.default_sort_desc } else { true },
                         dirs_first: s.folders_first,
                         files_first: !s.folders_first && s.files_first,
-                        row_size: DEFAULT_ROW_SIZE,
-                        grid_size: DEFAULT_GRID_SIZE,
+                        row_size: s.default_row_size.min(ROW_SIZES.len() as u8 - 1),
+                        grid_size: s.default_grid_size.min(GRID_SIZES.len() as u8 - 1),
                         group: if grid { crate::settings_view::group_ix(&s.default_group) as u8 } else { 3 },
                     },
                     false,
@@ -3106,8 +3106,8 @@ impl FolderView {
                     desc: s.default_sort_desc,
                     dirs_first: s.folders_first,
                     files_first: !s.folders_first && s.files_first,
-                    row_size: DEFAULT_ROW_SIZE,
-                    grid_size: DEFAULT_GRID_SIZE,
+                    row_size: s.default_row_size.min(ROW_SIZES.len() as u8 - 1),
+                    grid_size: s.default_grid_size.min(GRID_SIZES.len() as u8 - 1),
                     group: crate::settings_view::group_ix(&s.default_group) as u8,
                 },
                 s.default_view == crate::settings::DefaultView::Adaptive,
