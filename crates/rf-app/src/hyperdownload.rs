@@ -53,6 +53,17 @@ pub fn register_host() {
             let _ = k.set_string("", manifest_path.to_string_lossy().as_ref());
         }
     }
+    // the add-on's own registration on top: Firefox's host, "Open with" for .torrent files and magnet links when nothing else takes
+    // them (HyperDownload issues 6 and 7); an older add-on knows only the browsers' part, the same as above
+    let mut cmd = std::process::Command::new(&exe);
+    cmd.arg("--register");
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        cmd.creation_flags(CREATE_NO_WINDOW);
+    }
+    let _ = cmd.spawn();
 }
 
 /// Before the add-on is removed: the browsers forget the host.
@@ -60,8 +71,27 @@ pub fn unregister_host() {
     if std::env::var_os("RUSTYFILES_CONFIG_DIR").is_some_and(|d| !d.is_empty()) {
         return;
     }
+    // the add-on's own entries first, while its program is still there (Firefox's host, "Open with", the magnet handler it set)
+    if let Some(exe) = crate::addons::program(ID) {
+        let mut cmd = std::process::Command::new(&exe);
+        cmd.arg("--unregister");
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+            cmd.creation_flags(CREATE_NO_WINDOW);
+        }
+        if let Ok(mut child) = cmd.spawn() {
+            // (a few registry writes: it is done long before this, and a stuck one must not hold the removal)
+            let until = std::time::Instant::now() + std::time::Duration::from_secs(3);
+            while std::time::Instant::now() < until && matches!(child.try_wait(), Ok(None)) {
+                std::thread::sleep(std::time::Duration::from_millis(50));
+            }
+        }
+    }
     for key in HOST_KEYS {
-        if let Ok(k) = windows_registry::CURRENT_USER.open(key) {
+        // (opened for writing: `open` alone gives a read-only key, and removing under it failed quietly)
+        if let Ok(k) = windows_registry::CURRENT_USER.options().read().write().open(key) {
             let _ = k.remove_tree(HOST_NAME);
         }
     }

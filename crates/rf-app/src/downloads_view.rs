@@ -63,6 +63,9 @@ pub struct Live {
     pub error: String,
     /// The file list waits for the user's choice.
     pub choosing: bool,
+    /// A finished torrent that goes on sharing until its ratio or time limit (HyperDownload issue 5), and what it has sent.
+    pub seeding: bool,
+    pub uploaded: u64,
     pub eta: Option<u64>,
 }
 
@@ -99,6 +102,8 @@ pub fn live_of(v: &Value) -> Live {
         map: v.get("hdMap").and_then(Value::as_str).unwrap_or_default().to_string(),
         error: v.get("errorMessage").and_then(Value::as_str).unwrap_or_default().to_string(),
         choosing: v.get("hdChoice").and_then(Value::as_bool) == Some(true),
+        seeding: v.get("hdSeeding").and_then(Value::as_bool) == Some(true),
+        uploaded: num(v, "uploadLength"),
         eta,
     }
 }
@@ -163,7 +168,7 @@ impl DownloadsView {
                     let total: u64 = live.as_ref().map_or(0, |l| l.iter().map(|d| d.speed).sum());
                     // nothing downloading (all finished, cancelled or paused): the skyline goes, it does not stand on for a minute
                     // as if something were still running (HyperDownload issue 3)
-                    let running = live.as_ref().is_some_and(|l| l.iter().any(|d| d.status == "active"));
+                    let running = live.as_ref().is_some_and(|l| l.iter().any(|d| d.status == "active" && !d.seeding));
                     let emptied = !running && total == 0 && !v.speeds.is_empty();
                     if running || total > 0 {
                         v.speeds.push_back(total);
@@ -452,10 +457,22 @@ fn live_row(d: &Live, p: &Palette, me: WeakEntity<DownloadsView>) -> AnyElement 
     let paused = d.status == "paused";
     let failed = d.status == "error";
     let sizes = if d.total > 0 { format!("{} / {}", format::size(d.done), format::size(d.total)) } else { format::size(d.done) };
-    let speed = if paused { t!("Duraklatıldı").to_string() } else if d.speed > 0 { crate::transfer_view::speed_text(d.speed as f64) } else { String::new() };
+    let speed = if paused {
+        t!("Duraklatıldı").to_string()
+    } else if d.seeding {
+        t!("Paylaşılıyor").to_string()
+    } else if d.speed > 0 {
+        crate::transfer_view::speed_text(d.speed as f64)
+    } else {
+        String::new()
+    };
     let eta = d.eta.filter(|_| !paused && d.speed > 0).map(eta_text).unwrap_or_default();
     let caption = if d.choosing {
         t!("Dosyaların seçilmesi bekleniyor").to_string()
+    } else if d.seeding {
+        // what it gave back, and the share of the download that is
+        let ratio = if d.total > 0 { d.uploaded as f64 / d.total as f64 } else { 0.0 };
+        format!("{} {} · {} {:.2} · {} {}", d.links, t!("eş"), t!("oran"), ratio, format::size(d.uploaded), t!("gönderildi"))
     } else if failed {
         d.error.clone()
     } else if d.torrent {

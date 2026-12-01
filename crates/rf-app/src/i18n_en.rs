@@ -2331,6 +2331,8 @@ pub const EN: &[(&str, &str)] = &[
     ("Gelen dosyaların klasörünü seçin", "Choose the folder for received files"),
     ("İndirme klasörü", "Download folder"),
     ("İndirmelerin klasörünü seçin", "Choose the folder for downloads"),
+    ("oran", "ratio"),
+    ("gönderildi", "sent"),
     ("Çift bölmede her bölmenin yolu", "Each pane's path in dual pane"),
     ("Her bölmenin üstünde kendi klasörünün yolu durur; adres çubuğu yalnızca etkin bölmeninkini gösterir", "Each pane shows its own folder's path above it; the address bar shows only the active pane's"),
     ("Bu sürücü BitLocker ile kilitli. Kilidini açmak için Windows'un parola penceresi açıldı.", "This drive is locked by BitLocker. Windows' password window opened to unlock it."),
