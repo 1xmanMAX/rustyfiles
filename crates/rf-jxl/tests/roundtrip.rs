@@ -259,7 +259,38 @@ fn check_big(w: u32, h: u32, alpha: bool) {
 }
 
 #[test]
+fn sixteen_by_sixteen_blocks_decode_right() {
+    // smooth pictures with a few edges, with the big blocks taken wherever they are not clearly worse
+    let mut t = rf_jxl::Tuning::from_quality(85.0);
+    t.big_min_pixels = 0;
+    t.big_bias = 1.3;
+    t.big_max_nonzero = 1000;
+    for (name, w, h, px) in [
+        ("gradient", 256u32, 256u32, gradient(256, 256)),
+        ("synthetic", 300, 200, synthetic(300, 200, 11)),
+        ("odd", 77, 51, synthetic(77, 51, 12)),
+        ("flat", 64, 64, solid(64, 64, [30, 90, 200])),
+    ] {
+        let big = rf_jxl::encode_tuned(w, h, &px, false, &t).unwrap();
+        let mut small = t.clone();
+        small.big_blocks = false;
+        let small = rf_jxl::encode_tuned(w, h, &px, false, &small).unwrap();
+        assert_ne!(big, small, "{name}: no 16x16 block was taken");
+        for (who, dec) in [("jxl-oxide", decode_oxide as fn(&[u8]) -> _), ("jxl-rs", decode_jxl_rs)] {
+            let (_, _, rgb) = dec(&big);
+            let s = score(w, h, &px, &rgb);
+            let (_, _, rgb) = dec(&small);
+            let s_small = score(w, h, &px, &rgb);
+            eprintln!("{name:<10} {w}x{h}: {} bytes ({} with 8x8 only), {who} SSIMULACRA2 {s:.1} ({s_small:.1})", big.len(), small.len());
+            // about as good as the same picture in 8x8 blocks
+            assert!(s > s_small - 3.0, "{name}: {who} scores {s:.1} against {s_small:.1}");
+        }
+    }
+}
+
+#[test]
 fn just_over_one_low_frequency_group() {
+    check_big(700, 500, false);
     check_big(2049, 40, false);
     check_big(40, 2049, false);
     check_big(2100, 300, true);
