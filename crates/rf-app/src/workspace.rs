@@ -5001,7 +5001,8 @@ impl Workspace {
             col = col.child(self.sidebar_item(
                 "sb-downloads".into(),
                 L::ArrowDownToLine,
-                crate::downloads_view::ember(),
+                // in the accent like the other places' icons (HyperDownload issue 1), not the add-on's own ember
+                p.accent,
                 "HyperDownload".into(),
                 Location::Downloads,
                 cur == Location::Downloads,
