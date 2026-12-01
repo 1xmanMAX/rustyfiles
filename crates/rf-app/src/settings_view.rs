@@ -2143,7 +2143,7 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         move || {
             use crate::toolbar_layout::{Look, SEP};
             // (key, id, label, off unless asked for)
-            const BUTTONS: [(&str, &str, &str, bool); 28] = [
+            const BUTTONS: [(&str, &str, &str, bool); 30] = [
                 ("new", "tb-new", "Yeni", false),
                 ("newfolder", "tb-newfolder", "Yeni klasör", true),
                 ("cut", "tb-cut", "Kes", false),
@@ -2166,6 +2166,8 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                 ("selectall", "tb-selectall", "Tümünü seç", true),
                 ("selectnone", "tb-selectnone", "Hiçbirini seçme", true),
                 ("invertsel", "tb-invertsel", "Seçimi tersine çevir", true),
+                ("compress", "tb-compress", "Sıkıştır", true),
+                ("extract", "tb-extract", "Çıkar", true),
                 ("more", "tb-more", "Diğer", false),
                 ("filter", "tb-filter", "Filtrele", false),
                 ("sort", "tb-sort", "Sırala ve gruplandır", false),

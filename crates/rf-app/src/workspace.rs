@@ -3659,6 +3659,12 @@ impl Workspace {
         let in_folder = tab.location().path().is_some();
         let (sel, _, _) = tab.selection_summary();
         let has_sel = sel > 0;
+        // the Extract button (discussion 677) is for a selection of archives only; worked out only while the button is on, and only for a
+        // selection a glance can take in
+        let archives_sel = has_sel
+            && sel <= 200
+            && cx.global::<crate::settings::Settings>().toolbar_extra.iter().any(|k| k == "extract")
+            && tab.selection_paths().iter().all(|p| rf_archive::is_supported(p));
         // a phone's folder takes a cut, a delete and a paste through Windows' engine (issue 221); its items are not renamed here
         let in_shell = matches!(tab.location(), Location::Shell { .. });
         let writable_sel = has_sel;
@@ -3895,6 +3901,9 @@ impl Workspace {
                     .into_any_element()
                 }),
                 // (with nothing to offer, no button: issue 443)
+                // (off unless asked for: discussion 677) the archive submenus of the right-click menu, for the selection
+                "compress" => extra("compress").then(|| drop("cb-compress", L::Archive, None, "Sıkıştır", has_sel && in_folder, look("compress"), cx, |_, _| crate::ctx_menu::BarMenu::Compress).into_any_element()),
+                "extract" => extra("extract").then(|| drop("cb-extract", L::FolderOutput, None, "Çıkar", archives_sel, look("extract"), cx, |_, _| crate::ctx_menu::BarMenu::Extract).into_any_element()),
                 "more" => (on("more") && !crate::ctx_menu::more_is_empty(cx.global::<crate::settings::Settings>())).then(|| drop("cb-more", L::Ellipsis, None, "Diğer", in_folder, look("more"), cx, |_, _| crate::ctx_menu::BarMenu::More).into_any_element()),
                 // (in the Explorer look only: in the other one they stand in the right group)
                 "sort" => on("sort").then(|| drop("cb-sort", L::ArrowUpDown, sort_label, "Sırala ve gruplandır", in_folder, look("sort"), cx, |_, _| crate::ctx_menu::BarMenu::Sort).into_any_element()),

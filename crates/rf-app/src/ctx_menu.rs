@@ -469,30 +469,11 @@ impl FolderView {
         v.push(Item::Separator);
 
         // archives
-        let zip_items = items.to_vec();
-        let z7_items = items.to_vec();
-        let dlg_items = items.to_vec();
         if mp.compress && !in_archive {
             let compress_icon = icon(L::Archive);
             let quick = cx.global::<crate::settings::Settings>().quick_compress;
             let quick_items = items.to_vec();
-            let sub_items: Vec<Item> = vec![
-                Item::action(t!("Arşiv oluştur…"), icon(L::Archive), move |w, cx| create_archive_dialog(dlg_items.clone(), w, cx)),
-                Item::Separator,
-                Item::action(t!("ZIP olarak sıkıştır"), icon(L::FileArchive), move |_, cx| compress(cx, zip_items.clone(), rf_archive::Format::Zip)),
-                Item::action(t!("7z olarak sıkıştır"), icon(L::FileArchive), move |_, cx| compress(cx, z7_items.clone(), rf_archive::Format::SevenZ)),
-            ]
-            .into_iter()
-            .chain(crate::archive_view::winrar().is_some().then(|| {
-                let rar_items = items.to_vec();
-                Item::action(t!("RAR olarak sıkıştır"), icon(L::FileArchive), move |_, cx| {
-                    if let Some((dir, stem)) = archive_stem(&rar_items) {
-                        let dest = rf_win::fileops::unique_name(&dir, &stem, ".rar");
-                        crate::status_center::compress_rar(cx, rar_items.clone(), dest, 5, None);
-                    }
-                })
-            }))
-            .collect();
+            let sub_items = compress_menu(items);
             // (a click on the row compresses at once in the format chosen in Settings; hovering shows the other ways)
             v.push(match quick_compress_format(quick) {
                 Some(f) => Item::sub_click(t!("Sıkıştır"), compress_icon, sub_items, move |_, cx| quick_compress(cx, quick_items.clone(), f)),
@@ -515,22 +496,7 @@ impl FolderView {
         if mp.compress && !items.is_empty() && items.iter().all(|p| rf_archive::is_supported(p)) {
             use crate::status_center::ExtractTo;
             let list = items.to_vec();
-            let act = |label: String, ic: L, to: ExtractTo| {
-                let list = list.clone();
-                Item::action(label, icon(ic), move |_, cx| crate::status_center::extract_to(cx, list.clone(), to.clone()))
-            };
-            let named = if items.len() > 1 {
-                t!("Her birini kendi klasörüne çıkar").to_string()
-            } else {
-                format!("{} {}\\", t!("Klasöre çıkar:"), crate::ops::archive_stem(&items[0]))
-            };
-            let pick = list.clone();
-            let sub_items = vec![
-                act(t!("Buraya çıkar").to_string(), L::FolderDown, ExtractTo::Here),
-                act(t!("Akıllı çıkar").to_string(), L::Zap, ExtractTo::Smart),
-                act(named, L::FolderInput, ExtractTo::Named),
-                Item::action(t!("Şuraya çıkar…"), icon(L::FolderSearch), move |_, cx| crate::status_center::extract_pick(cx, pick.clone())),
-            ];
+            let sub_items = extract_menu(items);
             // a click on "Çıkar" itself extracts at once, as a click on "Sıkıştır" compresses (Settings › Files and folders)
             use crate::settings::QuickExtract as X;
             let quick = match cx.global::<crate::settings::Settings>().quick_extract {
@@ -844,6 +810,10 @@ pub enum BarMenu {
     More,
     /// Layout + view toggles; the flags are workspace state shown as check marks.
     View { dual: bool, shelf: bool },
+    /// The optional Compress button: the "Sıkıştır" submenu for the selection (discussion 677).
+    Compress,
+    /// The optional Extract button: the "Çıkar" submenu for the selected archives (discussion 677).
+    Extract,
 }
 
 impl FolderView {
@@ -882,6 +852,20 @@ impl FolderView {
                 })
                 .detach();
                 return;
+            }
+            BarMenu::Compress => {
+                let sel = self.selection_paths();
+                if sel.is_empty() {
+                    return;
+                }
+                compress_menu(&sel)
+            }
+            BarMenu::Extract => {
+                let sel = self.selection_paths();
+                if sel.is_empty() || !sel.iter().all(|p| rf_archive::is_supported(p)) {
+                    return;
+                }
+                extract_menu(&sel)
             }
             BarMenu::More => {
                 // (what it holds: `MORE_KEYS`, less what `more_left_out` takes away)
@@ -1062,6 +1046,54 @@ fn archive_stem(items: &[PathBuf]) -> Option<(PathBuf, String)> {
         rf_core::history::display_name(&dir)
     };
     Some((dir, stem))
+}
+
+/// The "Sıkıştır" submenu for `items`: the archive dialog, then ZIP, 7z and (with WinRAR) RAR at once. Also the toolbar's Compress
+/// button's menu (discussion 677).
+fn compress_menu(items: &[PathBuf]) -> Vec<Item> {
+    let zip_items = items.to_vec();
+    let z7_items = items.to_vec();
+    let dlg_items = items.to_vec();
+    vec![
+        Item::action(t!("Arşiv oluştur…"), icon(L::Archive), move |w, cx| create_archive_dialog(dlg_items.clone(), w, cx)),
+        Item::Separator,
+        Item::action(t!("ZIP olarak sıkıştır"), icon(L::FileArchive), move |_, cx| compress(cx, zip_items.clone(), rf_archive::Format::Zip)),
+        Item::action(t!("7z olarak sıkıştır"), icon(L::FileArchive), move |_, cx| compress(cx, z7_items.clone(), rf_archive::Format::SevenZ)),
+    ]
+    .into_iter()
+    .chain(crate::archive_view::winrar().is_some().then(|| {
+        let rar_items = items.to_vec();
+        Item::action(t!("RAR olarak sıkıştır"), icon(L::FileArchive), move |_, cx| {
+            if let Some((dir, stem)) = archive_stem(&rar_items) {
+                let dest = rf_win::fileops::unique_name(&dir, &stem, ".rar");
+                crate::status_center::compress_rar(cx, rar_items.clone(), dest, 5, None);
+            }
+        })
+    }))
+    .collect()
+}
+
+/// The "Çıkar" submenu for archives `items`: here, smartly, into a folder of its name, or to a folder chosen. Also the toolbar's
+/// Extract button's menu (discussion 677).
+fn extract_menu(items: &[PathBuf]) -> Vec<Item> {
+    use crate::status_center::ExtractTo;
+    let list = items.to_vec();
+    let act = |label: String, ic: L, to: ExtractTo| {
+        let list = list.clone();
+        Item::action(label, icon(ic), move |_, cx| crate::status_center::extract_to(cx, list.clone(), to.clone()))
+    };
+    let named = if items.len() > 1 {
+        t!("Her birini kendi klasörüne çıkar").to_string()
+    } else {
+        format!("{} {}\\", t!("Klasöre çıkar:"), items.first().map(|i| crate::ops::archive_stem(i)).unwrap_or_default())
+    };
+    let pick = list.clone();
+    vec![
+        act(t!("Buraya çıkar").to_string(), L::FolderDown, ExtractTo::Here),
+        act(t!("Akıllı çıkar").to_string(), L::Zap, ExtractTo::Smart),
+        act(named, L::FolderInput, ExtractTo::Named),
+        Item::action(t!("Şuraya çıkar…"), icon(L::FolderSearch), move |_, cx| crate::status_center::extract_pick(cx, pick.clone())),
+    ]
 }
 
 /// What a click on "Sıkıştır" makes: `None` when it only opens the submenu (or RAR is chosen and WinRAR is gone).
