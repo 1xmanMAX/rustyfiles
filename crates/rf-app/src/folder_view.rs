@@ -1933,7 +1933,22 @@ impl FolderView {
     }
 
     pub(crate) fn selected_is_single_dir(&self) -> bool {
-        self.selected.len() == 1 && self.selected.iter().all(|&i| self.entries[i as usize].is_dir())
+        // (Home's recent item, with rustyfiles' menu on it; and a selection left over where the rows are gone is read with `get`,
+        // not by index)
+        if let Some(p) = self.home_target() {
+            return p.is_dir();
+        }
+        self.selected.len() == 1 && self.selected.iter().all(|&i| self.entries.get(i as usize).is_some_and(|e| e.is_dir()))
+    }
+
+    /// Settings › "rustyfiles' menu on Recent items" (issue 594): on Home, the recent item a click or a right click selected stands
+    /// for the selection, so that the menu's commands (open, delete, copy, cut, properties, Windows' own) act on it. (Not "only with
+    /// nothing selected": Home has no rows of its own, so a selection there is one left over from the folder before.)
+    pub(crate) fn home_target(&self) -> Option<PathBuf> {
+        if !matches!(self.location(), Location::Home) || !crate::settings::home_recent_own_menu() {
+            return None;
+        }
+        self.home_selected.clone()
     }
 
     fn load_inner(&mut self, soft: bool, cx: &mut Context<Self>) {
@@ -4777,6 +4792,9 @@ impl FolderView {
     }
 
     pub fn selection_paths(&self) -> Vec<PathBuf> {
+        if let Some(p) = self.home_target() {
+            return vec![p];
+        }
         let mut v: Vec<u32> = self.selected.iter().copied().collect();
         v.sort_unstable();
         v.into_iter().filter_map(|i| self.path_of(i)).collect()
@@ -5295,6 +5313,15 @@ impl FolderView {
     }
 
     pub fn open_selected(&mut self, cx: &mut Context<Self>) {
+        // Home's recent item, from rustyfiles' menu on it
+        if let Some(path) = self.home_target() {
+            if path.is_dir() {
+                self.navigate(Location::Path(path), cx);
+            } else {
+                open_in_background(path, cx);
+            }
+            return;
+        }
         let sel: Vec<u32> = match self.cursor.and_then(|c| self.visible.get(c)).copied() {
             Some(c) if self.selected.len() <= 1 => vec![c],
             _ => self.selected.iter().copied().collect(),
@@ -6891,10 +6918,15 @@ impl FolderView {
                     // a right click: the item selected and Windows' menu for it (copy, delete, Open with, Properties…), issue 440
                     .on_mouse_down(MouseButton::Right, {
                         let target = target.clone();
-                        cx.listener(move |this, _: &MouseDownEvent, _, cx| {
+                        cx.listener(move |this, _: &MouseDownEvent, window, cx| {
                             cx.stop_propagation();
                             this.home_selected = Some(target.clone());
                             cx.notify();
+                            // Settings › "rustyfiles' menu on Recent items" (issue 594): its own menu, as on any item of a folder
+                            if crate::settings::home_recent_own_menu() {
+                                this.show_context_menu(false, window, cx);
+                                return;
+                            }
                             let path = target.clone();
                             let shift = unsafe {
                                 windows::Win32::UI::Input::KeyboardAndMouse::GetKeyState(windows::Win32::UI::Input::KeyboardAndMouse::VK_SHIFT.0 as i32) < 0

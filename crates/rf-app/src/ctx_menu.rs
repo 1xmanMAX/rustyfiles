@@ -668,7 +668,8 @@ impl FolderView {
 
     /// F2 from the menu: bulk rename for several items, inline for one.
     pub(crate) fn rename_selection(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.selection_paths().len() > 1 {
+        // (Home's recent item has no row to rename in: the rename dialog)
+        if self.selection_paths().len() > 1 || self.home_target().is_some() {
             cx.emit(FolderEvent::BulkRename(self.selection_paths()));
         } else {
             self.begin_rename(window, cx);
