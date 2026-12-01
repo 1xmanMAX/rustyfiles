@@ -510,17 +510,6 @@ impl Codes {
             }
         }
     }
-
-    /// Bits the tokens take (not counting the header), for choosing between ways of coding.
-    pub fn estimate_bits(&self, tokens: &[Token]) -> f64 {
-        let mut bits = 0f64;
-        for tok in tokens {
-            let (sym, n, _) = split_value(tok.val);
-            let c = &self.clusters[self.context_map[tok.ctx as usize] as usize];
-            bits += n as f64 + 12.0 - (c.dist[sym as usize].max(1) as f64).log2();
-        }
-        bits
-    }
 }
 
 // --- the context map ----------------------------------------------------------------------------------------------

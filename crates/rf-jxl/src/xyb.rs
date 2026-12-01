@@ -64,44 +64,58 @@ fn cbrt_fast(x: f32) -> f32 {
     y = (2.0 * y + x / (y * y)) * (1.0 / 3.0);
     y
 }
-
-/// The picture as three planes (X, Y, B), `stride` floats per row, the rows past `h` and the columns past `w` filled
-/// by repeating the edge up to `pw` x `ph`. `rgba` has 4 bytes per pixel.
-pub fn to_xyb(rgba: &[u8], w: usize, h: usize, pw: usize, ph: usize) -> [Vec<f32>; 3] {
+/// Rows `y0..y1` of the picture in XYB, `pw` floats per row, the columns past `w` repeating the last pixel.
+fn convert_rows(rgba: &[u8], w: usize, pw: usize, y0: usize, y1: usize) -> [Vec<f32>; 3] {
     let t = tables();
-    let mut planes = [vec![0f32; pw * ph], vec![0f32; pw * ph], vec![0f32; pw * ph]];
+    let n = (y1 - y0) * pw;
+    let mut planes = [vec![0f32; n], vec![0f32; n], vec![0f32; n]];
     let [m0, m1, m2, m3, m4, m5, m6, m7, m8] = t.mat;
-    for y in 0..h {
+    let off = t.bias_cbrt.abs();
+    for y in y0..y1 {
         let src = &rgba[y * w * 4..(y + 1) * w * 4];
+        let base = (y - y0) * pw;
+        let [px, py, pb] = &mut planes;
+        let (px, py, pb) = (&mut px[base..base + pw], &mut py[base..base + pw], &mut pb[base..base + pw]);
         for x in 0..w {
             let r = t.lin[src[x * 4] as usize];
             let g = t.lin[src[x * 4 + 1] as usize];
             let b = t.lin[src[x * 4 + 2] as usize];
-            let l = m0 * r + m1 * g + m2 * b + BIAS;
-            let m = m3 * r + m4 * g + m5 * b + BIAS;
-            let s = m6 * r + m7 * g + m8 * b + BIAS;
-            let lc = cbrt_fast(l.max(0.0)) - t.bias_cbrt.abs();
-            let mc = cbrt_fast(m.max(0.0)) - t.bias_cbrt.abs();
-            let sc = cbrt_fast(s.max(0.0)) - t.bias_cbrt.abs();
-            let i = y * pw + x;
-            planes[0][i] = (lc - mc) * 0.5;
-            planes[1][i] = (lc + mc) * 0.5;
-            planes[2][i] = sc;
+            let lc = cbrt_fast(m0 * r + m1 * g + m2 * b + BIAS) - off;
+            let mc = cbrt_fast(m3 * r + m4 * g + m5 * b + BIAS) - off;
+            let sc = cbrt_fast(m6 * r + m7 * g + m8 * b + BIAS) - off;
+            px[x] = (lc - mc) * 0.5;
+            py[x] = (lc + mc) * 0.5;
+            pb[x] = sc;
         }
-        // repeat the last pixel to the right
         for x in w..pw {
-            for p in planes.iter_mut() {
-                p[y * pw + x] = p[y * pw + w - 1];
-            }
+            px[x] = px[w - 1];
+            py[x] = py[w - 1];
+            pb[x] = pb[w - 1];
         }
     }
-    for y in h..ph {
-        for p in planes.iter_mut() {
+    planes
+}
+
+/// The picture as three planes (X, Y, B), `pw` floats per row, the rows past `h` and the columns past `w` filled by
+/// repeating the edge up to `pw` x `ph`. `rgba` has 4 bytes per pixel.
+pub fn to_xyb(rgba: &[u8], w: usize, h: usize, pw: usize, ph: usize, threads: usize) -> [Vec<f32>; 3] {
+    const BAND: usize = 32;
+    let bands = crate::par::par_map(h.div_ceil(BAND), threads, |i| convert_rows(rgba, w, pw, i * BAND, ((i + 1) * BAND).min(h)));
+    let mut planes = [Vec::with_capacity(pw * ph), Vec::with_capacity(pw * ph), Vec::with_capacity(pw * ph)];
+    for b in bands {
+        for (p, part) in planes.iter_mut().zip(b) {
+            p.extend_from_slice(&part);
+        }
+    }
+    for p in planes.iter_mut() {
+        p.resize(pw * ph, 0.0);
+        for y in h..ph {
             p.copy_within((h - 1) * pw..h * pw, y * pw);
         }
     }
     planes
 }
+
 
 #[cfg(test)]
 mod tests {
@@ -120,7 +134,7 @@ mod tests {
     fn grey_has_no_colour_in_it() {
         // a grey pixel has equal cone responses: X is zero, B follows Y
         let px = [128u8, 128, 128, 255];
-        let p = to_xyb(&px, 1, 1, 8, 8);
+        let p = to_xyb(&px, 1, 1, 8, 8, 1);
         assert!(p[0][0].abs() < 1e-4, "X {}", p[0][0]);
         assert!((p[1][0] - p[2][0]).abs() < 1e-3, "Y {} B {}", p[1][0], p[2][0]);
         // and the padding repeats the pixel

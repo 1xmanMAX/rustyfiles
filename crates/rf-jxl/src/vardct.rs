@@ -185,18 +185,19 @@ fn dequant_value(q: i32, c: usize) -> f32 {
 }
 
 /// The DCT of every block, X, Y, B. `planes` have `bw * 8` columns.
-pub fn analyze(planes: &[Vec<f32>; 3], bw: usize, bh: usize) -> Vec<[[f32; 64]; 3]> {
+pub fn analyze(planes: &[Vec<f32>; 3], bw: usize, bh: usize, threads: usize) -> Vec<[[f32; 64]; 3]> {
     let t = tables();
     let stride = bw * 8;
-    let mut out = vec![[[0f32; 64]; 3]; bw * bh];
-    for by in 0..bh {
-        for bx in 0..bw {
+    let rows = crate::par::par_map(bh, threads, |by| {
+        let mut row = vec![[[0f32; 64]; 3]; bw];
+        for (bx, blk) in row.iter_mut().enumerate() {
             for c in 0..3 {
-                dct8x8(&t.dct, &planes[c][by * 8 * stride + bx * 8..], stride, &mut out[by * bw + bx][c]);
+                dct8x8(&t.dct, &planes[c][by * 8 * stride + bx * 8..], stride, &mut blk[c]);
             }
         }
-    }
-    out
+        row
+    });
+    rows.into_iter().flatten().collect()
 }
 
 /// The best factor of Y to take off X and B, as the decoder can store it: a least squares fit over all blocks of the
@@ -249,7 +250,7 @@ pub fn fit_cfl_tiles(co: &[[[f32; 64]; 3]], bw: usize, bh: usize, base: [f32; 2]
 }
 
 /// Quantization of all blocks, `quant` the quant of each.
-pub fn quantize(co: &[[[f32; 64]; 3]], bw: usize, bh: usize, quant: &[u16], tile_cfl: &[[i32; 2]], q: &Quant) -> Blocks {
+pub fn quantize(co: &[[[f32; 64]; 3]], bw: usize, bh: usize, quant: &[u16], tile_cfl: &[[i32; 2]], q: &Quant, threads: usize) -> Blocks {
     let tw = bw.div_ceil(8);
     let dm = [
         (1.0f32 / 1.25).powf(q.x_qm_scale as f32 - 2.0),
@@ -270,14 +271,16 @@ pub fn quantize(co: &[[[f32; 64]; 3]], bw: usize, bh: usize, quant: &[u16], tile
     let inv_quant_lf = 65536.0 / (q.global_scale as f32 * q.quant_lf as f32);
     let lf_fac = [q.lf_quant[0] * inv_quant_lf, q.lf_quant[1] * inv_quant_lf, q.lf_quant[2] * inv_quant_lf];
 
-    let mut dc = [vec![0i32; bw * bh], vec![0i32; bw * bh], vec![0i32; bw * bh]];
-    let mut ac = vec![[[0i16; 64]; 3]; bw * bh];
     let round = |v: f32| -> i32 {
         let a = v.abs();
         let r = (a + 1.0 - q.round_offset).floor();
         if v < 0.0 { -(r as i32) } else { r as i32 }
     };
-    for bi in 0..bw * bh {
+    let rows = crate::par::par_map(bh, threads, |by| {
+      let mut dcs = vec![[0i32; 3]; bw];
+      let mut acs = vec![[[0i16; 64]; 3]; bw];
+      for bx in 0..bw {
+        let bi = by * bw + bx;
         let co = &co[bi];
         let rq = quant[bi] as f32;
         // low frequencies: Y first, X and B are coded relative to it (X not at all by default, B by 1.0)
@@ -285,34 +288,54 @@ pub fn quantize(co: &[[[f32; 64]; 3]], bw: usize, bh: usize, quant: &[u16], tile
         let y_rec = qy as f32 * lf_fac[1];
         let qx = ((co[0][0] - y_rec * q.cfl[2]) / lf_fac[0]).round() as i32;
         let qb = ((co[2][0] - y_rec * q.cfl[3]) / lf_fac[2]).round() as i32;
-        dc[0][bi] = qy;
-        dc[1][bi] = qx;
-        dc[2][bi] = qb;
+        dcs[bx] = [qy, qx, qb];
         // high frequencies
         let mut y_rec_ac = [0f32; 64];
         for k in 1..64 {
             let qq = round(co[1][k] * inv_step1[1][k] * rq);
-            ac[bi][1][k] = qq.clamp(-32000, 32000) as i16;
+            acs[bx][1][k] = qq.clamp(-32000, 32000) as i16;
             y_rec_ac[k] = dequant_value(qq, 1) * step1[1][k] / rq;
         }
-        let tile = tile_cfl[(bi / bw / 8) * tw + (bi % bw) / 8];
+        let tile = tile_cfl[(by / 8) * tw + bx / 8];
         let (cx, cb) = (q.cfl[0] + tile[0] as f32 / 84.0, q.cfl[1] + tile[1] as f32 / 84.0);
         for k in 1..64 {
             let rx = co[0][k] - y_rec_ac[k] * cx;
             let qq = round(rx * inv_step1[0][k] * rq);
-            ac[bi][0][k] = qq.clamp(-32000, 32000) as i16;
+            acs[bx][0][k] = qq.clamp(-32000, 32000) as i16;
             let rb = co[2][k] - y_rec_ac[k] * cb;
             let qq = round(rb * inv_step1[2][k] * rq);
-            ac[bi][2][k] = qq.clamp(-32000, 32000) as i16;
+            acs[bx][2][k] = qq.clamp(-32000, 32000) as i16;
         }
+      }
+      (dcs, acs)
+    });
+    let mut dc = [Vec::with_capacity(bw * bh), Vec::with_capacity(bw * bh), Vec::with_capacity(bw * bh)];
+    let mut ac = Vec::with_capacity(bw * bh);
+    for (d, a) in rows {
+        for v in d {
+            for c in 0..3 {
+                dc[c].push(v[c]);
+            }
+        }
+        ac.extend(a);
     }
     Blocks { bw, bh, dc, ac, quant: quant.to_vec() }
 }
 
 
 /// The three channels of the low-frequency image, coded in the order Y, X, B.
-pub fn dc_channels(b: &Blocks) -> Vec<Chan> {
-    b.dc.iter().map(|d| Chan { w: b.bw, h: b.bh, data: d.clone() }).collect()
+/// Only the blocks `x0..x1` by `y0..y1` (a low-frequency group).
+pub fn dc_channels(b: &Blocks, x0: usize, y0: usize, x1: usize, y1: usize) -> Vec<Chan> {
+    b.dc
+        .iter()
+        .map(|d| {
+            let mut data = Vec::with_capacity((x1 - x0) * (y1 - y0));
+            for y in y0..y1 {
+                data.extend_from_slice(&d[y * b.bw + x0..y * b.bw + x1]);
+            }
+            Chan { w: x1 - x0, h: y1 - y0, data }
+        })
+        .collect()
 }
 
 fn nonzero_bucket(n: usize) -> usize {
