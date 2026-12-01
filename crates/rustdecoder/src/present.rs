@@ -362,11 +362,11 @@ impl Converter {
         let [vs_code, ps_code, ps_planar_code] = code.as_ref().map_err(|e| Error::Gpu(e.clone()))?;
         unsafe {
             let mut ps_planar = None;
-            gpu("CreatePixelShader (planar)", device.CreatePixelShader(&ps_planar_code, None, Some(&mut ps_planar)))?;
+            gpu("CreatePixelShader (planar)", device.CreatePixelShader(ps_planar_code, None, Some(&mut ps_planar)))?;
             let mut vs = None;
-            gpu("CreateVertexShader", device.CreateVertexShader(&vs_code, None, Some(&mut vs)))?;
+            gpu("CreateVertexShader", device.CreateVertexShader(vs_code, None, Some(&mut vs)))?;
             let mut ps = None;
-            gpu("CreatePixelShader", device.CreatePixelShader(&ps_code, None, Some(&mut ps)))?;
+            gpu("CreatePixelShader", device.CreatePixelShader(ps_code, None, Some(&mut ps)))?;
             let sd = D3D11_SAMPLER_DESC {
                 Filter: D3D11_FILTER_MIN_MAG_MIP_LINEAR,
                 AddressU: D3D11_TEXTURE_ADDRESS_CLAMP,
