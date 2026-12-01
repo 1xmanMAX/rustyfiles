@@ -42,11 +42,15 @@ pub struct Tuning {
     /// How much coarser X and B are quantized than the weights say (1.25 per step above 2).
     pub x_qm_scale: u32,
     pub b_qm_scale: u32,
-    /// Adaptive quantization: how strongly a block's quant follows its activity (0 = not at all), and the ratios it
-    /// may go down to and up to.
-    pub aq_power: f32,
-    pub aq_min: f32,
-    pub aq_max: f32,
+    /// Multipliers of the low-frequency steps of X, Y and B (1 keeps the format's defaults).
+    pub dc_scale: [f32; 3],
+    /// Changes to the default weights of the 8x8 DCT's frequency bands (see `vardct::DCT8_BANDS`): the first of each
+    /// channel scales the weights, the others move the steps between bands.
+    pub band_delta: [[f32; 6]; 3],
+    /// Fit how much of Y is taken off X and B to the picture (else the format's defaults: none off X, all off B).
+    pub cfl: bool,
+    /// And per 64x64 pixel tile.
+    pub cfl_tiles: bool,
 }
 
 impl Tuning {
@@ -71,9 +75,10 @@ impl Tuning {
             verbose: false,
             x_qm_scale: 3,
             b_qm_scale: 2,
-            aq_power: 0.0,
-            aq_min: 0.5,
-            aq_max: 2.0,
+            dc_scale: [1.0; 3],
+            band_delta: [[0.0; 6]; 3],
+            cfl: true,
+            cfl_tiles: true,
         }
     }
 
@@ -90,9 +95,25 @@ impl Tuning {
             "verbose" => self.verbose = v > 0.0,
             "xqm" => self.x_qm_scale = v as u32,
             "bqm" => self.b_qm_scale = v as u32,
-            "aq" => self.aq_power = v,
-            "aqmin" => self.aq_min = v,
-            "aqmax" => self.aq_max = v,
+            "cfl" => self.cfl = v > 0.0,
+            "tiles" => self.cfl_tiles = v > 0.0,
+            "dcx" => self.dc_scale[0] = v,
+            "dcy" => self.dc_scale[1] = v,
+            "dcb" => self.dc_scale[2] = v,
+            k if k.len() == 3 && k.starts_with('w') => {
+                // wy2 = 0.2: the band step 2 of Y moved by 0.2
+                let c = match &k[1..2] {
+                    "x" => 0,
+                    "y" => 1,
+                    "b" => 2,
+                    _ => return false,
+                };
+                let i: usize = k[2..3].parse().unwrap_or(9);
+                if i > 5 {
+                    return false;
+                }
+                self.band_delta[c][i] = v;
+            }
             _ => return false,
         }
         true
@@ -123,25 +144,58 @@ pub fn encode_tuned(width: u32, height: u32, rgba: &[u8], has_alpha: bool, tunin
     let raw_quant = 16u32;
     let global_scale = ((strength * 65536.0 / raw_quant as f32).round() as u32).clamp(1, 8193 + 65535);
     let quant_lf = ((raw_quant as f32 * 1.09 / tuning.dc_mult).round() as u32).clamp(1, 65536);
+    // the low-frequency factors, as the decoder will read them back from 16-bit floats (factor * 128)
+    let custom_lf = tuning.dc_scale != [1.0; 3];
+    let lf_bits: [u16; 3] = std::array::from_fn(|c| bits::f16_bits(vardct::LF_QUANT[c] * tuning.dc_scale[c] * 128.0));
+    let lf_quant: [f32; 3] = if custom_lf {
+        std::array::from_fn(|c| bits::f16_value(lf_bits[c]) / 128.0)
+    } else {
+        vardct::LF_QUANT
+    };
+    // the weights of the 8x8 DCT's coefficients, from parameters that go through 16-bit floats
+    let custom_bands = tuning.band_delta != [[0.0; 6]; 3];
+    let band_bits: [[u16; 6]; 3] = std::array::from_fn(|c| {
+        std::array::from_fn(|i| {
+            let d = vardct::DCT8_BANDS[c][i];
+            // the first value is stored divided by 64, and scaled by the delta as a factor
+            if i == 0 { bits::f16_bits(d / 64.0 * (1.0 + tuning.band_delta[c][0])) } else { bits::f16_bits(d + tuning.band_delta[c][i]) }
+        })
+    });
+    let bands: [[f32; 6]; 3] = std::array::from_fn(|c| {
+        std::array::from_fn(|i| {
+            let v = bits::f16_value(band_bits[c][i]);
+            if i == 0 { v * 64.0 } else { v }
+        })
+    });
+    let weight = vardct::dct8_weights(&if custom_bands { bands } else { vardct::DCT8_BANDS });
+    let coefs = vardct::analyze(&planes, bw, bh);
+    // How much of Y the decoder adds back to X and B: the format's defaults (nothing, all) or a fit to this picture,
+    // in the form the header stores it (two 16-bit floats and, for the low frequencies, an offset in 84ths).
+    let fit = if tuning.cfl { vardct::fit_cfl(&coefs) } else { [0.0, 1.0, 0.0, 1.0] };
+    let small = |v: f32| if v.abs() < 1e-3 { 0.0 } else { v };
+    let base_bits = [bits::f16_bits(small(fit[0])), bits::f16_bits(small(fit[1]))];
+    let base = [bits::f16_value(base_bits[0]), bits::f16_value(base_bits[1])];
+    let lf_off: [i32; 2] = [((fit[2] - base[0]) * 84.0).round().clamp(-128.0, 127.0) as i32, ((fit[3] - base[1]) * 84.0).round().clamp(-128.0, 127.0) as i32];
+    let cfl = [base[0], base[1], base[0] + lf_off[0] as f32 / 84.0, base[1] + lf_off[1] as f32 / 84.0];
     let q = vardct::Quant {
         global_scale,
-        raw_quant,
         quant_lf,
+        lf_quant,
+        weight,
+        cfl,
         round_offset: tuning.round_threshold,
         x_qm_scale: tuning.x_qm_scale,
         b_qm_scale: tuning.b_qm_scale,
-        aq_power: tuning.aq_power,
-        aq_min: tuning.aq_min,
-        aq_max: tuning.aq_max,
     };
-    let coefs = vardct::analyze(&planes, bw, bh);
-    let quant_map = vardct::quant_map(&coefs, &q);
-    let blocks = vardct::quantize(&coefs, bw, bh, &quant_map, &q);
+    // every block gets the same quant (an activity-based map was tried, and cost more than it saved)
+    let quant_map = vec![raw_quant as u16; bw * bh];
+    let tiles = (bw.div_ceil(8), bh.div_ceil(8));
+    let tile_cfl = if tuning.cfl_tiles { vardct::fit_cfl_tiles(&coefs, bw, bh, [cfl[0], cfl[1]]) } else { vec![[0, 0]; tiles.0 * tiles.1] };
+    let blocks = vardct::quantize(&coefs, bw, bh, &quant_map, &tile_cfl, &q);
 
     // The streams of modular data share one tree. Which leaf a value uses depends on the stream (the tree's second
     // property: 0 the global one, 1 the low-frequency image, 3 the block metadata, 21 and up the groups' own) and
     // the channel in it (the first property).
-    let grad = || Box::new(T::Leaf(modular::PRED_GRADIENT));
     let tree = Tree::new(T::Split(
         1,
         20,
@@ -169,10 +223,9 @@ pub fn encode_tuned(width: u32, height: u32, rgba: &[u8], has_alpha: bool, tunin
     modular::encode_channels(&vardct::dc_channels(&blocks), 1, &tree, &mut dc_tokens);
     let mut meta_tokens = Vec::new();
     let nblocks = bw * bh;
-    let tiles = (bw.div_ceil(8), bh.div_ceil(8));
     let meta = [
-        Chan { w: tiles.0, h: tiles.1, data: vec![0; tiles.0 * tiles.1] },
-        Chan { w: tiles.0, h: tiles.1, data: vec![0; tiles.0 * tiles.1] },
+        Chan { w: tiles.0, h: tiles.1, data: tile_cfl.iter().map(|t| t[0]).collect() },
+        Chan { w: tiles.0, h: tiles.1, data: tile_cfl.iter().map(|t| t[1]).collect() },
         Chan { w: nblocks, h: 2, data: (0..nblocks * 2).map(|i| if i < nblocks { 0 } else { blocks.quant[i - nblocks] as i32 - 1 }).collect() },
         Chan { w: bw, h: bh, data: vec![tuning.epf_sharpness as i32; nblocks] },
     ];
@@ -220,16 +273,32 @@ pub fn encode_tuned(width: u32, height: u32, rgba: &[u8], has_alpha: bool, tunin
 
     // --- the sections
     let mut lf_global = BitWriter::new();
-    lf_global.put(1, 1); // default LF quantization factors
+    if custom_lf {
+        lf_global.put(0, 1);
+        for b in lf_bits {
+            lf_global.put(b as u64, 16);
+        }
+    } else {
+        lf_global.put(1, 1); // default LF quantization factors
+    }
     put_global_scale(&mut lf_global, global_scale);
     put_quant_lf(&mut lf_global, quant_lf);
     // the block context map: Y has its own contexts, X and B share theirs
     lf_global.put(0, 1);
     lf_global.put(0, 12); // no thresholds on the LF values
     lf_global.put(0, 4); // none on the quantization
-    let ctx_map: Vec<u8> = (0..3 * 13).map(|i| if i < 13 { 0 } else { 1 }).collect();
+    let ctx_map: Vec<u8> = (0..3 * 13).map(|i| (i / 13).min(1) as u8).collect();
     ans::write_context_map(&mut lf_global, &ctx_map, 2);
-    lf_global.put(1, 1); // default colour correlation
+    if tuning.cfl {
+        lf_global.put(0, 1);
+        lf_global.put(0, 2); // colour factor 84
+        lf_global.put(base_bits[0] as u64, 16);
+        lf_global.put(base_bits[1] as u64, 16);
+        lf_global.put((lf_off[0] + 128) as u64, 8);
+        lf_global.put((lf_off[1] + 128) as u64, 8);
+    } else {
+        lf_global.put(1, 1); // default colour correlation
+    }
     lf_global.put(1, 1); // a global tree
     tree.write(&mut lf_global);
     leaf_codes.write_header(&mut lf_global);
@@ -253,7 +322,21 @@ pub fn encode_tuned(width: u32, height: u32, rgba: &[u8], has_alpha: bool, tunin
     modular::write_stream(&mut lf_group, &leaf_codes, &meta_tokens);
 
     let mut hf_global = BitWriter::new();
-    hf_global.put(1, 1); // default dequantization matrices
+    if custom_bands {
+        hf_global.put(0, 1);
+        hf_global.put(6, 3); // the 8x8 DCT: a table made from distance bands
+        hf_global.put(5, 4); // six bands
+        for c in 0..3 {
+            for i in 0..6 {
+                hf_global.put(band_bits[c][i] as u64, 16);
+            }
+        }
+        for _ in 1..17 {
+            hf_global.put(0, 3); // every other transform keeps the library's table
+        }
+    } else {
+        hf_global.put(1, 1); // default dequantization matrices
+    }
     hf_global.put(0, ceil_log2(gw * gh)); // one set of histograms
     hf_global.put(2, 2); // the coefficient order is the natural one
     ac_codes.write_header(&mut hf_global);
@@ -274,6 +357,14 @@ pub fn encode_tuned(width: u32, height: u32, rgba: &[u8], has_alpha: bool, tunin
         .collect();
 
     if tuning.verbose {
+        let per = dc_tokens.len() / 3;
+        eprintln!(
+            "dc bytes Y {:.0} X {:.0} B {:.0}; meta {:.0}",
+            leaf_codes.estimate_bits(&dc_tokens[..per]) / 8.0,
+            leaf_codes.estimate_bits(&dc_tokens[per..2 * per]) / 8.0,
+            leaf_codes.estimate_bits(&dc_tokens[2 * per..]) / 8.0,
+            leaf_codes.estimate_bits(&meta_tokens) / 8.0
+        );
         eprintln!(
             "lf_global {} B (tree+leaf hist), lf_group {} B (dc {} tokens, meta {}), hf_global {} B, ac {} B in {} tokens",
             lf_global.bit_len() / 8,
@@ -377,6 +468,10 @@ pub fn encode_tuned(width: u32, height: u32, rgba: &[u8], has_alpha: bool, tunin
         bytes.extend_from_slice(&s);
     }
     bytes
+}
+
+fn grad() -> Box<T> {
+    Box::new(T::Leaf(modular::PRED_GRADIENT))
 }
 
 /// The picture with the colour of fully transparent pixels made like their neighbours' (they are never seen, and an

@@ -8,20 +8,19 @@ use std::sync::OnceLock;
 use crate::ans::Token;
 use crate::modular::{Chan, pack_signed};
 
-pub const BLOCK: usize = 8;
 /// Blocks per group side (groups are 256 pixels).
 pub const GROUP_BLOCKS: usize = 32;
 
 /// How the decoder weighs the coefficients of the 8x8 DCT, X, Y and B (the "distance band" parameters of the
 /// default library table).
-const DCT8_BANDS: [[f32; 6]; 3] = [
+pub const DCT8_BANDS: [[f32; 6]; 3] = [
     [3150.0, 0.0, -0.4, -0.4, -0.4, -2.0],
     [560.0, 0.0, -0.3, -0.3, -0.3, -0.3],
     [512.0, -2.0, -1.0, 0.0, -1.0, -2.0],
 ];
 
 /// The low-frequency image's quantization factors, X, Y, B.
-const LF_QUANT: [f32; 3] = [1.0 / 4096.0, 1.0 / 512.0, 1.0 / 256.0];
+pub const LF_QUANT: [f32; 3] = [1.0 / 4096.0, 1.0 / 512.0, 1.0 / 256.0];
 /// Where small quantized values land again (X, Y, B), and the pull toward zero of the bigger ones.
 const QUANT_BIAS: [f32; 3] = [1.0 - 0.05465007330715401, 1.0 - 0.07005449891748593, 1.0 - 0.049935103337343655];
 const QUANT_BIAS_NUM: f32 = 0.145;
@@ -47,10 +46,36 @@ pub const NUM_AC_CONTEXTS: usize = NUM_BLOCK_CONTEXTS * (NON_ZERO_BUCKETS + ZERO
 struct Tables {
     /// The order the coefficients are coded in: position k holds the raster index (y * 8 + x).
     order: [u8; 64],
-    /// 1 / (the decoder's weight), channel by channel (X, Y, B): the unscaled dequantization step.
-    weight: [[f32; 64]; 3],
     /// The forward DCT's matrix: row k is the k-th basis function, scaled so the DC is the mean.
     dct: [[f32; 8]; 8],
+}
+
+/// 1 / the decoder's weight of each coefficient, from the band parameters (as the decoder reads them: the first value
+/// of a channel is the weight of the DC corner, the rest are steps from one band to the next).
+pub fn dct8_weights(params: &[[f32; 6]; 3]) -> [[f32; 64]; 3] {
+    let mut weight = [[0f32; 64]; 3];
+    let mult = |v: f32| if v > 0.0 { 1.0 + v } else { 1.0 / (1.0 - v) };
+    for c in 0..3 {
+        let mut bands = [0f32; 17];
+        bands[0] = params[c][0];
+        for i in 1..6 {
+            bands[i] = bands[i - 1] * mult(params[c][i]);
+        }
+        let scale = 5.0 / (std::f32::consts::SQRT_2 + 1e-6);
+        let rcp = scale / 7.0;
+        for y in 0..8 {
+            for x in 0..8 {
+                let (dx, dy) = (x as f32 * rcp, y as f32 * rcp);
+                let d = (dx * dx + dy * dy).sqrt();
+                let idx = d.floor();
+                let frac = d - idx;
+                let idx = idx as usize;
+                let (a, b) = (bands[idx], bands[idx + 1]);
+                weight[c][y * 8 + x] = 1.0 / ((b / a).powf(frac) * a);
+            }
+        }
+    }
+    weight
 }
 
 fn tables() -> &'static Tables {
@@ -84,29 +109,6 @@ fn tables() -> &'static Tables {
                 cur += 1;
             }
         }
-        // The weights: bands interpolated by the distance from the DC corner.
-        let mut weight = [[0f32; 64]; 3];
-        let mult = |v: f32| if v > 0.0 { 1.0 + v } else { 1.0 / (1.0 - v) };
-        for c in 0..3 {
-            let mut bands = [0f32; 17];
-            bands[0] = DCT8_BANDS[c][0];
-            for i in 1..6 {
-                bands[i] = bands[i - 1] * mult(DCT8_BANDS[c][i]);
-            }
-            let scale = 5.0 / (std::f32::consts::SQRT_2 + 1e-6);
-            let rcp = scale / 7.0;
-            for y in 0..8 {
-                for x in 0..8 {
-                    let (dx, dy) = (x as f32 * rcp, y as f32 * rcp);
-                    let d = (dx * dx + dy * dy).sqrt();
-                    let idx = d.floor();
-                    let frac = d - idx;
-                    let idx = idx as usize;
-                    let (a, b) = (bands[idx], bands[idx + 1]);
-                    weight[c][y * 8 + x] = 1.0 / ((b / a).powf(frac) * a);
-                }
-            }
-        }
         let mut dct = [[0f32; 8]; 8];
         for (k, row) in dct.iter_mut().enumerate() {
             let s = if k == 0 { 1.0 } else { std::f64::consts::SQRT_2 };
@@ -114,7 +116,7 @@ fn tables() -> &'static Tables {
                 *v = (s / 8.0 * ((2 * n + 1) as f64 * k as f64 * std::f64::consts::PI / 16.0).cos()) as f32;
             }
         }
-        Tables { order, weight, dct }
+        Tables { order, dct }
     })
 }
 
@@ -150,18 +152,18 @@ fn dct8x8(m: &[[f32; 8]; 8], src: &[f32], stride: usize, out: &mut [f32; 64]) {
 pub struct Quant {
     /// The frame's global scale and the quant a block gets when nothing says otherwise.
     pub global_scale: u32,
-    pub raw_quant: u32,
     /// The low-frequency image's extra divisor.
     pub quant_lf: u32,
+    /// The low-frequency image's factors for X, Y and B as the decoder will have them.
+    pub lf_quant: [f32; 3],
+    /// 1 / weight of every coefficient, X, Y, B (see `dct8_weights`).
+    pub weight: [[f32; 64]; 3],
+    /// How much of Y the decoder adds to X and B: [X high freq, B high freq, X low freq, B low freq].
+    pub cfl: [f32; 4],
     /// Rounding: values below `round_offset` of a step become zero, the rest round to nearest.
     pub round_offset: f32,
     pub x_qm_scale: u32,
     pub b_qm_scale: u32,
-    /// Adaptive quantization: exponent of the activity ratio (0 = every block the same), and how far a block's quant
-    /// may go from the base, as ratios.
-    pub aq_power: f32,
-    pub aq_min: f32,
-    pub aq_max: f32,
 }
 
 /// The quantized picture, block by block.
@@ -197,28 +199,58 @@ pub fn analyze(planes: &[Vec<f32>; 3], bw: usize, bh: usize) -> Vec<[[f32; 64]; 
     out
 }
 
-/// The quant of each block: blocks with little going on (where mistakes show) get a finer one, busy blocks a coarser
-/// one, in proportion to how their activity compares with the picture's typical one.
-pub fn quant_map(co: &[[[f32; 64]; 3]], q: &Quant) -> Vec<u16> {
-    let base = q.raw_quant as f32;
-    if q.aq_power == 0.0 {
-        return vec![q.raw_quant as u16; co.len()];
+/// The best factor of Y to take off X and B, as the decoder can store it: a least squares fit over all blocks of the
+/// high frequencies and of the low ones, [X high, B high, X low, B low].
+pub fn fit_cfl(co: &[[[f32; 64]; 3]]) -> [f32; 4] {
+    let (mut yy, mut yx, mut yb) = (0f64, 0f64, 0f64);
+    let (mut dyy, mut dyx, mut dyb) = (0f64, 0f64, 0f64);
+    for b in co {
+        for k in 1..64 {
+            let y = b[1][k] as f64;
+            yy += y * y;
+            yx += y * b[0][k] as f64;
+            yb += y * b[2][k] as f64;
+        }
+        let y = b[1][0] as f64;
+        dyy += y * y;
+        dyx += y * b[0][0] as f64;
+        dyb += y * b[2][0] as f64;
     }
-    // activity: the energy of the luma's high frequencies, as an amplitude
-    let act: Vec<f32> = co.iter().map(|b| (b[1][1..].iter().map(|v| v * v).sum::<f32>() / 63.0).sqrt()).collect();
-    let mean_log = act.iter().map(|a| (a + 1e-4).ln()).sum::<f32>() / act.len() as f32;
-    let typical = mean_log.exp();
-    act.iter()
-        .map(|a| {
-            let m = ((typical / (a + 1e-4)).powf(q.aq_power)).clamp(q.aq_min, q.aq_max);
-            (base * m).round().clamp(1.0, 256.0) as u16
+    let f = |num: f64, den: f64| if den > 1e-12 { (num / den).clamp(-3.9, 3.9) as f32 } else { 0.0 };
+    [f(yx, yy), f(yb, yy), f(dyx, dyy), f(dyb, dyy)]
+}
+
+/// Per 64x64 pixel tile, how far (in 84ths) the factor of Y taken off X and B should be from `base`: the least squares
+/// fit of the tile's high frequencies. Returns the tiles' (x, b) offsets, row by row.
+pub fn fit_cfl_tiles(co: &[[[f32; 64]; 3]], bw: usize, bh: usize, base: [f32; 2]) -> Vec<[i32; 2]> {
+    let (tw, th) = (bw.div_ceil(8), bh.div_ceil(8));
+    let mut sums = vec![[0f64; 3]; tw * th];
+    for by in 0..bh {
+        for bx in 0..bw {
+            let s = &mut sums[(by / 8) * tw + bx / 8];
+            let b = &co[by * bw + bx];
+            for k in 1..64 {
+                let y = b[1][k] as f64;
+                s[0] += y * y;
+                s[1] += y * b[0][k] as f64;
+                s[2] += y * b[2][k] as f64;
+            }
+        }
+    }
+    sums.iter()
+        .map(|s| {
+            if s[0] < 1e-9 {
+                return [0, 0];
+            }
+            let f = |num: f64, base: f32| (((num / s[0]) as f32 - base) * 84.0).round().clamp(-128.0, 127.0) as i32;
+            [f(s[1], base[0]), f(s[2], base[1])]
         })
         .collect()
 }
 
 /// Quantization of all blocks, `quant` the quant of each.
-pub fn quantize(co: &[[[f32; 64]; 3]], bw: usize, bh: usize, quant: &[u16], q: &Quant) -> Blocks {
-    let t = tables();
+pub fn quantize(co: &[[[f32; 64]; 3]], bw: usize, bh: usize, quant: &[u16], tile_cfl: &[[i32; 2]], q: &Quant) -> Blocks {
+    let tw = bw.div_ceil(8);
     let dm = [
         (1.0f32 / 1.25).powf(q.x_qm_scale as f32 - 2.0),
         1.0,
@@ -230,13 +262,13 @@ pub fn quantize(co: &[[[f32; 64]; 3]], bw: usize, bh: usize, quant: &[u16], q: &
     let mut step1 = [[0f32; 64]; 3];
     for c in 0..3 {
         for k in 0..64 {
-            step1[c][k] = t.weight[c][k] * dm[c] / unit;
+            step1[c][k] = q.weight[c][k] * dm[c] / unit;
             inv_step1[c][k] = 1.0 / step1[c][k];
         }
     }
     // low-frequency steps
     let inv_quant_lf = 65536.0 / (q.global_scale as f32 * q.quant_lf as f32);
-    let lf_fac = [LF_QUANT[0] * inv_quant_lf, LF_QUANT[1] * inv_quant_lf, LF_QUANT[2] * inv_quant_lf];
+    let lf_fac = [q.lf_quant[0] * inv_quant_lf, q.lf_quant[1] * inv_quant_lf, q.lf_quant[2] * inv_quant_lf];
 
     let mut dc = [vec![0i32; bw * bh], vec![0i32; bw * bh], vec![0i32; bw * bh]];
     let mut ac = vec![[[0i16; 64]; 3]; bw * bh];
@@ -251,8 +283,8 @@ pub fn quantize(co: &[[[f32; 64]; 3]], bw: usize, bh: usize, quant: &[u16], q: &
         // low frequencies: Y first, X and B are coded relative to it (X not at all by default, B by 1.0)
         let qy = (co[1][0] / lf_fac[1]).round() as i32;
         let y_rec = qy as f32 * lf_fac[1];
-        let qx = (co[0][0] / lf_fac[0]).round() as i32;
-        let qb = ((co[2][0] - y_rec) / lf_fac[2]).round() as i32;
+        let qx = ((co[0][0] - y_rec * q.cfl[2]) / lf_fac[0]).round() as i32;
+        let qb = ((co[2][0] - y_rec * q.cfl[3]) / lf_fac[2]).round() as i32;
         dc[0][bi] = qy;
         dc[1][bi] = qx;
         dc[2][bi] = qb;
@@ -263,10 +295,13 @@ pub fn quantize(co: &[[[f32; 64]; 3]], bw: usize, bh: usize, quant: &[u16], q: &
             ac[bi][1][k] = qq.clamp(-32000, 32000) as i16;
             y_rec_ac[k] = dequant_value(qq, 1) * step1[1][k] / rq;
         }
+        let tile = tile_cfl[(bi / bw / 8) * tw + (bi % bw) / 8];
+        let (cx, cb) = (q.cfl[0] + tile[0] as f32 / 84.0, q.cfl[1] + tile[1] as f32 / 84.0);
         for k in 1..64 {
-            let qq = round(co[0][k] * inv_step1[0][k] * rq);
+            let rx = co[0][k] - y_rec_ac[k] * cx;
+            let qq = round(rx * inv_step1[0][k] * rq);
             ac[bi][0][k] = qq.clamp(-32000, 32000) as i16;
-            let rb = co[2][k] - y_rec_ac[k];
+            let rb = co[2][k] - y_rec_ac[k] * cb;
             let qq = round(rb * inv_step1[2][k] * rq);
             ac[bi][2][k] = qq.clamp(-32000, 32000) as i16;
         }

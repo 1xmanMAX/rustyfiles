@@ -399,6 +399,7 @@ pub fn build_codes(num_contexts: usize, streams: &[&[Token]]) -> Codes {
     for &i in &order {
         let h = &used[i].1;
         let own = entropy_bits(t, h);
+        // what a histogram of its own would cost in the header, about: a base and some bits per symbol
         let header = 24.0 + 5.0 * num_symbols(h) as f32;
         let mut best = (f32::MAX, usize::MAX);
         for (j, c) in clusters.iter().enumerate() {
