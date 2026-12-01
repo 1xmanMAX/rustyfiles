@@ -841,6 +841,8 @@ pub const EN: &[(&str, &str)] = &[
     ("Bir öğenin kendi resmi gelene kadar ve önizleme bölmesinde, rustyfiles'ın simgeleri yerine Windows'un o türün simgesi gösterilir (klasörün, dosya türünün, kişiselleştirilmiş simgenin)", "Until an item's own picture comes, and in the preview pane, Windows' icon for its type (the folder's, the file type's, a custom one) instead of rustyfiles' own"),
     ("ClearType yazı", "ClearType text"),
     ("Pencereler ve düz menüler opak olur, yazılar Windows'un ClearType yumuşatmasıyla çizilir. Yeniden açılan pencerelerde geçerli olur.", "Windows and solid menus become opaque, and their text is drawn with Windows' ClearType smoothing. Applies to windows opened after the change."),
+    ("Dosya Gezgini'nin ölçüleri", "File Explorer's measures"),
+    ("Windows Dosya Gezgini görünümünde onun ölçüleri: listede ve kenar çubuğunda 12 piksel Segoe UI (açık temada siyah), Ayrıntılar satırları 28, kenar çubuğu satırları 32 piksel", "With the Windows File Explorer look, its measures: 12 px Segoe UI in the list and the sidebar (black in the light theme), Details rows 28 px apart, the sidebar's 32"),
     ("Varsayılan", "Default"),
     ("Arka plan rengi", "Background color"),
     ("Arka plan resmi", "Background image"),

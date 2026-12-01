@@ -4324,6 +4324,7 @@ impl Workspace {
         let drop_border = p.accent;
         // on the rail only the icon; hovering the rail opens the full sidebar over the content
         let rail = self.sidebar_rail;
+        let metrics = crate::settings::explorer_metrics();
         let icon_px = if rail { 18. } else { 16. };
         let req_px = crate::image_cache::ICON_PX;
         let themed = if !matches!(crate::settings::icon_theme(), crate::settings::IconThemePref::Freedesktop) {
@@ -4426,7 +4427,8 @@ impl Workspace {
             .id(id)
             // A row of the scrolling sidebar never shrinks: squeezed to its least height, a drive's second line ran into the next row.
             .flex_shrink_0()
-            .min_h(px(if windows_theme || rail { 36. } else { 32. }))
+            // (Explorer's measures: its navigation pane's rows 32 px apart and its 12 px text)
+            .min_h(px(if metrics && !rail { 32. } else if windows_theme || rail { 36. } else { 32. }))
             .when(windows_theme, |d| d.pl(if rail { px(8.) } else { px(24.) }).pr_2())
             .when(!windows_theme, |d| d.px_2())
             .py_1()
@@ -4434,7 +4436,7 @@ impl Workspace {
             .items_center()
             .when(rail, |d| d.justify_center())
             .rounded(theme::RADIUS_SM)
-            .text_sm()
+            .map(|d| if metrics { d.text_size(px(12.)) } else { d.text_sm() })
             .relative()
             .when(fluent, |d| d.bg(p.selection).child(theme::selection_pill(p)))
             // while the row moves (the sidebar scrolls) the scene paints the pill itself: the engine's lens would trail the row
@@ -4495,7 +4497,8 @@ impl Workspace {
                 d.child(
                     div()
                         .id((pin_id.clone(), "unpin"))
-                        .size(px(28.))
+                        // (smaller with Explorer's measures, so that the row stays 32 px)
+                        .size(px(if metrics { 24. } else { 28. }))
                         .flex()
                         .items_center()
                         .justify_center()
@@ -4647,12 +4650,14 @@ impl Workspace {
         }
         let ext_drag = self.sidebar_ext_drag;
         let (drop_bg, drop_border) = (p.selection, p.accent);
+        let metrics = crate::settings::explorer_metrics();
         let mut col = v_flex()
             .id("sidebar")
             .w_full()
             .flex_1()
             .min_h_0()
-            .gap_0p5()
+            // (Explorer's measures: rows one under the other with no gap)
+            .when(!metrics || rail, |d| d.gap_0p5())
             .overflow_y_scroll()
             .track_scroll(&sidebar_scroll)
             // (the rail keeps no room for the scrollbar: on a strip 56 px wide those 20 px and the 8 on the right put the icons, the
@@ -4676,7 +4681,7 @@ impl Workspace {
         let mut head = v_flex()
             .id("sidebar-pins")
             .w_full()
-            .gap_0p5()
+            .when(!metrics || rail, |d| d.gap_0p5())
             .when(explorer_look, |d| d.flex_shrink_0())
             .on_drag_move::<ExternalPaths>(cx.listener(|this, _: &DragMoveEvent<ExternalPaths>, _, cx| {
                 if !this.sidebar_ext_drag {
