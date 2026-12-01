@@ -4951,7 +4951,8 @@ impl Workspace {
                 &["folder-downloads", "user-downloads"],
             ));
         }
-        col = col.child(self.sidebar_item(
+        // (it can be left out, Settings › Appearance › Sidebar sections: discussion 720)
+        col = col.when(shown("recycle"), |col| col.child(self.sidebar_item(
             "sb-recycle".into(),
             L::Trash,
             p.text_secondary,
@@ -4963,7 +4964,7 @@ impl Workspace {
             p,
             cx,
             &["user-trash"],
-        ));
+        )));
         let settings = self.sidebar_item(
             "sb-settings".into(),
             L::Settings,
