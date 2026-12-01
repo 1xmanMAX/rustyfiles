@@ -1853,6 +1853,44 @@ impl FolderView {
         .detach();
     }
 
+    /// An archive's contents changed: an operation of ours rewrote it (`workspace::reread_archive`), or its own file changed on the
+    /// disk (see [`Self::start_watch`]). A pane on the archive or on a folder in it reads the listing again; nothing can be patched by
+    /// name, and the change notice cannot come for the pane's own path (it is not a folder on the disk).
+    pub(crate) fn reread_archive(&mut self, archive: &Path, cx: &mut Context<Self>) {
+        let Some(dir) = self.location().path().map(Path::to_path_buf) else { return };
+        if !crate::archive_view::holds(archive, &dir) {
+            return;
+        }
+        let columns = self.column_cache.len();
+        self.column_cache.retain(|d, _| !crate::archive_view::holds(archive, d));
+        if self.column_cache.len() != columns {
+            cx.notify();
+        }
+        if !self.loading {
+            self.soft_reload(cx);
+            return;
+        }
+        // It is being listed right now: that listing may have read the archive before it was written, so it is read once more
+        // afterwards (as `reread_touched` does for a folder)
+        let serial = self.load_serial;
+        cx.spawn(async move |this, cx| {
+            loop {
+                cx.background_executor().timer(Duration::from_millis(200)).await;
+                let over = this.update(cx, |v, cx| {
+                    let over = v.load_serial != serial || !v.loading;
+                    if v.load_serial == serial && !v.loading {
+                        v.soft_reload(cx);
+                    }
+                    over
+                });
+                if over.unwrap_or(true) {
+                    break;
+                }
+            }
+        })
+        .detach();
+    }
+
     fn start_watch(&mut self, cx: &mut Context<Self>) {
         self._watch = None;
         self._watch_task = None;
@@ -1870,6 +1908,20 @@ impl FolderView {
         let patchable = !crate::nav_touch::may_hold_archive(&path);
         // Opening the directory handle can block (offline network share): do it off the UI thread.
         let setup = cx.background_spawn(async move {
+            // A folder inside an archive has no directory handle to watch: its own folder watches the archive file instead, and a
+            // change to that file is a change of this listing (nothing can be patched by name there).
+            if let Some((dir, archive)) = crate::archive_view::watch_plan(&path) {
+                let watched = rf_win::watch::watch_dir_changes(&dir, std::time::Duration::from_millis(150), move |ch| {
+                    let changed = ch.rescan || ch.names.iter().any(|n| crate::archive_view::is_change_of(&archive, n));
+                    // (one of our own operations is writing it right now: the file can even be unreadable part way through, and
+                    // that operation reads the panes again itself when it is over)
+                    if changed && !crate::archive_view::is_writing(&archive) {
+                        crate::archive_view::forget(&archive);
+                        let _ = tx.unbounded_send(None);
+                    }
+                });
+                return watched.map_err(|e| watch_failed(&dir, &e)).ok();
+            }
             let dir = path.clone();
             rf_win::watch::watch_dir_changes(&path, std::time::Duration::from_millis(150), move |ch| {
                 // the changed names read from the disk here, on the watcher's own thread (in
