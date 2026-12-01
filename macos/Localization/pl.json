@@ -903,5 +903,9 @@
 "Select none": "Odznacz wszystko",
 "Invert selection": "Odwróć zaznaczenie",
 "Swipe to go back and forward": "Przesuń, aby wrócić lub przejść dalej",
-"Two fingers left or right on the trackpad, as in Finder. Follows Trackpad › Swipe between pages in System Settings.": "Dwa palce w lewo lub w prawo na gładziku, jak w Finderze. Zgodne z ustawieniem Gładzik › Przesuwanie między stronami w Ustawieniach systemowych."
+"Two fingers left or right on the trackpad, as in Finder. Follows Trackpad › Swipe between pages in System Settings.": "Dwa palce w lewo lub w prawo na gładziku, jak w Finderze. Zgodne z ustawieniem Gładzik › Przesuwanie między stronami w Ustawieniach systemowych.",
+"just now": "Przed chwilą",
+"{n} min ago": "{n} min temu",
+"{n} h ago": "{n} godz. temu",
+"{n} d ago": "{n} dni temu"
 }
