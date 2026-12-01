@@ -30,6 +30,7 @@ pub enum Node {
 pub struct Tree {
     pub nodes: Vec<Node>,
     pub num_leaves: usize,
+    simple: bool,
 }
 
 impl Tree {
@@ -55,7 +56,10 @@ impl Tree {
                 }
             }
         }
-        Tree { nodes, num_leaves: leaves as usize }
+        // Without a split on a neighbour's value (properties 3 and up) a row of a channel has one leaf, and the
+        // tokens can be made without the work of the properties.
+        let simple = !nodes.iter().any(|n| matches!(n, Node::Split { prop, .. } if *prop >= 3));
+        Tree { nodes, num_leaves: leaves as usize, simple }
     }
 
     #[inline]
@@ -135,6 +139,14 @@ pub fn encode_channels(chans: &[Chan], stream: u32, tree: &Tree, out: &mut Vec<T
             let row = &ch.data[y * w..(y + 1) * w];
             let top_row = if y > 0 { Some(&ch.data[(y - 1) * w..y * w]) } else { None };
             let toptop_row = if y > 1 { Some(&ch.data[(y - 2) * w..(y - 1) * w]) } else { None };
+            if tree.simple {
+                props[2] = y as i32;
+                let (pred, id) = tree.walk(&props);
+                if pred == PRED_GRADIENT {
+                    gradient_row(&ch.data, w, y, id, out);
+                    continue;
+                }
+            }
             for x in 0..w {
                 // The neighbours the decoder uses, with its rules for the edges.
                 let left = if x > 0 {
@@ -182,24 +194,27 @@ pub fn encode_gradient(ch: &Chan, pred: u8, id: u32, out: &mut Vec<Token>) {
     let (w, h) = (ch.w, ch.h);
     out.reserve(w * h);
     for y in 0..h {
-        let row = &ch.data[y * w..(y + 1) * w];
-        for x in 0..w {
-            let left = if x > 0 {
-                row[x - 1]
-            } else if y > 0 {
-                ch.data[(y - 1) * w]
-            } else {
-                0
-            };
-            let (top, topleft) = if y > 0 {
-                let t = &ch.data[(y - 1) * w..y * w];
-                (t[x], if x > 0 { t[x - 1] } else { left })
-            } else {
-                (left, left)
-            };
-            let guess = clamped_gradient(left, top, topleft);
-            out.push(Token { ctx: id, val: pack_signed(row[x].wrapping_sub(guess)) });
+        gradient_row(&ch.data, w, y, id, out);
+    }
+}
+
+/// The tokens of row `y` of an image `w` wide, predicted by the clamped gradient, edges as the decoder takes them.
+fn gradient_row(data: &[i32], w: usize, y: usize, id: u32, out: &mut Vec<Token>) {
+    let row = &data[y * w..(y + 1) * w];
+    if y == 0 {
+        let mut left = 0;
+        for &v in row {
+            out.push(Token { ctx: id, val: pack_signed(v.wrapping_sub(left)) });
+            left = v;
         }
+        return;
+    }
+    let top = &data[(y - 1) * w..y * w];
+    // first pixel: left and top-left are the pixel above
+    out.push(Token { ctx: id, val: pack_signed(row[0].wrapping_sub(top[0])) });
+    for x in 1..w {
+        let guess = clamped_gradient(row[x - 1], top[x], top[x - 1]);
+        out.push(Token { ctx: id, val: pack_signed(row[x].wrapping_sub(guess)) });
     }
 }
 

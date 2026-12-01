@@ -53,9 +53,9 @@ fn tables() -> &'static Tables {
     })
 }
 
-/// Cube root to a relative error of about 1e-6: a guess from the exponent bits, then Newton steps.
-#[inline(always)]
-fn cbrt_fast(x: f32) -> f32 {
+/// Cube root to a relative error of about 1e-6: a guess from the exponent bits, then Newton steps. The reference the
+/// table below is made with and tested against.
+fn cbrt_newton(x: f32) -> f32 {
     let bits = x.to_bits();
     let mut y = f32::from_bits(bits / 3 + 0x2a51_4c00);
     // y = (2y + x / y^2) / 3
@@ -64,6 +64,25 @@ fn cbrt_fast(x: f32) -> f32 {
     y = (2.0 * y + x / (y * y)) * (1.0 / 3.0);
     y
 }
+
+/// The cube root table: 256 steps per power of two from 2^-9 up to 2^3, read with linear interpolation.
+const CBRT_BASE: u32 = 0x3b00_0000; // 2^-9
+const CBRT_STEPS: usize = 12 * 256;
+
+fn cbrt_table() -> &'static [f32] {
+    static T: OnceLock<Vec<f32>> = OnceLock::new();
+    T.get_or_init(|| (0..=CBRT_STEPS + 1).map(|i| cbrt_newton(f32::from_bits(CBRT_BASE + ((i as u32) << 15)))).collect())
+}
+
+/// Cube root for 2^-9 <= x < 2^3 (inputs here are never below the 0.0038 bias), to about 1e-6.
+#[inline(always)]
+fn cbrt_fast(t: &[f32], x: f32) -> f32 {
+    let d = x.to_bits().wrapping_sub(CBRT_BASE);
+    let i = ((d >> 15) as usize).min(CBRT_STEPS - 1);
+    let frac = (d & 0x7fff) as f32 * (1.0 / 32768.0);
+    let a = t[i];
+    a + (t[i + 1] - a) * frac
+}
 /// Rows `y0..y1` of the picture in XYB, `pw` floats per row, the columns past `w` repeating the last pixel.
 fn convert_rows(rgba: &[u8], w: usize, pw: usize, y0: usize, y1: usize) -> [Vec<f32>; 3] {
     let t = tables();
@@ -71,6 +90,7 @@ fn convert_rows(rgba: &[u8], w: usize, pw: usize, y0: usize, y1: usize) -> [Vec<
     let mut planes = [vec![0f32; n], vec![0f32; n], vec![0f32; n]];
     let [m0, m1, m2, m3, m4, m5, m6, m7, m8] = t.mat;
     let off = t.bias_cbrt.abs();
+    let ct = cbrt_table();
     for y in y0..y1 {
         let src = &rgba[y * w * 4..(y + 1) * w * 4];
         let base = (y - y0) * pw;
@@ -80,9 +100,9 @@ fn convert_rows(rgba: &[u8], w: usize, pw: usize, y0: usize, y1: usize) -> [Vec<
             let r = t.lin[src[x * 4] as usize];
             let g = t.lin[src[x * 4 + 1] as usize];
             let b = t.lin[src[x * 4 + 2] as usize];
-            let lc = cbrt_fast(m0 * r + m1 * g + m2 * b + BIAS) - off;
-            let mc = cbrt_fast(m3 * r + m4 * g + m5 * b + BIAS) - off;
-            let sc = cbrt_fast(m6 * r + m7 * g + m8 * b + BIAS) - off;
+            let lc = cbrt_fast(ct, m0 * r + m1 * g + m2 * b + BIAS) - off;
+            let mc = cbrt_fast(ct, m3 * r + m4 * g + m5 * b + BIAS) - off;
+            let sc = cbrt_fast(ct, m6 * r + m7 * g + m8 * b + BIAS) - off;
             px[x] = (lc - mc) * 0.5;
             py[x] = (lc + mc) * 0.5;
             pb[x] = sc;
@@ -125,7 +145,7 @@ mod tests {
     fn the_cube_root_is_close_enough() {
         for i in 0..2000 {
             let x = 0.0035 + i as f32 * 0.0006;
-            let (a, b) = (cbrt_fast(x), x.cbrt());
+            let (a, b) = (cbrt_fast(cbrt_table(), x), x.cbrt());
             assert!((a - b).abs() < 2e-6, "{x}: {a} against {b}");
         }
     }

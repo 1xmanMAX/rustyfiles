@@ -123,25 +123,34 @@ fn tables() -> &'static Tables {
 /// Forward 8x8 DCT of `src` (row `stride`) into `out` (raster order, row = vertical frequency).
 #[inline(always)]
 fn dct8x8(m: &[[f32; 8]; 8], src: &[f32], stride: usize, out: &mut [f32; 64]) {
-    let mut t = [0f32; 64];
+    // The basis functions are even or odd around the middle, so a pass needs sums and differences of mirrored inputs
+    // and half the multiplications: m[k][7 - n] = (-1)^k m[k][n].
     // columns: t[ky][x] = sum_y m[ky][y] * src[y][x]
-    for ky in 0..8 {
-        for y in 0..8 {
-            let mk = m[ky][y];
-            let row = &src[y * stride..y * stride + 8];
-            for x in 0..8 {
-                t[ky * 8 + x] += mk * row[x];
-            }
+    let mut sum = [[0f32; 8]; 4];
+    let mut dif = [[0f32; 8]; 4];
+    for y in 0..4 {
+        let (a, b) = (&src[y * stride..y * stride + 8], &src[(7 - y) * stride..(7 - y) * stride + 8]);
+        for x in 0..8 {
+            sum[y][x] = a[x] + b[x];
+            dif[y][x] = a[x] - b[x];
         }
     }
+    let mut t = [[0f32; 8]; 8];
     for ky in 0..8 {
+        let v = if ky % 2 == 0 { &sum } else { &dif };
+        for x in 0..8 {
+            t[ky][x] = m[ky][0] * v[0][x] + m[ky][1] * v[1][x] + m[ky][2] * v[2][x] + m[ky][3] * v[3][x];
+        }
+    }
+    // rows
+    for ky in 0..8 {
+        let r = &t[ky];
+        let s = [r[0] + r[7], r[1] + r[6], r[2] + r[5], r[3] + r[4]];
+        let d = [r[0] - r[7], r[1] - r[6], r[2] - r[5], r[3] - r[4]];
         for kx in 0..8 {
-            let mut s = 0.0;
-            for x in 0..8 {
-                s += t[ky * 8 + x] * m[kx][x];
-            }
+            let v = if kx % 2 == 0 { &s } else { &d };
             // the decoder keeps the horizontal frequency as the row of its coefficient array
-            out[kx * 8 + ky] = s;
+            out[kx * 8 + ky] = m[kx][0] * v[0] + m[kx][1] * v[1] + m[kx][2] * v[2] + m[kx][3] * v[3];
         }
     }
 }
@@ -200,18 +209,38 @@ pub fn analyze(planes: &[Vec<f32>; 3], bw: usize, bh: usize, threads: usize) -> 
     rows.into_iter().flatten().collect()
 }
 
+/// Sums over a block's high frequencies of Y*Y, Y*X and Y*B (eight at a time, so the additions do not wait for each
+/// other).
+fn ac_sums(b: &[[f32; 64]; 3]) -> [f32; 3] {
+    let mut acc = [[0f32; 8]; 3];
+    for k in (8..64).step_by(8) {
+        for l in 0..8 {
+            let y = b[1][k + l];
+            acc[0][l] += y * y;
+            acc[1][l] += y * b[0][k + l];
+            acc[2][l] += y * b[2][k + l];
+        }
+    }
+    // the first eight, without the DC
+    for l in 1..8 {
+        let y = b[1][l];
+        acc[0][l] += y * y;
+        acc[1][l] += y * b[0][l];
+        acc[2][l] += y * b[2][l];
+    }
+    [acc[0].iter().sum(), acc[1].iter().sum(), acc[2].iter().sum()]
+}
+
 /// The best factor of Y to take off X and B, as the decoder can store it: a least squares fit over all blocks of the
 /// high frequencies and of the low ones, [X high, B high, X low, B low].
 pub fn fit_cfl(co: &[[[f32; 64]; 3]]) -> [f32; 4] {
     let (mut yy, mut yx, mut yb) = (0f64, 0f64, 0f64);
     let (mut dyy, mut dyx, mut dyb) = (0f64, 0f64, 0f64);
     for b in co {
-        for k in 1..64 {
-            let y = b[1][k] as f64;
-            yy += y * y;
-            yx += y * b[0][k] as f64;
-            yb += y * b[2][k] as f64;
-        }
+        let s = ac_sums(b);
+        yy += s[0] as f64;
+        yx += s[1] as f64;
+        yb += s[2] as f64;
         let y = b[1][0] as f64;
         dyy += y * y;
         dyx += y * b[0][0] as f64;
@@ -229,12 +258,9 @@ pub fn fit_cfl_tiles(co: &[[[f32; 64]; 3]], bw: usize, bh: usize, base: [f32; 2]
     for by in 0..bh {
         for bx in 0..bw {
             let s = &mut sums[(by / 8) * tw + bx / 8];
-            let b = &co[by * bw + bx];
-            for k in 1..64 {
-                let y = b[1][k] as f64;
-                s[0] += y * y;
-                s[1] += y * b[0][k] as f64;
-                s[2] += y * b[2][k] as f64;
+            let p = ac_sums(&co[by * bw + bx]);
+            for i in 0..3 {
+                s[i] += p[i] as f64;
             }
         }
     }
@@ -273,16 +299,28 @@ pub fn quantize(co: &[[[f32; 64]; 3]], bw: usize, bh: usize, quant: &[u16], tile
 
     let round = |v: f32| -> i32 {
         let a = v.abs();
-        let r = (a + 1.0 - q.round_offset).floor();
-        if v < 0.0 { -(r as i32) } else { r as i32 }
+        let r = (a + (1.0 - q.round_offset)) as i32; // a is not negative: truncating is flooring
+        if v < 0.0 { -r } else { r }
     };
+    // where a quantized luma value lands again (the decoder's bias applied), for the small ones
+    let y_lut: Vec<f32> = (0..256).map(|a| dequant_value(a, 1)).collect();
     let rows = crate::par::par_map(bh, threads, |by| {
       let mut dcs = vec![[0i32; 3]; bw];
       let mut acs = vec![[[0i16; 64]; 3]; bw];
+      let (mut cur_rq, mut scaled_inv, mut scaled_step) = (0f32, [[0f32; 64]; 3], [[0f32; 64]; 3]);
       for bx in 0..bw {
         let bi = by * bw + bx;
         let co = &co[bi];
         let rq = quant[bi] as f32;
+        if rq != cur_rq {
+            cur_rq = rq;
+            for c in 0..3 {
+                for k in 0..64 {
+                    scaled_inv[c][k] = inv_step1[c][k] * rq;
+                    scaled_step[c][k] = step1[c][k] / rq;
+                }
+            }
+        }
         // low frequencies: Y first, X and B are coded relative to it (X not at all by default, B by 1.0)
         let qy = (co[1][0] / lf_fac[1]).round() as i32;
         let y_rec = qy as f32 * lf_fac[1];
@@ -292,18 +330,20 @@ pub fn quantize(co: &[[[f32; 64]; 3]], bw: usize, bh: usize, quant: &[u16], tile
         // high frequencies
         let mut y_rec_ac = [0f32; 64];
         for k in 1..64 {
-            let qq = round(co[1][k] * inv_step1[1][k] * rq);
+            let qq = round(co[1][k] * scaled_inv[1][k]);
             acs[bx][1][k] = qq.clamp(-32000, 32000) as i16;
-            y_rec_ac[k] = dequant_value(qq, 1) * step1[1][k] / rq;
+            let a = qq.unsigned_abs() as usize;
+            let dq = if a < 256 { y_lut[a] } else { dequant_value(a as i32, 1) };
+            y_rec_ac[k] = if qq < 0 { -dq } else { dq } * scaled_step[1][k];
         }
         let tile = tile_cfl[(by / 8) * tw + bx / 8];
         let (cx, cb) = (q.cfl[0] + tile[0] as f32 / 84.0, q.cfl[1] + tile[1] as f32 / 84.0);
         for k in 1..64 {
             let rx = co[0][k] - y_rec_ac[k] * cx;
-            let qq = round(rx * inv_step1[0][k] * rq);
+            let qq = round(rx * scaled_inv[0][k]);
             acs[bx][0][k] = qq.clamp(-32000, 32000) as i16;
             let rb = co[2][k] - y_rec_ac[k] * cb;
-            let qq = round(rb * inv_step1[2][k] * rq);
+            let qq = round(rb * scaled_inv[2][k]);
             acs[bx][2][k] = qq.clamp(-32000, 32000) as i16;
         }
       }

@@ -57,6 +57,18 @@ fn entropy_bits(t: &[f32], counts: &[u32; ALPHA]) -> f32 {
     xlogx(t, total) - s
 }
 
+/// Bits an ideal coder needs for the counts of `a` and `b` added, looking at the first `n` symbols only.
+fn merged_bits(t: &[f32], a: &[u32; ALPHA], b: &[u32; ALPHA], n: usize) -> f32 {
+    let mut total = 0u32;
+    let mut s = 0.0;
+    for k in 0..n {
+        let c = a[k] + b[k];
+        total += c;
+        s += xlogx(t, c);
+    }
+    xlogx(t, total) - s
+}
+
 fn num_symbols(counts: &[u32; ALPHA]) -> u32 {
     counts.iter().filter(|&&c| c > 0).count() as u32
 }
@@ -80,6 +92,9 @@ struct ClusterCode {
     inv_start: [u16; ALPHA],
     /// Maps (symbol, offset within the symbol's share) to the state slot the decoder turns back into them.
     inv: Vec<u16>,
+    /// Multipliers that divide a 32-bit state by each symbol's count with a multiplication and a shift (the shift is
+    /// `ceil(log2(count))` plus 32).
+    recip: [u64; ALPHA],
 }
 
 pub struct Codes {
@@ -255,7 +270,14 @@ impl ClusterCode {
             dist = q;
             form = Form::Complex { shift, alphabet: alphabet.max(3), omit, omit_class };
         }
-        let mut c = ClusterCode { dist, form, inv_start: [0; ALPHA], inv: Vec::new() };
+        let mut recip = [0u64; ALPHA];
+        for (r, &d) in recip.iter_mut().zip(dist.iter()) {
+            if d > 0 {
+                let l = 32 - (d as u32 - 1).leading_zeros(); // ceil(log2 d)
+                *r = ((1u128 << (32 + l)) / d as u128) as u64 + 1;
+            }
+        }
+        let mut c = ClusterCode { dist, form, inv_start: [0; ALPHA], inv: Vec::new(), recip };
         c.build_inverse();
         c
     }
@@ -396,40 +418,34 @@ pub fn build_codes(num_contexts: usize, streams: &[&[Token]]) -> Codes {
     let mut clusters: Vec<[u32; ALPHA]> = Vec::new();
     let mut cluster_ent: Vec<f32> = Vec::new();
     let mut assign = vec![0usize; used.len()];
+    // how many symbols (the highest one in use, plus one) each cluster spans, so loops need not run over the empty rest
+    let mut cluster_hi: Vec<usize> = Vec::new();
     for &i in &order {
         let h = &used[i].1;
+        let hi = h.iter().rposition(|&c| c > 0).map_or(1, |p| p + 1);
         let own = entropy_bits(t, h);
         // what a histogram of its own would cost in the header, about: a base and some bits per symbol
         let header = 24.0 + 5.0 * num_symbols(h) as f32;
         let mut best = (f32::MAX, usize::MAX);
         for (j, c) in clusters.iter().enumerate() {
-            let mut m = *c;
-            for k in 0..ALPHA {
-                m[k] += h[k];
-            }
-            let inc = entropy_bits(t, &m) - cluster_ent[j] - own;
+            let inc = merged_bits(t, c, h, hi.max(cluster_hi[j])) - cluster_ent[j] - own;
             if inc < best.0 {
                 best = (inc, j);
             }
         }
-        if best.1 != usize::MAX && best.0 < header && clusters.len() + 1 > 0 {
+        if best.1 != usize::MAX && (best.0 < header || clusters.len() >= 250) {
             let j = best.1;
-            for k in 0..ALPHA {
+            for k in 0..hi {
                 clusters[j][k] += h[k];
             }
+            cluster_hi[j] = cluster_hi[j].max(hi);
             cluster_ent[j] = entropy_bits(t, &clusters[j]);
             assign[i] = j;
-        } else if clusters.len() < 250 {
+        } else {
             clusters.push(*h);
             cluster_ent.push(own);
+            cluster_hi.push(hi);
             assign[i] = clusters.len() - 1;
-        } else {
-            let j = best.1;
-            for k in 0..ALPHA {
-                clusters[j][k] += h[k];
-            }
-            cluster_ent[j] = entropy_bits(t, &clusters[j]);
-            assign[i] = j;
         }
     }
     // Contexts that are never used take the neighbour's cluster, which keeps the map in long runs.
@@ -495,8 +511,10 @@ impl Codes {
                 words[i] = state & 0xffff;
                 state >>= 16;
             }
-            let q = state / f;
-            let r = state % f;
+            let l = 32 - (f - 1).leading_zeros();
+            let q = ((state as u64 * c.recip[sym as usize]) >> (32 + l)) as u32;
+            let r = state - q * f;
+            debug_assert_eq!(q, state / f);
             state = (q << 12) + c.inv[(c.inv_start[sym as usize] as u32 + r) as usize] as u32;
         }
         bw.put(state as u64, 32);
