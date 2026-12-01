@@ -388,10 +388,11 @@ pub fn address_row_h(explorer: bool) -> f32 {
     }
 }
 
-/// The command bar's row (`explorer`: as in [`address_row_h`]).
+/// The command bar's row (`explorer`: as in [`address_row_h`]). In the Explorer look its 32 px buttons have 8 px above and below
+/// (it was 58, 13 px a side, more room than the buttons need).
 pub fn command_bar_h(explorer: bool) -> f32 {
     if explorer {
-        58.
+        48.
     } else if crate::settings::compact_window() {
         38.
     } else {
