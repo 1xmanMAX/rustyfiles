@@ -835,6 +835,8 @@ pub const EN: &[(&str, &str)] = &[
     ("Mica masaüstü renginden ton alır; Mica Alt daha renklidir.", "Mica takes a tint from the desktop color; Mica Alt is more colorful."),
     ("Akrilik", "Acrylic"),
     ("Düz", "Solid"),
+    ("Son kullanılanlarda rustyfiles menüsü", "rustyfiles' menu on Recent items"),
+    ("Giriş sayfasındaki son kullanılan öğelere sağ tıklayınca Windows'un menüsü yerine rustyfiles'ın menüsü açılır", "A right click on Home's recent items opens rustyfiles' menu instead of Windows' own"),
     ("Varsayılan", "Default"),
     ("Arka plan rengi", "Background color"),
     ("Arka plan resmi", "Background image"),

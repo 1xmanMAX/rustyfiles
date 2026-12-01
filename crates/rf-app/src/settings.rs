@@ -404,6 +404,8 @@ pub struct MenuPrefs {
     /// A right click opens Windows' classic menu (the one Shift+right-click gives) instead of ours: for those who set Windows 11 to
     /// the classic menu everywhere (Discord, 2026-11-29).
     pub always_classic: bool,
+    /// A right click on Home's recent items opens rustyfiles' own menu, as on any file, instead of Windows' (issue 594).
+    pub home_recent_own_menu: bool,
     /// Show the "Open" item in the context menu.
     pub open: bool,
     /// Show the "Properties" item in the context menu.
@@ -432,6 +434,7 @@ impl Default for MenuPrefs {
             shell_submenu: true,
             prefer_classic_commands: false,
             always_classic: false,
+            home_recent_own_menu: false,
             open: true,
             properties: true,
             refresh: true,
@@ -1439,6 +1442,7 @@ static ICON_PACK: std::sync::OnceLock<parking_lot::RwLock<String>> = std::sync::
 /// The surface value (0..=100) the palette reads on every call, cheaper than the settings struct.
 static HG_SURFACE: AtomicU8 = AtomicU8::new(HG_DEFAULT[4]);
 static SOLID: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static HOME_RECENT_OWN_MENU: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 /// The chosen material is one a Windows without materials can still give the MAIN window (Acrylic, HyperGlass): see
 /// [`main_window_only`].
 static MAIN_ONLY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
@@ -1460,6 +1464,11 @@ pub fn animations() -> bool {
 
 /// "Solid" background material: the palette paints an opaque window background. Also on a Windows without materials, whatever the
 /// setting says and in every process (a side process that never loads these settings asks too).
+/// Settings › Right-click menu › "rustyfiles' menu on Recent items", read by the list's selection (where there is no `App`).
+pub fn home_recent_own_menu() -> bool {
+    HOME_RECENT_OWN_MENU.load(Ordering::Relaxed)
+}
+
 pub fn solid_backdrop() -> bool {
     SOLID.load(Ordering::Relaxed) || (!materials_available() && !MAIN_ONLY.load(Ordering::Relaxed))
 }
@@ -1778,6 +1787,7 @@ impl Settings {
         rf_core::format::set_decimal_sizes(self.decimal_sizes);
         rf_core::format::set_binary_prefixes(self.binary_prefixes);
         SOLID.store(self.backdrop == BackdropPref::Solid, Ordering::Relaxed);
+        HOME_RECENT_OWN_MENU.store(self.menu.home_recent_own_menu, Ordering::Relaxed);
         MAIN_ONLY.store(main_window_only(self.backdrop), Ordering::Relaxed);
         // (the Dock's performance mode: no motion in the Dock's process, whatever the app's own setting)
         let dock_still = self.dock_performance && crate::background::DOCK_PROCESS.load(Ordering::Relaxed);
