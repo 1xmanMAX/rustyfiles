@@ -1,6 +1,7 @@
 //! rustyfiles ve DirectLook'un ortak kodu; iki program da bu kütüphaneyi kullanır.
 
 mod actions;
+mod state_api;
 mod aliases;
 mod app_icon;
 mod background;
@@ -576,6 +577,10 @@ pub fn main() {
     if std::env::args().nth(1).as_deref() == Some(rf_win::neighbours::ARG) {
         std::process::exit(rf_win::neighbours::helper_main());
     }
+    // `--state`: the running rustyfiles' open folders and selection as JSON, when the user has allowed it (issue 690; see state_api)
+    if std::env::args().nth(1).as_deref() == Some("--state") {
+        std::process::exit(state_api::cli_main());
+    }
     // `--shell-probe`: what the shell host finds, windowless and read-only, before anything else is done (see shell::probe)
     if std::env::args().nth(1).as_deref() == Some(shell::probe::ARG) {
         std::process::exit(shell::probe::run());
@@ -1016,6 +1021,12 @@ pub fn main() {
         }
         // the dock, when the setting is on (a separate process, started off the UI thread; it keeps running without us)
         // (not for a picker or the quick search started on their own, not for a test copy)
+        // the read-only state pipe for the user's scripts, when it is on (issue 690); a test copy only when told to
+        // (RUSTYFILES_STATE_API=1): its pipe would take the user's name from the real app
+        if pick.is_none() && !quick_search && (std::env::var_os("RUSTYFILES_CONFIG_DIR").is_none() || std::env::var_os("RUSTYFILES_STATE_API").is_some()) {
+            let on = cx.global::<settings::Settings>().state_api;
+            state_api::apply(on, cx);
+        }
         if pick.is_none() && !quick_search && !multi {
             dock::control::start_if_wanted(cx.global::<settings::Settings>());
             // Win+E for the default file manager while no dock takes it (issue 44: Windows' newer Win+E skips the registry)

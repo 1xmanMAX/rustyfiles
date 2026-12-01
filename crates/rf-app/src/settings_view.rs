@@ -3900,6 +3900,14 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             Some(t!("Klasördeki tüm alt klasörlerin dosyalarını tek seviyeye taşır. Ctrl+Z ile geri alınır.")),
             sw("flatten", p, s.show_flatten, |s, v| s.show_flatten = v),
         ),
+        // issue 690: for the user's own scripts and launchers, read-only, off by default
+        card(
+            p,
+            L::SquareTerminal,
+            t!("Betikler açık klasörleri okuyabilsin"),
+            Some(t!("\"rustyfiles --state\" açık pencereleri, sekmelerin klasörlerini ve seçimi JSON olarak yazar. Yalnızca bu Windows kullanıcısının programları okuyabilir; hiçbir şey değiştirilemez.")),
+            sw("state-api", p, s.state_api, |s, v| s.state_api = v),
+        ),
         card(
             p,
             L::ScrollText,

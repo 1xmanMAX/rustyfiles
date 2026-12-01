@@ -2028,6 +2028,8 @@ pub const EN: &[(&str, &str)] = &[
     ("Aç / Kaydet penceresinde de HyperGlass", "HyperGlass in the Open / Save window too"),
     ("Aç / Kaydet penceresinde kenar çubuğu açık", "Sidebar open in the Open / Save window"),
     ("Yeniden denetle", "Check again"),
+    ("Betikler açık klasörleri okuyabilsin", "Let scripts read the open folders"),
+    ("\"rustyfiles --state\" açık pencereleri, sekmelerin klasörlerini ve seçimi JSON olarak yazar. Yalnızca bu Windows kullanıcısının programları okuyabilir; hiçbir şey değiştirilemez.", "\"rustyfiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Windows user can read it, and nothing can be changed through it."),
     ("Sağ taraf", "Right side"),
     ("Altındaki düğmeler araç çubuğunun sağında durur", "The buttons below it stand at the right of the toolbar"),
     ("Windows'un Aç / Kaydet penceresini alacak program", "Program that gets Windows' own Open / Save window"),

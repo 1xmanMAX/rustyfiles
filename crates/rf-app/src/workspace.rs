@@ -585,6 +585,11 @@ fn step_quick_look(forward: bool, cx: &mut App) {
 
 /// Writes every open main window's session and placement into the settings, as closing a window does (a restart quits without
 /// closing them, and the new process opened at the place the window had at its LAST close: seen in a test copy).
+/// The open windows of the file manager, each with its workspace (the state API reads them, issue 690).
+pub(crate) fn open_workspaces(cx: &App) -> Vec<(AnyWindowHandle, WeakEntity<Workspace>)> {
+    cx.try_global::<OpenWorkspaces>().map(|g| g.0.clone()).unwrap_or_default()
+}
+
 pub fn save_all_sessions(cx: &mut App) {
     let list = cx.try_global::<OpenWorkspaces>().map(|g| g.0.clone()).unwrap_or_default();
     for (handle, ws) in list {
@@ -1205,6 +1210,31 @@ impl Workspace {
             true
         });
         cx.notify();
+    }
+
+    /// Whether this window is an Open / Save dialog.
+    pub(crate) fn is_picker(&self) -> bool {
+        self.picker.is_some()
+    }
+
+    /// Each tab's panes, the active one first, the other of a dual pane second (the state API, issue 690).
+    pub(crate) fn tab_panes(&self) -> Vec<(Entity<FolderView>, Option<Entity<FolderView>>)> {
+        self.tabs
+            .iter()
+            .map(|t| {
+                let other = match (&t.right, t.right_active) {
+                    (Some(_), true) => Some(t.left.clone()),
+                    (Some(r), false) => Some(r.clone()),
+                    (None, _) => None,
+                };
+                (t.view().clone(), other)
+            })
+            .collect()
+    }
+
+    /// The index of the tab in front.
+    pub(crate) fn active_tab_index(&self) -> usize {
+        self.active
     }
 
     pub(crate) fn picker(&self) -> Option<std::rc::Rc<crate::picker::PickSession>> {
