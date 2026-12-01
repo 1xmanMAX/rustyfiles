@@ -3368,8 +3368,7 @@ impl FolderView {
             }
         };
         self.cursor = Some(vi);
-        let row = if self.view_mode == ViewMode::Grid { self.grid_line_of(vi) } else { self.list_row(vi) };
-        self.scroll.scroll_to_item(row, ScrollStrategy::Nearest);
+        self.reveal_item(vi);
         cx.notify();
     }
 
@@ -3409,12 +3408,7 @@ impl FolderView {
         } else {
             self.select_only(next);
         }
-        if self.list_rows > 0 {
-            self.reveal_list_column(next);
-        } else {
-            let row = if self.view_mode == ViewMode::Grid { self.grid_line_of(next) } else { self.list_row(next) };
-            self.scroll.scroll_to_item(row, ScrollStrategy::Nearest);
-        }
+        self.reveal_item(next);
         cx.notify();
     }
 
@@ -3675,6 +3669,18 @@ impl FolderView {
     /// The column of the List filled column by column under content x `x` (the nearest one).
     fn list_col_at(&self, x: f32) -> usize {
         self.list_cols.partition_point(|&(cx0, w)| cx0 + w < x).min(self.list_cols.len().saturating_sub(1))
+    }
+
+    /// Brings the item at `vi` into view after the selection moved by anything but the arrow keys, which call
+    /// [`Self::reveal_list_column`] themselves: the same sideways scroll in the List filled column by column, so an item at the
+    /// edge has its whole outline, or a row scroll in the other layouts.
+    fn reveal_item(&mut self, vi: usize) {
+        if self.list_rows > 0 {
+            self.reveal_list_column(vi);
+        } else {
+            let row = if self.view_mode == ViewMode::Grid { self.grid_line_of(vi) } else { self.list_row(vi) };
+            self.scroll.scroll_to_item(row, ScrollStrategy::Nearest);
+        }
     }
 
     /// Scrolls the List filled column by column so that the column of the visible index `vi` is in view.
@@ -4182,6 +4188,7 @@ impl FolderView {
             let anchor = self.anchor.unwrap_or(vi);
             self.select_range(anchor, vi);
             self.anchor = Some(anchor);
+            self.reveal_item(vi);
         }
         // What the release does when the press did not become a drag (Explorer): a Ctrl press on a selected item and a plain press
         // inside a selection of several keep the selection while the press may still become a drag of it (issue 220: Ctrl and a drag
@@ -4197,11 +4204,14 @@ impl FolderView {
             }
             self.cursor = Some(vi);
             self.anchor = Some(vi);
+            self.reveal_item(vi);
         } else if !self.selected.contains(&ei) {
             self.select_only(vi);
+            self.reveal_item(vi);
         } else {
             // Clicking inside an existing multi-selection keeps it (so it can be dragged).
             self.cursor = Some(vi);
+            self.reveal_item(vi);
             if self.selected.len() > 1 {
                 on_release = Release::SelectOnly;
             }
@@ -4802,8 +4812,7 @@ impl FolderView {
             let name = rf_core::entry::fold_case(self.entries[self.visible[vi] as usize].shown());
             if name.starts_with(&needle) {
                 self.select_only(vi);
-                let row = if self.view_mode == ViewMode::Grid { self.grid_line_of(vi) } else { self.list_row(vi) };
-                self.scroll.scroll_to_item(row, ScrollStrategy::Nearest);
+                self.reveal_item(vi);
                 cx.notify();
                 cx.stop_propagation();
                 return;
@@ -5199,6 +5208,7 @@ impl FolderView {
         if let Some(&ei) = self.visible.get(vi) {
             if !self.selected.contains(&ei) {
                 self.select_only(vi);
+                self.reveal_item(vi);
             }
         }
         cx.notify();
