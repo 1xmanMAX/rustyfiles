@@ -193,6 +193,7 @@ impl Ops {
         self.owner = Some(owner);
         self.open = !self.open;
         if self.open {
+            self.drop_old(cx);
             self.unseen_failure = false;
             // the failures are in front of the user now: their strip / card is done
             for o in &mut self.ops {
@@ -208,6 +209,16 @@ impl Ops {
         if self.open {
             self.open = false;
             cx.notify();
+        }
+    }
+
+    /// Takes away the finished operations that ended longer ago than Settings › Advanced › "Clear finished operations" allows
+    /// (discussion 700: a rustyfiles that stays open for days kept every card).
+    fn drop_old(&mut self, cx: &mut Context<Self>) {
+        let hours = cx.global::<crate::settings::Settings>().status_clear_hours;
+        if hours > 0 {
+            let keep_for = Duration::from_secs(u64::from(hours) * 3600);
+            self.ops.retain(|o| o.phase == OpPhase::Running || o.ended.is_none_or(|t| t.elapsed() < keep_for));
         }
     }
 
@@ -577,6 +588,7 @@ pub fn start_with_id(
     let (id, tick) = entity.update(cx, |ops, cx| {
         let id = ops.next;
         ops.next += 1;
+        ops.drop_old(cx);
         ops.ops.push(OpState::new(id, title, cancel.clone(), paused.clone(), bytes.clone()));
         let tick = ops.began();
         // ring pictures an earlier colour left behind are given back to the toolkit now and then (see `transfer_view::release_retired`)

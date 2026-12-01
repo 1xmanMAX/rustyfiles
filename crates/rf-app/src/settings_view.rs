@@ -3654,6 +3654,20 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                 |s, v| s.transfer_progress = v,
             ),
         ),
+        // discussion 700
+        card(
+            p,
+            L::Eraser,
+            t!("Biten işlemleri temizle"),
+            Some(t!("Durum Merkezi'ndeki biten işlemler bu kadar süre sonra kendiliğinden kalkar")),
+            dropdown(
+                "status-clear",
+                p,
+                s.status_clear_hours,
+                vec![(0, t!("Hiçbir zaman").into()), (1, t!("1 saat sonra").into()), (24, t!("1 gün sonra").into()), (168, t!("1 hafta sonra").into())],
+                |s, v| s.status_clear_hours = v,
+            ),
+        ),
         section(p, t!("Performans")),
         card(
             p,
