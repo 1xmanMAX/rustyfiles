@@ -801,6 +801,9 @@ pub struct FolderView {
     collapsed: HashSet<String>,
     /// Tagged paths → (order, name) of their first tag, as of the last grouping by tag.
     tag_snap: Arc<std::collections::HashMap<PathBuf, (u32, String)>>,
+    /// The folders of this listing that have Windows tags (from their `desktop.ini`), with the first of them: what Group by Tag uses
+    /// for a folder without a tag of rustyfiles' own (issue 655). Read off the UI thread when grouping by tag.
+    win_tags: Arc<std::collections::HashMap<PathBuf, String>>,
     /// Details rows (headers + items) when grouping; empty = identity with `visible`.
     rows: Vec<Row>,
     /// visible index → row index (grouping only).
@@ -1086,6 +1089,7 @@ impl FolderView {
             group: GroupBy::None,
             collapsed: HashSet::new(),
             tag_snap: Default::default(),
+            win_tags: Default::default(),
             rows: Vec::new(),
             row_of_vi: Vec::new(),
             filter: Filter {
@@ -2452,6 +2456,8 @@ impl FolderView {
                 Msg::Done(r) => {
                     done = true;
                     self.loading = false;
+                    // (grouped by tag: the new listing's folders' Windows tags, issue 655)
+                    self.read_windows_tags(cx);
                     // what the kept list showed and the new listing did not find is gone now (not when the listing failed or stopped)
                     if r.is_ok() && !self.shell_kept.is_empty() && !self.cancel.load(Ordering::Relaxed) {
                         let gone = std::mem::take(&mut self.shell_kept);
@@ -2737,10 +2743,14 @@ impl FolderView {
     fn rebuild_visible(&mut self) {
         let view = {
             let tags = self.tag_snap.clone();
+            let win = self.win_tags.clone();
             let group = self.group;
             let key = |i: u32| -> (u32, String) {
                 match group {
-                    GroupBy::Tag => self.path_of(i).and_then(|p| tags.get(&p).cloned()).unwrap_or((u32::MAX, "Etiketsiz".into())),
+                    GroupBy::Tag => self
+                        .path_of(i)
+                        .and_then(|p| tags.get(&p).cloned().or_else(|| win.get(&p).map(|t| (u32::MAX - 1, t.clone()))))
+                        .unwrap_or((u32::MAX, "Etiketsiz".into())),
                     GroupBy::Property => self.props_group_key(i),
                     _ => (0, self.parent_of(i).map(|p| p.to_string_lossy().into_owned()).unwrap_or_default()),
                 }
@@ -2762,6 +2772,48 @@ impl FolderView {
     }
 
     /// Path → (order, name) of the first tag of every tagged item (for grouping by tag).
+    /// Reads the Windows tags of this listing's folders (issue 655), off the UI thread, and groups again once they are in. Only folders
+    /// Explorer has customised can have them (a customised folder is marked read-only or system, which is how Explorer finds its
+    /// `desktop.ini`), so only theirs are read.
+    fn read_windows_tags(&mut self, cx: &mut Context<Self>) {
+        const READ_ONLY: u32 = 0x1;
+        const SYSTEM: u32 = 0x4;
+        if self.group != GroupBy::Tag {
+            return;
+        }
+        let dirs: Vec<PathBuf> = (0..self.entries.len() as u32)
+            .filter(|&i| self.entries[i as usize].is_dir() && self.entries[i as usize].attrs & (READ_ONLY | SYSTEM) != 0)
+            .filter_map(|i| self.path_of(i))
+            .take(5_000)
+            .collect();
+        if dirs.is_empty() {
+            if !self.win_tags.is_empty() {
+                self.win_tags = Default::default();
+            }
+            return;
+        }
+        let task = cx.background_spawn(async move {
+            dirs.into_iter()
+                .filter_map(|d| {
+                    let bytes = std::fs::read(d.join("desktop.ini")).ok()?;
+                    let first = rf_core::wintags::folder_tags(&rf_core::wintags::ini_text(&bytes)).into_iter().next()?;
+                    Some((d, first))
+                })
+                .collect::<std::collections::HashMap<_, _>>()
+        });
+        cx.spawn(async move |this, cx| {
+            let found = task.await;
+            let _ = this.update(cx, |v, cx| {
+                if v.group == GroupBy::Tag && *v.win_tags != found {
+                    v.win_tags = Arc::new(found);
+                    v.rebuild_visible();
+                    cx.notify();
+                }
+            });
+        })
+        .detach();
+    }
+
     fn refresh_tag_snap(&mut self, cx: &App) {
         let store = &cx.global::<crate::tags::Tags>().0;
         let mut map = std::collections::HashMap::new();
@@ -2876,6 +2928,7 @@ impl FolderView {
         self.collapsed.clear();
         if g == GroupBy::Tag {
             self.refresh_tag_snap(cx);
+            self.read_windows_tags(cx);
         }
         self.rebuild_visible();
         self.remember_layout(cx);
