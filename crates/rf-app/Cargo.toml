@@ -59,6 +59,7 @@ unicode-segmentation = "1"
 png = "0.18"
 flate2.workspace = true
 memchr = "2"
+zstd.workspace = true
 
 [build-dependencies]
 embed-resource = "3"
