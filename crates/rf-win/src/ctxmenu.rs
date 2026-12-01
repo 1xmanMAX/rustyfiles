@@ -145,11 +145,16 @@ pub enum ShellTarget {
 }
 
 /// A menu bitmap as top-down BGRA rows (premultiplied, as the shell hands them out).
+///
+/// When `monochrome` is true (a 1-bit check-mark bitmap such as 7-Zip's `MenuLogo.bmp`), the
+/// bitmap is returned as a mask: 0-bits (foreground ink) are opaque (`alpha = 255`) and 1-bits
+/// (background) are transparent (`alpha = 0`), so the menu can tint it in its text colour.
 #[derive(Debug, Clone)]
 pub struct ShellIcon {
     pub width: u32,
     pub height: u32,
     pub bgra: Vec<u8>,
+    pub monochrome: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -457,15 +462,18 @@ unsafe fn read_menu(
 }
 
 /// An item's picture: its item bitmap, or else the check-mark bitmap that some handlers
-/// (7-Zip, issue 397) set as their icon, which Explorer shows the same way. One-bit
-/// check marks are real check marks, not icons.
+/// (7-Zip, issue 397) set as their icon, which Explorer shows the same way. Standard Windows
+/// check marks leave `hbmpChecked` and `hbmpUnchecked` null; a real bitmap placed there —
+/// including 7-Zip's 1-bit `MenuLogo.bmp` — is an icon supplied by the handler.
 unsafe fn item_icon(mii: &windows::Win32::UI::WindowsAndMessaging::MENUITEMINFOW) -> Option<ShellIcon> {
-    unsafe { bitmap_bgra(mii.hbmpItem, 1).or_else(|| bitmap_bgra(mii.hbmpUnchecked, 2)) }
+    use windows::Win32::UI::WindowsAndMessaging::MFS_CHECKED;
+    let mark = if mii.fState.contains(MFS_CHECKED) { mii.hbmpChecked } else { mii.hbmpUnchecked };
+    unsafe { bitmap_bgra(mii.hbmpItem).or_else(|| bitmap_bgra(mark)) }
 }
 
-/// Reads a menu item bitmap as BGRA; `None` below `min_bits` bits a pixel. Special `HBMMENU_*` values (owner-drawn callbacks,
+/// Reads a menu item bitmap as BGRA. Special `HBMMENU_*` values (owner-drawn callbacks,
 /// system glyphs) yield `None`.
-unsafe fn bitmap_bgra(hbm: windows::Win32::Graphics::Gdi::HBITMAP, min_bits: u16) -> Option<ShellIcon> {
+unsafe fn bitmap_bgra(hbm: windows::Win32::Graphics::Gdi::HBITMAP) -> Option<ShellIcon> {
     use windows::Win32::Graphics::Gdi::{
         BI_RGB, BITMAP, BITMAPINFO, BITMAPINFOHEADER, DIB_RGB_COLORS, GetDC, GetDIBits, GetObjectW, HGDIOBJ, ReleaseDC,
     };
@@ -478,10 +486,7 @@ unsafe fn bitmap_bgra(hbm: windows::Win32::Graphics::Gdi::HBITMAP, min_bits: u16
         return None;
     }
     let (w, h) = (bm.bmWidth, bm.bmHeight.abs());
-    if bm.bmBitsPixel < min_bits {
-        return None;
-    }
-    if w <= 0 || h <= 0 || w > 256 || h > 256 {
+    if bm.bmBitsPixel == 0 || w <= 0 || h <= 0 || w > 256 || h > 256 {
         return None;
     }
     let mut bi = BITMAPINFO {
@@ -505,13 +510,26 @@ unsafe fn bitmap_bgra(hbm: windows::Win32::Graphics::Gdi::HBITMAP, min_bits: u16
     if lines == 0 {
         return None;
     }
-    // bitmaps without an alpha channel come back with alpha 0 everywhere
-    if bm.bmBitsPixel < 32 || buf.chunks_exact(4).all(|p| p[3] == 0) {
+    let monochrome = bm.bmBitsPixel == 1;
+    if monochrome {
+        // Windows draws 1-bit check-mark bitmaps (7-Zip's MenuLogo.bmp) using the menu's own
+        // colours: 0-bits (black) in the text colour and 1-bits (white) as the background.
+        // Return a mask with transparent white pixels and opaque black pixels so both light and
+        // dark menus can tint it cleanly in their text colour (issue 397).
+        for p in buf.chunks_exact_mut(4) {
+            if p[0] > 127 {
+                p.copy_from_slice(&[0, 0, 0, 0]);
+            } else {
+                p.copy_from_slice(&[0, 0, 0, 255]);
+            }
+        }
+    } else if bm.bmBitsPixel < 32 || buf.chunks_exact(4).all(|p| p[3] == 0) {
+        // bitmaps without an alpha channel come back with alpha 0 everywhere
         for p in buf.chunks_exact_mut(4) {
             p[3] = 255;
         }
     }
-    Some(ShellIcon { width: w as u32, height: h as u32, bgra: buf })
+    Some(ShellIcon { width: w as u32, height: h as u32, bgra: buf, monochrome })
 }
 
 fn run_menu(
@@ -765,35 +783,65 @@ mod tests {
 
     #[test]
     fn an_icon_set_as_the_check_mark_bitmap_is_read() {
-        use windows::Win32::Graphics::Gdi::{CreateBitmap, DeleteObject, HGDIOBJ};
-        use windows::Win32::UI::WindowsAndMessaging::{GetMenuItemInfoW, InsertMenuItemW, MENUITEMINFOW, MIIM_BITMAP, MIIM_CHECKMARKS, MIIM_ID, MIIM_STRING};
+        use windows::Win32::Graphics::Gdi::{CreateBitmap, DeleteObject, HBITMAP, HGDIOBJ};
+        use windows::Win32::UI::WindowsAndMessaging::{
+            GetMenuItemInfoW, InsertMenuItemW, MENUITEMINFOW, MFS_CHECKED, MIIM_BITMAP, MIIM_CHECKMARKS, MIIM_ID, MIIM_STATE, MIIM_STRING,
+        };
         unsafe {
-            // a 16x16 colour picture, as 7-Zip passes it, and a one-bit check mark
+            // 1) a 16x16 colour picture in hbmpUnchecked
             let px = vec![0x80u8; 16 * 16 * 4];
             let colour = CreateBitmap(16, 16, 1, 32, Some(px.as_ptr() as *const _));
-            let mono = CreateBitmap(16, 16, 1, 1, None);
+            // 2) a 13x13 1-bit monochrome bitmap, as 7-Zip loads MenuLogo.bmp (issue 397), with alternating black/white bits
+            let mono_bits: Vec<u16> = (0..13).map(|row| if row % 2 == 0 { 0xAAAA } else { 0x5555 }).collect();
+            let mono = CreateBitmap(13, 13, 1, 1, Some(mono_bits.as_ptr() as *const _));
             let hmenu = CreatePopupMenu().unwrap();
-            for (i, hbm) in [colour, mono].into_iter().enumerate() {
+            let insert = |pos: u32, checked: bool, unchecked_bm: HBITMAP, checked_bm: HBITMAP| {
                 let mut label = crate::wide::wide("7-Zip");
                 let mii = MENUITEMINFOW {
                     cbSize: std::mem::size_of::<MENUITEMINFOW>() as u32,
-                    fMask: MIIM_ID | MIIM_STRING | MIIM_CHECKMARKS,
-                    wID: i as u32 + 1,
+                    fMask: MIIM_ID | MIIM_STRING | MIIM_STATE | MIIM_CHECKMARKS,
+                    fState: if checked { MFS_CHECKED } else { Default::default() },
+                    wID: pos + 1,
                     dwTypeData: windows::core::PWSTR(label.as_mut_ptr()),
-                    hbmpUnchecked: hbm,
-                    hbmpChecked: hbm,
+                    hbmpUnchecked: unchecked_bm,
+                    hbmpChecked: checked_bm,
                     ..Default::default()
                 };
-                InsertMenuItemW(hmenu, i as u32, true, &mii).unwrap();
-            }
+                InsertMenuItemW(hmenu, pos, true, &mii).unwrap();
+            };
+            insert(0, false, colour, HBITMAP::default());
+            insert(1, false, mono, HBITMAP::default());
+            // 3) a standard Windows checked item leaves both checkmark handles null -> no icon
+            insert(2, true, HBITMAP::default(), HBITMAP::default());
+            // 4) a checked item with an explicit checked bitmap uses hbmpChecked
+            insert(3, true, HBITMAP::default(), colour);
+
             let read = |i: u32| {
-                let mut mii = MENUITEMINFOW { cbSize: std::mem::size_of::<MENUITEMINFOW>() as u32, fMask: MIIM_BITMAP | MIIM_CHECKMARKS, ..Default::default() };
+                let mut mii = MENUITEMINFOW {
+                    cbSize: std::mem::size_of::<MENUITEMINFOW>() as u32,
+                    fMask: MIIM_STATE | MIIM_BITMAP | MIIM_CHECKMARKS,
+                    ..Default::default()
+                };
                 GetMenuItemInfoW(hmenu, i, true, &mut mii).unwrap();
                 item_icon(&mii)
             };
             let icon = read(0).expect("the colour picture is the icon");
             assert_eq!((icon.width, icon.height), (16, 16));
-            assert!(read(1).is_none(), "a one-bit check mark is not an icon");
+            assert!(!icon.monochrome);
+
+            let zip_icon = read(1).expect("7-Zip's 1-bit MenuLogo bitmap is read as an icon");
+            assert_eq!((zip_icon.width, zip_icon.height), (13, 13));
+            assert!(zip_icon.monochrome, "1-bit bitmap is flagged as monochrome mask");
+            // Row 0 is 0xAAAA (MSB-first 1,0,1,0...): white (1-bit) pixels are transparent, black (0-bit) pixels are opaque
+            assert_eq!(&zip_icon.bgra[0..4], &[0, 0, 0, 0], "1-bit white pixel is transparent");
+            assert_eq!(&zip_icon.bgra[4..8], &[0, 0, 0, 255], "1-bit black pixel is opaque");
+            assert!(zip_icon.bgra.chunks_exact(4).all(|p| p == [0, 0, 0, 0] || p == [0, 0, 0, 255]));
+
+            assert!(read(2).is_none(), "a standard Windows check mark has null handles and yields no icon");
+            let checked_icon = read(3).expect("checked item reads hbmpChecked");
+            assert_eq!((checked_icon.width, checked_icon.height), (16, 16));
+            assert!(!checked_icon.monochrome);
+
             let _ = DestroyMenu(hmenu);
             let _ = DeleteObject(HGDIOBJ(colour.0));
             let _ = DeleteObject(HGDIOBJ(mono.0));

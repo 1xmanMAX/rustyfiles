@@ -1363,17 +1363,18 @@ struct Packaged {
     sub: Vec<Packaged>,
 }
 
-/// The packaged commands with their icons (on the shell STA: the icons are files' own icons).
+/// The packaged commands with their icons (on the shell STA).
 fn packaged_commands(shown: Vec<rf_win::pkgverbs::Shown>) -> Vec<Packaged> {
     shown
         .into_iter()
         .map(|s| {
+            // (the access key is the menu's own: "&Open in Terminal" is "Open in Terminal" with O, see ctxmenu::parse_label)
             let (title, _, mnemonic) = rf_win::ctxmenu::parse_label(&s.title);
             Packaged {
                 id: s.id,
                 title,
                 mnemonic,
-                icon: s.icon.and_then(|p| rf_win::thumbs::get_image(&p, 32, rf_win::thumbs::Kind::Icon).ok()),
+                icon: s.icon.as_ref().and_then(|spec| rf_win::pkgverbs::load_icon(spec, 32)),
                 enabled: s.enabled,
                 sub: packaged_commands(s.sub),
             }
@@ -1753,7 +1754,7 @@ fn to_items(me: &Me, session: u64, items: &[ShellItem], cx: &mut App) -> Vec<Ite
             if it.separator {
                 return Item::Separator;
             }
-            let icon = it.icon.as_ref().and_then(|i| fluent_menu::shell_icon(i, cx)).map(MenuIcon::Image).unwrap_or(MenuIcon::None);
+            let icon = it.icon.as_ref().map(|i| fluent_menu::shell_menu_icon(i, cx)).unwrap_or(MenuIcon::None);
             if !it.children.is_empty() {
                 return Item::Sub { hint: None, mnemonic: it.mnemonic, label: it.label.clone().into(), icon, items: Sub::Items(Rc::new(to_items(me, session, &tidy(it.children.clone()), cx))), click: None };
             }
