@@ -63,6 +63,7 @@ pub enum Item {
         label: SharedString,
         icon: MenuIcon,
         hint: Option<SharedString>,
+        mnemonic: Option<char>,
         enabled: bool,
         checked: bool,
         run: Run,
@@ -71,6 +72,7 @@ pub enum Item {
     Sub {
         /// Shown at the row's end, where an action shows its shortcut ("Shift" on "Show more options" in a short menu).
         hint: Option<SharedString>,
+        mnemonic: Option<char>,
         label: SharedString,
         icon: MenuIcon,
         items: Sub,
@@ -103,7 +105,7 @@ impl Half {
 
 impl Item {
     pub fn action(label: impl Into<SharedString>, icon: MenuIcon, run: impl Fn(&mut Window, &mut App) + 'static) -> Self {
-        Item::Action { label: label.into(), icon, hint: None, enabled: true, checked: false, run: Rc::new(run), side: None }
+        Item::Action { label: label.into(), icon, hint: None, mnemonic: None, enabled: true, checked: false, run: Rc::new(run), side: None }
     }
     /// The row gets a small button at its leading edge (see [`Side`]); the level makes room for it in every row.
     pub fn side(mut self, icon: L, tip: impl Into<SharedString>, magic: bool, run: impl Fn(&mut Window, &mut App) + 'static) -> Self {
@@ -113,17 +115,30 @@ impl Item {
         self
     }
     pub fn sub(label: impl Into<SharedString>, icon: MenuIcon, items: Vec<Item>) -> Self {
-        Item::Sub { hint: None, label: label.into(), icon, items: Sub::Items(Rc::new(items)), click: None }
+        Item::Sub { hint: None, mnemonic: None, label: label.into(), icon, items: Sub::Items(Rc::new(items)), click: None }
     }
     /// A submenu whose row does `run` when it is clicked.
     pub fn sub_click(label: impl Into<SharedString>, icon: MenuIcon, items: Vec<Item>, run: impl Fn(&mut Window, &mut App) + 'static) -> Self {
-        Item::Sub { hint: None, label: label.into(), icon, items: Sub::Items(Rc::new(items)), click: Some(Rc::new(run)) }
+        Item::Sub { hint: None, mnemonic: None, label: label.into(), icon, items: Sub::Items(Rc::new(items)), click: Some(Rc::new(run)) }
     }
     pub fn hint(mut self, h: impl Into<SharedString>) -> Self {
         if let Item::Action { hint, .. } = &mut self {
             *hint = Some(h.into());
         }
         self
+    }
+    pub fn mnemonic(mut self, key: Option<char>) -> Self {
+        match &mut self {
+            Item::Action { mnemonic, .. } | Item::Sub { mnemonic, .. } => *mnemonic = key,
+            Item::Separator | Item::Pair { .. } => {}
+        }
+        self
+    }
+    pub(crate) fn mnemonic_char(&self) -> Option<char> {
+        match self {
+            Item::Action { enabled: true, mnemonic, .. } | Item::Sub { mnemonic, .. } => *mnemonic,
+            _ => None,
+        }
     }
     pub fn enabled(mut self, on: bool) -> Self {
         if let Item::Action { enabled, .. } = &mut self {
@@ -962,7 +977,28 @@ impl MenuView {
                     self.activate(lv, ix, window, cx);
                 }
             }
-            _ => return,
+            _ => {
+                let m = ev.keystroke.modifiers;
+                let candidates = mnemonic_candidates(key, ev.keystroke.key_char.as_deref(), m.control, m.platform);
+                let levels = self.levels();
+                let lv = levels.len().saturating_sub(1);
+                let Some(items) = levels.get(lv) else { return };
+                let cur = self.hl.filter(|&(l, _)| l == lv).map(|(_, ix)| ix);
+                let hit = candidates
+                    .into_iter()
+                    .flatten()
+                    .map(|ch| mnemonic_match(items, cur, ch))
+                    .find(|r| *r != MnemonicMatch::None)
+                    .unwrap_or(MnemonicMatch::None);
+                match hit {
+                    MnemonicMatch::None => return,
+                    MnemonicMatch::Activate(ix) => self.activate_as(lv, ix, true, window, cx),
+                    MnemonicMatch::Highlight(ix) => {
+                        self.hl = Some((lv, ix));
+                        cx.notify();
+                    }
+                }
+            }
         }
         cx.stop_propagation();
     }
@@ -1196,7 +1232,7 @@ fn explorer_icon_color(icon: L, dark: bool) -> Option<Hsla> {
 }
 
 fn placeholder(text: &str) -> Item {
-    Item::Action { label: text.to_string().into(), icon: MenuIcon::None, hint: None, enabled: false, checked: false, run: Rc::new(|_, _| {}), side: None }
+    Item::Action { label: text.to_string().into(), icon: MenuIcon::None, hint: None, mnemonic: None, enabled: false, checked: false, run: Rc::new(|_, _| {}), side: None }
 }
 
 /// Every side button as a row of its own, right under its row (Settings › General › "Variants as buttons beside their command" off), in
@@ -1205,17 +1241,17 @@ fn expand_sides(items: Vec<Item>) -> Vec<Item> {
     let mut out = Vec::with_capacity(items.len() + 2);
     for item in items {
         match item {
-            Item::Action { label, icon, hint, enabled, checked, run, side: Some(s) } => {
-                out.push(Item::Action { label, icon, hint, enabled, checked, run, side: None });
-                out.push(Item::Action { label: s.tip, icon: MenuIcon::Lucide(s.icon), hint: None, enabled, checked: false, run: s.run, side: None });
+            Item::Action { label, icon, hint, mnemonic, enabled, checked, run, side: Some(s) } => {
+                out.push(Item::Action { label, icon, hint, mnemonic, enabled, checked, run, side: None });
+                out.push(Item::Action { label: s.tip, icon: MenuIcon::Lucide(s.icon), hint: None, mnemonic: None, enabled, checked: false, run: s.run, side: None });
             }
             // (a pair row's halves are rows of their own too: the right one first, as they stood before)
             Item::Pair { left, right } => {
-                out.push(Item::Action { label: right.label, icon: MenuIcon::Lucide(right.icon), hint: None, enabled: true, checked: false, run: right.run, side: None });
-                out.push(Item::Action { label: left.label, icon: MenuIcon::Lucide(left.icon), hint: None, enabled: true, checked: false, run: left.run, side: None });
+                out.push(Item::Action { label: right.label, icon: MenuIcon::Lucide(right.icon), hint: None, mnemonic: None, enabled: true, checked: false, run: right.run, side: None });
+                out.push(Item::Action { label: left.label, icon: MenuIcon::Lucide(left.icon), hint: None, mnemonic: None, enabled: true, checked: false, run: left.run, side: None });
             }
-            Item::Sub { hint, label, icon, items: Sub::Items(inner), click } => {
-                out.push(Item::Sub { hint, label, icon, items: Sub::Items(Rc::new(expand_sides((*inner).clone()))), click })
+            Item::Sub { hint, mnemonic, label, icon, items: Sub::Items(inner), click } => {
+                out.push(Item::Sub { hint, mnemonic, label, icon, items: Sub::Items(Rc::new(expand_sides((*inner).clone()))), click })
             }
             other => out.push(other),
         }
@@ -1518,9 +1554,60 @@ impl Render for MenuView {
     }
 }
 
+/// Result of matching a pressed access key against a menu level (issue 659).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum MnemonicMatch {
+    None,
+    /// Exactly one selectable item matches: execute it (or open it if it is a submenu).
+    Activate(usize),
+    /// Multiple selectable items share the key: cycle highlight to this row (Win32 menu behaviour).
+    Highlight(usize),
+}
+
+/// Candidate lowercased mnemonic characters for a keystroke, ignoring Ctrl/Win chords.
+/// Checks `key_char` first (handles localized letters and numpad digits) and falls back to `key`
+/// (handles Alt+key and non-Latin IMEs such as Korean Hangul where `key_char` is e.g. `"ㅎ"` while `key` is `"g"`).
+fn mnemonic_candidates(key: &str, key_char: Option<&str>, ctrl: bool, platform: bool) -> [Option<char>; 2] {
+    if ctrl || platform {
+        return [None, None];
+    }
+    let single = |s: &str| {
+        let mut it = s.chars();
+        let ch = it.next()?;
+        (it.next().is_none() && ch.is_alphanumeric()).then(|| ch.to_lowercase().next()).flatten()
+    };
+    let first = key_char.and_then(single);
+    let second = single(key).filter(|c| Some(*c) != first);
+    match (first, second) {
+        (Some(a), b) => [Some(a), b],
+        (None, Some(b)) => [Some(b), None],
+        (None, None) => [None, None],
+    }
+}
+
+/// Matches `ch` against selectable items in one menu level, starting after `current_hl` when cycling duplicates.
+fn mnemonic_match(items: &[Item], current_hl: Option<usize>, ch: char) -> MnemonicMatch {
+    let mut matches = Vec::new();
+    for (ix, item) in items.iter().enumerate() {
+        if item.mnemonic_char() == Some(ch) {
+            matches.push(ix);
+        }
+    }
+    match matches.as_slice() {
+        [] => MnemonicMatch::None,
+        &[only] => MnemonicMatch::Activate(only),
+        many => {
+            let next = current_hl
+                .and_then(|cur| many.iter().copied().find(|&ix| ix > cur))
+                .unwrap_or(many[0]);
+            MnemonicMatch::Highlight(next)
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{Capsule, Item, MenuIcon, capsule_target, level_height, without_stray_separators};
+    use super::{Capsule, Item, MenuIcon, MnemonicMatch, capsule_target, level_height, mnemonic_candidates, mnemonic_match, without_stray_separators};
 
     /// Issue 368: when an empty "Show more options" row goes, the separators around it do not pile up.
     #[test]
@@ -1581,5 +1668,36 @@ mod tests {
         assert_eq!(level_height(&rows(5, 2), false, &m), 12.0 + 5.0 * 34.0 + 2.0 * 9.0);
         assert_eq!(Item::Separator.height(&m), 9.0);
         assert_eq!(rows(1, 0)[0].height(&m), 34.0);
+    }
+
+    #[test]
+    fn mnemonic_keys_activate_unique_matches_and_cycle_duplicates() {
+        let items = vec![
+            Item::action("반디뷰로 보기(1)", MenuIcon::None, |_, _| {}).mnemonic(Some('1')),
+            Item::Separator,
+            Item::sub("반디집(G)", MenuIcon::None, vec![]).mnemonic(Some('g')),
+            Item::action("Disabled(X)", MenuIcon::None, |_, _| {}).enabled(false).mnemonic(Some('x')),
+            Item::action("Compress ZIP(Z)", MenuIcon::None, |_, _| {}).mnemonic(Some('z')),
+            Item::action("Test archive(Z)", MenuIcon::None, |_, _| {}).mnemonic(Some('z')),
+        ];
+        assert_eq!(mnemonic_match(&items, None, '1'), MnemonicMatch::Activate(0));
+        assert_eq!(mnemonic_match(&items, None, 'g'), MnemonicMatch::Activate(2));
+        assert_eq!(mnemonic_match(&items, None, 'x'), MnemonicMatch::None, "disabled items are skipped");
+        assert_eq!(mnemonic_match(&items, None, 'l'), MnemonicMatch::None);
+        // duplicate mnemonics cycle highlight in order and wrap around
+        assert_eq!(mnemonic_match(&items, None, 'z'), MnemonicMatch::Highlight(4));
+        assert_eq!(mnemonic_match(&items, Some(4), 'z'), MnemonicMatch::Highlight(5));
+        assert_eq!(mnemonic_match(&items, Some(5), 'z'), MnemonicMatch::Highlight(4));
+    }
+
+    #[test]
+    fn mnemonic_candidates_handle_ime_alt_and_ignore_ctrl() {
+        assert_eq!(mnemonic_candidates("g", Some("g"), false, false), [Some('g'), None]);
+        assert_eq!(mnemonic_candidates("g", Some("ㅎ"), false, false), [Some('ㅎ'), Some('g')]);
+        assert_eq!(mnemonic_candidates("7", Some("7"), false, false), [Some('7'), None]);
+        assert_eq!(mnemonic_candidates("g", None, false, false), [Some('g'), None]);
+        assert_eq!(mnemonic_candidates("g", Some("g"), true, false), [None, None]);
+        assert_eq!(mnemonic_candidates("g", Some("g"), false, true), [None, None]);
+        assert_eq!(mnemonic_candidates("enter", None, false, false), [None, None]);
     }
 }
