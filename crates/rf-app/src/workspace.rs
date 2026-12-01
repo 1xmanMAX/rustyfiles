@@ -4468,6 +4468,10 @@ impl Workspace {
             (b.len() <= 3 && b.len() >= 2 && b[1] == b':' && b[0].is_ascii_alphabetic()).then(|| (b[0] as char).to_ascii_uppercase())
         });
         let windows_theme = cx.global::<crate::settings::Settings>().windows_file_explorer_theme;
+        let (compact, text_percent) = {
+            let s = cx.global::<crate::settings::Settings>();
+            (s.sidebar_compact, s.sidebar_text_percent)
+        };
         let pin_target = if pin_indicator && !rail && windows_theme {
             target.path().map(Path::to_path_buf)
         } else {
@@ -4525,16 +4529,22 @@ impl Workspace {
             .id(id)
             // A row of the scrolling sidebar never shrinks: squeezed to its least height, a drive's second line ran into the next row.
             .flex_shrink_0()
-            // (Explorer's measures: its navigation pane's rows 32 px apart and its 12 px text)
-            .min_h(px(if metrics && !rail { 32. } else if windows_theme || rail { 36. } else { 32. }))
+            // (Explorer's measures: its navigation pane's rows 32 px apart and its 12 px text; 8 px less in a compact sidebar)
+            .min_h(px(sidebar_row_height(if metrics && !rail { 32. } else if windows_theme || rail { 36. } else { 32. }, compact)))
             .when(windows_theme, |d| d.pl(if rail { px(8.) } else { px(24.) }).pr_2())
             .when(!windows_theme, |d| d.px_2())
-            .py_1()
+            .when(!compact, |d| d.py_1())
             .gap(if windows_theme { px(4.) } else { px(8.) })
             .items_center()
             .when(rail, |d| d.justify_center())
             .rounded(theme::RADIUS_SM)
             .map(|d| if metrics { d.text_size(px(12.)) } else { d.text_sm() })
+            // the sidebar's own text size (Settings > Appearance), as a share of the usual: 12 px with Explorer's measures, otherwise
+            // `text_sm`'s 14 px on 20 px lines
+            .when(text_percent != 0, |d| {
+                let k = f32::from(text_percent.clamp(75, 125)) / 100.;
+                if metrics { d.text_size(px(12. * k)) } else { d.text_size(px(14. * k)).line_height(px((20. * k).round())) }
+            })
             .relative()
             .when(fluent, |d| d.bg(p.selection).child(theme::selection_pill(p)))
             // while the row moves (the sidebar scrolls) the scene paints the pill itself: the engine's lens would trail the row
@@ -4708,6 +4718,10 @@ impl Workspace {
         let places_loaded = places.loaded;
         let rail = self.sidebar_rail;
         let explorer_look = cx.global::<crate::settings::Settings>().windows_file_explorer_theme;
+        // the compact sidebar (Settings > Appearance) also closes up the room under a section's divider and above its heading: the
+        // heading's small grey text reads as farther off than it is, so the line keeps no room of its own under it
+        let compact = cx.global::<crate::settings::Settings>().sidebar_compact;
+        let below_divider = if compact { px(0.) } else { px(8.) };
         let section_divider = if p.dark || self.glass_shown || theme::light_explorer_uses_material() {
             p.divider
         } else {
@@ -4734,7 +4748,7 @@ impl Workspace {
             }
             let d = div()
                 .px_2()
-                .pt_3()
+                .pt(if compact { px(8.) } else { px(12.) })
                 .pb_1()
                 .text_xs()
                 .font_weight(FontWeight::SEMIBOLD)
@@ -4803,7 +4817,7 @@ impl Workspace {
             &["user-home", "folder-home"],
         ));
         if !rail && explorer_look {
-            head = head.child(div().mx_2().my_2().h(px(1.)).flex_shrink_0().bg(section_divider));
+            head = head.child(div().mx_2().mt_2().mb(below_divider).h(px(1.)).flex_shrink_0().bg(section_divider));
         }
         // Dropping folders on the header pins them. While files are dragged the header itself says so, in its own place and at its
         // own height. (It was a row of its own under the pins, which came with the drag and pushed everything below it down:
@@ -4890,7 +4904,7 @@ impl Workspace {
         }
         let pins_apart = self.shows_tree(rail) && !explorer_look;
         if explorer_look && !pins_apart {
-            head = head.child(div().mx_2().my_2().h(px(1.)).flex_shrink_0().bg(section_divider));
+            head = head.child(div().mx_2().mt_2().mb(below_divider).h(px(1.)).flex_shrink_0().bg(section_divider));
         }
         let pins_top = if pins_apart {
             Some(
@@ -5387,6 +5401,11 @@ const TAB_CHROME_W: f32 = 12. + 14. + 8. + 8. + 22. + 4. + 2.;
 /// The terminal button and its gap, on a tab that has one.
 const TAB_TERMINAL_W: f32 = 22. + 8.;
 const SIDEBAR_MIN: f32 = 160.;
+
+/// The least height of a sidebar row: the look's own (`base`), 8 px less when compact (Settings > Appearance, issue 266).
+fn sidebar_row_height(base: f32, compact: bool) -> f32 {
+    base - if compact { 8. } else { 0. }
+}
 /// The icons-only sidebar, and the width below which a drag collapses to it.
 const RAIL_W: f32 = 56.;
 /// The full sidebar's way out of the rail: the spring's time and how far it swings past its place (a little: it is a panel, not a

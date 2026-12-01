@@ -594,6 +594,13 @@ pub struct Settings {
     pub explorer_sidebar_width: Option<f32>,
     /// Sidebar sections the user turned off ("drives", "cloud", "libraries", "network", "tags").
     pub sidebar_hidden: Vec<String>,
+    /// The sidebar's text size, percent of the usual like `text_percent` (87, 93, 100 or 112); 0 = the same as the window's
+    /// (issue 266: the sidebar denser without the rest of the window changing).
+    #[serde(skip_serializing_if = "is_zero_u16")]
+    pub sidebar_text_percent: u16,
+    /// Thinner sidebar rows (32 → 24, 36 → 28 in the Windows File Explorer look), for more places without scrolling (issue 266).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub sidebar_compact: bool,
     /// Folders of the user's own listed in the sidebar's Drives section after the drives (issue 408: a folder a phone is synced to,
     /// a share used every day).
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -1242,6 +1249,8 @@ impl Default for Settings {
             sidebar_open: true,
             sidebar_rail: false,
             sidebar_width: DEFAULT_SIDEBAR_WIDTH,
+            sidebar_text_percent: 0,
+            sidebar_compact: false,
             explorer_sidebar_width: None,
             sidebar_hidden: Vec::new(),
             drive_places: Vec::new(),

@@ -2012,6 +2012,32 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         ),
         card(
             p,
+            L::PanelLeft,
+            t!("Kenar çubuğunda yazı boyutu"),
+            Some(t!("Yalnızca kenar çubuğundaki yazıların boyutu; pencerenin geri kalanı değişmez")),
+            dropdown(
+                "sidebar-text-size",
+                p,
+                u32::from(s.sidebar_text_percent),
+                vec![
+                    (0, t!("Pencereyle aynı").into()),
+                    (87, t!("Çok küçük").into()),
+                    (93, t!("Küçük").into()),
+                    (100, t!("Normal").into()),
+                    (112, t!("Büyük").into()),
+                ],
+                |s, v| s.sidebar_text_percent = v as u16,
+            ),
+        ),
+        card(
+            p,
+            L::Rows3,
+            t!("Sıkışık kenar çubuğu"),
+            Some(t!("Kenar çubuğunun satırları incelir, kaydırmadan daha çok yer görünür")),
+            sw("sidebar-compact", p, s.sidebar_compact, |s, v| s.sidebar_compact = v),
+        ),
+        card(
+            p,
             L::Rows2,
             t!("Dönüşümlü satır renkleri"),
             Some(t!("Ayrıntılar, Liste ve Sütunlar görünümlerinde satırların biri açık biri koyu olur, yan yana satırlar daha kolay ayırt edilir.")),
