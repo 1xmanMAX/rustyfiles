@@ -14493,5 +14493,29 @@
   "key": "Kapalıyken Ctrl+9, 9. sekmeye geçer.",
   "tr": "Kapalıyken Ctrl+9, 9. sekmeye geçer.",
   "en": "When off, Ctrl+9 switches to the 9th tab."
+ },
+ {
+  "id": "5d3e18c7",
+  "key": "Son kullanılanlarda rustyfiles menüsü",
+  "tr": "Son kullanılanlarda rustyfiles menüsü",
+  "en": "rustyfiles' menu on Recent items"
+ },
+ {
+  "id": "f501009b",
+  "key": "Giriş sayfasındaki son kullanılan öğelere sağ tıklayınca Windows'un menüsü yerine rustyfiles'ın menüsü açılır",
+  "tr": "Giriş sayfasındaki son kullanılan öğelere sağ tıklayınca Windows'un menüsü yerine rustyfiles'ın menüsü açılır",
+  "en": "A right click on Home's recent items opens rustyfiles' menu instead of Windows' own"
+ },
+ {
+  "id": "975e41e0",
+  "key": "Saatte saniyeleri göster",
+  "tr": "Saatte saniyeleri göster",
+  "en": "Show seconds in the clock"
+ },
+ {
+  "id": "cabc5f93",
+  "key": "Dock'un saati saniyeleri de gösterir; saat o zaman dakikada bir değil, saniyede bir yeniden çizilir.",
+  "tr": "Dock'un saati saniyeleri de gösterir; saat o zaman dakikada bir değil, saniyede bir yeniden çizilir.",
+  "en": "The Dock's clock shows the seconds too; it is then drawn again every second instead of once a minute."
  }
 ]

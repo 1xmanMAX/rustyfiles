@@ -2392,4 +2392,6 @@ pub const EN: &[(&str, &str)] = &[
     ("Ctrl+1–8 ilgili sekmeye geçer; Ctrl+9 son ya da 9. sekmeye geçer.", "Ctrl+1–8 jumps to that tab; Ctrl+9 jumps to the last or 9th tab."),
     ("Ctrl+9 son sekmeye geçsin", "Ctrl+9 switches to the last tab"),
     ("Kapalıyken Ctrl+9, 9. sekmeye geçer.", "When off, Ctrl+9 switches to the 9th tab."),
+    ("Saatte saniyeleri göster", "Show seconds in the clock"),
+    ("Dock'un saati saniyeleri de gösterir; saat o zaman dakikada bir değil, saniyede bir yeniden çizilir.", "The Dock's clock shows the seconds too; it is then drawn again every second instead of once a minute."),
 ];
