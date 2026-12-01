@@ -596,6 +596,15 @@ pub(crate) fn open_workspaces(cx: &App) -> Vec<(AnyWindowHandle, WeakEntity<Work
     cx.try_global::<OpenWorkspaces>().map(|g| g.0.clone()).unwrap_or_default()
 }
 
+/// Every window's sidebar reads its places again (a drive renamed in Properties: issue 729, the old name stayed until a restart).
+pub fn refresh_places_everywhere(cx: &mut App) {
+    for (_, ws) in open_workspaces(cx) {
+        if let Some(ws) = ws.upgrade() {
+            ws.update(cx, |w, cx| w.places.update(cx, |p, cx| p.refresh(cx)));
+        }
+    }
+}
+
 pub fn save_all_sessions(cx: &mut App) {
     let list = cx.try_global::<OpenWorkspaces>().map(|g| g.0.clone()).unwrap_or_default();
     for (handle, ws) in list {

@@ -930,6 +930,7 @@ impl PropsView {
                             if let Some(d) = &mut v.drive {
                                 d.label = l;
                             }
+                            crate::workspace::refresh_places_everywhere(cx);
                         }
                         if close {
                             window.remove_window();
