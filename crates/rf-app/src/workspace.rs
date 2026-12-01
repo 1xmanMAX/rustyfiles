@@ -4552,8 +4552,8 @@ impl Workspace {
         let sidebar_scrollable = sidebar_scroll.max_offset().y > px(0.);
         // The Windows look's wide scrollbar with its track and arrows only where Windows itself draws scrollbars always (Settings ›
         // Accessibility › Visual effects); otherwise the thin one that shows while scrolling, as Explorer's own and our list's (issue
-        // 419: it stood there wide whatever that setting said).
-        let classic_bar = explorer_look && sidebar_scrollable && rf_win::scrollbars::always_shown();
+        // 419: it stood there wide whatever that setting said). Not on the rail, which keeps no room for it.
+        let classic_bar = explorer_look && !rail && sidebar_scrollable && rf_win::scrollbars::always_shown();
         let header = |t: &'static str| {
             if rail {
                 let d = div().mx_2().my_2().h(px(1.));
@@ -4583,7 +4583,10 @@ impl Workspace {
             .gap_0p5()
             .overflow_y_scroll()
             .track_scroll(&sidebar_scroll)
-            .when(explorer_look, |d| d.pl(px(2.)).pr_2().py_2().scrollbar_width(px(20.)))
+            // (the rail keeps no room for the scrollbar: on a strip 56 px wide those 20 px and the 8 on the right put the icons, the
+            // drives' letters and the dividers off its middle, as in the Open / Save dialog, which starts on the rail)
+            .when(explorer_look && !rail, |d| d.pl(px(2.)).pr_2().py_2().scrollbar_width(px(20.)))
+            .when(explorer_look && rail, |d| d.px(px(2.)).py_2())
             .when(!explorer_look, |d| d.px_2().py_1())
             .on_drag_move::<ExternalPaths>(cx.listener(|this, ev: &DragMoveEvent<ExternalPaths>, _, cx| {
                 if !this.sidebar_ext_drag {
