@@ -1886,6 +1886,20 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         ),
         card(
             p,
+            L::Bookmark,
+            t!("Yer imleri çubuğu"),
+            Some(t!("Adres çubuğunun altında, tarayıcılardaki gibi; tarayıcıların yer imi dosyalarını (HTML) içe ve dışa aktarır")),
+            sw("bookmarks-bar", p, s.bookmarks_bar, |s, v| s.bookmarks_bar = v),
+        ),
+        card(
+            p,
+            L::Bookmark,
+            t!("Sürüklenen yer imine yer açılsın"),
+            Some(t!("Sürüklenen yer imi yeni yerini hemen alır, diğerleri kayar (tarayıcı sekmeleri gibi)")),
+            sw("bookmarks-live", p, s.bookmarks_live_drag, |s, v| s.bookmarks_live_drag = v),
+        ),
+        card(
+            p,
             L::SquareTerminal,
             t!("Sekmelerde terminal düğmesi"),
             Some(t!("Her klasör sekmesinde, o klasörde bir terminal açan düğme.")),

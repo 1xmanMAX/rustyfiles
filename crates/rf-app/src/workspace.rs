@@ -27,6 +27,9 @@ mod preview_dock;
 // commands typed into the address field (setting `address_commands`): what the Enter handler does with text that is not a place
 #[path = "address_cmd.rs"]
 mod address_cmd;
+// the bookmarks bar under the address bar (setting `bookmarks_bar`, issue 694)
+#[path = "bookmarks_bar.rs"]
+mod bookmarks_bar;
 
 /// Payload while a pinned sidebar entry is dragged (reordering).
 #[derive(Clone)]
@@ -215,6 +218,10 @@ pub struct Workspace {
     drag_hover_tab: Option<(usize, u64)>,
     /// Files are being dragged over the window: the sidebar shows its "drop here to pin" row.
     sidebar_ext_drag: bool,
+    /// The bookmark whose name is being edited on the bookmarks bar, its text field and the field's events.
+    bookmark_rename: Option<(usize, Entity<InputState>, Subscription)>,
+    /// With "live" dragging on the bookmarks bar, where what is dragged over it would land (the others make room).
+    bookmark_drop: Option<bookmarks_bar::DropPreview>,
     /// The sidebar's folder tree (empty unless the setting is on).
     side_tree: sidebar_tree::Holder,
     /// This window answers another app's Open/Save dialog (see `picker`).
@@ -1096,6 +1103,8 @@ impl Workspace {
             tab_anim_serial: 0,
             drag_hover_tab: None,
             sidebar_ext_drag: false,
+            bookmark_rename: None,
+            bookmark_drop: None,
             side_tree: Default::default(),
             picker: None,
             picker_size_gen: 0,
@@ -3705,6 +3714,12 @@ impl Workspace {
 
     /// Command bar above the file list (Files' toolbar): create, clipboard and item commands on
     /// the left; sort, view and the preview pane on the right.
+    /// The line under and over the command bar: with the Windows look in light, Explorer's own grey (`DDE2E6`), else the divider.
+    /// The bookmarks bar's line is the same.
+    pub(super) fn bar_border(&self, p: &Palette, windows_theme: bool) -> Hsla {
+        if !windows_theme || p.dark || self.glass_shown || theme::light_explorer_uses_material() { p.divider } else { gpui_kit::rgb(0xDDE2E6).into() }
+    }
+
     fn render_commandbar(&mut self, p: &Palette, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         use crate::fluent_menu::{Item, Menu, MenuIcon};
 
@@ -3972,11 +3987,9 @@ impl Workspace {
         let left_group: Vec<AnyElement> = crate::toolbar_layout::tidy(slots).into_iter().map(|el| el.unwrap_or_else(|| sep().into_any_element())).collect();
         let moved_right: Vec<AnyElement> = crate::toolbar_layout::tidy(slots_right).into_iter().map(|el| el.unwrap_or_else(|| sep().into_any_element())).collect();
         let menu_name = crate::i18n::tx("Özel komutlar", "Custom commands");
-        let bar_border = if !windows_theme || p.dark || self.glass_shown || theme::light_explorer_uses_material() {
-            p.divider
-        } else {
-            gpui_kit::rgb(0xDDE2E6).into()
-        };
+        let bar_border = self.bar_border(p, windows_theme);
+        // under the bookmarks bar its line is the bar's top edge (two lines made the top a pixel thicker)
+        let bookmarks_above = self.picker.is_none() && cx.global::<crate::settings::Settings>().bookmarks_bar;
 
         h_flex()
             .h(px(theme::command_bar_h(windows_theme)))
@@ -3985,7 +3998,7 @@ impl Workspace {
             .when(!windows_theme, |d| d.px_2())
             .gap_0p5()
             .items_center()
-            .when(windows_theme, |d| d.border_t_1())
+            .when(windows_theme && !bookmarks_above, |d| d.border_t_1())
             .border_b_1()
             .border_color(bar_border)
             // the left group, in the order the user put it (Settings > Appearance > Toolbar buttons; issues 373, 248), with their lines
@@ -4678,6 +4691,8 @@ impl Workspace {
             .w_full()
             .gap_0p5()
             .when(explorer_look, |d| d.flex_shrink_0())
+            // a bookmark dropped on the pinned folders is pinned too (it stays on the bookmarks bar)
+            .on_drop(cx.listener(|this, d: &bookmarks_bar::BookmarkDrag, _, cx| this.pin_bookmark(d, cx)))
             .on_drag_move::<ExternalPaths>(cx.listener(|this, _: &DragMoveEvent<ExternalPaths>, _, cx| {
                 if !this.sidebar_ext_drag {
                     this.sidebar_ext_drag = true;
@@ -4752,6 +4767,9 @@ impl Workspace {
                         if d.ix < i { s.border_b_2().border_color(accent) } else { s.border_t_2().border_color(accent) }
                     })
                     .on_drop(cx.listener(move |this, d: &PinDrag, _, cx| this.move_pin(&d.path, &target_path, cx)))
+                    // a bookmark dropped on a pin is pinned too
+                    .drag_over::<bookmarks_bar::BookmarkDrag>(move |s, _, _, _| s.border_t_2().border_color(accent))
+                    .on_drop(cx.listener(|this, d: &bookmarks_bar::BookmarkDrag, _, cx| this.pin_bookmark(d, cx)))
                     .child(item),
             );
         }
@@ -6018,6 +6036,7 @@ impl Render for Workspace {
             plus_claimed: self.plus_lens_claimed,
         };
         let toolbar = self.render_toolbar(&p, cx);
+        let bookmarks_bar = self.render_bookmarks_bar(&p, window, cx);
         // the command bar acts on folder contents: not on Home, Settings, the Recycle Bin…
         // (the Windows look keeps it on Home too, greyed out as Explorer's is: it went away and the page jumped up, issue 229)
         let explorer_look = cx.global::<crate::settings::Settings>().windows_file_explorer_theme;
@@ -6605,6 +6624,7 @@ impl Render for Workspace {
             .children(backdrop_layers)
             .child(titlebar)
             .child(toolbar)
+            .children(bookmarks_bar)
             .children(top_commandbar)
             .child(
                 h_flex()
