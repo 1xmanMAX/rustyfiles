@@ -14535,5 +14535,35 @@
   "key": "Pencereler ve düz menüler opak olur, yazılar Windows'un ClearType yumuşatmasıyla çizilir. Yeniden açılan pencerelerde geçerli olur.",
   "tr": "Pencereler ve düz menüler opak olur, yazılar Windows'un ClearType yumuşatmasıyla çizilir. Yeniden açılan pencerelerde geçerli olur.",
   "en": "Windows and solid menus become opaque, and their text is drawn with Windows' ClearType smoothing. Applies to windows opened after the change."
+ },
+ {
+  "id": "e3f873e0",
+  "key": "Dizine alınacak sürücüler",
+  "tr": "Dizine alınacak sürücüler",
+  "en": "Drives to index"
+ },
+ {
+  "id": "e0782fe3",
+  "key": "Ağ sürücüleri (SMB paylaşımları) buradan seçilirse dizine alınır: değişiklikler izlenir ve dizin arada bir yeniden taranır. Hiçbir sürücü seçilmemişse yerel diskler otomatik dizine alınır.",
+  "tr": "Ağ sürücüleri (SMB paylaşımları) buradan seçilirse dizine alınır: değişiklikler izlenir ve dizin arada bir yeniden taranır. Hiçbir sürücü seçilmemişse yerel diskler otomatik dizine alınır.",
+  "en": "Network drives (SMB shares) are indexed when picked here: changes are watched and the index is walked again now and then. With no drive picked, local drives are indexed automatically."
+ },
+ {
+  "id": "c37c3a51",
+  "key": "Her yerde ara",
+  "tr": "Her yerde ara",
+  "en": "Search everywhere"
+ },
+ {
+  "id": "37f09a19",
+  "key": "İndirme klasörü",
+  "tr": "İndirme klasörü",
+  "en": "Download folder"
+ },
+ {
+  "id": "37209f9b",
+  "key": "İndirmelerin klasörünü seçin",
+  "tr": "İndirmelerin klasörünü seçin",
+  "en": "Choose the folder for downloads"
  }
 ]
