@@ -460,7 +460,7 @@ fn live_row(d: &Live, p: &Palette, me: WeakEntity<DownloadsView>) -> AnyElement 
     let speed = if paused {
         t!("Duraklatıldı").to_string()
     } else if d.seeding {
-        t!("Paylaşılıyor").to_string()
+        t!("Seed ediliyor").to_string()
     } else if d.speed > 0 {
         crate::transfer_view::speed_text(d.speed as f64)
     } else {

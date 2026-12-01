@@ -14528,12 +14528,104 @@
   "id": "daad8c01",
   "key": "ClearType yazı",
   "tr": "ClearType yazı",
-  "en": "ClearType text"
+  "en": "ClearType text",
+  "note": "Windows' ClearType font smoothing (a proper name, keep 'ClearType')"
  },
  {
   "id": "69ae25fc",
   "key": "Pencereler ve düz menüler opak olur, yazılar Windows'un ClearType yumuşatmasıyla çizilir. Yeniden açılan pencerelerde geçerli olur.",
   "tr": "Pencereler ve düz menüler opak olur, yazılar Windows'un ClearType yumuşatmasıyla çizilir. Yeniden açılan pencerelerde geçerli olur.",
   "en": "Windows and solid menus become opaque, and their text is drawn with Windows' ClearType smoothing. Applies to windows opened after the change."
+ },
+ {
+  "id": "37f09a19",
+  "key": "İndirme klasörü",
+  "tr": "İndirme klasörü",
+  "en": "Download folder",
+  "note": "the folder where the download manager saves files"
+ },
+ {
+  "id": "37209f9b",
+  "key": "İndirmelerin klasörünü seçin",
+  "tr": "İndirmelerin klasörünü seçin",
+  "en": "Choose the folder for downloads"
+ },
+ {
+  "id": "fa25a3c3",
+  "key": "oran",
+  "tr": "oran",
+  "en": "share ratio",
+  "note": "BitTorrent upload/download ratio of a torrent, shown as 'share ratio 0.85'"
+ },
+ {
+  "id": "0efe1fd8",
+  "key": "gönderildi",
+  "tr": "gönderildi",
+  "en": "uploaded",
+  "note": "amount of data a torrent has uploaded to peers, after a size: '120 MB uploaded'"
+ },
+ {
+  "id": "dbdc5cd2",
+  "key": "Çift bölmede her bölmenin yolu",
+  "tr": "Çift bölmede her bölmenin yolu",
+  "en": "Each pane's path in dual pane"
+ },
+ {
+  "id": "ff1d62fa",
+  "key": "Her bölmenin üstünde kendi klasörünün yolu durur; adres çubuğu yalnızca etkin bölmeninkini gösterir",
+  "tr": "Her bölmenin üstünde kendi klasörünün yolu durur; adres çubuğu yalnızca etkin bölmeninkini gösterir",
+  "en": "Each pane shows its own folder's path above it; the address bar shows only the active pane's"
+ },
+ {
+  "id": "f256be58",
+  "key": "Bu sürücü BitLocker ile kilitli. Kilidini açmak için Windows'un parola penceresi açıldı.",
+  "tr": "Bu sürücü BitLocker ile kilitli. Kilidini açmak için Windows'un parola penceresi açıldı.",
+  "en": "This drive is locked by BitLocker. Windows' password window opened to unlock it."
+ },
+ {
+  "id": "ddbfdd0c",
+  "key": "Git durumunu göster",
+  "tr": "Git durumunu göster",
+  "en": "Show Git status",
+  "note": "a settings switch: show the Git version-control status of files"
+ },
+ {
+  "id": "8fcaf5a8",
+  "key": "Depoların içinde dosyaların Git durumu, adın yanındaki işaret ve commit sütunları; kapalıyken liste için Git hiç çalıştırılmaz",
+  "tr": "Depoların içinde dosyaların Git durumu, adın yanındaki işaret ve commit sütunları; kapalıyken liste için Git hiç çalıştırılmaz",
+  "en": "Files' Git status inside repositories, the mark after a name and the commit columns; when off, Git is never run for the list"
+ },
+ {
+  "id": "52574a2e",
+  "key": "Varsayılan satır boyutu",
+  "tr": "Varsayılan satır boyutu",
+  "en": "Default row size",
+  "note": "settings: the height of list rows a folder opens with"
+ },
+ {
+  "id": "458f2ed2",
+  "key": "Kendi düzeni olmayan klasörler Ayrıntılar ve Liste'de bu boyutta açılır",
+  "tr": "Kendi düzeni olmayan klasörler Ayrıntılar ve Liste'de bu boyutta açılır",
+  "en": "Folders without a layout of their own open at this size in Details and List"
+ },
+ {
+  "id": "1edf1574",
+  "key": "Varsayılan simge boyutu",
+  "tr": "Varsayılan simge boyutu",
+  "en": "Default icon size",
+  "note": "settings: the size of grid tiles/icons a folder opens with"
+ },
+ {
+  "id": "6e082a3c",
+  "key": "Kendi düzeni olmayan klasörler ızgarada bu boyutta açılır",
+  "tr": "Kendi düzeni olmayan klasörler ızgarada bu boyutta açılır",
+  "en": "Folders without a layout of their own open at this size in the grid"
+ },
+ {
+  "id": "174f3f83",
+  "key": "Seed ediliyor",
+  "tr": "Seed ediliyor",
+  "en": "Seeding",
+  "note": "a finished torrent that keeps uploading to other peers (BitTorrent 'seeding'); a status word in the downloads list"
  }
 ]
