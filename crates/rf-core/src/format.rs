@@ -101,11 +101,12 @@ pub fn units_for(code: &str) -> Option<Units> {
     const LATIN_IEC: [&str; 5] = ["KiB", "MiB", "GiB", "TiB", "PiB"];
     const CYR: [&str; 5] = ["КБ", "МБ", "ГБ", "ТБ", "ПБ"];
     const CYR_IEC: [&str; 5] = ["КиБ", "МиБ", "ГиБ", "ТиБ", "ПиБ"];
-    let (bytes, units, iec) = match code.split('-').next().unwrap_or(code) {
-        "ru" | "uk" | "be" => ("байт", CYR, CYR_IEC),
+    // (exact codes: a Latin-script Serbian, "sr-Latn", must not get the Cyrillic names; the Mac's "sr" is Cyrillic)
+    let (bytes, units, iec) = match code {
+        "ru-RU" | "ru" | "uk-UA" | "uk" | "be-BY" | "be" => ("байт", CYR, CYR_IEC),
         "bg" => ("байта", CYR, CYR_IEC),
-        "sr" => ("бајтова", CYR, CYR_IEC),
-        "pl" => ("B", LATIN, LATIN_IEC),
+        "sr-Cyrl" | "sr" => ("бајтова", CYR, CYR_IEC),
+        "pl-PL" | "pl" => ("B", LATIN, LATIN_IEC),
         _ => return None,
     };
     Some(Units { bytes, units, iec, mark: ',' })
@@ -242,6 +243,7 @@ mod units_tests {
         assert_eq!(units_for("ru"), units_for("ru-RU"));
         assert_eq!(units_for("sr"), units_for("sr-Cyrl"));
         assert!(units_for("zh-Hans").is_none());
+        assert!(units_for("sr-Latn").is_none(), "Latin-script Serbian keeps KB, MB");
     }
 }
 
