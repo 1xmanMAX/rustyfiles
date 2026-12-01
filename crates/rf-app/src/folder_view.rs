@@ -4108,6 +4108,7 @@ impl FolderView {
         let was_only = self.visible.get(vi).is_some_and(|ei| self.selected.len() == 1 && self.selected.contains(ei));
         let was_selected = self.visible.get(vi).is_some_and(|ei| self.selected.contains(ei));
         self.slow_click = None;
+        self.hover_pick = None;
         // a press on another item applies the name being typed, as Explorer does (issue 180: "With Windows Explorer you could just
         // click anywhere on the window for the changes to be applied"); it was thrown away
         self.commit_rename_if_open(window, cx);
@@ -4321,6 +4322,9 @@ impl FolderView {
             }
             return;
         }
+        if crate::fluent_menu::is_open(cx) || self.native_menu {
+            return;
+        }
         self.slow_click_serial += 1;
         let serial = self.slow_click_serial;
         self.hover_pick = Some((ei, serial));
@@ -4331,32 +4335,46 @@ impl FolderView {
                     return;
                 }
                 v.hover_pick = None;
-                // not while a press, a drag, a rubber band or a rename is going on, and not over a multi-selection made by hand
-                let busy = v.drag_origin.is_some() || v.marquee.is_some() || v.renaming.is_some();
                 let Some(now) = v.visible.iter().position(|&e| e == ei) else { return };
-                if busy {
-                    return;
-                }
                 // with Ctrl held the item joins the selection, with Shift the selection runs from the anchor to it, as in Explorer's
                 // "point to select" (issue 101: each hover replaced the selection)
-                let (ctrl, shift) = unsafe {
-                    use windows::Win32::UI::Input::KeyboardAndMouse::{GetKeyState, VK_CONTROL, VK_SHIFT};
-                    (GetKeyState(VK_CONTROL.0 as i32) < 0, GetKeyState(VK_SHIFT.0 as i32) < 0)
+                let (ctrl, shift, mouse_down) = unsafe {
+                    use windows::Win32::UI::Input::KeyboardAndMouse::{GetKeyState, VK_CONTROL, VK_LBUTTON, VK_RBUTTON, VK_SHIFT};
+                    (
+                        GetKeyState(VK_CONTROL.0 as i32) < 0,
+                        GetKeyState(VK_SHIFT.0 as i32) < 0,
+                        GetKeyState(VK_LBUTTON.0 as i32) < 0 || GetKeyState(VK_RBUTTON.0 as i32) < 0,
+                    )
                 };
-                if shift {
-                    let anchor = v.anchor.unwrap_or(now);
-                    v.select_range(anchor, now);
-                    v.anchor = Some(anchor);
-                    cx.notify();
-                } else if ctrl {
-                    if v.selected.insert(ei) {
-                        v.cursor = Some(now);
-                        v.anchor = Some(now);
+                // not while a press, a drag, a rubber band, a rename, or a context menu is open, and not over an already-selected item
+                // inside a multi-selection (issue 603: hovering a selected item to right-click collapsed the selection to that item alone)
+                let busy = v.drag_origin.is_some()
+                    || v.right_press.is_some()
+                    || v.marquee.is_some()
+                    || v.renaming.is_some()
+                    || v.multi.is_some()
+                    || v.native_menu
+                    || crate::fluent_menu::is_open(cx)
+                    || mouse_down;
+                match hover_select_action(v.selected.contains(&ei), busy, ctrl, shift) {
+                    HoverSelect::None => {}
+                    HoverSelect::Range => {
+                        let anchor = v.anchor.unwrap_or(now);
+                        v.select_range(anchor, now);
+                        v.anchor = Some(anchor);
                         cx.notify();
                     }
-                } else if !(v.selected.len() == 1 && v.selected.contains(&ei)) {
-                    v.select_only(now);
-                    cx.notify();
+                    HoverSelect::Add => {
+                        if v.selected.insert(ei) {
+                            v.cursor = Some(now);
+                            v.anchor = Some(now);
+                            cx.notify();
+                        }
+                    }
+                    HoverSelect::SelectOnly => {
+                        v.select_only(now);
+                        cx.notify();
+                    }
                 }
             });
         })
@@ -4471,6 +4489,7 @@ impl FolderView {
             let base = if add { self.selected.clone() } else { HashSet::new() };
             self.drag_origin = None;
             self.slow_click = None;
+            self.hover_pick = None;
             self.marquee = Some(Marquee { start, cur: start, base });
             self.update_marquee(ev.position, cx);
             return;
@@ -4478,6 +4497,7 @@ impl FolderView {
         if d.x.abs() + d.y.abs() > px(8.) {
             self.drag_origin = None;
             self.slow_click = None;
+            self.hover_pick = None;
             self.start_drag_out(window, cx);
         }
     }
@@ -5122,6 +5142,7 @@ impl FolderView {
     /// `at`: where the press was, when the list follows the button (a drag, or the menu on the release); `None` opens the menu now.
     fn on_row_right_down(&mut self, vi: usize, at: Option<Point<Pixels>>, window: &mut Window, cx: &mut Context<Self>) {
         cx.stop_propagation();
+        self.hover_pick = None;
         // The row being renamed: a right click is the name box's own (its Cut, Copy, Paste menu). The row took it, gave the list
         // the keyboard and so ended the rename (Discord: "right-click inside the text field to paste ... causes rf to exit the
         // renaming mode").
@@ -6334,6 +6355,7 @@ impl FolderView {
                     .on_mouse_down(
                         MouseButton::Right,
                         cx.listener(|this, _: &MouseDownEvent, window, cx| {
+                            this.hover_pick = None;
                             window.focus(&this.focus, cx);
                             this.selected.clear();
                             cx.notify();
@@ -7975,6 +7997,59 @@ fn hover_time() -> std::time::Duration {
     let mut ms: u32 = 0;
     let ok = unsafe { SystemParametersInfoW(SPI_GETMOUSEHOVERTIME, 0, Some(&mut ms as *mut u32 as *mut _), SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS(0)) }.is_ok();
     std::time::Duration::from_millis(if ok && ms > 0 { ms.min(5000) as u64 } else { 400 })
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum HoverSelect {
+    None,
+    SelectOnly,
+    Add,
+    Range,
+}
+
+/// What a settled hover over an item does under Settings → "Select on hover" (issue 603).
+/// Hovering an already-selected item without modifiers leaves the selection alone so a multi-selection
+/// can be right-clicked or dragged without collapsing to the hovered item.
+fn hover_select_action(already_selected: bool, busy: bool, ctrl: bool, shift: bool) -> HoverSelect {
+    if busy {
+        return HoverSelect::None;
+    }
+    if shift {
+        HoverSelect::Range
+    } else if ctrl {
+        if already_selected { HoverSelect::None } else { HoverSelect::Add }
+    } else if already_selected {
+        HoverSelect::None
+    } else {
+        HoverSelect::SelectOnly
+    }
+}
+
+#[cfg(test)]
+mod hover_select_tests {
+    use super::{HoverSelect, hover_select_action};
+
+    #[test]
+    fn hovering_an_already_selected_item_preserves_selection() {
+        assert_eq!(hover_select_action(true, false, false, false), HoverSelect::None);
+        assert_eq!(hover_select_action(true, false, true, false), HoverSelect::None);
+    }
+
+    #[test]
+    fn hovering_an_unselected_item_selects_or_extends_according_to_modifiers() {
+        assert_eq!(hover_select_action(false, false, false, false), HoverSelect::SelectOnly);
+        assert_eq!(hover_select_action(false, false, true, false), HoverSelect::Add);
+        assert_eq!(hover_select_action(false, false, false, true), HoverSelect::Range);
+        // Shift+hover over an already-selected item still adjusts the range from the anchor.
+        assert_eq!(hover_select_action(true, false, false, true), HoverSelect::Range);
+    }
+
+    #[test]
+    fn busy_states_suppress_hover_selection() {
+        assert_eq!(hover_select_action(false, true, false, false), HoverSelect::None);
+        assert_eq!(hover_select_action(false, true, true, false), HoverSelect::None);
+        assert_eq!(hover_select_action(false, true, false, true), HoverSelect::None);
+    }
 }
 
 /// Whether a press is the second of a pair of quick clicks (2nd, 4th, 6th...): Windows' own pairing, where a third quick click is
