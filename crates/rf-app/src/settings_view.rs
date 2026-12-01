@@ -2655,6 +2655,13 @@ fn files(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     v.push(card(p, L::Image, t!("Küçük resimleri göster"), None, sw("thumbs", p, s.show_thumbnails, |s, v| s.show_thumbnails = v)));
     v.push(card(
         p,
+        L::Image,
+        t!("Yüklenirken Windows simgeleri"),
+        Some(t!("Bir öğenin kendi resmi gelene kadar ve önizleme bölmesinde, rustyfiles'ın simgeleri yerine Windows'un o türün simgesi gösterilir (klasörün, dosya türünün, kişiselleştirilmiş simgenin)")),
+        sw("win-icons", p, s.windows_placeholder_icons, |s, v| s.windows_placeholder_icons = v),
+    ));
+    v.push(card(
+        p,
         L::BadgeCheck,
         t!("Diğer programların simge işaretlerini göster"),
         Some(t!("Google Drive, OneDrive, TortoiseGit gibi programların Gezgin'de simgelerin köşesine koyduğu durum işaretleri.")),
