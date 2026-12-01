@@ -874,6 +874,8 @@ pub struct FolderView {
     col_pick: Option<ColPick>,
     /// The scroll position of the column a click was made in, for the list that takes that column's place (`pick_in_column`).
     col_carry: Option<Pixels>,
+    /// Back or Up into a folder with nothing to select in it: the folder and where its list stood, applied once it is listed.
+    place_back: Option<(PathBuf, Pixels)>,
     /// Where the list stood in the folders left lately (a Discord report, 2026-11-28: "When you navigate back up from a subfolder ...
     /// the window does not return to the folder; instead, it jumps to the bottom or to the top"). Back and Up give it back to the
     /// folder they return to (`col_carry`), so the list is where it was, with the folder one came out of selected in it.
@@ -1124,6 +1126,7 @@ impl FolderView {
             grid_hover: None,
             col_pick: None,
             col_carry: None,
+            place_back: None,
             scroll_memory: Vec::new(),
             center_reselect: false,
             first_click: None,
@@ -1275,16 +1278,21 @@ impl FolderView {
         }
     }
 
-    /// The folder being returned to (Back, Up) gets its remembered place, and the folder one came out of is brought to the middle
-    /// when there is none. Only with a folder to select there (`reselect`), which is where the place is applied.
+    /// The folder being returned to (Back, Up) gets its remembered place, and the folder one came out of (`reselect`) is brought to
+    /// the middle when there is none. The place is kept also with "Select the previous folder when going up" off, when nothing is
+    /// selected there (issue 668: back in a long folder, the list started at the top again).
     fn return_to_place(&mut self, to: &Location) {
         // (the columns layout keeps each column's own place: `col_scrolls`)
-        if self.reselect.is_none() || self.view_mode == ViewMode::Columns {
+        if self.view_mode == ViewMode::Columns {
             return;
         }
         let remembered = to.path().and_then(|p| self.scroll_memory.iter().rev().find(|(q, _)| q == p)).map(|(_, y)| *y);
-        self.col_carry = remembered;
-        self.center_reselect = remembered.is_none();
+        if self.reselect.is_some() {
+            self.col_carry = remembered;
+        } else {
+            self.place_back = to.path().map(Path::to_path_buf).zip(remembered);
+        }
+        self.center_reselect = self.reselect.is_some() && remembered.is_none();
     }
 
     /// After going back: the folder one came out of is selected in the folder it is in and scrolled into view, as it is after
@@ -2506,6 +2514,15 @@ impl FolderView {
                 // (the folder one came out of is gone: nothing to bring to the middle, now or at a later selection)
                 self.center_reselect = false;
             }
+        } else if !self.visible.is_empty()
+            && let Some((dir, y)) = self.place_back.take()
+            && self.location().path() == Some(dir.as_path())
+        {
+            // back in a folder with nothing to select in it: where the list stood (see `return_to_place`)
+            let base = self.scroll.0.borrow().base_handle.clone();
+            let mut o = base.offset();
+            o.y = y;
+            base.set_offset(o);
         }
         // in the columns layout a folder is entered on its first item, as in yazi (issue 51: "When entering a folder, you first have
         // to press down on the arrow keys to focus on the top entry"): Right goes on into it at once
@@ -3823,6 +3840,10 @@ impl FolderView {
         });
         let name_text = crate::rtl::display_text(&self.row_label(e, show_ext, renamed.as_ref()));
         let renaming_here = self.renaming.as_ref().is_some_and(|(i, _)| *i == ei);
+        // Settings › "Show checkboxes when selecting items" in every layout, not only Details (issues 650, 667)
+        let checks = cx.global::<crate::settings::Settings>().show_checkboxes && !renaming_here;
+        let list_check = (checks && style == GridStyle::List).then(|| self.selection_check(vi, selected, "cellgrp", &p, cx));
+        let corner_check = (checks && style != GridStyle::List).then(|| self.selection_check(vi, selected, "cellgrp", &p, cx));
         // (the rename box replaces the name line; the picture stays where it was: it was an empty box, discussion 610)
         let base = if style != GridStyle::Tiles && renaming_here {
             // the rename box replaces the name line
@@ -3880,6 +3901,7 @@ impl FolderView {
                 .px_2()
                 .gap_2()
                 .items_center()
+                .children(list_check)
                 .child(div().size(visual_px).flex_shrink_0().flex().items_center().justify_center().child(visual))
                 .child({
                     // a name too long for the tile is cut before its extension, which stays in view (issue 170: "some names are cut
@@ -3906,8 +3928,10 @@ impl FolderView {
         let item_tips = !crate::fluent_menu::is_open(cx) && !self.native_menu && !self.pointer_away && cx.global::<crate::settings::Settings>().item_hover_details;
         let cell = base
             .id(("cell", vi))
+            .group("cellgrp")
             .w(tile_w)
             .h(row_h - px(4.))
+            .when_some(corner_check, |d, c| d.relative().child(div().absolute().top(px(5.)).left(px(5.)).child(c)))
             .rounded(theme::RADIUS)
             // tiles: quiet fill + a thin accent outline (a pill would read as a crop)
             // (while it is renamed the text box's frame is the only one: two frames, one inside the other, discussion 610)
@@ -3939,6 +3963,37 @@ impl FolderView {
                 this.cell_hover(vi, *on, sliced, hover_select, cx);
             }));
         Some(cell)
+    }
+
+    /// Settings › "Show checkboxes when selecting items": the box of item `vi`, ticked while it is selected, shown while the pointer
+    /// is over its row or tile (`group`); a press on it adds the item to the selection or takes it out.
+    fn selection_check(&self, vi: usize, selected: bool, group: &'static str, p: &Palette, cx: &mut Context<Self>) -> Stateful<Div> {
+        div()
+            .id(("chk", vi))
+            .size(px(16.))
+            .flex_shrink_0()
+            .flex()
+            .items_center()
+            .justify_center()
+            .rounded(px(4.))
+            .border_1()
+            .when(selected, |d| d.bg(p.accent).border_color(p.accent))
+            // (a field of its own behind the empty box: on a picture's thumbnail an empty outline alone was lost)
+            .when(!selected, |d| d.bg(p.card_bg).border_color(p.text_tertiary).invisible().group_hover(group, |s| s.visible()))
+            .when(selected, |d| d.child(Icon::new(L::Check).size(px(11.)).text_color(p.accent_text)))
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(move |this, _: &MouseDownEvent, _, cx| {
+                    cx.stop_propagation();
+                    let Some(&ei) = this.visible.get(vi) else { return };
+                    if !this.selected.remove(&ei) {
+                        this.selected.insert(ei);
+                    }
+                    this.cursor = Some(vi);
+                    this.anchor = Some(vi);
+                    cx.notify();
+                }),
+            )
     }
 
     fn on_row_mouse_down(&mut self, vi: usize, ev: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
@@ -5944,35 +5999,7 @@ impl FolderView {
                         .items_center()
                         .overflow_hidden()
                         // Settings → "Show checkboxes when selecting items"
-                        .when(checkboxes, |d| {
-                            d.child(
-                                div()
-                                    .id(("chk", vi))
-                                    .size(px(16.))
-                                    .flex_shrink_0()
-                                    .flex()
-                                    .items_center()
-                                    .justify_center()
-                                    .rounded(px(4.))
-                                    .border_1()
-                                    .when(selected, |d| d.bg(p.accent).border_color(p.accent))
-                                    .when(!selected, |d| d.border_color(p.text_tertiary).invisible().group_hover("rowgrp", |s| s.visible()))
-                                    .when(selected, |d| d.child(Icon::new(L::Check).size(px(11.)).text_color(p.accent_text)))
-                                    .on_mouse_down(
-                                        MouseButton::Left,
-                                        cx.listener(move |this, _: &MouseDownEvent, _, cx| {
-                                            cx.stop_propagation();
-                                            let Some(&ei) = this.visible.get(vi) else { return };
-                                            if !this.selected.remove(&ei) {
-                                                this.selected.insert(ei);
-                                            }
-                                            this.cursor = Some(vi);
-                                            this.anchor = Some(vi);
-                                            cx.notify();
-                                        }),
-                                    ),
-                            )
-                        })
+                        .when(checkboxes, |d| d.child(self.selection_check(vi, selected, "rowgrp", &p, cx)))
                         .child(div().flex_shrink_0().on_mouse_down(MouseButton::Left, cx.listener(|this, _: &MouseDownEvent, _, _| this.icon_hit = true)).child(download_marked(link_marked(
                             faded(match &shell_icon {
                                 Some(im) => img(im.clone()).size(px(16.)).flex_shrink_0().into_any_element(),

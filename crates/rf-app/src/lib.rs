@@ -212,6 +212,11 @@ pub(crate) enum DialogReg {
 pub(crate) fn dialog_registration(mode: DialogReg) -> anyhow::Result<bool> {
     use rf_win::dialog_reg as reg;
     let root = PathBuf::from(std::env::var_os("LOCALAPPDATA").ok_or_else(|| anyhow::anyhow!("no LOCALAPPDATA"))?).join("rustyfiles").join("dialog");
+    // nothing of ours registered and no copies kept: nothing to follow, and no folder is made (issue 657: the portable copy made
+    // %LocalAppData%\rustyfiles at every start)
+    if mode == DialogReg::Follow && !root.exists() && !reg::any_ours(reg::CLASSES) {
+        return Ok(false);
+    }
     let _ = std::fs::create_dir_all(&root);
     let _lock = FileLock::take(&root.join(".lock"));
     let dll = if mode == DialogReg::Enable || reg::any_ours(reg::CLASSES) { dialog_copy(&root) } else { None };
