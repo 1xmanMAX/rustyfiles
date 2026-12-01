@@ -176,11 +176,18 @@ pub struct Quick {
     pub tip: SharedString,
     pub enabled: bool,
     pub run: Run,
+    /// Its access key (lower case): pressed while the menu is open it runs the button, as the letter of Explorer's row does.
+    pub key: Option<char>,
 }
 
 impl Quick {
     pub fn new(icon: L, tip: impl Into<SharedString>, enabled: bool, run: impl Fn(&mut Window, &mut App) + 'static) -> Self {
-        Self { icon, tip: tip.into(), enabled, run: Rc::new(run) }
+        Self { icon, tip: tip.into(), enabled, run: Rc::new(run), key: None }
+    }
+
+    pub fn key(mut self, key: char) -> Self {
+        self.key = Some(key);
+        self
     }
 }
 
@@ -1091,6 +1098,15 @@ impl MenuView {
                     .map(|ch| mnemonic_match(items, cur, ch))
                     .find(|r| *r != MnemonicMatch::None)
                     .unwrap_or(MnemonicMatch::None);
+                // nothing in the list has that letter: the row of buttons at the top (Cut, Copy, Delete…) may (Discussion 721)
+                if hit == MnemonicMatch::None && lv == 0 {
+                    let quick = candidates.into_iter().flatten().find_map(|ch| self.quick.iter().find(|q| q.enabled && q.key == Some(ch)).map(|q| q.run.clone()));
+                    if let Some(run) = quick {
+                        run_in_main(run, window, cx);
+                        cx.stop_propagation();
+                        return;
+                    }
+                }
                 match hit {
                     MnemonicMatch::None => return,
                     MnemonicMatch::Activate(ix) => self.activate_as(lv, ix, true, window, cx),
