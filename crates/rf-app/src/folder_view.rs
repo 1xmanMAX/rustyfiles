@@ -4120,9 +4120,14 @@ impl FolderView {
                     }
                     this.cursor = Some(vi);
                     this.anchor = Some(vi);
+                    // (nothing of an earlier press on this item is left for a release to act on)
+                    this.drag_origin = None;
+                    this.first_click = None;
                     cx.notify();
                 }),
             )
+            // the release is the box's too: the row's or cell's own would take it as the end of a press on the item
+            .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
     }
 
     fn on_row_mouse_down(&mut self, vi: usize, ev: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
