@@ -1201,6 +1201,11 @@ impl StartView {
                         });
                         self.finish(cx);
                     }
+                    // (the quick search's alone: the Start panel's results have no calculations)
+                    (Target::Calc { result }, _) => {
+                        cx.write_to_clipboard(ClipboardItem::new_string(result.clone()));
+                        self.finish(cx);
+                    }
                 }
                 quick_search::remember_for(&self.query, &item);
             }
@@ -1800,6 +1805,7 @@ impl StartView {
                         Target::Url { .. } => Icon::new(L::Globe).size(px(20.)).text_color(secondary).into_any_element(),
                         Target::Web { .. } => Icon::new(L::Search).size(px(20.)).text_color(secondary).into_any_element(),
                         Target::Setting { .. } => Icon::new(L::Settings).size(px(20.)).text_color(secondary).into_any_element(),
+                        Target::Calc { .. } => Icon::new(L::Copy).size(px(20.)).text_color(secondary).into_any_element(),
                     };
                     (title, item.detail.clone(), icon)
                 }
