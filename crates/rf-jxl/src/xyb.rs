@@ -102,3 +102,28 @@ pub fn to_xyb(rgba: &[u8], w: usize, h: usize, pw: usize, ph: usize) -> [Vec<f32
     }
     planes
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_cube_root_is_close_enough() {
+        for i in 0..2000 {
+            let x = 0.0035 + i as f32 * 0.0006;
+            let (a, b) = (cbrt_fast(x), x.cbrt());
+            assert!((a - b).abs() < 2e-6, "{x}: {a} against {b}");
+        }
+    }
+
+    #[test]
+    fn grey_has_no_colour_in_it() {
+        // a grey pixel has equal cone responses: X is zero, B follows Y
+        let px = [128u8, 128, 128, 255];
+        let p = to_xyb(&px, 1, 1, 8, 8);
+        assert!(p[0][0].abs() < 1e-4, "X {}", p[0][0]);
+        assert!((p[1][0] - p[2][0]).abs() < 1e-3, "Y {} B {}", p[1][0], p[2][0]);
+        // and the padding repeats the pixel
+        assert_eq!(p[1][63], p[1][0]);
+    }
+}

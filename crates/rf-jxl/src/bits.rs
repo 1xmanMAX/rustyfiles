@@ -118,3 +118,51 @@ pub fn f16_value(bits: u16) -> f32 {
 pub fn ceil_log2(v: usize) -> u32 {
     if v <= 1 { 0 } else { usize::BITS - (v - 1).leading_zeros() }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn bits_come_out_least_significant_first() {
+        let mut w = BitWriter::new();
+        w.put(0b101, 3);
+        w.put(0xff, 8);
+        w.put(1, 1);
+        w.align();
+        assert_eq!(w.finish(), vec![0b1111_1101, 0b0000_1111]);
+    }
+
+    #[test]
+    fn appending_keeps_the_bits() {
+        let mut a = BitWriter::new();
+        a.put(0b11, 2);
+        let mut b = BitWriter::new();
+        for i in 0..70 {
+            b.put(i % 2, 1);
+        }
+        a.append(&b);
+        let mut direct = BitWriter::new();
+        direct.put(0b11, 2);
+        for i in 0..70 {
+            direct.put(i % 2, 1);
+        }
+        assert_eq!(a.finish(), direct.finish());
+    }
+
+    #[test]
+    fn sixteen_bit_floats_round_trip() {
+        for v in [0.0f32, 1.0, -1.0, 0.25, 3150.0 / 64.0, -0.4, 84.0, 0.0078125] {
+            let back = f16_value(f16_bits(v));
+            assert!((back - v).abs() <= v.abs() * 1e-3, "{v} came back as {back}");
+        }
+    }
+
+    #[test]
+    fn u32_forms_pick_the_first_that_fits() {
+        let mut w = BitWriter::new();
+        put_u32(&mut w, 5, [U32Form::Bits(2), U32Form::BitsOffset(4, 4), U32Form::Bits(8), U32Form::Bits(30)]);
+        // selector 1 (the first form is too small), then 5 - 4 in 4 bits
+        assert_eq!(w.finish(), vec![0b0000_0101]);
+    }
+}

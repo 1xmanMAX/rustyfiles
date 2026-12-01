@@ -571,3 +571,60 @@ pub fn write_context_map(bw: &mut BitWriter, map: &[u8], num_clusters: usize) {
         bw.append(&best);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// What the decoder makes of a token and its raw bits.
+    fn join(token: u32, nbits: u32, bits: u32) -> u32 {
+        if token < 16 {
+            token
+        } else {
+            let hi = (token & 3) | 4;
+            let n = ((token - 16) >> 2) + 2;
+            assert_eq!(n, nbits);
+            (hi << n) | bits
+        }
+    }
+
+    #[test]
+    fn values_split_into_tokens_and_back() {
+        for v in (0..70000u32).chain([1 << 20, u32::MAX >> 1]) {
+            let (t, n, b) = split_value(v);
+            assert_eq!(join(t, n, b), v);
+            if v < 65536 {
+                assert!(t < 64, "{v} needs token {t}");
+            }
+        }
+    }
+
+    #[test]
+    fn distributions_add_up_to_4096_with_each_symbol_kept() {
+        let mut counts = [0u32; ALPHA];
+        for (i, c) in counts.iter_mut().enumerate().take(40) {
+            *c = 1 + (i as u32 * i as u32) % 97;
+        }
+        counts[39] = 100_000;
+        let code = ClusterCode::new(&counts);
+        assert_eq!(code.dist.iter().map(|&d| d as u32).sum::<u32>(), SUM);
+        assert!(counts.iter().zip(code.dist.iter()).all(|(&c, &d)| c == 0 || d > 0));
+    }
+
+    #[test]
+    fn the_inverse_alias_table_covers_every_slot_once() {
+        let mut counts = [0u32; ALPHA];
+        counts[0] = 700;
+        counts[1] = 200;
+        counts[5] = 90;
+        counts[17] = 9;
+        counts[40] = 1;
+        let code = ClusterCode::new(&counts);
+        let mut seen = vec![false; SUM as usize];
+        for &slot in &code.inv {
+            assert!(!seen[slot as usize], "slot {slot} used twice");
+            seen[slot as usize] = true;
+        }
+        assert!(seen.iter().all(|&s| s));
+    }
+}
