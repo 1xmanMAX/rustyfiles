@@ -841,6 +841,8 @@ pub const EN: &[(&str, &str)] = &[
     ("Bir öğenin kendi resmi gelene kadar ve önizleme bölmesinde, rustyfiles'ın simgeleri yerine Windows'un o türün simgesi gösterilir (klasörün, dosya türünün, kişiselleştirilmiş simgenin)", "Until an item's own picture comes, and in the preview pane, Windows' icon for its type (the folder's, the file type's, a custom one) instead of rustyfiles' own"),
     ("ClearType yazı", "ClearType text"),
     ("Pencereler ve düz menüler opak olur, yazılar Windows'un ClearType yumuşatmasıyla çizilir. Yeniden açılan pencerelerde geçerli olur.", "Windows and solid menus become opaque, and their text is drawn with Windows' ClearType smoothing. Applies to windows opened after the change."),
+    ("Klasör boyutlarını Everything'den al", "Folder sizes from Everything"),
+    ("Everything açıksa ve klasör boyutlarını dizinliyorsa (Seçenekler › Dizinler › Klasör boyutunu dizinle), klasör boyutları diski taramadan onun dizininden gelir. Everything'in bilmediği klasörler yalnızca «Klasör boyutlarını hesapla» açıkken ya da elle istendiğinde ölçülür.", "When Everything is running and indexes folder sizes (Options › Indexes › Index folder size), folder sizes come from its index, without walking the disk. Folders it does not know are measured only with \"Calculate folder sizes\" on, or when asked for."),
     ("Varsayılan", "Default"),
     ("Arka plan rengi", "Background color"),
     ("Arka plan resmi", "Background image"),
