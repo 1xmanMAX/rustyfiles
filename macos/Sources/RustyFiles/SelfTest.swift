@@ -153,7 +153,7 @@ enum SelfTest {
                             ArchiveDrag.current = nil
                             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
                                 check(fm.fileExists(atPath: d.appendingPathComponent("inner/note.txt").path), "a folder dragged out of an archive arrives whole")
-                                finish(root)
+                                unreadable(root) { links(root) { finish(root) } }
                             }
                         }
                         DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
@@ -163,6 +163,86 @@ enum SelfTest {
                     }
                 }
             }
+        }
+    }
+
+    /// Runs hdiutil (a test disk image: another volume, so moves copy and then delete).
+    private static func hdiutil(_ args: [String]) -> Bool {
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/usr/bin/hdiutil")
+        p.arguments = args
+        p.standardOutput = FileHandle.nullDevice
+        p.standardError = FileHandle.nullDevice
+        guard (try? p.run()) != nil else { return false }
+        p.waitUntilExit()
+        return p.terminationStatus == 0
+    }
+
+    /// 12. what can't be copied stops the copy, and a move to another disk keeps its source
+    /// (issue 712): a folder holding a file nobody may read, copied, then moved onto an exFAT
+    /// disk image; readable again, the move goes through.
+    private static func unreadable(_ root: URL, then done: @escaping () -> Void) {
+        let fm = FileManager.default
+        let src = root.appendingPathComponent("locked"), to = root.appendingPathComponent("e")
+        let secret = src.appendingPathComponent("sub/secret.txt")
+        try? fm.createDirectory(at: secret.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? fm.createDirectory(at: to, withIntermediateDirectories: true)
+        fm.createFile(atPath: src.appendingPathComponent("a.txt").path, contents: Data("a".utf8))
+        fm.createFile(atPath: secret.path, contents: Data("s".utf8), attributes: [.posixPermissions: 0])
+        func readable() { try? fm.setAttributes([.posixPermissions: 0o644], ofItemAtPath: secret.path) }
+        var copied = false
+        Transfer(.copy, [src], into: to).start(window: nil) { _ in copied = true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+            check(!copied, "a copy that can't read a file does not finish as done")
+            let image = root.appendingPathComponent("disk.dmg"), volume = root.appendingPathComponent("volume")
+            guard hdiutil(["create", "-size", "8m", "-fs", "ExFAT", "-volname", "RFTEST", image.path]),
+                  hdiutil(["attach", "-nobrowse", "-mountpoint", volume.path, image.path]) else {
+                check(false, "a test disk image mounts")
+                readable()
+                return done()
+            }
+            var moved = false
+            Transfer(.move, [src], into: volume).start(window: nil) { _ in moved = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                check(!moved && fm.fileExists(atPath: secret.path), "a move to another disk that can't copy a file keeps its source")
+                readable()
+                try? fm.removeItem(at: volume.appendingPathComponent("locked"))
+                var made: [URL] = []
+                Transfer(.move, [src], into: volume).start(window: nil) { made = $0 }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                    check(made.count == 1 && !fm.fileExists(atPath: src.path)
+                          && (try? String(contentsOf: volume.appendingPathComponent("locked/sub/secret.txt"), encoding: .utf8)) == "s",
+                          "a move to another disk that copied everything deletes its source")
+                    _ = hdiutil(["detach", volume.path])
+                    done()
+                }
+            }
+        }
+    }
+
+    /// 13. a move to another disk checks a link as a link: a folder holding a link to nothing
+    /// arrives whole on an APFS image, so its source goes.
+    private static func links(_ root: URL, then done: @escaping () -> Void) {
+        let fm = FileManager.default
+        let src = root.appendingPathComponent("links")
+        try? fm.createDirectory(at: src, withIntermediateDirectories: true)
+        fm.createFile(atPath: src.appendingPathComponent("f.txt").path, contents: Data("f".utf8))
+        try? fm.createSymbolicLink(atPath: src.appendingPathComponent("to-f").path, withDestinationPath: "f.txt")
+        try? fm.createSymbolicLink(atPath: src.appendingPathComponent("to-nothing").path, withDestinationPath: "/nonexistent")
+        let image = root.appendingPathComponent("apfs.dmg"), volume = root.appendingPathComponent("apfs")
+        guard hdiutil(["create", "-size", "20m", "-fs", "APFS", "-volname", "RFTEST2", image.path]),
+              hdiutil(["attach", "-nobrowse", "-mountpoint", volume.path, image.path]) else {
+            check(false, "a test APFS image mounts")
+            return done()
+        }
+        var made: [URL] = []
+        Transfer(.move, [src], into: volume).start(window: nil) { made = $0 }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+            let link = try? fm.destinationOfSymbolicLink(atPath: volume.appendingPathComponent("links/to-nothing").path)
+            check(made.count == 1 && !fm.fileExists(atPath: src.path) && link == "/nonexistent",
+                  "a move to another disk of a folder holding a link to nothing goes through")
+            _ = hdiutil(["detach", volume.path])
+            done()
         }
     }
 }
