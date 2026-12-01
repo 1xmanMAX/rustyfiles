@@ -40,7 +40,7 @@ fn main() {
 }
 
 #[cfg(windows)]
-const KINDS: [&str; 13] = ["cache", "forced", "factory", "embedded", "wic", "full", "video", "stream", "psd", "dc-1", "dc-16", "dc-skip", "inflate"];
+const KINDS: [&str; 14] = ["cache", "forced", "factory", "embedded", "wic", "full", "video", "stream", "psd", "dc-1", "dc-16", "dc-skip", "inflate", "video-gpu"];
 
 #[cfg(windows)]
 fn probe_folder(dir: &std::path::Path, size: u32, per: usize) {
@@ -94,6 +94,7 @@ fn probe_folder(dir: &std::path::Path, size: u32, per: usize) {
         });
         if k == Kind::Video {
             time(6, &mut || video(p));
+            time(13, &mut || video_gpu(p, size));
         } else if k == Kind::Psd {
             time(8, &mut || rf_win::psd_thumb::thumbnail(p, size).is_some());
         } else {
@@ -158,7 +159,7 @@ fn probe_folder(dir: &std::path::Path, size: u32, per: usize) {
                                 Kind::Raw => embedded(p, size),
                                 Kind::Png => png_stream(p, size),
                                 Kind::Psd => rf_win::psd_thumb::thumbnail(p, size).is_some(),
-                                Kind::Video => video(p),
+                                Kind::Video => video_gpu(p, size),
                             };
                         }
                     });
@@ -567,12 +568,58 @@ fn inflate_only(p: &std::path::Path) -> bool {
     d.decompress_vec(&z, &mut out, flate2::FlushDecompress::Finish).is_ok() && out.len() == raw
 }
 
+/// rustdecoder's first frame made a thumbnail on the GPU (converted, averaged down by mipmaps), only that read back. The
+/// converter (its shaders compiled once) is kept per thread, as the app would keep one.
+#[cfg(windows)]
+fn video_gpu(p: &std::path::Path, size: u32) -> bool {
+    use rustdecoder::present::{Colorimetry, Converter, Params, Source};
+    thread_local! {
+        static CONV: std::cell::RefCell<Option<(usize, Converter)>> = const { std::cell::RefCell::new(None) };
+    }
+    let t = std::time::Instant::now();
+    let Ok(mut dec) = rustdecoder::VideoDecoder::open(p) else { return false };
+    let opened = t.elapsed().as_secs_f64() * 1000.0;
+    let Ok(Some(frame)) = dec.next_frame() else { return false };
+    let decoded = t.elapsed().as_secs_f64() * 1000.0;
+    let info = dec.info().clone();
+    let params = Params { colour: Colorimetry::from_vui(&info.vui, info.width, info.height), rotation: info.rotation, flip: false };
+    let gpu = dec.gpu();
+    let key = windows::core::Interface::as_raw(&gpu.device) as usize;
+    let r = CONV.with(|c| {
+        let mut c = c.borrow_mut();
+        if c.as_ref().is_none_or(|(k, _)| *k != key) {
+            *c = Converter::new(&gpu.device, &gpu.context).ok().map(|v| (key, v));
+        }
+        let conv = &mut c.as_mut()?.1;
+        let made = t.elapsed().as_secs_f64() * 1000.0;
+        let r = conv.thumbnail(&Source::from_frame(&frame), &params, size).ok();
+        Some((made, r))
+    });
+    let Some((made, Some((w, h, px)))) = r else { return false };
+    if std::env::var("PROBE_PHASES").is_ok() {
+        eprintln!("  video-gpu: open {opened:.1} ms, first frame {:.1} ms, converter {:.1} ms, thumbnail {:.1} ms ({w}x{h})", decoded - opened, made - decoded, t.elapsed().as_secs_f64() * 1000.0 - made);
+    }
+    if let Ok(dir) = std::env::var("PROBE_SAVE") {
+        let rgb: Vec<u8> = px.chunks_exact(4).flat_map(|b| [b[2], b[1], b[0]]).collect();
+        let name = p.file_stem().unwrap().to_string_lossy().to_string();
+        let _ = image::RgbImage::from_raw(w, h, rgb).map(|i| i.save(format!("{dir}/{name}-gpu.png")));
+    }
+    true
+}
+
 /// rustdecoder's first frame, read back from the GPU.
 #[cfg(windows)]
 fn video(p: &std::path::Path) -> bool {
+    let t = std::time::Instant::now();
     let Ok(mut dec) = rustdecoder::VideoDecoder::open(p) else { return false };
+    let opened = t.elapsed().as_secs_f64() * 1000.0;
     let Ok(Some(frame)) = dec.next_frame() else { return false };
-    dec.read_back(&frame).is_ok()
+    let decoded = t.elapsed().as_secs_f64() * 1000.0;
+    let ok = dec.read_back(&frame).is_ok();
+    if std::env::var("PROBE_PHASES").is_ok() {
+        eprintln!("  video: open {opened:.1} ms, first frame {:.1} ms, read back {:.1} ms", decoded - opened, t.elapsed().as_secs_f64() * 1000.0 - decoded);
+    }
+    ok
 }
 
 #[cfg(not(windows))]
