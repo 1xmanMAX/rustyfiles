@@ -17,6 +17,7 @@ use crate::wide::wide;
 
 const DROPEFFECT_COPY: u32 = 1;
 const DROPEFFECT_MOVE: u32 = 2;
+const DROPEFFECT_LINK: u32 = 4;
 
 struct Guard;
 impl Drop for Guard {
@@ -79,7 +80,8 @@ pub fn set_files(owner: HWND, paths: &[PathBuf], kind: Transfer) -> anyhow::Resu
     }
     bytes.extend_from_slice(&[0, 0]);
     let effect = match kind {
-        Transfer::Copy => DROPEFFECT_COPY,
+        // (as Explorer's own copy: copy, and a shortcut is allowed, which is what "Paste shortcut" asks for)
+        Transfer::Copy => DROPEFFECT_COPY | DROPEFFECT_LINK,
         Transfer::Move => DROPEFFECT_MOVE,
     };
     let _g = open(owner)?;
