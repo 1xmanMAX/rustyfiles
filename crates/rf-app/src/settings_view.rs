@@ -3806,6 +3806,14 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         Some(t!("Kapalıyken pencere mattır: arkasındaki program görünmez, yazılar okunaklı kalır. Açıkken ana pencerenin malzemesi kullanılır.")),
         sw("picker-glass", p, s.picker_see_through, |s, v| s.picker_see_through = v),
     ));
+    // (issue 473: a dialog kept its sidebar open only after its edge had been dragged wide, which nobody would guess)
+    out.push(card(
+        p,
+        L::PanelLeft,
+        t!("Aç / Kaydet penceresinde kenar çubuğu açık"),
+        Some(t!("Kapalıyken kenar çubuğu bir simge şerididir, üstüne gelince açılır. Pencerede kenarını sürükleyerek de değişir.")),
+        sw("picker-sidebar", p, !s.picker_sidebar_rail, |s, v| s.picker_sidebar_rail = !v),
+    ));
     // the folders some apps' Open / Save windows always start in (set with the pin button of the dialog)
     for (i, (app, dir)) in s.dialog_folders.iter().enumerate() {
         let key = app.clone();

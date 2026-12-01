@@ -4915,9 +4915,9 @@ impl Workspace {
                     .child(col)
                     // the folder tree's sideways bar, while a deep row has the tree moved or able to move (issue 359)
                     .children((!rail).then(|| self.tree_sideways_bar(if classic_bar { 20. } else { 0. }, scrollbar_thumb, scrollbar_thumb_hover, cx)).flatten())
-                    // the Windows look's scrollbar, only while there is something to scroll (issue 229: it stood there with nothing to
-                    // scroll, a thumb drawn on an empty track)
-                    .when(explorer_look && sidebar_scrollable && !classic_bar, |d| {
+                    // the thin scrollbar, in every look, only while there is something to scroll (issue 229: it stood there with nothing
+                    // to scroll, a thumb drawn on an empty track; issue 419: outside the Windows look the sidebar had none at all)
+                    .when(sidebar_scrollable && !classic_bar, |d| {
                         d.child(
                             gpui_kit::component::scroll::Scrollbar::vertical(&sidebar_scroll)
                                 .id(if rail { "sidebar-scrollbar-rail" } else { "sidebar-scrollbar" })

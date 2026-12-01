@@ -2026,6 +2026,8 @@ pub const EN: &[(&str, &str)] = &[
     ("Kapalıyken klasör boyutları yalnızca bu bilgisayarın sürücülerinde hesaplanır; ağ paylaşımları yorulmaz", "Off, folder sizes are calculated on this PC's drives only, and network shares are left alone"),
     ("Kapalıyken yer sekmenin adına kalır; sekme orta tıkla ya da Ctrl+W ile kapanır", "Off, the room goes to the tab's name; a tab closes with a middle click or Ctrl+W"),
     ("Aç / Kaydet penceresinde de HyperGlass", "HyperGlass in the Open / Save window too"),
+    ("Aç / Kaydet penceresinde kenar çubuğu açık", "Sidebar open in the Open / Save window"),
+    ("Kapalıyken kenar çubuğu bir simge şerididir, üstüne gelince açılır. Pencerede kenarını sürükleyerek de değişir.", "Off, the sidebar is a strip of icons that opens while the pointer is over it. Dragging its edge in a dialog changes this too."),
     ("Kapalıyken pencere mattır: arkasındaki program görünmez, yazılar okunaklı kalır. Açıkken ana pencerenin malzemesi kullanılır.", "Off, the window is matte: the program behind it does not show through and the text stays easy to read. On, it uses the main window's material."),
     ("F2 birden çok öğeyi yerinde yeniden adlandırır", "F2 renames several items in place"),
     ("Seçili öğelerin adları birlikte düzenlenir: kutuda yazılan ya da silinen hepsinde olur, sağ tık sıra numarası ve tarih ekler. Kapalıyken toplu yeniden adlandırma penceresi açılır.", "The selected items' names are edited together: what you type or delete in the box happens in all of them, and a right click inserts a number or a date. Off, the bulk rename window opens."),
