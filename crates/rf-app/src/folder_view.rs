@@ -609,6 +609,9 @@ enum Msg {
     Hits(Vec<Entry>, Vec<Arc<std::path::Path>>),
     /// Shell folder items (a phone, Network…): entries plus what the shell knows about each.
     Shell(Vec<Entry>, Vec<rf_win::shellfolder::ShellChild>),
+    /// The last list of a slow shell folder (Network), shown while it is listed again: items the new listing does not find go once it
+    /// has ended (issue 468).
+    ShellKept(Vec<Entry>, Vec<rf_win::shellfolder::ShellChild>),
     /// The shell's own name for the folder being listed.
     ShellName(String),
     /// The shell folders above the open one, outermost first (name, parsing name), for the address bar.
@@ -776,6 +779,8 @@ pub struct FolderView {
     parents: Vec<Arc<std::path::Path>>,
     /// Shell folders only: what the shell knows about each entry (aligned with `entries`).
     pub(crate) shell_items: Vec<rf_win::shellfolder::ShellChild>,
+    /// Parsing names of the items shown from a kept list that the listing now running has not found again (Msg::ShellKept).
+    shell_kept: std::collections::HashSet<String>,
     /// Shell folders only: the shell's name for the folder (when the location carries none).
     shell_title: Option<String>,
     /// [`Msg::ShellTrail`]: the folders above a shell folder (a phone's storage, DCIM...) for the address bar's segments.
@@ -1067,6 +1072,7 @@ impl FolderView {
             cloud_cache: Default::default(),
             parents: Vec::new(),
             shell_items: Vec::new(),
+            shell_kept: std::collections::HashSet::new(),
             shell_title: None,
             shell_trail: Vec::new(),
             search_stage: None,
@@ -1949,6 +1955,7 @@ impl FolderView {
             self.entries_gen += 1;
             self.parents.clear();
             self.shell_items.clear();
+            self.shell_kept.clear();
             self.shell_title = None;
             self.shell_trail.clear();
             self.search_stage = None;
@@ -2046,16 +2053,30 @@ impl FolderView {
                     if !trail.is_empty() {
                         let _ = tx.unbounded_send(Msg::ShellTrail(trail));
                     }
-                    let r = sf::list(&parsing, &|| cancel.load(Ordering::Relaxed), &mut |batch| {
-                        let es = batch
+                    let entries_of = |batch: &[sf::ShellChild]| -> Vec<Entry> {
+                        batch
                             .iter()
                             .map(|c| {
                                 let kind = if c.is_folder { rf_core::EntryKind::Dir } else { rf_core::EntryKind::File };
                                 Entry::new(&c.name, kind, c.size.unwrap_or(0), c.modified_ms.unwrap_or(0), 0, 0)
                             })
-                            .collect();
-                        let _ = tx.unbounded_send(Msg::Shell(es, batch));
+                            .collect()
+                    };
+                    // Network: the computers found last time at once, while they are looked for again (issue 468)
+                    let kept_file = parsing.eq_ignore_ascii_case(sf::NETWORK).then(|| crate::settings::local_data_dir().map(|d| d.join("network-last.txt"))).flatten();
+                    if let Some(kept) = kept_file.as_ref().and_then(|f| std::fs::read_to_string(f).ok()).map(|t| sf::from_lines(&t)).filter(|k| !k.is_empty()) {
+                        let _ = tx.unbounded_send(Msg::ShellKept(entries_of(&kept), kept));
+                    }
+                    let mut found = Vec::new();
+                    let r = sf::list(&parsing, &|| cancel.load(Ordering::Relaxed), &mut |batch| {
+                        if kept_file.is_some() {
+                            found.extend(batch.iter().cloned());
+                        }
+                        let _ = tx.unbounded_send(Msg::Shell(entries_of(&batch), batch));
                     });
+                    if let Some(f) = kept_file.filter(|_| r.is_ok() && !cancel.load(Ordering::Relaxed)) {
+                        let _ = std::fs::write(f, sf::to_lines(&found));
+                    }
                     let _ = tx.unbounded_send(Msg::Done(r.map_err(|e| format!("{e:#}"))));
                 })
                 .ok();
@@ -2409,6 +2430,18 @@ impl FolderView {
                     self.parents.extend(ps);
                 }
                 Msg::Shell(es, items) => {
+                    for (e, item) in es.into_iter().zip(items) {
+                        // (already shown from the kept list: now it is found again)
+                        if self.shell_kept.remove(&item.parsing) {
+                            continue;
+                        }
+                        self.entries.push(e);
+                        self.shell_items.push(item);
+                    }
+                    self.entries_gen += 1;
+                }
+                Msg::ShellKept(es, items) => {
+                    self.shell_kept.extend(items.iter().map(|c| c.parsing.clone()));
                     self.entries.extend(es);
                     self.entries_gen += 1;
                     self.shell_items.extend(items);
@@ -2419,6 +2452,16 @@ impl FolderView {
                 Msg::Done(r) => {
                     done = true;
                     self.loading = false;
+                    // what the kept list showed and the new listing did not find is gone now (not when the listing failed or stopped)
+                    if r.is_ok() && !self.shell_kept.is_empty() && !self.cancel.load(Ordering::Relaxed) {
+                        let gone = std::mem::take(&mut self.shell_kept);
+                        let keep: Vec<bool> = self.shell_items.iter().map(|c| !gone.contains(&c.parsing)).collect();
+                        let mut k = keep.iter();
+                        self.shell_items.retain(|_| *k.next().unwrap_or(&true));
+                        let mut k = keep.iter();
+                        self.entries.retain(|_| *k.next().unwrap_or(&true));
+                        self.entries_gen += 1;
+                    }
                     self.measure_all_for_size_sort(cx);
                     self.search_stage = None;
                     self.apply_adaptive();
@@ -2543,7 +2586,7 @@ impl FolderView {
                         p.extend(b)
                     }
                 }
-                Msg::Hits(..) | Msg::Shell(..) | Msg::ShellName(_) | Msg::ShellTrail(_) | Msg::Stage(_) => {}
+                Msg::Hits(..) | Msg::Shell(..) | Msg::ShellKept(..) | Msg::ShellName(_) | Msg::ShellTrail(_) | Msg::Stage(_) => {}
                 Msg::Done(Err(e)) if e.contains("bulunamadı") => {
                     // The folder we are showing was deleted/renamed away: step up.
                     self.soft_pending = None;

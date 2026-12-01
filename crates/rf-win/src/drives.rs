@@ -125,7 +125,7 @@ fn list_drives_except(skip: u32) -> Vec<Drive> {
         })
         .collect();
     let deadline = std::time::Instant::now() + NETWORK_WAIT;
-    letters
+    let mut drives: Vec<Drive> = letters
         .into_iter()
         .zip(asks)
         .map(|((letter, kind), rx)| {
@@ -137,7 +137,26 @@ fn list_drives_except(skip: u32) -> Vec<Drive> {
                 Drive { root: PathBuf::from(format!("{letter}:\\")), letter, label: String::new(), kind, total: 0, free: 0, fs: String::new() }
             })
         })
-        .collect()
+        .collect();
+    // A mapped drive is named by its share, as Explorer names it ("media (\\nas) (Z:)"), not by the label of the disk behind it:
+    // five drives of one NAS were all "New Volume", told apart only by their letters, which a narrow sidebar cut off (issue 468)
+    if drives.iter().any(|d| d.kind == DriveKind::Network) {
+        let mapped = mapped_drives();
+        for d in drives.iter_mut().filter(|d| d.kind == DriveKind::Network) {
+            if let Some(name) = mapped.iter().find(|(l, _)| *l == d.letter).and_then(|(_, share)| share_label(share)) {
+                d.label = name;
+            }
+        }
+    }
+    drives
+}
+
+/// Explorer's name for a mapped share: `\\nas\media` → `media (\\nas)`; `None` for what is not `\\server\share`.
+pub fn share_label(share: &str) -> Option<String> {
+    let rest = share.strip_prefix(r"\\")?;
+    let (server, path) = rest.split_once('\\')?;
+    let name = path.trim_end_matches('\\').rsplit('\\').next().filter(|n| !n.is_empty())?;
+    (!server.is_empty()).then(|| format!(r"{name} (\\{server})"))
 }
 
 /// How long the list waits for a network drive's name and size (`list_drives_except`).
@@ -346,6 +365,15 @@ pub fn seek_penalty(path: &std::path::Path) -> Option<bool> {
 #[cfg(test)]
 mod network_tests {
     use super::is_network_path;
+
+    #[test]
+    fn a_mapped_share_is_named_as_explorer_names_it() {
+        assert_eq!(super::share_label(r"\\nas\media").as_deref(), Some(r"media (\\nas)"));
+        assert_eq!(super::share_label(r"\\RADNIK\d\").as_deref(), Some(r"d (\\RADNIK)"));
+        assert_eq!(super::share_label(r"\\srv\data\projects").as_deref(), Some(r"projects (\\srv)"));
+        assert_eq!(super::share_label(r"C:\x"), None);
+        assert_eq!(super::share_label(r"\\srv"), None);
+    }
     use std::path::Path;
 
     #[test]
