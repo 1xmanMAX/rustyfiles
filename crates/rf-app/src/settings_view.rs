@@ -1150,6 +1150,13 @@ fn general(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     v.push(card(p, L::Columns2, t!("Yeni sekmeleri çift bölmeyle aç"), None, sw("dual-new", p, s.dual_pane_new_tabs, |s, v| s.dual_pane_new_tabs = v)));
     v.push(card(
         p,
+        L::FolderOpen,
+        t!("Çift bölmede her bölmenin yolu"),
+        Some(t!("Her bölmenin üstünde kendi klasörünün yolu durur; adres çubuğu yalnızca etkin bölmeninkini gösterir")),
+        sw("dual-paths", p, s.dual_pane_paths, |s, v| s.dual_pane_paths = v),
+    ));
+    v.push(card(
+        p,
         L::SquareSplitHorizontal,
         t!("Çift bölme yönü"),
         None,

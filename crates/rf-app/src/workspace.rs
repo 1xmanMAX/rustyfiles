@@ -217,6 +217,8 @@ pub struct Workspace {
     sidebar_ext_drag: bool,
     /// The sidebar's folder tree (empty unless the setting is on).
     side_tree: sidebar_tree::Holder,
+    /// The libraries opened in the sidebar to their folders (Discussion 710), by their `.library-ms` file.
+    open_libraries: std::collections::HashSet<PathBuf>,
     /// This window answers another app's Open/Save dialog (see `picker`).
     picker: Option<std::rc::Rc<crate::picker::PickSession>>,
     /// Counts the dialog's size changes: only the last one is kept (`set_picker`).
@@ -1105,6 +1107,7 @@ impl Workspace {
             drag_hover_tab: None,
             sidebar_ext_drag: false,
             side_tree: Default::default(),
+            open_libraries: Default::default(),
             picker: None,
             picker_size_gen: 0,
             viewport_w: 1300.,
@@ -4917,7 +4920,41 @@ impl Workspace {
             for (i, l) in libraries.into_iter().enumerate() {
                 let loc = Location::Library { file: l.file.clone(), name: l.name.clone() };
                 let active = cur == loc;
-                col = col.child(self.sidebar_item(("sb-lib", i).into(), L::Library, p.accent, l.name, loc, active, false, None, p, cx, crate::icon_theme::FOLDER_NAMES));
+                // a library opens to its folders as in Explorer's tree (Discussion 710)
+                let open = self.open_libraries.contains(&l.file);
+                let toggle = (!l.folders.is_empty()).then(|| {
+                    let file = l.file.clone();
+                    div()
+                        .id(("sb-lib-open", i))
+                        .size(px(20.))
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .rounded(px(4.))
+                        .hover(|d| d.bg(p.hover))
+                        .child(Icon::new(if open { L::ChevronDown } else { L::ChevronRight }).size(px(12.)).text_color(p.text_tertiary))
+                        .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            if !this.open_libraries.remove(&file) {
+                                this.open_libraries.insert(file.clone());
+                            }
+                            cx.stop_propagation();
+                            cx.notify();
+                        }))
+                        .into_any_element()
+                });
+                // (the chevron stands on the row's right, over it: the row's own extra slot is the line under the name)
+                let row = self.sidebar_item(("sb-lib", i).into(), L::Library, p.accent, l.name, loc, active, false, None, p, cx, crate::icon_theme::FOLDER_NAMES);
+                col = col.child(div().relative().child(row).children(toggle.map(|t| div().absolute().right(px(10.)).top_0().bottom_0().flex().items_center().child(t))));
+                if open {
+                    for (j, folder) in l.folders.iter().enumerate() {
+                        let floc = Location::Path(folder.clone());
+                        let factive = cur == floc;
+                        let name = rf_core::history::display_name(folder);
+                        let row = self.sidebar_item(("sb-lib-f", i * 1000 + j).into(), L::Folder, p.text_secondary, name, floc, factive, false, None, p, cx, crate::icon_theme::FOLDER_NAMES);
+                        col = col.child(div().pl(px(16.)).child(row));
+                    }
+                }
             }
         }
         let network = self.places.read(cx).network.clone();
@@ -6283,7 +6320,27 @@ impl Render for Workspace {
                 let side_by_side = cx.global::<crate::settings::Settings>().dual_pane_vertical;
                 // (a share the file holds that is no number, or out of range, is the middle)
                 let split = Some(cx.global::<crate::settings::Settings>().dual_pane_split).filter(|s| s.is_finite()).map_or(0.5, |s| s.clamp(SPLIT_MIN, SPLIT_MAX));
+                let show_paths = cx.global::<crate::settings::Settings>().dual_pane_paths;
                 let pane = |view: Entity<FolderView>, is_right: bool, active: bool, cx: &mut Context<Self>| {
+                    // the pane's own folder above it (Discussion 732): the address bar shows only the active pane's
+                    let path_strip = show_paths.then(|| {
+                        let v = view.read(cx);
+                        let text = v.location().path().map(|p| p.display().to_string()).unwrap_or_else(|| v.title(cx));
+                        div()
+                            .flex_none()
+                            .h(px(24.))
+                            .px_3()
+                            .flex()
+                            .items_center()
+                            .border_b_1()
+                            .border_color(p.divider)
+                            .text_xs()
+                            .text_color(if active { p.text } else { p.text_secondary })
+                            .overflow_hidden()
+                            .whitespace_nowrap()
+                            .text_ellipsis()
+                            .child(text)
+                    });
                     div()
                         // the first pane has its share, the second what is left
                         .map(|d| match (is_right, side_by_side) {
@@ -6303,7 +6360,8 @@ impl Render for Workspace {
                             }
                             this.set_active_pane(is_right, cx)
                         }))
-                        .child(view)
+                        .when_some(path_strip, |d, strip| d.flex().flex_col().child(strip).child(div().flex_1().min_h_0().child(view.clone())))
+                        .when(!show_paths, |d| d.child(view.clone()))
                         .when(active, |d| {
                             d.child(div().absolute().top_0().left_0().right_0().h(px(2.)).bg(p.accent))
                         })
