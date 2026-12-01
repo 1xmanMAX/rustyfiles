@@ -8882,12 +8882,6 @@
   "en": "The dock is off: this setting only works while the dock runs. Use the dock switch at the top of the page to turn it on."
  },
  {
-  "id": "e6e2580b",
-  "key": "Henüz hiç çalıştırılmadı: bu özelliğin gerçek yolu bir bilgisayarda denenmedi, yalnızca sahte girdilerle sınandı.",
-  "tr": "Henüz hiç çalıştırılmadı: bu özelliğin gerçek yolu bir bilgisayarda denenmedi, yalnızca sahte girdilerle sınandı.",
-  "en": "Never run yet: the real path of this feature has not been tried on a computer, only tested with fake input."
- },
- {
   "id": "e60473bb",
   "key": "Dock, ekranın altındaki üç yüzen adadır: Başlat ve arama, uygulamalar, sistem simgeleri ve saat. Deneyseldir ve varsayılan olarak kapalıdır.",
   "tr": "Dock, ekranın altındaki üç yüzen adadır: Başlat ve arama, uygulamalar, sistem simgeleri ve saat. Deneyseldir ve varsayılan olarak kapalıdır.",

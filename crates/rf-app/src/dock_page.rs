@@ -614,7 +614,6 @@ fn row(p: &Palette, s: &Settings, e: &Entry, slider: Option<AnyElement>) -> AnyE
             let faults = if s.dock_enabled { parts::failure_lines(&parts_status::cached()) } else { Vec::new() };
             d.child(note_line(p, parts::keyboard_warning(), false))
                 .child(note_line(p, parts::taskbar_warning(), false))
-                .child(note_line(p, parts::untried_line(), true))
                 .children(faults.into_iter().map(|line| note_line(p, line, true)))
         })
         .into_any_element()

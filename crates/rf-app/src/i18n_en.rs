@@ -2120,7 +2120,6 @@ pub const EN: &[(&str, &str)] = &[
     ("MASAÜSTÜ VE KABUK", "DESKTOP AND SHELL"),
     ("DENEYSEL", "EXPERIMENTAL"),
     ("Dock kapalı: bu ayar yalnızca Dock çalışırken işe yarar. Açmak için sayfanın başındaki Dock anahtarını kullanın.", "The dock is off: this setting only works while the dock runs. Use the dock switch at the top of the page to turn it on."),
-    ("Henüz hiç çalıştırılmadı: bu özelliğin gerçek yolu bir bilgisayarda denenmedi, yalnızca sahte girdilerle sınandı.", "Never run yet: the real path of this feature has not been tried on a computer, only tested with fake input."),
     ("Dock, ekranın altındaki üç yüzen adadır: Başlat ve arama, uygulamalar, sistem simgeleri ve saat. Deneyseldir ve varsayılan olarak kapalıdır.", "The dock is three floating islands at the bottom of the screen: Start and search, apps, system icons and the clock. It is experimental and off by default."),
     ("Dock kapalı: bu ayar şimdi işe yaramaz ve yalnızca kapatılabilir. Yeniden açmak için önce sayfanın başındaki Dock anahtarını açın.", "The dock is off: this setting does nothing now and can only be turned off. To turn it on again, first turn on the dock switch at the top of the page."),
     ("Başlat adadan büyüyerek açılsın", "Start grows out of the island"),
