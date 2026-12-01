@@ -1150,6 +1150,8 @@ pub struct Settings {
     pub ferry_name: String,
     /// Where received files go; empty: the Downloads folder.
     pub ferry_inbox: String,
+    /// Where HyperDownload puts what the browsers hand it; empty: the Downloads folder (HyperDownload issues 1 and 3).
+    pub hd_downloads: String,
     /// Files from a trusted device are taken without asking, into the folder above (on).
     pub ferry_auto_accept_trusted: bool,
 }
@@ -1444,6 +1446,7 @@ impl Default for Settings {
             ferry_visibility: FerryVisibility::Trusted,
             ferry_name: String::new(),
             ferry_inbox: String::new(),
+            hd_downloads: String::new(),
             ferry_auto_accept_trusted: true,
         }
     }

@@ -488,6 +488,10 @@ pub const SELECT_PREFIX: &str = "\u{1}select:";
 /// see rf_win::shell_window): selected in place, or its folder opened when no window shows it.
 pub const SELECT_HERE_PREFIX: &str = "\u{1}select-here:";
 
+/// A file to show selected from inside rustyfiles itself (the Downloads page's "Show in folder"): a new tab of the last window,
+/// even with "open folders from other programs in a new window" on, which is about other programs (HyperDownload issue 1).
+pub const SELECT_TAB_PREFIX: &str = "\u{1}select-tab:";
+
 /// A second launch on a shell folder (a phone, Network…) reaches the running window as this
 /// prefix plus the folder's parsing name (and, in a saved session, a tab and its name).
 pub const SHELL_PREFIX: &str = "rustyfiles-shell:";
@@ -735,9 +739,13 @@ pub fn route_ipc_shown(msg: String, cx: &mut App) -> bool {
         return true;
     }
     crate::shell::desktop::open::mark("main: the line to open a place arrived");
+    let (msg, ours) = match msg.strip_prefix(SELECT_TAB_PREFIX) {
+        Some(file) => (format!("{SELECT_PREFIX}{file}"), true),
+        None => (msg, false),
+    };
     let (loc, select) = parse_launch(&msg);
     // (with "open folders from other programs in a new window" on, no window takes it as a tab: issue 77)
-    let list = if cx.global::<crate::settings::Settings>().launch_in_new_window {
+    let list = if cx.global::<crate::settings::Settings>().launch_in_new_window && !ours {
         Vec::new()
     } else {
         cx.try_global::<OpenWorkspaces>().map(|g| g.0.clone()).unwrap_or_default()

@@ -161,11 +161,19 @@ impl DownloadsView {
                 let reload = this.update(cx, |v, cx| {
                     v.rpc = rpc;
                     let total: u64 = live.as_ref().map_or(0, |l| l.iter().map(|d| d.speed).sum());
-                    v.speeds.push_back(total);
+                    // nothing downloading (all finished, cancelled or paused): the skyline goes, it does not stand on for a minute
+                    // as if something were still running (HyperDownload issue 3)
+                    let running = live.as_ref().is_some_and(|l| l.iter().any(|d| d.status == "active"));
+                    let emptied = !running && total == 0 && !v.speeds.is_empty();
+                    if running || total > 0 {
+                        v.speeds.push_back(total);
+                    } else {
+                        v.speeds.clear();
+                    }
                     while v.speeds.len() > HISTORY {
                         v.speeds.pop_front();
                     }
-                    if live != v.live || total > 0 {
+                    if live != v.live || total > 0 || emptied {
                         v.live = live;
                         cx.notify();
                     }
@@ -529,7 +537,7 @@ fn done_row(i: usize, e: &Entry, there: bool, p: &Palette) -> AnyElement {
                 .gap_1()
                 .when(there, |d| {
                     d.child(icon_button(("dl-show", i), L::FolderOpen, t!("Klasörde göster"), p).on_click(move |_, _, cx| {
-                        crate::workspace::route_ipc(format!("{}{}", crate::workspace::SELECT_PREFIX, show.display()), cx);
+                        crate::workspace::route_ipc(format!("{}{}", crate::workspace::SELECT_TAB_PREFIX, show.display()), cx);
                     }))
                 })
                 .child(icon_button(("dl-forget", i), L::X, t!("Listeden kaldır"), p).on_click(move |_, _, _| hd_history::forget(&forget))),

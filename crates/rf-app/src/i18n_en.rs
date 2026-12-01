@@ -2329,6 +2329,8 @@ pub const EN: &[(&str, &str)] = &[
     ("Diğer cihazlar bu bilgisayarı bu adla görür. Boş bırakırsanız bilgisayarın adı kullanılır.", "Other devices see this PC by this name. Leave it empty to use the computer's name."),
     ("Gelen dosyalar", "Received files"),
     ("Gelen dosyaların klasörünü seçin", "Choose the folder for received files"),
+    ("İndirme klasörü", "Download folder"),
+    ("İndirmelerin klasörünü seçin", "Choose the folder for downloads"),
     ("Güvenilir cihazlardan sormadan al", "Take files from trusted devices without asking"),
     ("Eşleştirdiğiniz cihazların gönderdikleri doğrudan Gelen dosyalar klasörüne iner; diğer cihazlar her seferinde sorulur.", "Files from devices you paired with go straight to the Received files folder; other devices are asked about every time."),
     ("Yakındaki cihazlar", "Nearby devices"),

@@ -34,7 +34,7 @@ const HOST_KEYS: &[&str] = &[
 pub fn register_host() {
     let (Some(exe), Some(data)) = (crate::addons::program(ID), data_dir()) else { return };
     let Some(dir) = exe.parent() else { return };
-    let downloads = dirs::download_dir().unwrap_or_else(|| data.clone());
+    let downloads = download_folder(&crate::settings::Settings::load()).unwrap_or_else(|| data.clone());
     let me = std::env::current_exe().ok();
     let host = json!({ "data": data, "downloads": downloads, "rustyfiles": me });
     let _ = std::fs::write(dir.join("host.json"), serde_json::to_vec_pretty(&host).unwrap_or_default());
@@ -69,8 +69,17 @@ pub fn unregister_host() {
 
 /// Shows a download HyperDownload already has (handed over by the browser) as a card, into the Downloads folder.
 pub fn follow(gid: String, cx: &mut gpui_kit::App) {
-    let dir = dirs::download_dir().unwrap_or_default();
+    let dir = download_folder(cx.global::<crate::settings::Settings>()).unwrap_or_default();
     download_source(Source::Follow(gid), dir, cx)
+}
+
+/// Where the browsers' downloads go: the folder chosen in Settings › Add-ons, else the Downloads folder.
+pub fn download_folder(s: &crate::settings::Settings) -> Option<PathBuf> {
+    let chosen = s.hd_downloads.trim();
+    if !chosen.is_empty() {
+        return Some(PathBuf::from(chosen));
+    }
+    dirs::download_dir()
 }
 
 /// Where the add-on keeps its lists, its torrent session and `rpc.json`.
@@ -163,7 +172,7 @@ pub fn connect() -> Result<Rpc, Unavailable> {
     register_host();
     let _ = std::fs::create_dir_all(&dir);
     let _ = std::fs::remove_file(dir.join("rpc.json"));
-    let downloads = dirs::download_dir().unwrap_or_else(|| dir.clone());
+    let downloads = download_folder(&crate::settings::Settings::load()).unwrap_or_else(|| dir.clone());
     let mut cmd = std::process::Command::new(&exe);
     cmd.arg("serve").arg("--data").arg(&dir).arg("--downloads").arg(&downloads);
     #[cfg(windows)]
