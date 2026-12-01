@@ -1019,6 +1019,8 @@ pub struct Settings {
     /// A thin "Show desktop" strip at the right end of the primary monitor's right island, after the bell, as on Windows' taskbar (off;
     /// issue 127).
     pub dock_show_desktop: bool,
+    /// The Dock's clock shows the seconds, and is then drawn again every second (off by default).
+    pub dock_clock_seconds: bool,
     /// The app's name under each icon of the middle island (off). Issue 137: "would really like to see app names under the icon".
     pub dock_labels: bool,
     /// Pinned apps that are not running stand in the left island, as launchers; the middle one holds the running apps (off). Issue 137:
@@ -1374,6 +1376,7 @@ impl Default for Settings {
             dock_adaptive_tone: true,
             dock_performance: false,
             dock_show_desktop: false,
+            dock_clock_seconds: false,
             dock_labels: false,
             dock_pins_left: false,
             dock_hide_places: false,
