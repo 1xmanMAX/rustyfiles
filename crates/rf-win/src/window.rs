@@ -134,6 +134,19 @@ pub fn set_app_id(id: &str) {
     }
 }
 
+/// Windows 11 rounds this window's corners itself, with no border of its own: for an opaque popup, whose corners can't be cleared
+/// to transparent (an opaque window is what lets GPUI draw ClearType text).
+pub fn set_rounded_no_border(hwnd: isize) {
+    use windows::Win32::Graphics::Dwm::{DWMWA_BORDER_COLOR, DWMWA_COLOR_NONE, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND, DwmSetWindowAttribute};
+    let h = HWND(hwnd as *mut _);
+    let corners = DWMWCP_ROUND;
+    let border: u32 = DWMWA_COLOR_NONE;
+    unsafe {
+        let _ = DwmSetWindowAttribute(h, DWMWA_WINDOW_CORNER_PREFERENCE, &corners as *const _ as _, std::mem::size_of_val(&corners) as u32);
+        let _ = DwmSetWindowAttribute(h, DWMWA_BORDER_COLOR, &border as *const _ as _, std::mem::size_of::<u32>() as u32);
+    }
+}
+
 pub fn set_dark_mode(hwnd: isize, dark: bool) {
     use windows::Win32::Graphics::Dwm::{DWMWA_USE_IMMERSIVE_DARK_MODE, DwmSetWindowAttribute};
     let v: i32 = dark as i32;

@@ -1397,6 +1397,15 @@ fn backdrop_card(p: &Palette, s: &Settings) -> AnyElement {
             Some(control),
         ))
         .children(notes.into_iter().map(|n| div().pl(px(56.)).pr_4().pb_3().text_xs().text_color(p.text_secondary).child(n)))
+        // with Solid: ClearType text (opaque windows; Mica under it otherwise, so that a switch back is instant)
+        .when(s.backdrop_in_use() == BackdropPref::Solid, |d| {
+            d.child(sub(
+                p,
+                t!("ClearType yazı"),
+                Some(t!("Pencereler ve düz menüler opak olur, yazılar Windows'un ClearType yumuşatmasıyla çizilir. Yeniden açılan pencerelerde geçerli olur.")),
+                sw("solid-cleartype", p, s.solid_cleartype, |s, v| s.solid_cleartype = v),
+            ))
+        })
         .into_any_element()
 }
 

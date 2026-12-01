@@ -784,6 +784,9 @@ pub struct Settings {
     /// A small play mark on a video's thumbnail in the grid, so that it is told from a picture (issue 452).
     pub video_badge: bool,
     pub backdrop: BackdropPref,
+    /// "ClearType text" with the Solid material: its windows are opaque, and so are solid menus' windows, so that GPUI draws their
+    /// text with ClearType (it does only in an opaque window). Off: Mica under the palette's opaque colour, as Solid always had.
+    pub solid_cleartype: bool,
     /// Background tint color (0xRRGGBB), `None` = the backdrop as is.
     pub tint: Option<u32>,
     pub background_image: Option<PathBuf>,
@@ -1267,6 +1270,7 @@ impl Default for Settings {
             props_size: None,
             app_icon: None,
             backdrop: BackdropPref::Mica,
+            solid_cleartype: false,
             tint: None,
             background_image: None,
             background_opacity: 0.2,
@@ -1439,6 +1443,7 @@ static ICON_PACK: std::sync::OnceLock<parking_lot::RwLock<String>> = std::sync::
 /// The surface value (0..=100) the palette reads on every call, cheaper than the settings struct.
 static HG_SURFACE: AtomicU8 = AtomicU8::new(HG_DEFAULT[4]);
 static SOLID: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static SOLID_CLEARTYPE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 /// The chosen material is one a Windows without materials can still give the MAIN window (Acrylic, HyperGlass): see
 /// [`main_window_only`].
 static MAIN_ONLY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
@@ -1460,6 +1465,11 @@ pub fn animations() -> bool {
 
 /// "Solid" background material: the palette paints an opaque window background. Also on a Windows without materials, whatever the
 /// setting says and in every process (a side process that never loads these settings asks too).
+/// Settings › Appearance › "ClearType text" (shown with the Solid material), read where there is no `App` at hand.
+pub fn solid_cleartype() -> bool {
+    SOLID_CLEARTYPE.load(Ordering::Relaxed)
+}
+
 pub fn solid_backdrop() -> bool {
     SOLID.load(Ordering::Relaxed) || (!materials_available() && !MAIN_ONLY.load(Ordering::Relaxed))
 }
@@ -1778,6 +1788,7 @@ impl Settings {
         rf_core::format::set_decimal_sizes(self.decimal_sizes);
         rf_core::format::set_binary_prefixes(self.binary_prefixes);
         SOLID.store(self.backdrop == BackdropPref::Solid, Ordering::Relaxed);
+        SOLID_CLEARTYPE.store(self.solid_cleartype, Ordering::Relaxed);
         MAIN_ONLY.store(main_window_only(self.backdrop), Ordering::Relaxed);
         // (the Dock's performance mode: no motion in the Dock's process, whatever the app's own setting)
         let dock_still = self.dock_performance && crate::background::DOCK_PROCESS.load(Ordering::Relaxed);

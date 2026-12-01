@@ -835,6 +835,8 @@ pub const EN: &[(&str, &str)] = &[
     ("Mica masaüstü renginden ton alır; Mica Alt daha renklidir.", "Mica takes a tint from the desktop color; Mica Alt is more colorful."),
     ("Akrilik", "Acrylic"),
     ("Düz", "Solid"),
+    ("ClearType yazı", "ClearType text"),
+    ("Pencereler ve düz menüler opak olur, yazılar Windows'un ClearType yumuşatmasıyla çizilir. Yeniden açılan pencerelerde geçerli olur.", "Windows and solid menus become opaque, and their text is drawn with Windows' ClearType smoothing. Applies to windows opened after the change."),
     ("Varsayılan", "Default"),
     ("Arka plan rengi", "Background color"),
     ("Arka plan resmi", "Background image"),
