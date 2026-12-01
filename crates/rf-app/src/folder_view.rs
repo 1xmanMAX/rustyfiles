@@ -3853,7 +3853,14 @@ impl FolderView {
         };
         let is_thumb = icons::has_thumbnail(e) && !placeholder;
         let (visual, drawn_px): (AnyElement, Pixels) = match thumb {
-            Some(im) => (img(im).size(visual_px).object_fit(ObjectFit::Contain).when(is_thumb, |i| i.rounded(px(4.))).into_any_element(), visual_px),
+            Some(im) => {
+                // The picture's own proportions, fitted to the square box by hand: a portrait picture (a phone's video) kept the box's
+                // width and took its height from its proportions, out of the tile, whatever `ObjectFit::Contain` was asked for.
+                let size = im.size(0);
+                let (iw, ih) = ((size.width.0 as f32).max(1.0), (size.height.0 as f32).max(1.0));
+                let (fw, fh) = if iw >= ih { (visual_px, visual_px * (ih / iw)) } else { (visual_px * (iw / ih), visual_px) };
+                (img(im).w(fw).h(fh).flex_shrink_0().object_fit(ObjectFit::Contain).when(is_thumb, |i| i.rounded(px(4.))).into_any_element(), visual_px)
+            }
             None => (crate::settings::loading_icon(icons::icon_for(cat), visual_px * 0.6, theme::kind_color(cat, p.dark)), visual_px * 0.6),
         };
         let visual = faded(visual, dim, drawn_px);
@@ -4113,9 +4120,14 @@ impl FolderView {
                     }
                     this.cursor = Some(vi);
                     this.anchor = Some(vi);
+                    // (nothing of an earlier press on this item is left for a release to act on)
+                    this.drag_origin = None;
+                    this.first_click = None;
                     cx.notify();
                 }),
             )
+            // the release is the box's too: the row's or cell's own would take it as the end of a press on the item
+            .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
     }
 
     fn on_row_mouse_down(&mut self, vi: usize, ev: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
