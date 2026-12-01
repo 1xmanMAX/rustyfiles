@@ -151,6 +151,62 @@ fn stripes_keep_their_direction() {
     check("horizontal stripes", w, h, &horizontal, 90.0, 60.0);
 }
 
+/// A picture whose alpha is a soft-edged disc (and fully transparent outside, with colour under it that must not
+/// matter).
+fn with_alpha(w: u32, h: u32) -> Vec<u8> {
+    let mut px = synthetic(w, h, 5);
+    for y in 0..h {
+        for x in 0..w {
+            let (fx, fy) = (x as f32 / w as f32 - 0.5, y as f32 / h as f32 - 0.5);
+            let d = (fx * fx + fy * fy).sqrt();
+            let a = ((0.42 - d) * 40.0).clamp(0.0, 1.0);
+            px[((y * w + x) * 4 + 3) as usize] = (a * 255.0).round() as u8;
+        }
+    }
+    px
+}
+
+fn check_alpha(w: u32, h: u32) {
+    let px = with_alpha(w, h);
+    let bytes = rf_jxl::encode(w, h, &px, true, 90.0);
+    let d = jxl_image_rs_integration::JxlDecoder::new(Cursor::new(&bytes)).expect("jxl-rs reads the file");
+    let rs_ok = image::DynamicImage::from_decoder(d).map(|i| i.to_rgba8().into_raw());
+    eprintln!("jxl-rs on {w}x{h}: {}", if rs_ok.is_ok() { "ok".to_string() } else { format!("{:?}", rs_ok.as_ref().err()) });
+    // jxl-oxide: all channels, the fourth is alpha
+    let mut img = jxl_oxide::JxlImage::builder().read(Cursor::new(&bytes)).expect("jxl-oxide reads the file");
+    img.request_color_encoding(jxl_oxide::EnumColourEncoding::srgb(jxl_oxide::RenderingIntent::Relative));
+    let r = img.render_frame(0).expect("jxl-oxide decodes the frame");
+    let fb = r.image_all_channels();
+    assert_eq!(fb.channels(), 4, "colour and alpha");
+    let ox: Vec<u8> = fb.buf().iter().map(|v| (v * 255.0 + 0.5).clamp(0.0, 255.0) as u8).collect();
+    let d = jxl_image_rs_integration::JxlDecoder::new(Cursor::new(&bytes)).expect("jxl-rs reads the file");
+    let rs = image::DynamicImage::from_decoder(d).expect("jxl-rs decodes the picture").to_rgba8().into_raw();
+    for (who, dec) in [("jxl-oxide", &ox), ("jxl-rs", &rs)] {
+        let (mut sum, mut n) = (0i64, 0i64);
+        for (a, b) in px.chunks_exact(4).zip(dec.chunks_exact(4)) {
+            assert_eq!(a[3], b[3], "{who}: alpha must be exact");
+            if a[3] == 255 {
+                for i in 0..3 {
+                    sum += (a[i] as i32 - b[i] as i32).abs() as i64;
+                    n += 1;
+                }
+            }
+        }
+        let mean = sum as f64 / n.max(1) as f64;
+        eprintln!("alpha {w}x{h}: {} bytes, {who}: alpha exact, mean colour error on opaque pixels {mean:.2}", bytes.len());
+        assert!(mean < 6.0, "{who}: colour error {mean}");
+    }
+}
+
+#[test]
+fn alpha_is_exact() {
+    check_alpha(100, 80);
+    check_alpha(256, 256);
+    check_alpha(257, 100);
+    check_alpha(600, 300);
+    check_alpha(1, 1);
+}
+
 #[test]
 fn bigger_than_a_group() {
     check("synthetic", 600, 400, &synthetic(600, 400, 4), 90.0, 70.0);

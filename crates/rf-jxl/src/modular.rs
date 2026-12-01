@@ -71,6 +71,14 @@ impl Tree {
         }
     }
 
+    /// The predictor and leaf for a channel of a stream, for the leaves that depend on nothing else.
+    pub fn leaf_of(&self, stream: u32, channel: u32) -> (u8, u32) {
+        let mut props = [0i32; 16];
+        props[0] = channel as i32;
+        props[1] = stream as i32;
+        self.walk(&props)
+    }
+
     /// The tree as the decoder reads it: its own small code, then the nodes as tokens.
     pub fn write(&self, bw: &mut BitWriter) {
         let mut toks = Vec::new();
@@ -163,6 +171,34 @@ pub fn encode_channels(chans: &[Chan], stream: u32, tree: &Tree, out: &mut Vec<T
                 };
                 out.push(Token { ctx: id, val: pack_signed(row[x].wrapping_sub(guess)) });
             }
+        }
+    }
+}
+
+/// One channel that is coded with a single leaf of the tree (the gradient predictor, one distribution), without the
+/// work of evaluating the tree for every pixel.
+pub fn encode_gradient(ch: &Chan, pred: u8, id: u32, out: &mut Vec<Token>) {
+    assert_eq!(pred, PRED_GRADIENT);
+    let (w, h) = (ch.w, ch.h);
+    out.reserve(w * h);
+    for y in 0..h {
+        let row = &ch.data[y * w..(y + 1) * w];
+        for x in 0..w {
+            let left = if x > 0 {
+                row[x - 1]
+            } else if y > 0 {
+                ch.data[(y - 1) * w]
+            } else {
+                0
+            };
+            let (top, topleft) = if y > 0 {
+                let t = &ch.data[(y - 1) * w..y * w];
+                (t[x], if x > 0 { t[x - 1] } else { left })
+            } else {
+                (left, left)
+            };
+            let guess = clamped_gradient(left, top, topleft);
+            out.push(Token { ctx: id, val: pack_signed(row[x].wrapping_sub(guess)) });
         }
     }
 }

@@ -2,8 +2,9 @@
 //! on a side, 8-bit RGB or RGBA, written once and read many times.
 //!
 //! Lossy pictures are coded the way the format's VarDCT mode does it: the picture in the XYB colour space, 8x8 DCT
-//! blocks, quantized, the coefficients coded with context-modelled ANS. The decoder is the reference for every
-//! detail; this crate only writes what such a decoder reads back (the tests check it against jxl-rs and jxl-oxide).
+//! blocks, quantized, the coefficients coded with context-modelled ANS. An alpha channel is coded without loss as a
+//! modular channel. The decoder is the reference for every detail; this crate only writes what such a decoder reads
+//! back (the tests check it against jxl-rs and jxl-oxide).
 
 mod ans;
 mod bits;
@@ -16,6 +17,9 @@ use modular::{Chan, T, Tree};
 
 /// The biggest picture side the encoder takes (one low-frequency group, which is 2048 pixels).
 pub const MAX_SIDE: u32 = 2048;
+
+/// Pixels per group side.
+const GROUP: usize = 256;
 
 /// Settings for experiments; `encode` uses the defaults.
 #[derive(Clone, Debug)]
@@ -30,8 +34,19 @@ pub struct Tuning {
     pub round_threshold: f32,
     /// Smoothing the decoder applies (0 to 3 passes of its edge-preserving filter).
     pub epf_iters: u32,
+    /// The decoder's 3x3 smoothing; only worth it when the encoder sharpens before the transform, which it does not.
     pub gaborish: bool,
     pub epf_sharpness: u8,
+    /// Print where the bytes go (for the measuring tools).
+    pub verbose: bool,
+    /// How much coarser X and B are quantized than the weights say (1.25 per step above 2).
+    pub x_qm_scale: u32,
+    pub b_qm_scale: u32,
+    /// Adaptive quantization: how strongly a block's quant follows its activity (0 = not at all), and the ratios it
+    /// may go down to and up to.
+    pub aq_power: f32,
+    pub aq_min: f32,
+    pub aq_max: f32,
 }
 
 impl Tuning {
@@ -45,12 +60,47 @@ impl Tuning {
         } else {
             6.4 + 2.5f32.powf((30.0 - q) / 5.0) * 0.1 - 0.1
         };
-        Tuning { distance, strength: 1.0, dc_mult: 0.55, round_threshold: 0.5, epf_iters: 2, gaborish: true, epf_sharpness: 4 }
+        Tuning {
+            distance,
+            strength: 1.0,
+            dc_mult: 0.55,
+            round_threshold: 0.5,
+            epf_iters: 0,
+            gaborish: false,
+            epf_sharpness: 4,
+            verbose: false,
+            x_qm_scale: 3,
+            b_qm_scale: 2,
+            aq_power: 0.0,
+            aq_min: 0.5,
+            aq_max: 2.0,
+        }
+    }
+
+    /// For the measuring tools: one setting by its name; false when there is none of that name.
+    pub fn set(&mut self, key: &str, v: f32) -> bool {
+        match key {
+            "q" => *self = Tuning::from_quality(v),
+            "strength" => self.strength = v,
+            "dc" => self.dc_mult = v,
+            "round" => self.round_threshold = v,
+            "epf" => self.epf_iters = v as u32,
+            "gab" => self.gaborish = v > 0.0,
+            "sharp" => self.epf_sharpness = v as u8,
+            "verbose" => self.verbose = v > 0.0,
+            "xqm" => self.x_qm_scale = v as u32,
+            "bqm" => self.b_qm_scale = v as u32,
+            "aq" => self.aq_power = v,
+            "aqmin" => self.aq_min = v,
+            "aqmax" => self.aq_max = v,
+            _ => return false,
+        }
+        true
     }
 }
 
 /// Encodes 8-bit RGBA pixels (4 bytes each, row after row; the alpha byte is used only when `has_alpha`) as a bare JPEG
-/// XL codestream. `quality` is 0..=100 like libjxl's, about 90 being "visually lossless".
+/// XL codestream. `quality` is 0..=100 like libjxl's, about 90 being "visually lossless". Alpha is kept exactly.
 ///
 /// Panics when the picture is empty, bigger than `MAX_SIDE` or the buffer is too short.
 pub fn encode(width: u32, height: u32, rgba: &[u8], has_alpha: bool, quality: f32) -> Vec<u8> {
@@ -62,11 +112,15 @@ pub fn encode_tuned(width: u32, height: u32, rgba: &[u8], has_alpha: bool, tunin
     let (w, h) = (width as usize, height as usize);
     assert!(rgba.len() >= w * h * 4, "pixel buffer too short");
     let (bw, bh) = (w.div_ceil(8), h.div_ceil(8));
-    let planes = xyb::to_xyb(rgba, w, h, bw * 8, bh * 8);
+    let planes = if has_alpha {
+        xyb::to_xyb(&fill_transparent(rgba, w, h), w, h, bw * 8, bh * 8)
+    } else {
+        xyb::to_xyb(rgba, w, h, bw * 8, bh * 8)
+    };
 
-    // Quantization: a block quant of 8 for every block, the global scale makes up the strength.
+    // Quantization: blocks get a quant around 16, the global scale makes up the strength.
     let strength = tuning.strength / tuning.distance.max(0.01);
-    let raw_quant = 8u32;
+    let raw_quant = 16u32;
     let global_scale = ((strength * 65536.0 / raw_quant as f32).round() as u32).clamp(1, 8193 + 65535);
     let quant_lf = ((raw_quant as f32 * 1.09 / tuning.dc_mult).round() as u32).clamp(1, 65536);
     let q = vardct::Quant {
@@ -74,39 +128,41 @@ pub fn encode_tuned(width: u32, height: u32, rgba: &[u8], has_alpha: bool, tunin
         raw_quant,
         quant_lf,
         round_offset: tuning.round_threshold,
-        x_qm_scale: 3,
-        b_qm_scale: 2,
+        x_qm_scale: tuning.x_qm_scale,
+        b_qm_scale: tuning.b_qm_scale,
+        aq_power: tuning.aq_power,
+        aq_min: tuning.aq_min,
+        aq_max: tuning.aq_max,
     };
-    let blocks = vardct::quantize(&planes, bw, bh, &q);
+    let coefs = vardct::analyze(&planes, bw, bh);
+    let quant_map = vardct::quant_map(&coefs, &q);
+    let blocks = vardct::quantize(&coefs, bw, bh, &quant_map, &q);
 
-    // The streams of modular data share one tree.
+    // The streams of modular data share one tree. Which leaf a value uses depends on the stream (the tree's second
+    // property: 0 the global one, 1 the low-frequency image, 3 the block metadata, 21 and up the groups' own) and
+    // the channel in it (the first property).
+    let grad = || Box::new(T::Leaf(modular::PRED_GRADIENT));
     let tree = Tree::new(T::Split(
         1,
-        2,
-        // the block metadata (stream 3): channels ytox, ytob, (type, quant), epf
-        Box::new(T::Split(
-            0,
-            2,
-            Box::new(T::Leaf(modular::PRED_GRADIENT)),
-            Box::new(T::Split(
-                0,
-                1,
-                Box::new(T::Split(2, 0, Box::new(T::Leaf(modular::PRED_GRADIENT)), Box::new(T::Leaf(modular::PRED_GRADIENT)))),
-                Box::new(T::Leaf(modular::PRED_GRADIENT)),
-            )),
-        )),
+        20,
+        grad(), // alpha of a group
         Box::new(T::Split(
             1,
-            0,
-            // the low-frequency image (stream 1): channels Y, X, B
+            2,
+            // the block metadata: channels ytox, ytob, (type, quant), epf
             Box::new(T::Split(
                 0,
-                1,
-                Box::new(T::Leaf(modular::PRED_GRADIENT)),
-                Box::new(T::Split(0, 0, Box::new(T::Leaf(modular::PRED_GRADIENT)), Box::new(T::Leaf(modular::PRED_GRADIENT)))),
+                2,
+                grad(),
+                Box::new(T::Split(0, 1, Box::new(T::Split(2, 0, grad(), grad())), grad())),
             )),
-            // the global stream (stream 0): alpha
-            Box::new(T::Leaf(modular::PRED_GRADIENT)),
+            Box::new(T::Split(
+                1,
+                0,
+                // the low-frequency image: channels Y, X, B
+                Box::new(T::Split(0, 1, grad(), Box::new(T::Split(0, 0, grad(), grad())))),
+                grad(), // alpha of the whole picture
+            )),
         )),
     ));
     let mut dc_tokens = Vec::new();
@@ -117,17 +173,44 @@ pub fn encode_tuned(width: u32, height: u32, rgba: &[u8], has_alpha: bool, tunin
     let meta = [
         Chan { w: tiles.0, h: tiles.1, data: vec![0; tiles.0 * tiles.1] },
         Chan { w: tiles.0, h: tiles.1, data: vec![0; tiles.0 * tiles.1] },
-        Chan { w: nblocks, h: 2, data: (0..nblocks * 2).map(|i| if i < nblocks { 0 } else { raw_quant as i32 - 1 }).collect() },
+        Chan { w: nblocks, h: 2, data: (0..nblocks * 2).map(|i| if i < nblocks { 0 } else { blocks.quant[i - nblocks] as i32 - 1 }).collect() },
         Chan { w: bw, h: bh, data: vec![tuning.epf_sharpness as i32; nblocks] },
     ];
     modular::encode_channels(&meta, 3, &tree, &mut meta_tokens);
-    let leaf_codes = ans::build_codes(tree.num_leaves, &[&dc_tokens, &meta_tokens]);
+
+    let (gw, gh) = (w.div_ceil(GROUP), h.div_ceil(GROUP));
+    // The alpha channel: in the global section when it is one group big, else in a stream of each group.
+    let mut alpha_global: Vec<ans::Token> = Vec::new();
+    let mut alpha_groups: Vec<Vec<ans::Token>> = Vec::new();
+    if has_alpha {
+        let alpha: Vec<i32> = rgba.chunks_exact(4).take(w * h).map(|p| p[3] as i32).collect();
+        if gw * gh == 1 {
+            let (pred, id) = tree.leaf_of(0, 0);
+            modular::encode_gradient(&Chan { w, h, data: alpha }, pred, id, &mut alpha_global);
+        } else {
+            for g in 0..gw * gh {
+                let (x0, y0) = (g % gw * GROUP, g / gw * GROUP);
+                let (x1, y1) = ((x0 + GROUP).min(w), (y0 + GROUP).min(h));
+                let mut data = Vec::with_capacity((x1 - x0) * (y1 - y0));
+                for y in y0..y1 {
+                    data.extend_from_slice(&alpha[y * w + x0..y * w + x1]);
+                }
+                let (pred, id) = tree.leaf_of(21 + g as u32, 0);
+                let mut t = Vec::new();
+                modular::encode_gradient(&Chan { w: x1 - x0, h: y1 - y0, data }, pred, id, &mut t);
+                alpha_groups.push(t);
+            }
+        }
+    }
+    let mut leaf_streams: Vec<&[ans::Token]> = vec![&dc_tokens, &meta_tokens, &alpha_global];
+    leaf_streams.extend(alpha_groups.iter().map(|t| t.as_slice()));
+    let leaf_codes = ans::build_codes(tree.num_leaves, &leaf_streams);
 
     // The coefficients of each group.
-    let (gw, gh) = (bw.div_ceil(vardct::GROUP_BLOCKS), bh.div_ceil(vardct::GROUP_BLOCKS));
+    let (bgw, bgh) = (bw.div_ceil(vardct::GROUP_BLOCKS), bh.div_ceil(vardct::GROUP_BLOCKS));
     let mut group_tokens: Vec<Vec<ans::Token>> = Vec::new();
-    for gy in 0..gh {
-        for gx in 0..gw {
+    for gy in 0..bgh {
+        for gx in 0..bgw {
             let mut t = Vec::new();
             vardct::group_tokens(&blocks, gx, gy, &mut t);
             group_tokens.push(t);
@@ -150,6 +233,18 @@ pub fn encode_tuned(width: u32, height: u32, rgba: &[u8], has_alpha: bool, tunin
     lf_global.put(1, 1); // a global tree
     tree.write(&mut lf_global);
     leaf_codes.write_header(&mut lf_global);
+    if has_alpha {
+        // the global modular stream: its header, and the alpha channel when it is small enough to be in it
+        modular::write_stream_header(&mut lf_global);
+        if gw * gh == 1 {
+            leaf_codes.write_stream(&mut lf_global, &alpha_global);
+        } else {
+            // Nothing of the channels is in this section. jxl-rs (like libjxl) reads nothing more; jxl-oxide starts
+            // an entropy decoder anyway and reads its state, so the section ends with an empty stream (the state is
+            // what a decoder ends with, 0x130000).
+            leaf_codes.write_stream(&mut lf_global, &[]);
+        }
+    }
 
     let mut lf_group = BitWriter::new();
     lf_group.put(0, 2); // extra precision
@@ -163,14 +258,33 @@ pub fn encode_tuned(width: u32, height: u32, rgba: &[u8], has_alpha: bool, tunin
     hf_global.put(2, 2); // the coefficient order is the natural one
     ac_codes.write_header(&mut hf_global);
 
+    // Groups of the coefficients (32 blocks = 256 pixels) are the groups of the file.
+    debug_assert_eq!((bgw, bgh), (gw, gh));
     let hf_groups: Vec<BitWriter> = group_tokens
         .iter()
-        .map(|t| {
+        .enumerate()
+        .map(|(g, t)| {
             let mut b = BitWriter::new();
             ac_codes.write_stream(&mut b, t);
+            if has_alpha && gw * gh > 1 {
+                modular::write_stream(&mut b, &leaf_codes, &alpha_groups[g]);
+            }
             b
         })
         .collect();
+
+    if tuning.verbose {
+        eprintln!(
+            "lf_global {} B (tree+leaf hist), lf_group {} B (dc {} tokens, meta {}), hf_global {} B, ac {} B in {} tokens",
+            lf_global.bit_len() / 8,
+            lf_group.bit_len() / 8,
+            dc_tokens.len(),
+            meta_tokens.len(),
+            hf_global.bit_len() / 8,
+            hf_groups.iter().map(|g| g.bit_len() / 8).sum::<usize>(),
+            group_tokens.iter().map(|g| g.len()).sum::<usize>()
+        );
+    }
 
     // --- the file
     let mut out = BitWriter::new();
@@ -233,11 +347,10 @@ pub fn encode_tuned(width: u32, height: u32, rgba: &[u8], has_alpha: bool, tunin
     out.put(0, 2); // frame header extensions
 
     // table of contents
-    let single = gw * gh == 1;
     out.put(0, 1); // not permuted
     out.align();
     let mut sections: Vec<Vec<u8>> = Vec::new();
-    if single {
+    if gw * gh == 1 {
         let mut all = lf_global;
         all.append(&lf_group);
         all.append(&hf_global);
@@ -264,6 +377,35 @@ pub fn encode_tuned(width: u32, height: u32, rgba: &[u8], has_alpha: bool, tunin
         bytes.extend_from_slice(&s);
     }
     bytes
+}
+
+/// The picture with the colour of fully transparent pixels made like their neighbours' (they are never seen, and an
+/// edge between them and the visible colours would cost bits).
+fn fill_transparent(rgba: &[u8], w: usize, h: usize) -> std::borrow::Cow<'_, [u8]> {
+    if !rgba.chunks_exact(4).take(w * h).any(|p| p[3] == 0) {
+        return std::borrow::Cow::Borrowed(rgba);
+    }
+    let mut px = rgba[..w * h * 4].to_vec();
+    for y in 0..h {
+        // the colour to the left, else the one above, else the first visible one in the row
+        let first_visible = (0..w).find(|&x| px[(y * w + x) * 4 + 3] != 0);
+        for x in 0..w {
+            let i = (y * w + x) * 4;
+            if px[i + 3] == 0 {
+                let from = if x > 0 {
+                    Some(i - 4)
+                } else if y > 0 {
+                    Some(i - w * 4)
+                } else {
+                    first_visible.map(|f| (y * w + f) * 4)
+                };
+                if let Some(f) = from {
+                    px.copy_within(f..f + 3, i);
+                }
+            }
+        }
+    }
+    std::borrow::Cow::Owned(px)
 }
 
 fn put_global_scale(bw: &mut BitWriter, v: u32) {

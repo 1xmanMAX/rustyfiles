@@ -144,10 +144,11 @@ fn dct8x8(m: &[[f32; 8]; 8], src: &[f32], stride: usize, out: &mut [f32; 64]) {
     }
 }
 
+
 /// Everything that is decided before the coefficients are looked at.
 #[derive(Clone, Debug)]
 pub struct Quant {
-    /// The frame's global scale and the per-block factor all blocks get (the block's `quant`).
+    /// The frame's global scale and the quant a block gets when nothing says otherwise.
     pub global_scale: u32,
     pub raw_quant: u32,
     /// The low-frequency image's extra divisor.
@@ -156,13 +157,11 @@ pub struct Quant {
     pub round_offset: f32,
     pub x_qm_scale: u32,
     pub b_qm_scale: u32,
-}
-
-impl Quant {
-    /// Overall quantization strength: step = 1 / (strength * weight) before the X and B multipliers.
-    fn strength(&self) -> f32 {
-        self.global_scale as f32 * self.raw_quant as f32 / 65536.0
-    }
+    /// Adaptive quantization: exponent of the activity ratio (0 = every block the same), and how far a block's quant
+    /// may go from the base, as ratios.
+    pub aq_power: f32,
+    pub aq_min: f32,
+    pub aq_max: f32,
 }
 
 /// The quantized picture, block by block.
@@ -173,6 +172,8 @@ pub struct Blocks {
     pub dc: [Vec<i32>; 3],
     /// AC coefficients, `[block][channel X, Y, B][raster index]`, the DC position holding 0.
     pub ac: Vec<[[i16; 64]; 3]>,
+    /// The quant of every block (1 to 256).
+    pub quant: Vec<u16>,
 }
 
 #[inline(always)]
@@ -181,23 +182,56 @@ fn dequant_value(q: i32, c: usize) -> f32 {
     if q.abs() < 2 { qf * QUANT_BIAS[c] } else { qf - QUANT_BIAS_NUM / qf }
 }
 
-/// DCT and quantization of all blocks. `planes` are X, Y, B with `bw * 8` columns.
-pub fn quantize(planes: &[Vec<f32>; 3], bw: usize, bh: usize, q: &Quant) -> Blocks {
+/// The DCT of every block, X, Y, B. `planes` have `bw * 8` columns.
+pub fn analyze(planes: &[Vec<f32>; 3], bw: usize, bh: usize) -> Vec<[[f32; 64]; 3]> {
     let t = tables();
     let stride = bw * 8;
-    let strength = q.strength();
+    let mut out = vec![[[0f32; 64]; 3]; bw * bh];
+    for by in 0..bh {
+        for bx in 0..bw {
+            for c in 0..3 {
+                dct8x8(&t.dct, &planes[c][by * 8 * stride + bx * 8..], stride, &mut out[by * bw + bx][c]);
+            }
+        }
+    }
+    out
+}
+
+/// The quant of each block: blocks with little going on (where mistakes show) get a finer one, busy blocks a coarser
+/// one, in proportion to how their activity compares with the picture's typical one.
+pub fn quant_map(co: &[[[f32; 64]; 3]], q: &Quant) -> Vec<u16> {
+    let base = q.raw_quant as f32;
+    if q.aq_power == 0.0 {
+        return vec![q.raw_quant as u16; co.len()];
+    }
+    // activity: the energy of the luma's high frequencies, as an amplitude
+    let act: Vec<f32> = co.iter().map(|b| (b[1][1..].iter().map(|v| v * v).sum::<f32>() / 63.0).sqrt()).collect();
+    let mean_log = act.iter().map(|a| (a + 1e-4).ln()).sum::<f32>() / act.len() as f32;
+    let typical = mean_log.exp();
+    act.iter()
+        .map(|a| {
+            let m = ((typical / (a + 1e-4)).powf(q.aq_power)).clamp(q.aq_min, q.aq_max);
+            (base * m).round().clamp(1.0, 256.0) as u16
+        })
+        .collect()
+}
+
+/// Quantization of all blocks, `quant` the quant of each.
+pub fn quantize(co: &[[[f32; 64]; 3]], bw: usize, bh: usize, quant: &[u16], q: &Quant) -> Blocks {
+    let t = tables();
     let dm = [
         (1.0f32 / 1.25).powf(q.x_qm_scale as f32 - 2.0),
         1.0,
         (1.0f32 / 1.25).powf(q.b_qm_scale as f32 - 2.0),
     ];
-    // quantization step of each coefficient, and its inverse
-    let mut inv_step = [[0f32; 64]; 3];
-    let mut step = [[0f32; 64]; 3];
+    // 1 / quantization step of each coefficient for a block quant of 1
+    let unit = q.global_scale as f32 / 65536.0;
+    let mut inv_step1 = [[0f32; 64]; 3];
+    let mut step1 = [[0f32; 64]; 3];
     for c in 0..3 {
         for k in 0..64 {
-            step[c][k] = t.weight[c][k] * dm[c] / strength;
-            inv_step[c][k] = 1.0 / step[c][k];
+            step1[c][k] = t.weight[c][k] * dm[c] / unit;
+            inv_step1[c][k] = 1.0 / step1[c][k];
         }
     }
     // low-frequency steps
@@ -211,39 +245,35 @@ pub fn quantize(planes: &[Vec<f32>; 3], bw: usize, bh: usize, q: &Quant) -> Bloc
         let r = (a + 1.0 - q.round_offset).floor();
         if v < 0.0 { -(r as i32) } else { r as i32 }
     };
-    for by in 0..bh {
-        for bx in 0..bw {
-            let mut co = [[0f32; 64]; 3];
-            for c in 0..3 {
-                dct8x8(&t.dct, &planes[c][by * 8 * stride + bx * 8..], stride, &mut co[c]);
-            }
-            let bi = by * bw + bx;
-            // low frequencies: Y first, X and B are coded relative to it (X not at all by default, B by 1.0)
-            let qy = (co[1][0] / lf_fac[1]).round() as i32;
-            let y_rec = qy as f32 * lf_fac[1];
-            let qx = (co[0][0] / lf_fac[0]).round() as i32;
-            let qb = ((co[2][0] - y_rec) / lf_fac[2]).round() as i32;
-            dc[0][bi] = qy;
-            dc[1][bi] = qx;
-            dc[2][bi] = qb;
-            // high frequencies
-            let mut y_rec_ac = [0f32; 64];
-            for k in 1..64 {
-                let qq = round(co[1][k] * inv_step[1][k]);
-                ac[bi][1][k] = qq.clamp(-32000, 32000) as i16;
-                y_rec_ac[k] = dequant_value(qq, 1) * step[1][k];
-            }
-            for k in 1..64 {
-                let qq = round(co[0][k] * inv_step[0][k]);
-                ac[bi][0][k] = qq.clamp(-32000, 32000) as i16;
-                let rb = co[2][k] - y_rec_ac[k];
-                let qq = round(rb * inv_step[2][k]);
-                ac[bi][2][k] = qq.clamp(-32000, 32000) as i16;
-            }
+    for bi in 0..bw * bh {
+        let co = &co[bi];
+        let rq = quant[bi] as f32;
+        // low frequencies: Y first, X and B are coded relative to it (X not at all by default, B by 1.0)
+        let qy = (co[1][0] / lf_fac[1]).round() as i32;
+        let y_rec = qy as f32 * lf_fac[1];
+        let qx = (co[0][0] / lf_fac[0]).round() as i32;
+        let qb = ((co[2][0] - y_rec) / lf_fac[2]).round() as i32;
+        dc[0][bi] = qy;
+        dc[1][bi] = qx;
+        dc[2][bi] = qb;
+        // high frequencies
+        let mut y_rec_ac = [0f32; 64];
+        for k in 1..64 {
+            let qq = round(co[1][k] * inv_step1[1][k] * rq);
+            ac[bi][1][k] = qq.clamp(-32000, 32000) as i16;
+            y_rec_ac[k] = dequant_value(qq, 1) * step1[1][k] / rq;
+        }
+        for k in 1..64 {
+            let qq = round(co[0][k] * inv_step1[0][k] * rq);
+            ac[bi][0][k] = qq.clamp(-32000, 32000) as i16;
+            let rb = co[2][k] - y_rec_ac[k];
+            let qq = round(rb * inv_step1[2][k] * rq);
+            ac[bi][2][k] = qq.clamp(-32000, 32000) as i16;
         }
     }
-    Blocks { bw, bh, dc, ac }
+    Blocks { bw, bh, dc, ac, quant: quant.to_vec() }
 }
+
 
 /// The three channels of the low-frequency image, coded in the order Y, X, B.
 pub fn dc_channels(b: &Blocks) -> Vec<Chan> {
