@@ -85,6 +85,9 @@ pub(crate) enum Control {
     /// The left island's search (a dropdown).
     Search(fn(&Settings) -> crate::settings::DockSearch, fn(&mut Settings, crate::settings::DockSearch)),
     City(fn(&Settings) -> &str, fn(&mut Settings, String)),
+    /// The apps the dock leaves out ("chrome.exe, Spotify"): a text asked for in a window of its own, like the city, but with
+    /// nothing of the weather in it.
+    Apps(fn(&Settings) -> &str, fn(&mut Settings, String)),
     /// A number from a short list (a dropdown): the islands' corner radius, the previews' size (issue 463).
     Pick(fn(&Settings) -> u8, fn(&mut Settings, u8), fn() -> Vec<(u8, String)>),
 }
@@ -110,7 +113,8 @@ pub(crate) struct Entry {
     pub needs: Needs,
     pub icon: L,
     pub title: &'static str,
-    /// The description; none for the city, whose line shows the city (see [`city_line`]).
+    /// The description; none for the city, whose line shows the city (see [`city_line`]), and none for the list of apps, whose line
+    /// shows the list.
     pub desc: Option<&'static str>,
     pub control: Control,
 }
@@ -481,10 +485,10 @@ pub(crate) fn entries() -> Vec<Entry> {
             Middle,
             dock,
             L::EyeOff,
-            // (a text row shows no description: the example is in its title)
+            // (the line under the title shows the list, and none while it is empty: the example is in the title)
             t!("Dock'ta gösterilmeyecek uygulamalar (örneğin chrome.exe, Spotify)"),
             None,
-            Control::City(|s| s.dock_ignored_apps.as_str(), |s, v| s.dock_ignored_apps = v),
+            Control::Apps(|s| s.dock_ignored_apps.as_str(), |s, v| s.dock_ignored_apps = v),
         ),
         // ---- SAĞ ADA
         e(
@@ -578,6 +582,7 @@ fn row(p: &Palette, s: &Settings, e: &Entry, slider: Option<AnyElement>) -> AnyE
     let state = e.state(s);
     let desc: Option<String> = match e.control {
         Control::City(get, _) => Some(city_line(get(s))),
+        Control::Apps(get, _) => Some(get(s).trim().to_string()).filter(|v| !v.is_empty()),
         _ => e.desc.map(str::to_string),
     };
     let is_size = matches!(e.control, Control::Size(..));
@@ -660,32 +665,50 @@ fn live_control(p: &Palette, s: &Settings, e: &Entry) -> AnyElement {
         Control::Pick(get, set, choices) => dropdown(e.id, p, get(s), choices(), set),
         Control::AppsWhere(get, set) => dropdown(e.id, p, get(s), apps_where_choices(), set),
         Control::Search(get, set) => dropdown(e.id, p, get(s), search_choices(), set),
-        Control::City(get, set) => {
-            let city = get(s).trim().to_string();
-            h_flex()
-                .gap_2()
-                .child(button(e.id, p, t!("Değiştir…"), {
-                    let city = city.clone();
-                    move |window, cx| {
-                        let ok = crate::prompt::Button::new(t!("Kaydet"), crate::prompt::Kind::Primary, move |text, _, cx| {
-                            let text = text.unwrap_or_default().trim().to_string();
-                            settings::update(cx, |s| set(s, text));
-                            Ok(())
-                        });
-                        crate::prompt::show(
-                            t!("Hava durumu şehri"),
-                            Some(t!("Dock'un sol adasında sıcaklık gösterilir (Open-Meteo). Boş bırakırsanız hava durumu gösterilmez ve ağa hiç istek gitmez.").to_string()),
-                            Some((city.clone(), t!("Şehir adı, örneğin: Erzincan").to_string())),
-                            vec![ok, crate::prompt::Button::cancel()],
-                            window,
-                            cx,
-                        );
-                    }
-                }))
-                .children((!city.is_empty()).then(|| button("dock-city-clear", p, t!("Temizle"), move |_, cx| settings::update(cx, |s| set(s, String::new())))))
-                .into_any_element()
-        }
+        Control::City(get, set) => text_editor(
+            e.id,
+            p,
+            get(s),
+            set,
+            "dock-city-clear",
+            t!("Hava durumu şehri"),
+            Some(t!("Dock'un sol adasında sıcaklık gösterilir (Open-Meteo). Boş bırakırsanız hava durumu gösterilmez ve ağa hiç istek gitmez.").to_string()),
+            t!("Şehir adı, örneğin: Erzincan").to_string(),
+        ),
+        // (the window is titled with the row's own title, which holds the example: the list needs no text of its own)
+        Control::Apps(get, set) => text_editor(e.id, p, get(s), set, "dock-ignored-apps-clear", e.title, None, "chrome.exe, Spotify".to_string()),
     }
+}
+
+/// A text setting asked for in a window of its own: the button opens the window with the current text, "Kaydet" writes the text
+/// through `set`, and "Temizle" (shown while there is a text) empties the setting. `clear_id` is the clear button's element id.
+#[allow(clippy::too_many_arguments)]
+fn text_editor(
+    id: &'static str,
+    p: &Palette,
+    current: &str,
+    set: fn(&mut Settings, String),
+    clear_id: &'static str,
+    title: &'static str,
+    message: Option<String>,
+    hint: String,
+) -> AnyElement {
+    let current = current.trim().to_string();
+    h_flex()
+        .gap_2()
+        .child(button(id, p, t!("Değiştir…"), {
+            let current = current.clone();
+            move |window, cx| {
+                let ok = crate::prompt::Button::new(t!("Kaydet"), crate::prompt::Kind::Primary, move |text, _, cx| {
+                    let text = text.unwrap_or_default().trim().to_string();
+                    settings::update(cx, |s| set(s, text));
+                    Ok(())
+                });
+                crate::prompt::show(title, message.clone(), Some((current.clone(), hint.clone())), vec![ok, crate::prompt::Button::cancel()], window, cx);
+            }
+        }))
+        .children((!current.is_empty()).then(|| button(clear_id, p, t!("Temizle"), move |_, cx| settings::update(cx, |s| set(s, String::new())))))
+        .into_any_element()
 }
 
 /// What stands where the control would be while the dock is off: the current value, with nothing to click.
@@ -721,7 +744,7 @@ fn inert_control(p: &Palette, s: &Settings, e: &Entry) -> AnyElement {
         Control::Pick(get, _, choices) => label(choices().into_iter().find(|(v, _)| *v == get(s)).map(|(_, l)| l).unwrap_or_else(|| get(s).to_string())),
         Control::AppsWhere(get, _) => label(apps_where_choices().into_iter().find(|(v, _)| *v == get(s)).map(|(_, l)| l).unwrap_or_default()),
         Control::Search(get, _) => label(search_choices().into_iter().find(|(v, _)| *v == get(s)).map(|(_, l)| l).unwrap_or_default()),
-        Control::City(..) => v_flex().into_any_element(),
+        Control::City(..) | Control::Apps(..) => v_flex().into_any_element(),
     }
 }
 
@@ -927,6 +950,10 @@ mod tests {
                 assert_ne!(get(s), "Erzincan");
                 set(s, "Erzincan".to_string());
             }
+            Control::Apps(get, set) => {
+                assert_ne!(get(s), "chrome.exe");
+                set(s, "chrome.exe".to_string());
+            }
         }
     }
 
@@ -988,12 +1015,23 @@ mod tests {
         });
     }
 
+    /// The ignored apps row once shared the weather city's control, so its button opened the window "Hava durumu şehri" and its line
+    /// said that no weather is shown.
+    #[test]
+    fn the_ignored_apps_row_has_a_control_of_its_own_and_not_the_weather_cities() {
+        let all = entries();
+        let apps = all.iter().find(|e| e.field == "dock_ignored_apps").expect("the ignored apps row");
+        assert!(matches!(apps.control, Control::Apps(..)), "the row must not use the weather city's control");
+        let city = all.iter().find(|e| e.field == "dock_weather_city").expect("the weather city row");
+        assert!(matches!(city.control, Control::City(..)));
+    }
+
     #[test]
     fn every_entry_has_texts_and_the_city_line_is_made_from_the_city() {
         while_turkish(|| {
             for e in entries() {
                 assert!(!e.title.is_empty(), "{}", e.field);
-                assert!(e.desc.is_some_and(|d| !d.is_empty()) || matches!(e.control, Control::City(..)), "{} has no description", e.field);
+                assert!(e.desc.is_some_and(|d| !d.is_empty()) || matches!(e.control, Control::City(..) | Control::Apps(..)), "{} has no description", e.field);
                 assert!(!e.id.is_empty());
             }
             assert!(!intro().is_empty());
