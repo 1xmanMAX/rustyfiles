@@ -558,6 +558,67 @@ fn sub(p: &Palette, title: &str, desc: Option<&str>, control: AnyElement) -> Any
     found_mark(title, p, row).into_any_element()
 }
 
+/// [`sub`] with the picture of what it is about in front of its words (the toolbar's buttons, discussion 676: "show each command's
+/// actual toolbar icon to the left of its name").
+fn sub_icon(p: &Palette, icon: L, title: &str, desc: Option<&str>, control: AnyElement) -> AnyElement {
+    note_setting(title, desc);
+    let row = h_flex()
+        .min_h(px(48.))
+        .pl(px(30.))
+        .pr_4()
+        .py_2()
+        .gap_x_4()
+        .gap_y_2()
+        .items_center()
+        .flex_wrap()
+        .child(div().w(px(16.)).flex_shrink_0().child(Icon::new(icon).size(px(16.)).text_color(p.text_secondary)))
+        .child(
+            v_flex()
+                .flex_1()
+                .min_w(px(WORDS_MIN))
+                .child(div().text_sm().child(title.to_string()))
+                .children(desc.map(|d| div().text_xs().text_color(p.text_secondary).child(d.to_string()))),
+        )
+        .child(beside(control));
+    found_mark(title, p, row).into_any_element()
+}
+
+/// The picture a toolbar button has on the bar, by its key (Settings › Toolbar buttons lists them with it).
+fn toolbar_icon_of(key: &str) -> L {
+    match key {
+        "new" => L::CirclePlus,
+        "newfolder" => L::FolderPlus,
+        "cut" => L::Scissors,
+        "copy" => L::Copy,
+        "paste" => L::ClipboardPaste,
+        "rename" => L::TextCursorInput,
+        "share" => L::Share2,
+        "delete" => L::Trash,
+        "props" => L::Wrench,
+        "edit" => L::FilePen,
+        "terminal" => L::SquareTerminal,
+        "terminaladmin" => L::ShieldCheck,
+        "hidden" => L::Eye,
+        "extensions" => L::FileType,
+        "dual" => L::Columns2,
+        "shelf" => L::Inbox,
+        "refresh" => L::RotateCw,
+        "undo" => L::Undo2,
+        "redo" => L::Redo2,
+        "selectall" => L::SquareCheck,
+        "selectnone" => L::Square,
+        "invertsel" => L::ArrowLeftRight,
+        "compress" => L::Archive,
+        "extract" => L::FolderOutput,
+        "more" => L::Ellipsis,
+        "filter" => L::ListFilter,
+        "sort" => L::ArrowUpDown,
+        "view" => L::LayoutGrid,
+        "preview" => L::PanelRight,
+        _ => L::Settings,
+    }
+}
+
 pub(crate) fn section(p: &Palette, title: &str) -> AnyElement {
     div().pt_5().pb_1().text_sm().font_weight(FontWeight::SEMIBOLD).text_color(p.text).child(title.to_string()).into_any_element()
 }
@@ -2275,7 +2336,7 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                 }
                 let Some((key, id, label, optional)) = button_of(name) else { continue };
                 let controls = h_flex().gap_2().items_center().child(look_box(key)).child(arrows(i)).child(shown_switch(key, id, optional));
-                rows.push(sub(&pp, crate::i18n::t(label), None, controls.into_any_element()));
+                rows.push(sub_icon(&pp, toolbar_icon_of(key), crate::i18n::t(label), None, controls.into_any_element()));
             }
             // the right group: shown or not, the look of Sort and View, and its order (issue 405)
             let right = crate::toolbar_layout::right_order(&s.toolbar_right_order, explorer);
@@ -2288,7 +2349,7 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                     .child(icon_button(("tb-r-up", i), &pp, L::ChevronUp, t!("Yukarı taşı"), move |_, cx| set_right(crate::toolbar_layout::moved(&up, i, true), cx)))
                     .child(icon_button(("tb-r-down", i), &pp, L::ChevronDown, t!("Aşağı taşı"), move |_, cx| set_right(crate::toolbar_layout::moved(&down, i, false), cx)));
                 let controls = h_flex().gap_2().items_center().when(matches!(key, "sort" | "view"), |d| d.child(look_box(key))).child(arrows).child(shown_switch(key, id, optional));
-                rows.push(sub(&pp, crate::i18n::t(label), None, controls.into_any_element()));
+                rows.push(sub_icon(&pp, toolbar_icon_of(key), crate::i18n::t(label), None, controls.into_any_element()));
             }
             // (Settings, when it is not in either group, stands in the address row: its switch is under "Address bar buttons")
             // the More menu's Exit (issue 443)
