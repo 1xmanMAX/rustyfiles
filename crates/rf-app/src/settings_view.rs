@@ -3770,6 +3770,45 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             sw("catch-explorer", p, s.catch_explorer_windows, |s, v| s.catch_explorer_windows = v),
         ),
     ];
+    // rustyfiles as the Windows shell from the next sign-in (experimental): the per-user Winlogon Shell value names the guard, which
+    // gives Explorer back on its own when the shell cannot run (rf_win::shell_switch). Only an installed copy has the guard.
+    if let Some(guard) = std::env::current_exe().ok().and_then(|e| rf_win::shell_switch::guard_next_to(&e)) {
+        let on = rf_win::shell_switch::is_on(&guard);
+        out.push(card(
+            p,
+            L::Monitor,
+            t!("Windows kabuğu olarak rustyfiles (deneysel)"),
+            Some(t!("Bir sonraki oturum açışından itibaren Explorer yerine rustyfiles'ın masaüstü, dock'u ve Başlat'ı açılır. Kapatıp oturumu yeniden açınca Explorer geri gelir. Bir sorun olursa ya da oturum açarken Shift basılı tutulursa Explorer kendiliğinden açılır.")),
+            switch("shell-switch", p, on, move |window, cx| {
+                let guard = guard.clone();
+                if on {
+                    if let Err(e) = rf_win::shell_switch::set(&guard, false) {
+                        log::warn!("shell switch off: {e}");
+                    }
+                    window.refresh();
+                    return;
+                }
+                // turning it on is asked once more: it changes what Windows starts at the next sign-in
+                let rx = crate::prompt::pick_rich(
+                    t!("rustyfiles Windows kabuğu olsun mu?"),
+                    t!("Bir sonraki oturum açışında Explorer başlamaz; masaüstü, görev çubuğu ve Başlat rustyfiles'tan gelir. Deneysel: bazı Windows parçaları (bildirimler, bazı uygulamaların açılışı) eksik kalabilir. Geri dönmek için bu anahtarı kapatıp oturumu yeniden açın; oturum açarken Shift basılı tutmak da o seferlik Explorer'ı açar.").to_string(),
+                    None,
+                    vec![(t!("Evet, aç").into(), crate::prompt::Kind::Primary), (t!("İptal").into(), crate::prompt::Kind::Normal)],
+                    window,
+                    cx,
+                );
+                cx.spawn(async move |cx| {
+                    if rx.await == Ok(0) {
+                        if let Err(e) = rf_win::shell_switch::set(&guard, true) {
+                            log::warn!("shell switch on: {e}");
+                        }
+                        cx.update(|cx| cx.refresh_windows());
+                    }
+                })
+                .detach();
+            }),
+        ));
+    }
     // another program is the folder handler for this user (Discord, 2026-11-29: File Pilot's leftover entry, its program gone, made
     // every folder answer "Application not found", and it also wins over the switch above): said, with a way to take its place
     if let Some(other) = rf_win::default_fm::other_folder_handler(rf_win::default_fm::CLASSES) {
