@@ -59,6 +59,9 @@ fn icon(l: L) -> MenuIcon {
     MenuIcon::Lucide(l)
 }
 
+/// The lazy keys of the submenus the shell's worker leaves for later (`ShellItem::deferred` is the index).
+const DEFERRED_KEYS: [&str; rf_win::ctxmenu::MAX_DEFERRED] = ["shell-later-0", "shell-later-1", "shell-later-2", "shell-later-3"];
+
 fn cursor() -> (i32, i32) {
     let mut pt = POINT::default();
     unsafe {
@@ -116,6 +119,9 @@ impl FolderView {
         // the packaged apps' commands of Windows 11's new menu (issue 107), read on the worker with their icons
         let pkg_items = if background { vec![dir.clone()] } else { items.clone() };
         let (tx, rx) = oneshot::channel();
+        // The submenus the shell fills only when they open ("Open with", "Cast to device") are left out of the first answer and filled
+        // right after it: filling "Open with" took 70–210 ms, and nothing of Windows' showed until it was done.
+        let (tx_later, rx_later) = oneshot::channel::<Result<Vec<(u8, Vec<ShellItem>)>, String>>();
         rf_win::sta::run(move |owner| {
             let packaged = packaged_commands(rf_win::pkgverbs::for_items(&pkg_items, background));
             let own: Vec<OwnProgram> = own
@@ -125,25 +131,29 @@ impl FolderView {
                     (program, icon)
                 })
                 .collect();
-            let targets: Vec<SendTarget> = if send_to {
-                rf_win::sendto::targets()
-                    .into_iter()
-                    .map(|t| {
-                        let icon = rf_win::thumbs::get_image(&t.path, 32, rf_win::thumbs::Kind::Icon).ok();
-                        (t, icon)
-                    })
-                    .collect()
-            } else {
-                Vec::new()
-            };
-            let _ = tx.send((rf_win::ctxmenu::build(owner, &target, false).map_err(|e| format!("{e:#}")), own, targets, packaged));
+            let targets: Vec<SendTarget> = if send_to { send_to_targets() } else { Vec::new() };
+            // (the empty area's menu fills "New" at once: its submenu is how "New" is told)
+            let built = if background { rf_win::ctxmenu::build(owner, &target, false) } else { rf_win::ctxmenu::build_deferring(owner, &target) };
+            let built = built.map_err(|e| format!("{e:#}"));
+            let later = built.as_ref().ok().filter(|(_, items)| items.iter().any(|i| i.deferred.is_some())).map(|(s, _)| *s);
+            let _ = tx.send((built, own, targets, packaged));
+            let _ = tx_later.send(match later {
+                Some(session) => rf_win::ctxmenu::fill_deferred(session).map_err(|e| format!("{e:#}")),
+                None => Ok(Vec::new()),
+            });
         });
         let menu_weak = menu_view.downgrade();
         cx.spawn(async move |_, cx| {
             let (result, own, targets, packaged) = rx.await.unwrap_or_else(|_| (Err("cancelled".into()), Vec::new(), Vec::new(), Vec::new()));
-            let _ = cx.update(|cx| {
+            let session = result.as_ref().ok().map(|(s, _)| *s);
+            let (open_with_later, own_later) = cx.update(|cx| {
+                // "Open with" left for later: its row waits for it, and the user's own programs with it
+                let mut open_with_later = None;
                 let (more, open_with, new) = match result {
-                    Ok((session, shell)) => {
+                    Ok((session, mut shell)) => {
+                        if let Some(ix) = shell.iter().position(|it| it.deferred.is_some() && it.verb.eq_ignore_ascii_case("openas")) {
+                            open_with_later = shell.remove(ix).deferred;
+                        }
                         let ours: Vec<String> = if send_to { targets.iter().map(|(t, _)| t.name.clone()).collect() } else { Vec::new() };
                         split_shell_items(&me, session, shell, background, &ours, cx)
                     }
@@ -152,7 +162,7 @@ impl FolderView {
                         (Pending::Failed, Pending::Failed, Pending::Failed)
                     }
                 };
-                let open_with = with_own_programs(&me, own, open_with);
+                let (open_with, own_later) = if open_with_later.is_some() { (None, own) } else { (Some(with_own_programs(&me, own, open_with)), Vec::new()) };
                 let more = with_packaged(packaged, more, cx.global::<crate::settings::Settings>().menu.prefer_classic_commands);
                 if let Pending::Ready(v) = &more {
                     remember_more(more_key.clone(), v.is_empty());
@@ -161,7 +171,9 @@ impl FolderView {
                 if let Some(m) = menu_weak.upgrade() {
                     m.update(cx, |m, cx| {
                         m.set_pending("more", more, cx);
-                        m.set_pending("openwith", open_with, cx);
+                        if let Some(open_with) = open_with {
+                            m.set_pending("openwith", open_with, cx);
+                        }
                         m.set_pending("new", new, cx);
                         if send_to {
                             m.set_pending("sendto", send_to_items(targets, drives, send_items), cx);
@@ -171,6 +183,37 @@ impl FolderView {
                             m.inline_pending("more", cx);
                         }
                     });
+                }
+                (open_with_later, own_later)
+            });
+            // the submenus left for later, filled by the worker right after the rest
+            let filled = rx_later.await.unwrap_or_else(|_| Err("cancelled".into()));
+            let Some(session) = session else { return };
+            let _ = cx.update(|cx| {
+                let Some(m) = menu_weak.upgrade() else { return };
+                let mut own_later = Some(own_later);
+                match filled {
+                    Ok(subs) => {
+                        for (k, children) in subs {
+                            let items = Pending::Ready(Rc::new(to_items(&me, session, &tidy(children), cx)));
+                            if Some(k) == open_with_later {
+                                let open_with = with_own_programs(&me, own_later.take().unwrap_or_default(), items);
+                                m.update(cx, |m, cx| m.set_pending("openwith", open_with, cx));
+                            } else if let Some(&key) = DEFERRED_KEYS.get(k as usize) {
+                                m.update(cx, |m, cx| m.set_pending(key, items, cx));
+                            }
+                        }
+                    }
+                    Err(e) => {
+                        log::warn!("shell menu, submenus left for later: {e}");
+                        if open_with_later.is_some() {
+                            let open_with = with_own_programs(&me, own_later.take().unwrap_or_default(), Pending::Failed);
+                            m.update(cx, |m, cx| m.set_pending("openwith", open_with, cx));
+                        }
+                        for key in DEFERRED_KEYS {
+                            m.update(cx, |m, cx| m.set_pending(key, Pending::Failed, cx));
+                        }
+                    }
                 }
             });
         })
@@ -1550,6 +1593,30 @@ mod twin_tests {
 /// An entry of the SendTo folder with its icon (read on the shell's worker thread).
 type SendTarget = (rf_win::sendto::Target, Option<rf_win::thumbs::Bgra>);
 
+/// The SendTo folder's entries with their icons, kept from one right click to the next: reading them took about 100 ms on every
+/// click. Read again when the folder's modification time changes (an entry added, removed or renamed). Call on the shell's worker
+/// thread.
+fn send_to_targets() -> Vec<SendTarget> {
+    type Cache = Option<(std::time::SystemTime, Vec<SendTarget>)>;
+    static CACHE: std::sync::Mutex<Cache> = std::sync::Mutex::new(None);
+    let stamp = rf_win::sendto::folder().and_then(|f| std::fs::metadata(f).ok()).and_then(|m| m.modified().ok());
+    let mut cache = CACHE.lock().unwrap_or_else(|e| e.into_inner());
+    if let (Some(stamp), Some((kept, targets))) = (stamp, cache.as_ref())
+        && stamp == *kept
+    {
+        return targets.clone();
+    }
+    let targets: Vec<SendTarget> = rf_win::sendto::targets()
+        .into_iter()
+        .map(|t| {
+            let icon = rf_win::thumbs::get_image(&t.path, 32, rf_win::thumbs::Kind::Icon).ok();
+            (t, icon)
+        })
+        .collect();
+    *cache = stamp.map(|s| (s, targets.clone()));
+    targets
+}
+
 /// The menu has "Send to" for these items: the setting is on and they are files of one folder on disk (not members of an archive, not
 /// on an FTP server: a drop needs the shell's own items of real files).
 fn send_to_fits(items: &[PathBuf], cx: &App) -> bool {
@@ -1633,7 +1700,7 @@ mod send_to_tests {
     use super::{ShellItem, is_shells_send_to};
 
     fn item(label: &str, verb: &str, children: Vec<ShellItem>) -> ShellItem {
-        ShellItem { id: 0, label: label.into(), hint: None, mnemonic: None, verb: verb.into(), icon: None, enabled: true, separator: false, children }
+        ShellItem { id: 0, label: label.into(), hint: None, mnemonic: None, verb: verb.into(), icon: None, enabled: true, separator: false, children, deferred: None }
     }
 
     #[test]
@@ -1763,6 +1830,10 @@ fn to_items(me: &Me, session: u64, items: &[ShellItem], cx: &mut App) -> Vec<Ite
                 return Item::Separator;
             }
             let icon = it.icon.as_ref().map(|i| fluent_menu::shell_menu_icon(i, cx)).unwrap_or(MenuIcon::None);
+            // a submenu the worker fills a moment later ("Cast to device"): "Loading…" if it is opened before
+            if let Some(&key) = it.deferred.and_then(|k| DEFERRED_KEYS.get(k as usize)) {
+                return Item::Sub { hint: None, mnemonic: it.mnemonic, label: it.label.clone().into(), icon, items: Sub::Pending { key, fallback: None }, click: None };
+            }
             if !it.children.is_empty() {
                 return Item::Sub { hint: None, mnemonic: it.mnemonic, label: it.label.clone().into(), icon, items: Sub::Items(Rc::new(to_items(me, session, &tidy(it.children.clone()), cx))), click: None };
             }
