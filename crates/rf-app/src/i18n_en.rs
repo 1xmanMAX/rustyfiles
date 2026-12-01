@@ -841,6 +841,8 @@ pub const EN: &[(&str, &str)] = &[
     ("Bir öğenin kendi resmi gelene kadar ve önizleme bölmesinde, rustyfiles'ın simgeleri yerine Windows'un o türün simgesi gösterilir (klasörün, dosya türünün, kişiselleştirilmiş simgenin)", "Until an item's own picture comes, and in the preview pane, Windows' icon for its type (the folder's, the file type's, a custom one) instead of rustyfiles' own"),
     ("ClearType yazı", "ClearType text"),
     ("Pencereler ve düz menüler opak olur, yazılar Windows'un ClearType yumuşatmasıyla çizilir. Yeniden açılan pencerelerde geçerli olur.", "Windows and solid menus become opaque, and their text is drawn with Windows' ClearType smoothing. Applies to windows opened after the change."),
+    ("Menüyü önceden hazırla", "Prepare the menu ahead"),
+    ("İşaretçi bir öğenin üzerinde durunca menüsü arka planda hazırlanır; sağ tık onu hemen açar. Windows'un kabuk uzantıları sağ tıklanmayan öğeler için de çalışır.", "When the pointer rests on an item, its menu is built in the background, so that a right click opens it at once. Windows' shell extensions then run for items never right-clicked too."),
     ("Varsayılan", "Default"),
     ("Arka plan rengi", "Background color"),
     ("Arka plan resmi", "Background image"),

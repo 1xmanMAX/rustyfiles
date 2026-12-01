@@ -964,6 +964,10 @@ pub struct FolderView {
     /// Windows' own menu (Shift and a right click) is open over this list: the items' details cards are held back, as they are
     /// under our own menu (issue 310: the card of the item under the pointer stood behind that menu).
     pub(crate) native_menu: bool,
+    /// Settings › "Prepare the menu ahead": the menu built while the pointer rested on an item, and the count that tells a rest
+    /// that is still the latest (see `ctx_menu::menu_prefetch_hover`).
+    pub(crate) prepared_menu: Option<crate::ctx_menu::PreparedMenu>,
+    pub(crate) prefetch_serial: u64,
     /// The pointer has left the window and has not come back: the items' details cards are held back. WHY: the toolkit puts a
     /// tooltip away at the next mouse move it hears, and once the pointer is over another program's window it hears none, so the
     /// card of the last item stayed on the screen, over that program, until the pointer came back (the user: "fare başka pencereye
@@ -1152,6 +1156,8 @@ impl FolderView {
             _rename_sub: None,
             drag_origin: None,
             native_menu: false,
+            prepared_menu: None,
+            prefetch_serial: 0,
             pointer_away: false,
             marquee: None,
             marquee_at: Point::default(),
@@ -4241,6 +4247,7 @@ impl FolderView {
 
     /// Loads supported file metadata after a brief hover; folder sizes are read only from completed measurements.
     fn item_hover(&mut self, vi: usize, on: bool, cx: &mut Context<Self>) {
+        self.menu_prefetch_hover(vi, on, cx);
         let Some(&ei) = self.visible.get(vi) else { return };
         let Some(path) = self.path_of(ei) else { return };
         if !on {

@@ -199,8 +199,29 @@ impl Drop for Session {
 }
 
 thread_local! {
-    /// The one live shell menu (kept until invoked, released, or replaced by the next one).
-    static SESSION: std::cell::RefCell<Option<Session>> = const { std::cell::RefCell::new(None) };
+    /// The live shell menus, newest last (each kept until invoked or released; the oldest goes when there are more than
+    /// `MAX_SESSIONS`). More than one: a menu built ahead of a right click (rustyfiles prepares one while the pointer rests on a file)
+    /// must not be thrown away by the next one built.
+    static SESSIONS: std::cell::RefCell<Vec<Session>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+const MAX_SESSIONS: usize = 4;
+
+fn keep_session(s: Session) {
+    SESSIONS.with(|v| {
+        let mut v = v.borrow_mut();
+        v.push(s);
+        while v.len() > MAX_SESSIONS {
+            v.remove(0);
+        }
+    });
+}
+
+fn take_session(id: u64) -> Option<Session> {
+    SESSIONS.with(|v| {
+        let mut v = v.borrow_mut();
+        let i = v.iter().position(|s| s.id == id)?;
+        Some(v.remove(i))
+    })
 }
 static NEXT_SESSION: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
 
@@ -240,9 +261,9 @@ pub fn build_deferring(owner: HWND, target: &ShellTarget) -> anyhow::Result<(u64
 /// Fills the submenus [`build_deferring`] left for later in session `session`: (their [`ShellItem::deferred`] number, their
 /// items). Call on the shell STA thread, after `build_deferring`.
 pub fn fill_deferred(session: u64) -> anyhow::Result<Vec<(u8, Vec<ShellItem>)>> {
-    SESSION.with(|s| {
-        let s = s.borrow();
-        let s = s.as_ref().filter(|s| s.id == session).ok_or_else(|| anyhow::anyhow!("menu session expired"))?;
+    SESSIONS.with(|v| {
+        let v = v.borrow();
+        let s = v.iter().find(|s| s.id == session).ok_or_else(|| anyhow::anyhow!("menu session expired"))?;
         let cm3: Option<IContextMenu3> = s.cm.cast().ok();
         let cm2: Option<IContextMenu2> = s.cm.cast().ok();
         let mut out = Vec::new();
@@ -309,7 +330,7 @@ fn build_ex(owner: HWND, target: &ShellTarget, extended: bool, defer: bool) -> a
         // the handlers are loaded now: keep them loaded (a handler unloaded under its own objects ends the process, issue 605)
         crate::extpin::pin_loaded();
         let id = NEXT_SESSION.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-        SESSION.with(|s| *s.borrow_mut() = Some(Session { id, cm, dir: working_dir(target), hmenu, deferred }));
+        keep_session(Session { id, cm, dir: working_dir(target), hmenu, deferred });
         Ok((id, items))
     }
 }
@@ -317,8 +338,7 @@ fn build_ex(owner: HWND, target: &ShellTarget, extended: bool, defer: bool) -> a
 /// Runs command `id` of session `session` (from [`build`]). `screen` is where the menu was
 /// opened (some handlers place their UI there). Call on the shell STA thread.
 pub fn invoke(owner: HWND, session: u64, id: u32, screen: (i32, i32)) -> anyhow::Result<MenuOutcome> {
-    let s = SESSION.with(|s| s.borrow_mut().take());
-    let Some(s) = s.filter(|s| s.id == session) else {
+    let Some(s) = take_session(session) else {
         anyhow::bail!("menu session expired");
     };
     let r = invoke_offset(owner, &s.cm, s.dir.as_deref(), id - 1, screen);
@@ -327,14 +347,9 @@ pub fn invoke(owner: HWND, session: u64, id: u32, screen: (i32, i32)) -> anyhow:
     r
 }
 
-/// Drops the live session if it is `session` (menu closed without choosing a shell command).
+/// Drops the live session `session` (menu closed without choosing a shell command).
 pub fn release(session: u64) {
-    SESSION.with(|s| {
-        let mut s = s.borrow_mut();
-        if s.as_ref().is_some_and(|x| x.id == session) {
-            *s = None;
-        }
-    });
+    drop(take_session(session));
 }
 
 /// Invokes a canonical verb ("properties", "Windows.ModernShare", "openas"…) on `target`

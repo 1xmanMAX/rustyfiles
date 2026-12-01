@@ -406,6 +406,9 @@ pub struct MenuPrefs {
     pub always_classic: bool,
     /// A right click on Home's recent items opens rustyfiles' own menu, as on any file, instead of Windows' (issue 594).
     pub home_recent_own_menu: bool,
+    /// An item's menu is built in the background once the pointer rests on it, so that a right click on it opens at once (the
+    /// shell's handlers then run for items never right-clicked too).
+    pub prepare_on_hover: bool,
     /// Show the "Open" item in the context menu.
     pub open: bool,
     /// Show the "Properties" item in the context menu.
@@ -435,6 +438,7 @@ impl Default for MenuPrefs {
             prefer_classic_commands: false,
             always_classic: false,
             home_recent_own_menu: false,
+            prepare_on_hover: false,
             open: true,
             properties: true,
             refresh: true,
