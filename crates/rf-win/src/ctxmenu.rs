@@ -159,6 +159,8 @@ pub struct ShellItem {
     pub label: String,
     /// Text after a tab in the label (shortcut hint), if any.
     pub hint: Option<String>,
+    /// Lowercased access key from a single `&` in the raw label (issue 659).
+    pub mnemonic: Option<char>,
     /// Canonical verb ("open", "properties", "Windows.ModernShare"…), empty if the handler has none.
     pub verb: String,
     pub icon: Option<ShellIcon>,
@@ -328,25 +330,38 @@ fn invoke_offset(owner: HWND, cm: &IContextMenu, dir: Option<&Path>, offset: u32
         .map_err(Into::into)
 }
 
-/// "&Open\tCtrl+O" → ("Open", Some("Ctrl+O")); "&&" stays a literal ampersand.
-pub fn clean_label(raw: &str) -> (String, Option<String>) {
+/// Parses a Win32 menu item label such as `"&Open\tCtrl+O"` or `"반디집(&G)"` into
+/// `(cleaned_label, shortcut_hint, access_key)`. `"&&"` stays a literal ampersand.
+pub fn parse_label(raw: &str) -> (String, Option<String>, Option<char>) {
     let (text, hint) = match raw.split_once('\t') {
         Some((t, h)) => (t, Some(h.trim().to_string()).filter(|h| !h.is_empty())),
         None => (raw, None),
     };
     let mut out = String::with_capacity(text.len());
+    let mut mnemonic = None;
     let mut chars = text.chars().peekable();
     while let Some(c) = chars.next() {
         if c == '&' {
             if chars.peek() == Some(&'&') {
                 chars.next();
                 out.push('&');
+            } else if mnemonic.is_none()
+                && let Some(&next) = chars.peek()
+                && next.is_alphanumeric()
+            {
+                mnemonic = next.to_lowercase().next();
             }
             continue;
         }
         out.push(c);
     }
-    (out.trim().to_string(), hint)
+    (out.trim().to_string(), hint, mnemonic)
+}
+
+/// "&Open\tCtrl+O" → ("Open", Some("Ctrl+O")); "&&" stays a literal ampersand.
+pub fn clean_label(raw: &str) -> (String, Option<String>) {
+    let (label, hint, _) = parse_label(raw);
+    (label, hint)
 }
 
 unsafe fn read_menu(
@@ -380,6 +395,7 @@ unsafe fn read_menu(
                 id: 0,
                 label: String::new(),
                 hint: None,
+                mnemonic: None,
                 verb: String::new(),
                 icon: None,
                 enabled: false,
@@ -389,7 +405,7 @@ unsafe fn read_menu(
             continue;
         }
         let raw = String::from_utf16_lossy(&buf[..(mii.cch as usize).min(buf.len())]);
-        let (label, hint) = clean_label(&raw);
+        let (label, hint, mnemonic) = parse_label(&raw);
         if label.is_empty() || mii.fType.contains(MFT_OWNERDRAW) && label.is_empty() {
             continue;
         }
@@ -429,6 +445,7 @@ unsafe fn read_menu(
             id,
             label,
             hint,
+            mnemonic,
             verb,
             icon: unsafe { item_icon(&mii) },
             enabled: !mii.fState.contains(MFS_DISABLED),
@@ -698,6 +715,13 @@ mod tests {
         assert_eq!(clean_label("&Open"), ("Open".to_string(), None));
         assert_eq!(clean_label("Save && Close\tCtrl+S"), ("Save & Close".to_string(), Some("Ctrl+S".to_string())));
         assert_eq!(clean_label("  Gönder  "), ("Gönder".to_string(), None));
+        assert_eq!(parse_label("반디집(&G)"), ("반디집(G)".to_string(), None, Some('g')));
+        assert_eq!(parse_label("반디뷰로 보기(&1)"), ("반디뷰로 보기(1)".to_string(), None, Some('1')));
+        assert_eq!(parse_label("새 폴더.7z로 압축(&7)"), ("새 폴더.7z로 압축(7)".to_string(), None, Some('7')));
+        assert_eq!(parse_label("Save && &Close\tCtrl+S"), ("Save & Close".to_string(), Some("Ctrl+S".to_string()), Some('c')));
+        assert_eq!(parse_label("Save && Close"), ("Save & Close".to_string(), None, None));
+        assert_eq!(parse_label("Rock & Roll"), ("Rock  Roll".to_string(), None, None));
+        assert_eq!(parse_label("Trailing&"), ("Trailing".to_string(), None, None));
     }
 
     #[test]

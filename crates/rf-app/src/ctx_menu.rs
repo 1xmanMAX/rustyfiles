@@ -282,6 +282,7 @@ impl FolderView {
         if has_files {
             let icon = icon(L::LayoutGrid);
             v.push(Item::Sub { hint: None,
+                mnemonic: None,
                 label: t!("Şununla aç").into(),
                 icon,
                 items: Sub::Pending { key: "openwith", fallback: None },
@@ -300,7 +301,7 @@ impl FolderView {
         }
         // Explorer's "Send to" in the first menu (issue 117): its entries come with the shell's items (see `show_context_menu`)
         if send_to_fits(items, cx) {
-            v.push(Item::Sub { hint: None, label: t!("Gönder").into(), icon: icon(L::Send), items: Sub::Pending { key: "sendto", fallback: None }, click: None });
+            v.push(Item::Sub { hint: None, mnemonic: None, label: t!("Gönder").into(), icon: icon(L::Send), items: Sub::Pending { key: "sendto", fallback: None }, click: None });
         }
         if self.is_search() && items.len() == 1 {
             let p = items[0].clone();
@@ -563,6 +564,7 @@ impl FolderView {
         }
         v.push(Item::Separator);
         v.push(Item::Sub { hint: (!full).then(|| "Shift".into()),
+            mnemonic: None,
             label: t!("Diğer seçenekleri göster").into(),
             icon: icon(L::Ellipsis),
             items: Sub::Pending { key: "more", fallback: None },
@@ -609,7 +611,7 @@ impl FolderView {
             v.push(Item::action(redo_text(redo), icon(L::Redo2), |_, cx| crate::undo::redo(cx)).hint("Ctrl+Y"));
         }
         let fallback = Rc::new(own_new_items(me));
-        v.push(Item::Sub { hint: None, label: t!("Yeni").into(), icon: icon(L::CirclePlus), items: Sub::Pending { key: "new", fallback: Some(fallback) }, click: None });
+        v.push(Item::Sub { hint: None, mnemonic: None, label: t!("Yeni").into(), icon: icon(L::CirclePlus), items: Sub::Pending { key: "new", fallback: Some(fallback) }, click: None });
         // (the archive's top level is the archive FILE, which exists: only a real folder is not inside one, issue 447)
         let in_archive = crate::archive_view::split(dir).is_some() && !dir.is_dir();
         if !in_archive {
@@ -660,7 +662,7 @@ impl FolderView {
             v.push(Item::sub("Git", icon(L::GitBranch), git_items));
         }
         v.push(Item::Separator);
-        v.push(Item::Sub { hint: None, label: t!("Diğer seçenekleri göster").into(), icon: icon(L::Ellipsis), items: Sub::Pending { key: "more", fallback: None }, click: None });
+        v.push(Item::Sub { hint: None, mnemonic: None, label: t!("Diğer seçenekleri göster").into(), icon: icon(L::Ellipsis), items: Sub::Pending { key: "more", fallback: None }, click: None });
         Menu { quick: self.quick_clipboard(me, false), items: v }
     }
 
@@ -1354,6 +1356,7 @@ type OwnProgram = (String, Option<rf_win::thumbs::Bgra>);
 struct Packaged {
     id: usize,
     title: String,
+    mnemonic: Option<char>,
     icon: Option<rf_win::thumbs::Bgra>,
     enabled: bool,
     sub: Vec<Packaged>,
@@ -1363,13 +1366,16 @@ struct Packaged {
 fn packaged_commands(shown: Vec<rf_win::pkgverbs::Shown>) -> Vec<Packaged> {
     shown
         .into_iter()
-        .map(|s| Packaged {
-            id: s.id,
-            // (the menu marks no access keys: "&Open in Terminal" is "Open in Terminal")
-            title: s.title.replace("&&", "\u{1}").replace('&', "").replace('\u{1}', "&"),
-            icon: s.icon.and_then(|p| rf_win::thumbs::get_image(&p, 32, rf_win::thumbs::Kind::Icon).ok()),
-            enabled: s.enabled,
-            sub: packaged_commands(s.sub),
+        .map(|s| {
+            let (title, _, mnemonic) = rf_win::ctxmenu::parse_label(&s.title);
+            Packaged {
+                id: s.id,
+                title,
+                mnemonic,
+                icon: s.icon.and_then(|p| rf_win::thumbs::get_image(&p, 32, rf_win::thumbs::Kind::Icon).ok()),
+                enabled: s.enabled,
+                sub: packaged_commands(s.sub),
+            }
         })
         .collect()
 }
@@ -1388,8 +1394,9 @@ fn packaged_items(cmds: Vec<Packaged>) -> Vec<Item> {
                     })
                 })
                 .enabled(c.enabled)
+                .mnemonic(c.mnemonic)
             } else {
-                Item::sub(c.title, picture, packaged_items(c.sub))
+                Item::sub(c.title, picture, packaged_items(c.sub)).mnemonic(c.mnemonic)
             }
         })
         .collect()
@@ -1409,6 +1416,11 @@ fn with_packaged(packaged: Vec<Packaged>, rest: Pending, prefer_classic: bool) -
         Pending::Ready(r) => r.to_vec(),
         _ => Vec::new(),
     };
+    if prefer_classic {
+        inherit_twin_mnemonics(&mut classic, &items);
+    } else {
+        inherit_twin_mnemonics(&mut items, &classic);
+    }
     let (keep_new, keep_classic) = twins(&items.iter().map(item_title).collect::<Vec<_>>(), &classic.iter().map(item_title).collect::<Vec<_>>(), prefer_classic);
     let mut k = keep_new.into_iter();
     items.retain(|_| k.next().unwrap_or(true));
@@ -1422,6 +1434,24 @@ fn with_packaged(packaged: Vec<Packaged>, rest: Pending, prefer_classic: bool) -
         items.extend(classic);
     }
     Pending::Ready(Rc::new(items))
+}
+
+/// Keeps a dropped twin's access key when the surviving entry carries none (issue 659: packaged
+/// Windows 11 verbs often omit `&` while the classic handler for the same app supplies one).
+fn inherit_twin_mnemonics(kept: &mut [Item], dropped: &[Item]) {
+    let plain = |s: &str| s.replace('&', "").trim().trim_end_matches("...").trim_end_matches('…').trim().to_lowercase();
+    for it in kept.iter_mut() {
+        if it.mnemonic_char().is_some() {
+            continue;
+        }
+        let Some(title) = item_title(it).map(|t| plain(&t)).filter(|t| !t.is_empty()) else { continue };
+        if let Some(ch) = dropped.iter().find_map(|d| {
+            let dt = item_title(d).map(|t| plain(&t))?;
+            (dt == title).then(|| d.mnemonic_char()).flatten()
+        }) {
+            *it = it.clone().mnemonic(Some(ch));
+        }
+    }
 }
 
 /// A row's name, `None` for a separator.
@@ -1593,7 +1623,7 @@ mod send_to_tests {
     use super::{ShellItem, is_shells_send_to};
 
     fn item(label: &str, verb: &str, children: Vec<ShellItem>) -> ShellItem {
-        ShellItem { id: 0, label: label.into(), hint: None, verb: verb.into(), icon: None, enabled: true, separator: false, children }
+        ShellItem { id: 0, label: label.into(), hint: None, mnemonic: None, verb: verb.into(), icon: None, enabled: true, separator: false, children }
     }
 
     #[test]
@@ -1724,10 +1754,10 @@ fn to_items(me: &Me, session: u64, items: &[ShellItem], cx: &mut App) -> Vec<Ite
             }
             let icon = it.icon.as_ref().and_then(|i| fluent_menu::shell_icon(i, cx)).map(MenuIcon::Image).unwrap_or(MenuIcon::None);
             if !it.children.is_empty() {
-                return Item::Sub { hint: None, label: it.label.clone().into(), icon, items: Sub::Items(Rc::new(to_items(me, session, &tidy(it.children.clone()), cx))), click: None };
+                return Item::Sub { hint: None, mnemonic: it.mnemonic, label: it.label.clone().into(), icon, items: Sub::Items(Rc::new(to_items(me, session, &tidy(it.children.clone()), cx))), click: None };
             }
             let (id, me) = (it.id, me.clone());
-            let mut item = Item::action(it.label.clone(), icon, move |_, cx| invoke_shell(&me, session, id, cx)).enabled(it.enabled);
+            let mut item = Item::action(it.label.clone(), icon, move |_, cx| invoke_shell(&me, session, id, cx)).enabled(it.enabled).mnemonic(it.mnemonic);
             if let Some(h) = &it.hint {
                 item = item.hint(h.clone());
             }
@@ -1785,7 +1815,7 @@ impl FolderView {
         if !background {
             menu.quick.push(Quick::new(L::Copy, t!("Kopyala  (Ctrl+C)"), true, act(&me, |v, w, cx| v.copy_to_clipboard(Transfer::Copy, w, cx))));
         }
-        menu.items.push(Item::Sub { hint: None, label: t!("Diğer seçenekleri göster").into(), icon: icon(L::Ellipsis), items: Sub::Pending { key: "more", fallback: None }, click: None });
+        menu.items.push(Item::Sub { hint: None, mnemonic: None, label: t!("Diğer seçenekleri göster").into(), icon: icon(L::Ellipsis), items: Sub::Pending { key: "more", fallback: None }, click: None });
         if background {
             menu.items.push(Item::Separator);
             menu.items.push(Item::action(t!("Yenile"), icon(L::RotateCw), act(&me, |v, _, cx| v.refresh(cx))).hint("Ctrl+R"));
@@ -1893,5 +1923,21 @@ mod more_tests {
         assert!(more_is_empty(&s), "every command on the bar and Exit off");
         s.show_toolbar = false;
         assert!(!more_is_empty(&s), "with the bar hidden the menu has them all");
+    }
+
+    #[test]
+    fn packaged_twins_inherit_classic_mnemonic_when_missing() {
+        use super::{Item, MenuIcon, inherit_twin_mnemonics};
+        let mut packaged = vec![
+            Item::action("Edit with Notepad++", MenuIcon::None, |_, _| {}),
+            Item::sub("NanaZip", MenuIcon::None, vec![]).mnemonic(Some('n')),
+        ];
+        let classic = vec![
+            Item::action("Edit with Notepad++", MenuIcon::None, |_, _| {}).mnemonic(Some('e')),
+            Item::sub("NanaZip", MenuIcon::None, vec![]).mnemonic(Some('z')),
+        ];
+        inherit_twin_mnemonics(&mut packaged, &classic);
+        assert_eq!(packaged[0].mnemonic_char(), Some('e'));
+        assert_eq!(packaged[1].mnemonic_char(), Some('n'), "existing mnemonic is kept");
     }
 }
