@@ -3148,6 +3148,19 @@ impl Workspace {
             let listed = cx.global::<crate::settings::Settings>().drive_places.contains(&path);
             let label = if listed { t!("Sürücüler bölümünden kaldır") } else { t!("Sürücüler bölümüne ekle") };
             items.push(Item::action(label, MenuIcon::Lucide(L::HardDrive), with(|_, p, _, cx| crate::places::toggle_drive_place(p, cx))));
+            // its picture there (issue 408)
+            if listed {
+                let now = crate::places::drive_place_icon(&path, cx);
+                let choices: Vec<Item> = crate::places::DRIVE_PLACE_ICONS
+                    .iter()
+                    .map(|&(key, icon, name)| {
+                        let p = path.clone();
+                        let chosen = now.map_or(key == "folder", |n| n == icon);
+                        Item::action(crate::i18n::t(name), MenuIcon::Lucide(icon), move |_, cx| crate::places::set_drive_place_icon(p.clone(), key, cx)).checked(chosen)
+                    })
+                    .collect();
+                items.push(Item::sub(t!("Simge"), MenuIcon::Lucide(now.unwrap_or(L::Folder)), choices));
+            }
         }
         if !root && cx.global::<crate::settings::Settings>().menu.tags && !cx.global::<crate::tags::Tags>().0.defs.is_empty() {
             items.push(Item::sub(t!("Etiketler"), MenuIcon::Lucide(L::Tag), crate::tags::menu_items(std::slice::from_ref(&path), cx)));
@@ -4823,9 +4836,11 @@ impl Workspace {
             let loc = Location::Path(path.clone());
             let active = cur == loc;
             let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| path.to_string_lossy().into_owned());
+            // (a picture of the user's choice, issue 408)
+            let icon = crate::places::drive_place_icon(&path, cx).unwrap_or(L::Folder);
             col = col.child(self.sidebar_item(
                 ("sb-drive-place", i).into(),
-                L::Folder,
+                icon,
                 theme::kind_color(crate::icons::Category::Folder, p.dark),
                 name,
                 loc,

@@ -587,6 +587,10 @@ pub struct Settings {
     /// a share used every day).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub drive_places: Vec<std::path::PathBuf>,
+    /// The picture chosen for such a folder (issue 408: "set an icon (or glyph) for each folder that is added to the list as a
+    /// Drive"), by its key in `places::DRIVE_PLACE_ICONS`; a folder not named here has the folder's.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub drive_place_icons: Vec<(std::path::PathBuf, String)>,
     /// Sections of the Home page that are hidden: "quick", "drives", "devices", "tags",
     /// "network", "recent".
     pub home_hidden: Vec<String>,
@@ -1187,6 +1191,7 @@ impl Default for Settings {
             explorer_sidebar_width: None,
             sidebar_hidden: Vec::new(),
             drive_places: Vec::new(),
+            drive_place_icons: Vec::new(),
             home_hidden: Vec::new(),
             recent_cleared_ms: 0,
             search_history: Vec::new(),
