@@ -1579,12 +1579,15 @@ impl FolderView {
                 .h_full()
                 .border_r_1()
                 .border_color(p.divider)
+                .relative()
                 .child(
                     uniform_list("col-cur", count, cx.processor(|this, range, window, cx| this.render_col_rows(range, window, cx)))
                         .track_scroll(&self.scroll)
                         .size_full()
                         .p_1(),
-                ),
+                )
+                // the thin scrollbar of the other layouts (issue 560)
+                .when(count > 0, |d| d.child(Scrollbar::vertical(&self.scroll).id("col-cur-scrollbar").mode(scrollbar_mode()))),
         );
         if let Some(nd) = next_dir {
             let list = self.column_cache.get(&nd).cloned();
@@ -7296,6 +7299,14 @@ fn static_column(
     view: Entity<FolderView>,
 ) -> impl IntoElement {
     let empty_view = view.clone();
+    let has_rows = list.as_ref().is_some_and(|l| !l.is_empty());
+    // (a scrollbar's own id per column: the column's id carries a number or a name)
+    let bar_key = {
+        use std::hash::{Hash, Hasher};
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        dir.hash(&mut h);
+        h.finish() as usize
+    };
     let body: AnyElement = match list {
         None => div().p_3().text_xs().text_color(p.text_tertiary).child(t!("Yükleniyor…")).into_any_element(),
         Some(list) if list.is_empty() => div().p_3().text_xs().text_color(p.text_tertiary).child(t!("Boş")).into_any_element(),
@@ -7371,7 +7382,7 @@ fn static_column(
                     })
                     .collect::<Vec<_>>()
             })
-            .when_some(scroll, |l, h| l.track_scroll(&h))
+            .when_some(scroll.clone(), |l, h| l.track_scroll(&h))
             .size_full()
             .p_1()
             .into_any_element()
@@ -7390,7 +7401,10 @@ fn static_column(
             empty_view.update(cx, |v, cx| v.column_empty_press(ev, cx));
         })
         .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation())
+        // the same thin scrollbar as the other layouts (issue 560: "add scroll bar on the column view list")
+        .relative()
         .child(body)
+        .children(scroll.filter(|_| has_rows).map(|h| Scrollbar::vertical(&h).id(("col-bar", bar_key)).mode(scrollbar_mode())))
 }
 
 const GRID_GAP: Pixels = px(4.);
