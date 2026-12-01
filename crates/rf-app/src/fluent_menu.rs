@@ -34,6 +34,9 @@ pub enum MenuIcon {
     Lucide(L),
     Tinted(L, Hsla),
     Image(Arc<RenderImage>),
+    /// A monochrome shell mask (1-bit check-mark bitmap such as 7-Zip's logo), tinted in the
+    /// menu's text colour when drawn so it fits both light and dark themes (issue 397).
+    Mask(Arc<rf_win::ctxmenu::ShellIcon>),
     /// A colored dot (tags).
     Dot(Hsla),
 }
@@ -671,19 +674,20 @@ impl Render for LevelView {
 struct IconCache(std::collections::HashMap<u64, Arc<RenderImage>>);
 impl Global for IconCache {}
 
-pub fn shell_icon(icon: &rf_win::ctxmenu::ShellIcon, cx: &mut App) -> Option<Arc<RenderImage>> {
-    use std::hash::{Hash, Hasher};
-    let mut h = std::collections::hash_map::DefaultHasher::new();
-    (icon.width, icon.height).hash(&mut h);
-    icon.bgra.hash(&mut h);
-    let key = h.finish();
+fn cached_bgra_image(
+    key: u64,
+    width: u32,
+    height: u32,
+    make_bgra: impl FnOnce() -> Vec<u8>,
+    cx: &mut App,
+) -> Option<Arc<RenderImage>> {
     if !cx.has_global::<IconCache>() {
         cx.set_global(IconCache::default());
     }
     if let Some(img) = cx.global::<IconCache>().0.get(&key) {
         return Some(img.clone());
     }
-    let buf = image::RgbaImage::from_raw(icon.width, icon.height, icon.bgra.clone())?;
+    let buf = image::RgbaImage::from_raw(width, height, make_bgra())?;
     let img = Arc::new(RenderImage::new(vec![image::Frame::new(buf)]));
     let cache = &mut cx.global_mut::<IconCache>().0;
     if cache.len() >= 256 {
@@ -697,6 +701,53 @@ pub fn shell_icon(icon: &rf_win::ctxmenu::ShellIcon, cx: &mut App) -> Option<Arc
     }
     cx.global_mut::<IconCache>().0.insert(key, img.clone());
     Some(img)
+}
+
+pub fn shell_icon(icon: &rf_win::ctxmenu::ShellIcon, cx: &mut App) -> Option<Arc<RenderImage>> {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    (icon.width, icon.height, false).hash(&mut h);
+    icon.bgra.hash(&mut h);
+    cached_bgra_image(h.finish(), icon.width, icon.height, || icon.bgra.clone(), cx)
+}
+
+/// Converts a shell context-menu icon into a [`MenuIcon`]: monochrome 1-bit masks keep their mask
+/// so they are tinted in the active menu palette's text colour when drawn (issue 397).
+pub fn shell_menu_icon(icon: &rf_win::ctxmenu::ShellIcon, cx: &mut App) -> MenuIcon {
+    if icon.monochrome {
+        MenuIcon::Mask(Arc::new(icon.clone()))
+    } else {
+        shell_icon(icon, cx).map(MenuIcon::Image).unwrap_or(MenuIcon::None)
+    }
+}
+
+/// Tints a monochrome BGRA mask (`alpha = 0` transparent background, `alpha = 255` foreground ink)
+/// in `color`, returning straight-alpha BGRA bytes for GPUI `RenderImage`.
+fn tint_monochrome_bgra(mask_bgra: &[u8], color: Hsla) -> Vec<u8> {
+    let c: gpui_kit::Rgba = color.into();
+    let ch = |v: f32| (v.clamp(0.0, 1.0) * 255.0).round() as u8;
+    let (r, g, b, a) = (ch(c.r), ch(c.g), ch(c.b), ch(c.a));
+    let mut out = Vec::with_capacity(mask_bgra.len());
+    for px in mask_bgra.chunks_exact(4) {
+        let alpha = ((px[3] as u16 * a as u16 + 127) / 255) as u8;
+        if alpha == 0 {
+            out.extend_from_slice(&[0, 0, 0, 0]);
+        } else {
+            out.extend_from_slice(&[b, g, r, alpha]);
+        }
+    }
+    out
+}
+
+fn shell_mask_image(icon: &rf_win::ctxmenu::ShellIcon, color: Hsla, cx: &mut App) -> Option<Arc<RenderImage>> {
+    use std::hash::{Hash, Hasher};
+    let c: gpui_kit::Rgba = color.into();
+    let ch = |v: f32| (v.clamp(0.0, 1.0) * 255.0).round() as u8;
+    let rgba_key = (ch(c.r), ch(c.g), ch(c.b), ch(c.a));
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    (icon.width, icon.height, true, rgba_key).hash(&mut h);
+    icon.bgra.hash(&mut h);
+    cached_bgra_image(h.finish(), icon.width, icon.height, || tint_monochrome_bgra(&icon.bgra, color), cx)
 }
 
 /// What the highlight capsule of one level does.
@@ -1080,6 +1131,7 @@ impl MenuView {
                         p,
                         self.windows_icons,
                         self.original_icons,
+                        cx,
                     )
                 } else {
                     row_content(
@@ -1093,6 +1145,7 @@ impl MenuView {
                         p,
                         self.windows_icons,
                         self.original_icons,
+                        cx,
                     )
                 };
                 div()
@@ -1172,6 +1225,7 @@ impl MenuView {
                     p,
                     self.windows_icons,
                     self.original_icons,
+                    cx,
                 ))
                 .into_any_element(),
         }
@@ -1295,6 +1349,7 @@ fn row_content(
     p: &Palette,
     explorer_context: bool,
     original_icons: bool,
+    cx: &mut App,
 ) -> AnyElement {
     let icon_el: AnyElement = match icon {
         MenuIcon::None => div().into_any_element(),
@@ -1307,6 +1362,13 @@ fn row_content(
             .when(!enabled, |d| d.opacity(0.45))
             .child(gpui_kit::img(img).size(px(16.)))
             .into_any_element(),
+        MenuIcon::Mask(mask) => {
+            let color = if enabled { p.text } else { p.text_tertiary };
+            match shell_mask_image(&mask, color, cx) {
+                Some(img) => div().child(gpui_kit::img(img).size(px(16.))).into_any_element(),
+                None => div().into_any_element(),
+            }
+        }
         MenuIcon::Dot(c) => div().size(px(10.)).rounded_full().bg(c).into_any_element(),
     };
     let lead = side.is_some() || tick != liquid::TickSlot::None;
@@ -1581,5 +1643,23 @@ mod tests {
         assert_eq!(level_height(&rows(5, 2), false, &m), 12.0 + 5.0 * 34.0 + 2.0 * 9.0);
         assert_eq!(Item::Separator.height(&m), 9.0);
         assert_eq!(rows(1, 0)[0].height(&m), 34.0);
+    }
+
+    #[test]
+    fn monochrome_shell_mask_tints_foreground_and_keeps_background_transparent() {
+        use super::tint_monochrome_bgra;
+        use crate::theme::Palette;
+        // 2 pixels: transparent background (1-bit white), opaque foreground (0-bit black)
+        let mask = [0, 0, 0, 0, 0, 0, 0, 255];
+
+        let dark = tint_monochrome_bgra(&mask, Palette::dark().text);
+        assert_eq!(&dark[0..4], &[0, 0, 0, 0], "background stays transparent on dark menu");
+        assert_eq!(&dark[4..7], &[255, 255, 255], "foreground takes dark menu white text colour");
+        assert!(dark[7] > 200, "foreground stays visible");
+
+        let light = tint_monochrome_bgra(&mask, Palette::light().text);
+        assert_eq!(&light[0..4], &[0, 0, 0, 0], "background stays transparent on light menu");
+        assert_eq!(&light[4..7], &[0, 0, 0], "foreground takes light menu dark text colour");
+        assert!(light[7] > 200, "foreground stays visible");
     }
 }

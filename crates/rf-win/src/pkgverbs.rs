@@ -299,7 +299,7 @@ fn parse_icon_spec(raw: &str, package_full: &str, package_root: Option<&Path>) -
     }
     let resolved = if trimmed.starts_with("@{") {
         load_indirect_string(trimmed)?
-    } else if trimmed.len() >= 12 && trimmed[..12].eq_ignore_ascii_case("ms-resource:") {
+    } else if trimmed.get(..12).is_some_and(|p| p.eq_ignore_ascii_case("ms-resource:")) {
         if package_full.is_empty() {
             return None;
         }
@@ -623,6 +623,10 @@ mod tests {
             Some(IconSpec { path: exe, index: Some(0) })
         );
         assert_eq!(parse_icon_spec("ms-resource://x/y", "", None), None);
+        // Byte 12 lands inside the second 'Ö' (bytes 11..13): must not panic on UTF-8 boundary
+        let non_ascii = r"C:\Users\ÖÖzz\app.exe";
+        assert!(!non_ascii.is_char_boundary(12));
+        assert_eq!(parse_icon_spec(non_ascii, "", None), None);
     }
 
     #[test]
