@@ -404,8 +404,17 @@ pub fn address_row_h(explorer: bool) -> f32 {
     }
 }
 
+/// The height of the command bar's buttons: 32, or 28 in a bar of 36 (Settings › "Command bar height").
+pub fn command_button_px() -> f32 {
+    if crate::settings::command_bar_height() == 36 { 28. } else { 32. }
+}
+
 /// The command bar's row (`explorer`: as in [`address_row_h`]).
 pub fn command_bar_h(explorer: bool) -> f32 {
+    // Settings › "Command bar height" (issue 693)
+    if let h @ 1.. = crate::settings::command_bar_height() {
+        return f32::from(h);
+    }
     if explorer {
         58.
     } else if crate::settings::compact_window() {

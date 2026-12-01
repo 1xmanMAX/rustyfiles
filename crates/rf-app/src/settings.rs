@@ -778,6 +778,12 @@ pub struct Settings {
     /// corners at its right and bottom; icons and text keep their size (a Discord request, 2026-11-22: room on small laptop screens).
     #[serde(default)]
     pub compact_window: bool,
+    /// With the Windows File Explorer look, the command bar stands over the list only, as without that look, instead of across the
+    /// window over the sidebar too (issue 693).
+    pub commandbar_over_list: bool,
+    /// The command bar's height in pixels: 0 the look's own (58 with the Windows look, 44 without, 38 in a compact window), or 48,
+    /// 44 or 36 (its buttons 28 high then) (issue 693).
+    pub command_bar_height: u8,
     /// "Compact items", Explorer's "Compact view": every folder's Details rows are thinner (30 → 22 at the default size) and the grid's
     /// tiles closer, the name nearer its picture (a Discord request, 2026-11-23).
     #[serde(default)]
@@ -1281,6 +1287,8 @@ impl Default for Settings {
             windows_file_explorer_theme: false,
             menu_material: MenuMaterial::default(),
             compact_window: false,
+            commandbar_over_list: false,
+            command_bar_height: 0,
             compact_items: false,
             alternating_rows: false,
             tile_name_lines: 2,
@@ -1468,6 +1476,7 @@ static SOLID: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new
 static HOME_RECENT_OWN_MENU: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static WINDOWS_PLACEHOLDER_ICONS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static SOLID_CLEARTYPE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static COMMAND_BAR_HEIGHT: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
 /// The chosen material is one a Windows without materials can still give the MAIN window (Acrylic, HyperGlass): see
 /// [`main_window_only`].
 static MAIN_ONLY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
@@ -1512,6 +1521,11 @@ pub fn loading_icon(icon: gpui_kit::assets::IconName, size: Pixels, color: Hsla)
 /// Settings › Appearance › "ClearType text" (shown with the Solid material), read where there is no `App` at hand.
 pub fn solid_cleartype() -> bool {
     SOLID_CLEARTYPE.load(Ordering::Relaxed)
+}
+
+/// Settings › "Command bar height" (0: the look's own), read by the bar's measures.
+pub fn command_bar_height() -> u8 {
+    COMMAND_BAR_HEIGHT.load(Ordering::Relaxed)
 }
 
 pub fn solid_backdrop() -> bool {
@@ -1835,6 +1849,7 @@ impl Settings {
         HOME_RECENT_OWN_MENU.store(self.menu.home_recent_own_menu, Ordering::Relaxed);
         WINDOWS_PLACEHOLDER_ICONS.store(self.windows_placeholder_icons, Ordering::Relaxed);
         SOLID_CLEARTYPE.store(self.solid_cleartype, Ordering::Relaxed);
+        COMMAND_BAR_HEIGHT.store(self.command_bar_height, Ordering::Relaxed);
         MAIN_ONLY.store(main_window_only(self.backdrop), Ordering::Relaxed);
         // (the Dock's performance mode: no motion in the Dock's process, whatever the app's own setting)
         let dock_still = self.dock_performance && crate::background::DOCK_PROCESS.load(Ordering::Relaxed);
