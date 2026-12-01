@@ -1,0 +1,104 @@
+//! From 8-bit sRGB to the XYB colour space JPEG XL codes lossy pictures in: a mix of the linear light into three
+//! cone-like responses, a cube root (with a small bias so black is not infinitely steep), then X = (L - M) / 2,
+//! Y = (L + M) / 2 and B = S.
+//!
+//! The mix is the inverse of the decoder's default matrix, which is how the format defines it.
+
+use std::sync::OnceLock;
+
+/// The decoder's default "opsin inverse" matrix: XYB's linear cone values back to linear RGB.
+const INVERSE: [f64; 9] = [
+    11.031566901960783,
+    -9.866943921568629,
+    -0.16462299647058826,
+    -3.254147380392157,
+    4.418770392156863,
+    -0.16462299647058826,
+    -3.6588512862745097,
+    2.7129230470588235,
+    1.9459282392156863,
+];
+const BIAS: f32 = 0.0037930732552754493;
+
+struct Tables {
+    /// sRGB byte to linear light.
+    lin: [f32; 256],
+    /// Linear RGB to the cone values (the inverse matrix, inverted).
+    mat: [f32; 9],
+    bias_cbrt: f32,
+}
+
+fn tables() -> &'static Tables {
+    static T: OnceLock<Tables> = OnceLock::new();
+    T.get_or_init(|| {
+        let mut lin = [0f32; 256];
+        for (i, v) in lin.iter_mut().enumerate() {
+            let c = i as f64 / 255.0;
+            *v = (if c <= 0.04045 { c / 12.92 } else { ((c + 0.055) / 1.055).powf(2.4) }) as f32;
+        }
+        let m = &INVERSE;
+        let det = m[0] * (m[4] * m[8] - m[5] * m[7]) - m[1] * (m[3] * m[8] - m[5] * m[6]) + m[2] * (m[3] * m[7] - m[4] * m[6]);
+        let inv = [
+            (m[4] * m[8] - m[5] * m[7]) / det,
+            (m[2] * m[7] - m[1] * m[8]) / det,
+            (m[1] * m[5] - m[2] * m[4]) / det,
+            (m[5] * m[6] - m[3] * m[8]) / det,
+            (m[0] * m[8] - m[2] * m[6]) / det,
+            (m[2] * m[3] - m[0] * m[5]) / det,
+            (m[3] * m[7] - m[4] * m[6]) / det,
+            (m[1] * m[6] - m[0] * m[7]) / det,
+            (m[0] * m[4] - m[1] * m[3]) / det,
+        ];
+        Tables { lin, mat: inv.map(|v| v as f32), bias_cbrt: BIAS.cbrt() }
+    })
+}
+
+/// Cube root to a relative error of about 1e-6: a guess from the exponent bits, then Newton steps.
+#[inline(always)]
+fn cbrt_fast(x: f32) -> f32 {
+    let bits = x.to_bits();
+    let mut y = f32::from_bits(bits / 3 + 0x2a51_4c00);
+    // y = (2y + x / y^2) / 3
+    y = (2.0 * y + x / (y * y)) * (1.0 / 3.0);
+    y = (2.0 * y + x / (y * y)) * (1.0 / 3.0);
+    y = (2.0 * y + x / (y * y)) * (1.0 / 3.0);
+    y
+}
+
+/// The picture as three planes (X, Y, B), `stride` floats per row, the rows past `h` and the columns past `w` filled
+/// by repeating the edge up to `pw` x `ph`. `rgba` has 4 bytes per pixel.
+pub fn to_xyb(rgba: &[u8], w: usize, h: usize, pw: usize, ph: usize) -> [Vec<f32>; 3] {
+    let t = tables();
+    let mut planes = [vec![0f32; pw * ph], vec![0f32; pw * ph], vec![0f32; pw * ph]];
+    let [m0, m1, m2, m3, m4, m5, m6, m7, m8] = t.mat;
+    for y in 0..h {
+        let src = &rgba[y * w * 4..(y + 1) * w * 4];
+        for x in 0..w {
+            let r = t.lin[src[x * 4] as usize];
+            let g = t.lin[src[x * 4 + 1] as usize];
+            let b = t.lin[src[x * 4 + 2] as usize];
+            let l = m0 * r + m1 * g + m2 * b + BIAS;
+            let m = m3 * r + m4 * g + m5 * b + BIAS;
+            let s = m6 * r + m7 * g + m8 * b + BIAS;
+            let lc = cbrt_fast(l.max(0.0)) - t.bias_cbrt.abs();
+            let mc = cbrt_fast(m.max(0.0)) - t.bias_cbrt.abs();
+            let sc = cbrt_fast(s.max(0.0)) - t.bias_cbrt.abs();
+            let i = y * pw + x;
+            planes[0][i] = (lc - mc) * 0.5;
+            planes[1][i] = (lc + mc) * 0.5;
+            planes[2][i] = sc;
+        }
+        // repeat the last pixel to the right
+        for x in w..pw {
+            for p in planes.iter_mut() {
+                p[y * pw + x] = p[y * pw + w - 1];
+            }
+        }
+    }
+    for y in h..ph {
+        for p in planes.iter_mut() {
+            p.copy_within((h - 1) * pw..h * pw, y * pw);
+        }
+    }
+    planes
+}
