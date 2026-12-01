@@ -365,6 +365,46 @@ fn explorer_taking_the_strip_back_is_answered_a_few_times_and_then_left_alone() 
 }
 
 #[test]
+fn a_display_change_after_explorer_was_throttled_sets_the_work_area_again_at_once() {
+    // The monitor is switched off and on: the sets around it used up the slots, and the new screen's work area (the taskbar strip
+    // reserved again) must not wait a minute for them to run out.
+    let (mut c, mut w) = settled();
+    for _ in 0..8 {
+        w.monitors[0].work = [0, 0, 2560, 1392];
+        w.now += 1_000;
+        c.work_area_changed(&mut w);
+    }
+    assert!(w.lines.iter().any(|l| l.contains("too often")));
+    w.monitors[0].work = [0, 0, 2560, 1392];
+    w.now += 1_000;
+    c.screens_changed(&mut w);
+    assert_eq!(work_a(&w), [0, 0, 2560, 1362]);
+    // Explorer recomputing after it is still answered, and still limited
+    let before = w.work_sets.len();
+    for _ in 0..8 {
+        w.monitors[0].work = [0, 0, 2560, 1392];
+        w.now += 1_000;
+        c.work_area_changed(&mut w);
+    }
+    assert_eq!(w.work_sets.len(), before + 3, "{:?}", w.work_sets);
+}
+
+#[test]
+fn the_look_again_after_an_explorer_restart_does_not_free_the_throttle() {
+    let (mut c, mut w) = settled();
+    for _ in 0..8 {
+        w.monitors[0].work = [0, 0, 2560, 1392];
+        w.now += 1_000;
+        c.work_area_changed(&mut w);
+    }
+    let before = w.work_sets.len();
+    w.monitors[0].work = [0, 0, 2560, 1392];
+    w.now += 700;
+    c.displays_changed(&mut w);
+    assert_eq!(w.work_sets.len(), before, "{:?}", w.work_sets);
+}
+
+#[test]
 fn another_toolbar_on_the_primary_monitor_leaves_that_monitor_and_the_dock_alone() {
     let (mut c, mut w) = world(true);
     w.monitors[0].work = [0, 30, 2560, 1314]; // a third-party bar at the top as well
