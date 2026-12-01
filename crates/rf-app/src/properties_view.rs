@@ -90,7 +90,7 @@ pub fn open_with(paths: Vec<PathBuf>, images: Entity<ImageCache>, locked: bool, 
         window_bounds: Some(WindowBounds::Windowed(Bounds::centered(display, size(px(w), px(h)), cx))),
         display_id: display,
         window_min_size: Some(size(px(420.), px(460.))),
-        window_background: crate::theme::window_material(WindowBackgroundAppearance::MicaBackdrop),
+        window_background: crate::theme::cleartype_material(WindowBackgroundAppearance::MicaBackdrop),
         ..TitleBar::window_options()
     };
     match gpui_kit::open_window(options, cx, move |window, cx| {

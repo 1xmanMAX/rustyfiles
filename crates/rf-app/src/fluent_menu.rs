@@ -607,6 +607,8 @@ fn open_level(
     cx: &mut App,
 ) -> Option<AnyWindowHandle> {
     let opaque = matches!(background, WindowBackgroundAppearance::Opaque);
+    // Settings › "ClearType text": an opaque menu's window is opaque too
+    let os_corners = crate::settings::solid_cleartype();
     let opts = WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(bounds)),
         display_id: display,
@@ -617,14 +619,25 @@ fn open_level(
         is_movable: false,
         is_resizable: false,
         is_minimizable: false,
-        // The panel is opaque. Its rounded corners must clear to transparent instead of white.
-        window_background: if opaque { WindowBackgroundAppearance::Transparent } else { theme::window_material(background) },
+        // The panel is opaque. Its rounded corners must clear to transparent instead of white; with "ClearType text" the window is
+        // opaque too, so that GPUI draws its text with ClearType (it does only in an opaque window), and Windows rounds its corners
+        // (`set_rounded_no_border` below).
+        window_background: if opaque && os_corners {
+            WindowBackgroundAppearance::Opaque
+        } else if opaque {
+            WindowBackgroundAppearance::Transparent
+        } else {
+            theme::window_material(background)
+        },
         ..Default::default()
     };
     let r = cx.open_window(opts, move |w, cx| {
         use raw_window_handle::{HasWindowHandle, RawWindowHandle};
         if let Ok(h) = w.window_handle() {
             if let RawWindowHandle::Win32(h) = h.as_raw() {
+                if opaque && os_corners {
+                    rf_win::window::set_rounded_no_border(h.hwnd.get());
+                }
                 rf_win::window::set_dark_mode(h.hwnd.get(), dark);
                 crate::glass::keep_out_of_capture(h.hwnd.get());
             }
