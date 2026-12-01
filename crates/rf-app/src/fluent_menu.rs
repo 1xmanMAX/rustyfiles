@@ -489,16 +489,53 @@ pub fn close(window: &mut Window, cx: &mut App) {
     });
 }
 
+/// Whether closing a menu after running a command should re-activate the window that owned the menu.
+/// Skipped if another menu opened meanwhile (issue 203) or if the command opened a new window
+/// (issue 658: GPUI's `activate_window()` runs asynchronously on the next loop turn and would pull
+/// focus back from the newly opened window).
+fn should_reactivate_menu_owner<T: PartialEq>(menu_reopened: bool, before: &[T], now: &[T]) -> bool {
+    !menu_reopened && !now.iter().any(|id| !before.contains(id))
+}
+
 /// Runs a menu command in the app window (never in a popup), after the menu is gone.
 fn run_in_main(run: Run, window: &mut Window, cx: &mut App) {
-    let main = host(cx).filter(|h| h.popup).map(|h| h.main);
-    close(window, cx);
-    match main {
-        Some(main) => cx.defer(move |cx| {
-            let _ = main.update(cx, |_, window, cx| run(window, cx));
-        }),
-        None => run(window, cx),
+    let Some(h) = host(cx) else {
+        run(window, cx);
+        return;
+    };
+    if !h.popup {
+        close(window, cx);
+        run(window, cx);
+        return;
     }
+    let before: Vec<WindowId> = cx.windows().into_iter().map(|w| w.window_id()).collect();
+    cx.set_global(Host(None));
+    gpui_windows::KEEP_ACTIVE_LOOK.store(false, std::sync::atomic::Ordering::Relaxed);
+    let wins: Vec<AnyWindowHandle> = h.wins.borrow().iter().map(|w| w.0).collect();
+    let main = h.main;
+    let restore = h.restore;
+    cx.defer(move |cx| {
+        for w in wins {
+            let _ = w.update(cx, |_, window, _| window.remove_window());
+        }
+        let _ = main.update(cx, |_, window, cx| {
+            if let Some(f) = &restore {
+                window.focus(f, cx);
+            }
+            window.refresh();
+            run(window, cx);
+        });
+        // Two-step defer: runs after commands that defer opening a new window (OpenInNewWindow,
+        // sidebar menu, detach_tab) and after dispatched actions whose handlers defer it (NewWindow).
+        cx.defer(move |cx| {
+            cx.defer(move |cx| {
+                let now: Vec<WindowId> = cx.windows().into_iter().map(|w| w.window_id()).collect();
+                if should_reactivate_menu_owner(host(cx).is_some(), &before, &now) {
+                    let _ = main.update(cx, |_, window, _| window.activate_window());
+                }
+            });
+        });
+    });
 }
 
 /// Opens / rebuilds / closes level windows to match the menu state. False if the root popup
@@ -1607,7 +1644,7 @@ fn mnemonic_match(items: &[Item], current_hl: Option<usize>, ch: char) -> Mnemon
 
 #[cfg(test)]
 mod tests {
-    use super::{Capsule, Item, MenuIcon, MnemonicMatch, capsule_target, level_height, mnemonic_candidates, mnemonic_match, without_stray_separators};
+    use super::{Capsule, Item, MenuIcon, MnemonicMatch, capsule_target, level_height, mnemonic_candidates, mnemonic_match, should_reactivate_menu_owner, without_stray_separators};
 
     /// Issue 368: when an empty "Show more options" row goes, the separators around it do not pile up.
     #[test]
@@ -1699,5 +1736,13 @@ mod tests {
         assert_eq!(mnemonic_candidates("g", Some("g"), true, false), [None, None]);
         assert_eq!(mnemonic_candidates("g", Some("g"), false, true), [None, None]);
         assert_eq!(mnemonic_candidates("enter", None, false, false), [None, None]);
+    }
+
+    #[test]
+    fn menu_owner_is_not_reactivated_when_command_opens_a_new_window() {
+        assert!(should_reactivate_menu_owner(false, &[1u64, 2], &[1]), "popup closed, no new window opened");
+        assert!(should_reactivate_menu_owner(false, &[1u64], &[1]));
+        assert!(!should_reactivate_menu_owner(true, &[1u64], &[1]), "another menu opened meanwhile");
+        assert!(!should_reactivate_menu_owner(false, &[1u64, 2], &[1, 3]), "new window opened: keep focus on it");
     }
 }

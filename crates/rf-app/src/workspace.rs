@@ -1350,7 +1350,7 @@ impl Workspace {
         }
     }
 
-    fn focus_active(&self, window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn focus_active(&self, window: &mut Window, cx: &mut Context<Self>) {
         let fh = self.active_tab().read(cx).focus.clone();
         window.focus(&fh, cx);
     }
@@ -1401,7 +1401,9 @@ impl Workspace {
                 let mut b = window.bounds();
                 b.origin.x += px(36.);
                 b.origin.y += px(36.);
-                cx.defer(move |cx| crate::open_main_window(Some(loc), None, Some(WindowBounds::Windowed(b)), cx));
+                cx.defer(move |cx| {
+                    crate::open_main_window_in_front_at(Some(loc), Some(WindowBounds::Windowed(b)), cx);
+                });
             }
             FolderEvent::QuickLook => this.toggle_quick_look(cx),
             // (Windows' own Open / Save dialog closes on Escape: ours too, issue 389)
@@ -3136,7 +3138,9 @@ impl Workspace {
                 let mut b = w.bounds();
                 b.origin.x += px(36.);
                 b.origin.y += px(36.);
-                cx.defer(move |cx| crate::open_main_window(Some(Location::Path(p)), None, Some(WindowBounds::Windowed(b)), cx));
+                cx.defer(move |cx| {
+                    crate::open_main_window_in_front_at(Some(Location::Path(p)), Some(WindowBounds::Windowed(b)), cx);
+                });
             })),
             Item::Separator,
             if is_pinned {
@@ -3420,7 +3424,9 @@ impl Workspace {
                 // the new window's corner where the pointer is, a little up and left so the tab strip is under it
                 let mut b = window.bounds();
                 b.origin = point(px(at.0 as f32 / scale - 60.), px(at.1 as f32 / scale - 16.));
-                cx.defer(move |cx| crate::open_main_window(Some(loc), None, Some(WindowBounds::Windowed(b)), cx));
+                cx.defer(move |cx| {
+                    crate::open_main_window_in_front_at(Some(loc), Some(WindowBounds::Windowed(b)), cx);
+                });
             }
             None => {}
         }
@@ -3436,7 +3442,9 @@ impl Workspace {
         let mut b = window.bounds();
         b.origin.x += px(48.);
         b.origin.y += px(48.);
-        cx.defer(move |cx| crate::open_main_window(Some(loc), None, Some(WindowBounds::Windowed(b)), cx));
+        cx.defer(move |cx| {
+            crate::open_main_window_in_front_at(Some(loc), Some(WindowBounds::Windowed(b)), cx);
+        });
     }
 
     /// Right-click on Back/Forward: the history as a menu.
@@ -6463,7 +6471,9 @@ impl Render for Workspace {
                 let mut b = window.bounds();
                 b.origin.x += px(36.);
                 b.origin.y += px(36.);
-                cx.defer(move |cx| crate::open_main_window(Some(loc), None, Some(WindowBounds::Windowed(b)), cx));
+                cx.defer(move |cx| {
+                    crate::open_main_window_in_front_at(Some(loc), Some(WindowBounds::Windowed(b)), cx);
+                });
             }))
             .on_action(cx.listener(|this, _: &CloseTab, window, cx| {
                 let i = this.active;
