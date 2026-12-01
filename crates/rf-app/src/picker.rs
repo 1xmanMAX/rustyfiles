@@ -82,8 +82,23 @@ impl Drop for PickSession {
     }
 }
 
+/// Whether `pipe` is a dialog's pipe as the dialog DLL names it: `\\.\pipe\rustyfiles-pick-` and then only letters, digits and dashes.
+/// Anything else is not opened (a private security report: `--pick \\host\share\x` opened a file on another PC, sending it this user's
+/// credentials, and any local path could be opened).
+fn is_pick_pipe(pipe: &str) -> bool {
+    const PREFIX: &str = r"\\.\pipe\rustyfiles-pick-";
+    pipe.len() > PREFIX.len()
+        && pipe.len() < 200
+        && pipe[..PREFIX.len()].eq_ignore_ascii_case(PREFIX)
+        && pipe[PREFIX.len()..].chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+}
+
 /// `--pick <pipe>` (or the same message from a second launch): read the request, open the window.
 pub fn begin(pipe: String, cx: &mut App) {
+    if !is_pick_pipe(&pipe) {
+        log::warn!("picker request: not a dialog's pipe, ignored: {pipe:?}");
+        return;
+    }
     let task = cx.background_spawn(async move {
         let mut f = std::fs::OpenOptions::new().read(true).write(true).open(&pipe)?;
         let req: Request = read_msg(&mut f)?;
@@ -270,6 +285,15 @@ fn picker_size_for(kept: Option<[u16; 2]>, screen: Size<Pixels>) -> Size<Pixels>
 
 #[cfg(test)]
 mod size_tests {
+    #[test]
+    fn only_a_dialogs_pipe_is_opened() {
+        assert!(super::is_pick_pipe(r"\\.\pipe\rustyfiles-pick-1234-0-0123456789abcdef0123456789abcdef"));
+        assert!(!super::is_pick_pipe(r"\\host\share\x"));
+        assert!(!super::is_pick_pipe(r"C:\Users\me\secret.txt"));
+        assert!(!super::is_pick_pipe(r"\\.\pipe\rustyfiles-pick-..\x"));
+        assert!(!super::is_pick_pipe(r"\\.\pipe\other"));
+    }
+
     // (not `super::*`: GPUI's own `test` attribute would come with it)
     use super::picker_size_for;
     use gpui_kit::{px, size};
