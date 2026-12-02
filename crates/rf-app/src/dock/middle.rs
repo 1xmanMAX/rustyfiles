@@ -792,11 +792,32 @@ impl MiddleIsland {
         app_menu::open(app_menu::MenuRequest { app: app.clone(), icon: self.icon_for(ix, 18.0, cx), anchor_x, glass: self.glass.clone() }, cx);
     }
 
-    /// A right click anywhere in the dock's window at `at` (logical px of the window): on the empty glass - not on an icon, whose own
-    /// click is the app menu - the dock's menu (`island_menu`: Task Manager, the dock's quick switches).
-    fn row_right_click(&mut self, at: Point<Pixels>, cx: &mut Context<Self>) {
+    /// A right click anywhere in the dock's window at `at` (logical px of the window): on the empty glass - or anywhere on the island
+    /// with Shift held - opens the dock's menu (`island_menu`: Task Manager, the dock's quick switches). Without Shift, a click on an
+    /// icon (or its running mark) opens that app's menu.
+    fn row_right_click(&mut self, at: Point<Pixels>, shift: bool, cx: &mut Context<Self>) {
         let at = if host::vertical(cx) { point(at.y, at.x) } else { at };
         if self.right.row_up() || self.drag.is_some() {
+            return;
+        }
+        let open_glass = |me: &Self, cx: &mut App| {
+            let Some((x, y)) = rf_win::dock::panel::cursor() else { return };
+            let x = if host::vertical(cx) { y } else { x };
+            super::island_menu::open(
+                super::island_menu::MenuRequest {
+                    kind: host::Kind::Middle,
+                    spot: super::island_menu::Spot::Glass,
+                    mon: me.mon,
+                    offered: Vec::new(),
+                    tray: false,
+                    anchor_x: x as f32,
+                    glass: me.glass.clone(),
+                },
+                cx,
+            );
+        };
+        if shift {
+            open_glass(self, cx);
             return;
         }
         let k = host::size_on(self.mon, cx);
@@ -806,20 +827,7 @@ impl MiddleIsland {
         if let Some(ix) = super::empty::mark_owner(&self.last_icons, point) {
             self.right_click(ix, cx);
         } else if super::empty::middle_is_empty(self.last_glass, &self.last_icons, point) {
-            let Some((x, y)) = rf_win::dock::panel::cursor() else { return };
-            let x = if host::vertical(cx) { y } else { x };
-            super::island_menu::open(
-                super::island_menu::MenuRequest {
-                    kind: host::Kind::Middle,
-                    spot: super::island_menu::Spot::Glass,
-                    mon: self.mon,
-                    offered: Vec::new(),
-                    tray: false,
-                    anchor_x: x as f32,
-                    glass: self.glass.clone(),
-                },
-                cx,
-            );
+            open_glass(self, cx);
         }
     }
 
@@ -1529,7 +1537,13 @@ impl Render for MiddleIsland {
                         }))
                         .on_drop(cx.listener(move |me, paths: &ExternalPaths, _, cx| me.files_dropped(ix, paths.paths().to_vec(), cx)))
                         .on_hover(cx.listener(move |me, on: &bool, _, cx| me.item_hover(ix, *on, cx)))
-                        .on_mouse_up(MouseButton::Right, cx.listener(move |me, _, _, cx| me.right_click(ix, cx)))
+                        .on_mouse_up(MouseButton::Right, cx.listener(move |me, ev: &MouseUpEvent, _, cx| {
+                            // Shift+Right-click bubbles up to `row_right_click` to open the dock's own menu.
+                            if ev.modifiers.shift {
+                                return;
+                            }
+                            me.right_click(ix, cx);
+                        }))
                         .on_mouse_up(MouseButton::Middle, cx.listener(move |me, _, _, _| me.middle_click(ix)))
                         .on_scroll(cx.listener(move |me, ev: &ScrollEvent, _, cx| me.item_scrolled(ix, ev, cx)))
                         .into_any_element()
@@ -1585,7 +1599,7 @@ impl Render for MiddleIsland {
                         me.pointer_moved((f32::from(p) - host::insets_on(mon, Kind::Middle, cx).margins[margin]) / k, strength, ev.pressed_button.is_some(), cx)
                     }))
                     .on_mouse_down(MouseButton::Right, cx.listener(|me, _, _, cx| me.right_down(cx)))
-                    .on_mouse_up(MouseButton::Right, cx.listener(|me, ev: &MouseUpEvent, _, cx| me.row_right_click(ev.position, cx)))
+                    .on_mouse_up(MouseButton::Right, cx.listener(|me, ev: &MouseUpEvent, _, cx| me.row_right_click(ev.position, ev.modifiers.shift, cx)))
                     .on_mouse_down(MouseButton::Left, cx.listener(|me, _, _, _| me.pressed()))
                     .on_mouse_up(MouseButton::Left, cx.listener(|me, ev: &MouseUpEvent, _, cx| me.released_at(ev.position, cx)))
                     .on_mouse_up_out(MouseButton::Left, cx.listener(|me, ev: &MouseUpEvent, _, cx| me.released_at(ev.position, cx)))
