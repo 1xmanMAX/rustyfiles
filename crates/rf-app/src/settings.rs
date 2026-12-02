@@ -1063,8 +1063,8 @@ pub struct Settings {
     pub dock_enabled: bool,
     /// The dock keeps other windows from going under it (it registers as an application desktop toolbar).
     pub dock_reserve: bool,
-    // Internal until the vertical island views and position control are wired together.
-    pub(crate) dock_position: DockPosition,
+    /// Place the dock on the bottom or right edge.
+    pub dock_position: DockPosition,
     /// The city the dock's weather is for. Empty: no weather and no network request.
     pub dock_weather_city: String,
     /// The dock's weather is for the PC's approximate position from Windows' location service (off by default). The order: the position
