@@ -1176,6 +1176,7 @@ pub const EN: &[(&str, &str)] = &[
     ("Tüm grupları daralt / genişlet", "Collapse / expand all groups"),
     ("Listeyi sütun sütun doldur", "Fill the List column by column"),
     ("Filtrele", "Filter"),
+    ("Tüm klasörleri daralt", "Collapse all folders"),
     ("Bu klasörü filtrele", "Filter this folder"),
     ("Şunlara göre filtrele", "Filter by"),
     ("Dosya adı", "File name"),

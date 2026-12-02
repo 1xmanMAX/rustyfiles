@@ -528,6 +528,18 @@ impl SidebarTree {
         self.after_change(cx);
     }
 
+    /// Closes every open folder of the tree (issue 790).
+    pub fn collapse_all(&mut self, cx: &mut Context<Self>) {
+        if self.model.collapse_all(self.now()) {
+            self.after_change(cx);
+        }
+    }
+
+    /// Whether any folder of the tree is open.
+    pub fn any_open(&self) -> bool {
+        self.model.any_open()
+    }
+
     fn retry(&mut self, id: NodeId, cx: &mut Context<Self>) {
         let reqs = self.model.retry(id, self.now());
         self.start_loads(reqs, cx);
@@ -920,6 +932,11 @@ impl SidebarTree {
             })
             .on_click(cx.listener(move |this, ev: &ClickEvent, window, cx| {
                 window.focus(&this.focus, cx);
+                // a double click opens or closes the folder, as in File Explorer's tree (issue 788); the first click went there
+                if ev.click_count() == 2 && can_expand {
+                    this.toggle(id, cx);
+                    return;
+                }
                 this.click_row(id, ev.modifiers().control, cx);
             }))
             .on_mouse_down(
