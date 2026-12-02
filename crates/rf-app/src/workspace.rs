@@ -4542,7 +4542,7 @@ impl Workspace {
                     .read(cx)
                     .drives
                     .iter()
-                    .find(|d| d.root == path && matches!(d.kind, rf_win::DriveKind::Removable | rf_win::DriveKind::Optical))
+                    .find(|d| d.root == path && (matches!(d.kind, rf_win::DriveKind::Removable | rf_win::DriveKind::Optical) || d.external))
                     .map(|d| d.letter)
             })
         };

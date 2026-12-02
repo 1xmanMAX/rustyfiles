@@ -25,6 +25,9 @@ pub struct Drive {
     pub total: u64,
     pub free: u64,
     pub fs: String,
+    /// A fixed disk on an outside bus (USB, FireWire, SD): an external hard disk or SSD. Windows calls it fixed, not removable, and
+    /// File Explorer still offers to eject it (discussion 762: the eject button was missing for external hard disks).
+    pub external: bool,
 }
 
 impl Drive {
@@ -141,7 +144,7 @@ fn list_drives_except(skip: u32) -> Vec<Drive> {
                 if kind == DriveKind::Network {
                     log::info!("drives: {letter}: did not answer in time (a network drive whose server is away?), listed without its name");
                 }
-                Drive { root: PathBuf::from(format!("{letter}:\\")), letter, label: String::new(), kind, total: 0, free: 0, fs: String::new() }
+                Drive { root: PathBuf::from(format!("{letter}:\\")), letter, label: String::new(), kind, total: 0, free: 0, fs: String::new(), external: false }
             })
         })
         .collect();
@@ -256,7 +259,15 @@ fn volume_of(letter: char, kind: DriveKind) -> Drive {
             let _ = GetDiskFreeSpaceExW(PCWSTR(w.as_ptr()), Some(&mut free), Some(&mut total), None);
         }
     }
-    Drive { root: PathBuf::from(root), letter, label: from_wide(&label), kind, total, free, fs: from_wide(&fs) }
+    let external = kind == DriveKind::Fixed && external_bus(letter);
+    Drive { root: PathBuf::from(root), letter, label: from_wide(&label), kind, total, free, fs: from_wide(&fs), external }
+}
+
+/// Whether drive `letter`'s disk sits on an outside bus: USB (7), IEEE 1394 (4), SD (12) or MMC (13). One query of the volume,
+/// opened without access rights; nothing is read from the disk.
+pub fn external_bus(letter: char) -> bool {
+    let q = [0u32.to_le_bytes(), 0u32.to_le_bytes(), [0; 4]].concat();
+    storage_query(std::path::Path::new(&format!("{letter}:\\")), &q, 1024).and_then(|d| u32_at(&d, 28)).is_some_and(|b| matches!(b, 4 | 7 | 12 | 13))
 }
 
 #[cfg(test)]
