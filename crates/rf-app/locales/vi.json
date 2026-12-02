@@ -1928,7 +1928,6 @@
  "16622163": "Mở trên màn hình",
  "db7893e9": "Vừa với màn hình",
  "7540225a": "Khay hệ thống thu gọn",
- "ae626bdb": "Các biểu tượng khay hệ thống của đảo bên phải nằm gần nhau hơn; nhiều biểu tượng hơn vừa trong cùng một khoảng trống.",
  "d8f517bd": "Khởi động lại rustyfiles",
  "dac24e1d": "Hiển thị mục gần đây khi trống",
  "e59d4182": "Hộp tìm kiếm",
@@ -2068,7 +2067,6 @@
  "ee0eb92e": "Đã đóng",
  "38d8fe5e": "Không có tab phù hợp",
  "9ed0e8eb": "Khay hai hàng",
- "03429b74": "Các biểu tượng khay ở đảo bên phải giữ kích thước thường và xếp thành hai hàng: cùng chiều rộng chứa được gấp đôi.",
  "f19b9d2a": "Tên dưới biểu tượng",
  "985e4d39": "Đảo giữa hiển thị tên của từng ứng dụng bên dưới biểu tượng.",
  "f65a0ac5": "Ứng dụng đã ghim chưa chạy ở bên trái",
@@ -2511,5 +2509,7 @@
  "f6c1940c": "Ổ đĩa mạng",
  "e3f873e0": "Ổ đĩa cần lập chỉ mục",
  "e0782fe3": "Ổ đĩa mạng (thư mục chia sẻ SMB) được lập chỉ mục khi được chọn tại đây: các thay đổi được theo dõi và chỉ mục được quét lại định kỳ. Khi không chọn ổ đĩa nào, ổ đĩa cục bộ sẽ được lập chỉ mục tự động.",
- "c37c3a51": "Tìm kiếm ở mọi nơi"
+ "c37c3a51": "Tìm kiếm ở mọi nơi",
+ "3aae437a": "Các biểu tượng khay ở đảo bên phải giữ kích thước thường và xếp thành hai hàng: cùng chiều rộng chứa được gấp đôi. Chỉ áp dụng cho biểu tượng chương trình hiện trên đảo, không áp dụng cho các biểu tượng trong bảng ^ hay chỉ báo riêng của Windows (mạng, âm thanh, bảo mật).",
+ "2e8c7ea1": "Các biểu tượng khay hệ thống của đảo bên phải nằm gần nhau hơn; nhiều biểu tượng hơn vừa trong cùng một khoảng trống. Chỉ áp dụng cho biểu tượng chương trình hiện trên đảo, không áp dụng cho các biểu tượng trong bảng ^ hay chỉ báo riêng của Windows (mạng, âm thanh, bảo mật)."
 }

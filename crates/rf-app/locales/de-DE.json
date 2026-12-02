@@ -1928,7 +1928,6 @@
  "16622163": "Auf Monitor öffnen",
  "db7893e9": "An Bildschirm anpassen",
  "7540225a": "Kompakter Infobereich",
- "ae626bdb": "Die Infobereichssymbole der rechten Insel stehen enger beieinander; auf gleichem Platz finden mehr Symbole Platz.",
  "d8f517bd": "rustyfiles neu starten",
  "dac24e1d": "Zuletzt verwendete Elemente anzeigen, wenn leer",
  "e59d4182": "Suchfeld",
@@ -2068,7 +2067,6 @@
  "ee0eb92e": "Geschlossen",
  "38d8fe5e": "Kein passender Tab",
  "9ed0e8eb": "Infobereich in zwei Zeilen",
- "03429b74": "Die Symbole des Infobereichs in der rechten Insel behalten ihre übliche Größe und stehen in zwei Zeilen: In dieselbe Breite passen doppelt so viele.",
  "f19b9d2a": "Namen unter den Symbolen",
  "985e4d39": "Die mittlere Insel zeigt den Namen jeder App unter ihrem Symbol.",
  "f65a0ac5": "Angeheftete Apps, die nicht laufen, links",
@@ -2511,5 +2509,7 @@
  "f6c1940c": "Netzlaufwerke",
  "e3f873e0": "Zu indizierende Laufwerke",
  "e0782fe3": "Netzlaufwerke (SMB-Freigaben) werden indiziert, wenn sie hier ausgewählt werden: Änderungen werden beobachtet, und der Index wird von Zeit zu Zeit neu durchlaufen. Ist kein Laufwerk ausgewählt, werden lokale Laufwerke automatisch indiziert.",
- "c37c3a51": "Überall suchen"
+ "c37c3a51": "Überall suchen",
+ "3aae437a": "Die Symbole des Infobereichs in der rechten Insel behalten ihre übliche Größe und stehen in zwei Zeilen: In dieselbe Breite passen doppelt so viele. Gilt nur für die Programmsymbole, die auf der Insel angezeigt werden, nicht für die im ^-Bereich oder die Windows-eigenen Anzeigen (Netzwerk, Ton, Sicherheit).",
+ "2e8c7ea1": "Die Infobereichssymbole der rechten Insel stehen enger beieinander; auf gleichem Platz finden mehr Symbole Platz. Gilt nur für die Programmsymbole, die auf der Insel angezeigt werden, nicht für die im ^-Bereich oder die Windows-eigenen Anzeigen (Netzwerk, Ton, Sicherheit)."
 }

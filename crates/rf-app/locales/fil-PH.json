@@ -1928,7 +1928,6 @@
  "16622163": "Buksan sa monitor",
  "db7893e9": "Iakma sa screen",
  "7540225a": "Compact na tray",
- "ae626bdb": "Mas magkakalapit ang mga icon ng tray sa kanang isla; mas maraming icon ang magkakasya sa parehong espasyo.",
  "d8f517bd": "I-restart ang rustyfiles",
  "dac24e1d": "Ipakita ang mga kamakailang item kapag walang laman",
  "e59d4182": "Kahon ng paghahanap",
@@ -2068,7 +2067,6 @@
  "ee0eb92e": "Nakasara",
  "38d8fe5e": "Walang tumutugmang tab",
  "9ed0e8eb": "Tray sa dalawang hanay",
- "03429b74": "Pinapanatili ng mga icon ng tray sa kanang isla ang karaniwang laki nila at nakaayos sa dalawang hanay: doble ang kasya sa parehong lapad.",
  "f19b9d2a": "Mga pangalan sa ilalim ng mga icon",
  "985e4d39": "Ipinapakita ng gitnang isla ang pangalan ng bawat app sa ilalim ng icon nito.",
  "f65a0ac5": "Mga naka-pin na app na hindi tumatakbo sa kaliwa",
@@ -2511,5 +2509,7 @@
  "f6c1940c": "Mga network drive",
  "e3f873e0": "Mga drive na i-index",
  "e0782fe3": "Ang mga network drive (SMB share) ay ini-index kapag napili dito: binabantayan ang mga pagbabago at paminsan-minsang muling ini-index ang listahan. Kapag walang napiling drive, awtomatikong ini-index ang mga lokal na drive.",
- "c37c3a51": "Maghanap sa lahat ng dako"
+ "c37c3a51": "Maghanap sa lahat ng dako",
+ "3aae437a": "Pinapanatili ng mga icon ng tray sa kanang isla ang karaniwang laki nila at nakaayos sa dalawang hanay: doble ang kasya sa parehong lapad. Para lang sa mga icon ng program na ipinapakita sa isla, hindi sa mga nasa ^ panel o sa sariling indicator ng Windows (network, tunog, seguridad).",
+ "2e8c7ea1": "Mas magkakalapit ang mga icon ng tray sa kanang isla; mas maraming icon ang magkakasya sa parehong espasyo. Para lang sa mga icon ng program na ipinapakita sa isla, hindi sa mga nasa ^ panel o sa sariling indicator ng Windows (network, tunog, seguridad)."
 }

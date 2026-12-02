@@ -1928,7 +1928,6 @@
  "16622163": "Otvoriť na monitore",
  "db7893e9": "Prispôsobiť obrazovke",
  "7540225a": "Kompaktná oblasť oznámení",
- "ae626bdb": "Ikony oblasti oznámení na pravom ostrove sú bližšie k sebe; na rovnaké miesto sa zmestí viac ikon.",
  "d8f517bd": "Reštartovať rustyfiles",
  "dac24e1d": "Zobraziť posledné položky, keď je prázdne",
  "e59d4182": "Vyhľadávacie pole",
@@ -2068,7 +2067,6 @@
  "ee0eb92e": "Zatvorená",
  "38d8fe5e": "Žiadna zodpovedajúca karta",
  "9ed0e8eb": "Oblasť oznámení v dvoch riadkoch",
- "03429b74": "Ikony oblasti oznámení v pravom ostrove si zachovajú obvyklú veľkosť a stoja v dvoch riadkoch: do rovnakej šírky sa zmestí dvakrát viac.",
  "f19b9d2a": "Názvy pod ikonami",
  "985e4d39": "Prostredný ostrov zobrazuje názov každej aplikácie pod jej ikonou.",
  "f65a0ac5": "Pripnuté aplikácie, ktoré nebežia, vľavo",
@@ -2511,5 +2509,7 @@
  "f6c1940c": "Sieťové jednotky",
  "e3f873e0": "Jednotky na indexovanie",
  "e0782fe3": "Sieťové jednotky (zdieľania SMB) sa indexujú, ak sa vyberú tu: zmeny sa sledujú a index sa čas od času znova prejde. Ak nie je vybraná žiadna jednotka, lokálne jednotky sa indexujú automaticky.",
- "c37c3a51": "Hľadať všade"
+ "c37c3a51": "Hľadať všade",
+ "3aae437a": "Ikony oblasti oznámení v pravom ostrove si zachovajú obvyklú veľkosť a stoja v dvoch riadkoch: do rovnakej šírky sa zmestí dvakrát viac. Platí len pre ikony programov zobrazené na ostrove, nie pre tie na paneli ^ ani pre vlastné indikátory Windows (sieť, zvuk, zabezpečenie).",
+ "2e8c7ea1": "Ikony oblasti oznámení na pravom ostrove sú bližšie k sebe; na rovnaké miesto sa zmestí viac ikon. Platí len pre ikony programov zobrazené na ostrove, nie pre tie na paneli ^ ani pre vlastné indikátory Windows (sieť, zvuk, zabezpečenie)."
 }

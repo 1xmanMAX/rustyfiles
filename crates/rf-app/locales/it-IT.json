@@ -1928,7 +1928,6 @@
  "16622163": "Apri sul monitor",
  "db7893e9": "Adatta allo schermo",
  "7540225a": "Area di notifica compatta",
- "ae626bdb": "Le icone dell'area di notifica dell'isola di destra sono più ravvicinate; nello stesso spazio entrano più icone.",
  "d8f517bd": "Riavvia rustyfiles",
  "dac24e1d": "Mostra elementi recenti quando è vuoto",
  "e59d4182": "Casella di ricerca",
@@ -2068,7 +2067,6 @@
  "ee0eb92e": "Chiusa",
  "38d8fe5e": "Nessuna scheda corrispondente",
  "9ed0e8eb": "Area di notifica su due righe",
- "03429b74": "Le icone dell’area di notifica nell’isola destra mantengono la loro dimensione abituale e si dispongono su due righe: nella stessa larghezza ne entrano il doppio.",
  "f19b9d2a": "Nomi sotto le icone",
  "985e4d39": "L’isola centrale mostra il nome di ogni app sotto la sua icona.",
  "f65a0ac5": "App aggiunte non in esecuzione a sinistra",
@@ -2511,5 +2509,7 @@
  "f6c1940c": "Unità di rete",
  "e3f873e0": "Unità da indicizzare",
  "e0782fe3": "Le unità di rete (condivisioni SMB) vengono indicizzate quando sono scelte qui: le modifiche vengono monitorate e l'indice viene ricostruito di tanto in tanto. Se non si sceglie nessuna unità, le unità locali vengono indicizzate automaticamente.",
- "c37c3a51": "Cerca ovunque"
+ "c37c3a51": "Cerca ovunque",
+ "3aae437a": "Le icone dell’area di notifica nell’isola destra mantengono la loro dimensione abituale e si dispongono su due righe: nella stessa larghezza ne entrano il doppio. Vale solo per le icone dei programmi mostrate sull'isola, non per quelle nel pannello ^ né per gli indicatori di Windows (rete, audio, sicurezza).",
+ "2e8c7ea1": "Le icone dell'area di notifica dell'isola di destra sono più ravvicinate; nello stesso spazio entrano più icone. Vale solo per le icone dei programmi mostrate sull'isola, non per quelle nel pannello ^ né per gli indicatori di Windows (rete, audio, sicurezza)."
 }

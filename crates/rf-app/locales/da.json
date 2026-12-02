@@ -1928,7 +1928,6 @@
  "16622163": "Åbn på skærm",
  "db7893e9": "Tilpas til skærm",
  "7540225a": "Kompakt meddelelsesområde",
- "ae626bdb": "Ikonerne i meddelelsesområdet på den højre ø står tættere sammen; der er plads til flere ikoner på samme område.",
  "d8f517bd": "Genstart rustyfiles",
  "dac24e1d": "Vis seneste elementer, når listen er tom",
  "e59d4182": "Søgefelt",
@@ -2068,7 +2067,6 @@
  "ee0eb92e": "Lukket",
  "38d8fe5e": "Ingen matchende fane",
  "9ed0e8eb": "Systembakke i to rækker",
- "03429b74": "Ikonerne i systembakken i højre ø beholder deres normale størrelse og står i to rækker: der er plads til dobbelt så mange i samme bredde.",
  "f19b9d2a": "Navne under ikonerne",
  "985e4d39": "Den midterste ø viser hver apps navn under dens ikon.",
  "f65a0ac5": "Fastgjorte apps, der ikke kører, til venstre",
@@ -2511,5 +2509,7 @@
  "f6c1940c": "Netværksdrev",
  "e3f873e0": "Drev til indeksering",
  "e0782fe3": "Netværksdrev (SMB-delinger) indekseres, når de vælges her: ændringer overvåges, og indekset gennemgås igen nu og da. Når intet drev er valgt, indekseres lokale drev automatisk.",
- "c37c3a51": "Søg overalt"
+ "c37c3a51": "Søg overalt",
+ "3aae437a": "Ikonerne i systembakken i højre ø beholder deres normale størrelse og står i to rækker: der er plads til dobbelt så mange i samme bredde. Gælder kun programikonerne, der vises på øen, ikke dem i ^-panelet eller Windows' egne indikatorer (netværk, lyd, sikkerhed).",
+ "2e8c7ea1": "Ikonerne i meddelelsesområdet på den højre ø står tættere sammen; der er plads til flere ikoner på samme område. Gælder kun programikonerne, der vises på øen, ikke dem i ^-panelet eller Windows' egne indikatorer (netværk, lyd, sikkerhed)."
 }

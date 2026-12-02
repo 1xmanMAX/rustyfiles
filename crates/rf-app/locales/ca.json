@@ -1928,7 +1928,6 @@
  "16622163": "Obre al monitor",
  "db7893e9": "Ajusta a la pantalla",
  "7540225a": "Safata compacta",
- "ae626bdb": "Les icones de la safata de l'illa dreta queden més juntes; hi caben més icones en el mateix espai.",
  "d8f517bd": "Reinicia rustyfiles",
  "dac24e1d": "Mostra els elements recents quan està buit",
  "e59d4182": "Quadre de cerca",
@@ -2068,7 +2067,6 @@
  "ee0eb92e": "Tancada",
  "38d8fe5e": "Cap pestanya coincident",
  "9ed0e8eb": "Safata en dues files",
- "03429b74": "Les icones de la safata de l'illa dreta mantenen la mida habitual i es disposen en dues files: hi caben el doble d'icones en la mateixa amplada.",
  "f19b9d2a": "Noms sota les icones",
  "985e4d39": "L'illa central mostra el nom de cada aplicació sota la seva icona.",
  "f65a0ac5": "Aplicacions fixades que no s'executen a l'esquerra",
@@ -2511,5 +2509,7 @@
  "f6c1940c": "Unitats de xarxa",
  "e3f873e0": "Unitats a indexar",
  "e0782fe3": "Les unitats de xarxa (recursos compartits SMB) s'indexen quan es trien aquí: se'n vigilen els canvis i l'índex es torna a recórrer de tant en tant. Si no se'n tria cap, les unitats locals s'indexen automàticament.",
- "c37c3a51": "Cerca a tot arreu"
+ "c37c3a51": "Cerca a tot arreu",
+ "3aae437a": "Les icones de la safata de l'illa dreta mantenen la mida habitual i es disposen en dues files: hi caben el doble d'icones en la mateixa amplada. Només s'aplica a les icones de programes que es mostren a l'illa, no a les del tauler ^ ni als indicadors propis de Windows (xarxa, so, seguretat).",
+ "2e8c7ea1": "Les icones de la safata de l'illa dreta queden més juntes; hi caben més icones en el mateix espai. Només s'aplica a les icones de programes que es mostren a l'illa, no a les del tauler ^ ni als indicadors propis de Windows (xarxa, so, seguretat)."
 }

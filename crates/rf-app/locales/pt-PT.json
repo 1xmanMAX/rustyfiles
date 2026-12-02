@@ -1928,7 +1928,6 @@
  "16622163": "Abrir no monitor",
  "db7893e9": "Ajustar ao ecrã",
  "7540225a": "Área de notificação compacta",
- "ae626bdb": "Os ícones da área de notificação da ilha direita ficam mais juntos; cabem mais ícones no mesmo espaço.",
  "d8f517bd": "Reiniciar rustyfiles",
  "dac24e1d": "Mostrar itens recentes quando vazio",
  "e59d4182": "Caixa de pesquisa",
@@ -2068,7 +2067,6 @@
  "ee0eb92e": "Fechado",
  "38d8fe5e": "Nenhum separador correspondente",
  "9ed0e8eb": "Tabuleiro em duas linhas",
- "03429b74": "Os ícones do tabuleiro na ilha direita mantêm o tamanho habitual e ficam em duas linhas: cabem o dobro na mesma largura.",
  "f19b9d2a": "Nomes por baixo dos ícones",
  "985e4d39": "A ilha do meio mostra o nome de cada aplicação por baixo do respetivo ícone.",
  "f65a0ac5": "Aplicações afixadas que não estão em execução à esquerda",
@@ -2511,5 +2509,7 @@
  "f6c1940c": "Unidades de rede",
  "e3f873e0": "Unidades a indexar",
  "e0782fe3": "As unidades de rede (partilhas SMB) são indexadas quando escolhidas aqui: as alterações são vigiadas e o índice é novamente percorrido de vez em quando. Sem nenhuma unidade escolhida, as unidades locais são indexadas automaticamente.",
- "c37c3a51": "Pesquisar em toda a parte"
+ "c37c3a51": "Pesquisar em toda a parte",
+ "3aae437a": "Os ícones do tabuleiro na ilha direita mantêm o tamanho habitual e ficam em duas linhas: cabem o dobro na mesma largura. Aplica-se apenas aos ícones de programas mostrados na ilha, não aos do painel ^ nem aos indicadores do próprio Windows (rede, som, segurança).",
+ "2e8c7ea1": "Os ícones da área de notificação da ilha direita ficam mais juntos; cabem mais ícones no mesmo espaço. Aplica-se apenas aos ícones de programas mostrados na ilha, não aos do painel ^ nem aos indicadores do próprio Windows (rede, som, segurança)."
 }

@@ -1928,7 +1928,6 @@
  "16622163": "Otwórz na monitorze",
  "db7893e9": "Dopasuj do ekranu",
  "7540225a": "Kompaktowy obszar powiadomień",
- "ae626bdb": "Ikony obszaru powiadomień prawej wyspy są ułożone bliżej siebie; w tym samym miejscu mieści się więcej ikon.",
  "d8f517bd": "Uruchom ponownie rustyfiles",
  "dac24e1d": "Pokaż ostatnie elementy, gdy lista jest pusta",
  "e59d4182": "Pole wyszukiwania",
@@ -2068,7 +2067,6 @@
  "ee0eb92e": "Zamknięta",
  "38d8fe5e": "Brak pasującej karty",
  "9ed0e8eb": "Zasobnik w dwóch rzędach",
- "03429b74": "Ikony zasobnika na prawej wyspie zachowują zwykły rozmiar i stoją w dwóch rzędach: w tej samej szerokości mieści się ich dwa razy więcej.",
  "f19b9d2a": "Nazwy pod ikonami",
  "985e4d39": "Środkowa wyspa pokazuje nazwę każdej aplikacji pod jej ikoną.",
  "f65a0ac5": "Przypięte aplikacje, które nie działają, po lewej",
@@ -2511,5 +2509,7 @@
  "f6c1940c": "Dyski sieciowe",
  "e3f873e0": "Dyski do indeksowania",
  "e0782fe3": "Dyski sieciowe (udziały SMB) są indeksowane, gdy zostaną tu wybrane: zmiany są śledzone, a indeks jest od czasu do czasu ponownie przeglądany. Jeśli nie wybrano żadnego dysku, dyski lokalne są indeksowane automatycznie.",
- "c37c3a51": "Szukaj wszędzie"
+ "c37c3a51": "Szukaj wszędzie",
+ "3aae437a": "Ikony zasobnika na prawej wyspie zachowują zwykły rozmiar i stoją w dwóch rzędach: w tej samej szerokości mieści się ich dwa razy więcej. Dotyczy tylko ikon programów widocznych na wyspie, nie tych w panelu ^ ani wskaźników samego systemu Windows (sieć, dźwięk, zabezpieczenia).",
+ "2e8c7ea1": "Ikony obszaru powiadomień prawej wyspy są ułożone bliżej siebie; w tym samym miejscu mieści się więcej ikon. Dotyczy tylko ikon programów widocznych na wyspie, nie tych w panelu ^ ani wskaźników samego systemu Windows (sieć, dźwięk, zabezpieczenia)."
 }

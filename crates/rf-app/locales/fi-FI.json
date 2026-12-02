@@ -1928,7 +1928,6 @@
  "16622163": "Avaa näytöllä",
  "db7893e9": "Sovita näyttöön",
  "7540225a": "Tiivis ilmaisinalue",
- "ae626bdb": "Oikean saaren ilmaisinalueen kuvakkeet ovat lähempänä toisiaan; samaan tilaan mahtuu enemmän kuvakkeita.",
  "d8f517bd": "Käynnistä rustyfiles uudelleen",
  "dac24e1d": "Näytä viimeaikaiset kohteet, kun haku on tyhjä",
  "e59d4182": "Hakukenttä",
@@ -2068,7 +2067,6 @@
  "ee0eb92e": "Suljettu",
  "38d8fe5e": "Ei vastaavaa välilehteä",
  "9ed0e8eb": "Ilmaisinalue kahdella rivillä",
- "03429b74": "Oikean saaren ilmaisinalueen kuvakkeet säilyttävät tavallisen kokonsa ja asettuvat kahdelle riville: samaan leveyteen mahtuu kaksi kertaa enemmän.",
  "f19b9d2a": "Nimet kuvakkeiden alla",
  "985e4d39": "Keskimmäinen saari näyttää kunkin sovelluksen nimen sen kuvakkeen alla.",
  "f65a0ac5": "Kiinnitetyt sovellukset, jotka eivät ole käynnissä, vasemmalla",
@@ -2511,5 +2509,7 @@
  "f6c1940c": "Verkkoasemat",
  "e3f873e0": "Indeksoitavat asemat",
  "e0782fe3": "Verkkoasemat (SMB-jaot) indeksoidaan, kun ne valitaan tässä: muutoksia seurataan ja indeksi käydään silloin tällöin uudelleen läpi. Kun asemia ei ole valittu, paikalliset asemat indeksoidaan automaattisesti.",
- "c37c3a51": "Hae kaikkialta"
+ "c37c3a51": "Hae kaikkialta",
+ "3aae437a": "Oikean saaren ilmaisinalueen kuvakkeet säilyttävät tavallisen kokonsa ja asettuvat kahdelle riville: samaan leveyteen mahtuu kaksi kertaa enemmän. Koskee vain saarella näkyviä ohjelmakuvakkeita, ei ^-paneelin kuvakkeita eikä Windowsin omia ilmaisimia (verkko, ääni, suojaus).",
+ "2e8c7ea1": "Oikean saaren ilmaisinalueen kuvakkeet ovat lähempänä toisiaan; samaan tilaan mahtuu enemmän kuvakkeita. Koskee vain saarella näkyviä ohjelmakuvakkeita, ei ^-paneelin kuvakkeita eikä Windowsin omia ilmaisimia (verkko, ääni, suojaus)."
 }

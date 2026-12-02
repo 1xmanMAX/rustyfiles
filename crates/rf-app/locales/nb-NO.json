@@ -1928,7 +1928,6 @@
  "16622163": "Åpne på skjerm",
  "db7893e9": "Tilpass til skjermen",
  "7540225a": "Kompakt varslingsområde",
- "ae626bdb": "Ikonene i varslingsområdet på den høyre øya står tettere sammen; flere ikoner får plass på samme område.",
  "d8f517bd": "Start rustyfiles på nytt",
  "dac24e1d": "Vis nylige elementer når tom",
  "e59d4182": "Søkeboks",
@@ -2068,7 +2067,6 @@
  "ee0eb92e": "Lukket",
  "38d8fe5e": "Ingen samsvarende fane",
  "9ed0e8eb": "Systemstatusfelt i to rader",
- "03429b74": "Ikonene i systemstatusfeltet på høyre øy beholder vanlig størrelse og står i to rader: dobbelt så mange får plass i samme bredde.",
  "f19b9d2a": "Navn under ikonene",
  "985e4d39": "Den midterste øya viser navnet på hver app under ikonet.",
  "f65a0ac5": "Festede apper som ikke kjører, til venstre",
@@ -2511,5 +2509,7 @@
  "f6c1940c": "Nettverksstasjoner",
  "e3f873e0": "Stasjoner å indeksere",
  "e0782fe3": "Nettverksstasjoner (SMB-delinger) indekseres når de velges her: endringer overvåkes, og indeksen gjennomsøkes på nytt nå og da. Når ingen stasjon er valgt, indekseres lokale stasjoner automatisk.",
- "c37c3a51": "Søk overalt"
+ "c37c3a51": "Søk overalt",
+ "3aae437a": "Ikonene i systemstatusfeltet på høyre øy beholder vanlig størrelse og står i to rader: dobbelt så mange får plass i samme bredde. Gjelder bare programikonene som vises på øya, ikke de i ^-panelet eller Windows' egne indikatorer (nettverk, lyd, sikkerhet).",
+ "2e8c7ea1": "Ikonene i varslingsområdet på den høyre øya står tettere sammen; flere ikoner får plass på samme område. Gjelder bare programikonene som vises på øya, ikke de i ^-panelet eller Windows' egne indikatorer (nettverk, lyd, sikkerhet)."
 }

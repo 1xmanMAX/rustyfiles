@@ -11599,12 +11599,6 @@
   "en": "Compact tray"
  },
  {
-  "id": "ae626bdb",
-  "key": "Sağ adadaki tepsi simgeleri birbirine daha yakın durur; aynı yere daha çok simge sığar.",
-  "tr": "Sağ adadaki tepsi simgeleri birbirine daha yakın durur; aynı yere daha çok simge sığar.",
-  "en": "The tray icons of the right island stand closer together; more icons fit in the same room."
- },
- {
   "id": "d8f517bd",
   "key": "rustyfiles'ı yeniden başlat",
   "tr": "rustyfiles'ı yeniden başlat",
@@ -12476,12 +12470,6 @@
   "key": "Tepsi iki satırda",
   "tr": "Tepsi iki satırda",
   "en": "Tray in two rows"
- },
- {
-  "id": "03429b74",
-  "key": "Sağ adadaki tepsi simgeleri olağan boylarında, iki satır halinde dizilir; aynı genişliğe iki kat simge sığar.",
-  "tr": "Sağ adadaki tepsi simgeleri olağan boylarında, iki satır halinde dizilir; aynı genişliğe iki kat simge sığar.",
-  "en": "The tray icons in the right island keep their usual size and stand in two rows: twice as many fit the same width."
  },
  {
   "id": "f19b9d2a",
@@ -15189,5 +15177,17 @@
   "key": "Her yerde ara",
   "tr": "Her yerde ara",
   "en": "Search everywhere"
+ },
+ {
+  "id": "3aae437a",
+  "key": "Sağ adadaki tepsi simgeleri olağan boylarında, iki satır halinde dizilir; aynı genişliğe iki kat simge sığar. Yalnızca adada gösterilen program simgelerine uygulanır: ^ panelindekilere ve Windows'un kendi göstergelerine (ağ, ses, güvenlik) uygulanmaz.",
+  "tr": "Sağ adadaki tepsi simgeleri olağan boylarında, iki satır halinde dizilir; aynı genişliğe iki kat simge sığar. Yalnızca adada gösterilen program simgelerine uygulanır: ^ panelindekilere ve Windows'un kendi göstergelerine (ağ, ses, güvenlik) uygulanmaz.",
+  "en": "The tray icons in the right island keep their usual size and stand in two rows: twice as many fit the same width. Applies only to the program icons shown on the island, not to those in the ^ panel or Windows' own indicators (network, sound, security)."
+ },
+ {
+  "id": "2e8c7ea1",
+  "key": "Sağ adadaki tepsi simgeleri birbirine daha yakın durur; aynı yere daha çok simge sığar. Yalnızca adada gösterilen program simgelerine uygulanır: ^ panelindekilere ve Windows'un kendi göstergelerine (ağ, ses, güvenlik) uygulanmaz.",
+  "tr": "Sağ adadaki tepsi simgeleri birbirine daha yakın durur; aynı yere daha çok simge sığar. Yalnızca adada gösterilen program simgelerine uygulanır: ^ panelindekilere ve Windows'un kendi göstergelerine (ağ, ses, güvenlik) uygulanmaz.",
+  "en": "The tray icons of the right island stand closer together; more icons fit in the same room. Applies only to the program icons shown on the island, not to those in the ^ panel or Windows' own indicators (network, sound, security)."
  }
 ]

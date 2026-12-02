@@ -1928,7 +1928,6 @@
  "16622163": "Maak oop op monitor",
  "db7893e9": "Pas by skerm",
  "7540225a": "Kompakte kennisgewingsarea",
- "ae626bdb": "Die kennisgewingsarea-ikone van die regter eiland staan nader aan mekaar; meer ikone pas in dieselfde ruimte.",
  "d8f517bd": "Herbegin rustyfiles",
  "dac24e1d": "Wys onlangse items wanneer leeg",
  "e59d4182": "Soekkassie",
@@ -2068,7 +2067,6 @@
  "ee0eb92e": "Gesluit",
  "38d8fe5e": "Geen ooreenstemmende oortjie nie",
  "9ed0e8eb": "Laai in twee rye",
- "03429b74": "Die laai-ikone in die regtereiland behou hul gewone grootte en staan in twee rye: twee keer soveel pas in dieselfde breedte.",
  "f19b9d2a": "Name onder die ikone",
  "985e4d39": "Die middelste eiland wys elke toep se naam onder sy ikoon.",
  "f65a0ac5": "Vasgespelde toeps wat nie loop nie, links",
@@ -2511,5 +2509,7 @@
  "f6c1940c": "Netwerkaandrywers",
  "e3f873e0": "Aandrywers om te indekseer",
  "e0782fe3": "Netwerkaandrywers (SMB-deelings) word geïndekseer wanneer hulle hier gekies word: veranderinge word dopgehou en die indeks word van tyd tot tyd weer deurloop. As geen aandrywer gekies is nie, word plaaslike aandrywers outomaties geïndekseer.",
- "c37c3a51": "Soek oral"
+ "c37c3a51": "Soek oral",
+ "3aae437a": "Die laai-ikone in die regtereiland behou hul gewone grootte en staan in twee rye: twee keer soveel pas in dieselfde breedte. Geld net vir die programikone wat op die eiland gewys word, nie vir dié in die ^-paneel of Windows se eie aanwysers nie (netwerk, klank, sekuriteit).",
+ "2e8c7ea1": "Die kennisgewingsarea-ikone van die regter eiland staan nader aan mekaar; meer ikone pas in dieselfde ruimte. Geld net vir die programikone wat op die eiland gewys word, nie vir dié in die ^-paneel of Windows se eie aanwysers nie (netwerk, klank, sekuriteit)."
 }

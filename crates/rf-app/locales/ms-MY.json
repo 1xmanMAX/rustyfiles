@@ -1928,7 +1928,6 @@
  "16622163": "Buka pada monitor",
  "db7893e9": "Muatkan ke skrin",
  "7540225a": "Dulang sistem padat",
- "ae626bdb": "Ikon dulang sistem pada pulau kanan diletakkan lebih rapat; lebih banyak ikon muat dalam ruang yang sama.",
  "d8f517bd": "Mulakan semula rustyfiles",
  "dac24e1d": "Tunjukkan item terbaharu apabila kosong",
  "e59d4182": "Kotak carian",
@@ -2068,7 +2067,6 @@
  "ee0eb92e": "Ditutup",
  "38d8fe5e": "Tiada tab yang sepadan",
  "9ed0e8eb": "Dulang dalam dua baris",
- "03429b74": "Ikon dulang di pulau kanan kekal saiz biasa dan tersusun dalam dua baris: dua kali ganda muat dalam lebar yang sama.",
  "f19b9d2a": "Nama di bawah ikon",
  "985e4d39": "Pulau tengah menunjukkan nama setiap apl di bawah ikonnya.",
  "f65a0ac5": "Apl yang disemat dan tidak berjalan di kiri",
@@ -2511,5 +2509,7 @@
  "f6c1940c": "Pemacu rangkaian",
  "e3f873e0": "Pemacu untuk diindeks",
  "e0782fe3": "Pemacu rangkaian (kongsi SMB) diindeks apabila dipilih di sini: perubahan dipantau dan indeks dibina semula sekali-sekala. Jika tiada pemacu dipilih, pemacu tempatan diindeks secara automatik.",
- "c37c3a51": "Cari di mana-mana"
+ "c37c3a51": "Cari di mana-mana",
+ "3aae437a": "Ikon dulang di pulau kanan kekal saiz biasa dan tersusun dalam dua baris: dua kali ganda muat dalam lebar yang sama. Hanya untuk ikon program yang dipaparkan pada pulau, bukan yang dalam panel ^ atau penunjuk Windows sendiri (rangkaian, bunyi, keselamatan).",
+ "2e8c7ea1": "Ikon dulang sistem pada pulau kanan diletakkan lebih rapat; lebih banyak ikon muat dalam ruang yang sama. Hanya untuk ikon program yang dipaparkan pada pulau, bukan yang dalam panel ^ atau penunjuk Windows sendiri (rangkaian, bunyi, keselamatan)."
 }

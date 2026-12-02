@@ -1928,7 +1928,6 @@
  "16622163": "Megnyitás monitoron",
  "db7893e9": "Igazítás a képernyőhöz",
  "7540225a": "Kompakt értesítési terület",
- "ae626bdb": "A jobb oldali sziget értesítésiterület-ikonjai közelebb kerülnek egymáshoz; ugyanazon a helyen több ikon fér el.",
  "d8f517bd": "A rustyfiles újraindítása",
  "dac24e1d": "Legutóbbi elemek megjelenítése üres állapotban",
  "e59d4182": "Keresőmező",
@@ -2068,7 +2067,6 @@
  "ee0eb92e": "Bezárva",
  "38d8fe5e": "Nincs egyező lap",
  "9ed0e8eb": "Értesítési terület két sorban",
- "03429b74": "A jobb sziget értesítési területének ikonjai megtartják szokásos méretüket, és két sorban állnak: ugyanakkora szélességben kétszer annyi fér el.",
  "f19b9d2a": "Nevek az ikonok alatt",
  "985e4d39": "A középső sziget minden alkalmazás nevét az ikonja alatt mutatja.",
  "f65a0ac5": "A nem futó rögzített alkalmazások balra",
@@ -2511,5 +2509,7 @@
  "f6c1940c": "Hálózati meghajtók",
  "e3f873e0": "Indexelendő meghajtók",
  "e0782fe3": "A hálózati meghajtók (SMB-megosztások) akkor kerülnek indexelésre, ha itt ki vannak jelölve: a változásokat figyeljük, az indexet pedig időnként újra bejárjuk. Ha nincs meghajtó kijelölve, a helyi meghajtók automatikusan indexelésre kerülnek.",
- "c37c3a51": "Keresés mindenhol"
+ "c37c3a51": "Keresés mindenhol",
+ "3aae437a": "A jobb sziget értesítési területének ikonjai megtartják szokásos méretüket, és két sorban állnak: ugyanakkora szélességben kétszer annyi fér el. Csak a szigeten megjelenő programikonokra vonatkozik, a ^ panelben lévőkre és a Windows saját jelzőire (hálózat, hang, biztonság) nem.",
+ "2e8c7ea1": "A jobb oldali sziget értesítésiterület-ikonjai közelebb kerülnek egymáshoz; ugyanazon a helyen több ikon fér el. Csak a szigeten megjelenő programikonokra vonatkozik, a ^ panelben lévőkre és a Windows saját jelzőire (hálózat, hang, biztonság) nem."
 }

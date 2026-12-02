@@ -1928,7 +1928,6 @@
  "16622163": "Deschide pe monitor",
  "db7893e9": "Potrivește pe ecran",
  "7540225a": "Zonă de notificare compactă",
- "ae626bdb": "Pictogramele zonei de notificare din insula din dreapta sunt mai apropiate; în același spațiu încap mai multe pictograme.",
  "d8f517bd": "Repornește rustyfiles",
  "dac24e1d": "Afișează elementele recente când câmpul este gol",
  "e59d4182": "Casetă de căutare",
@@ -2068,7 +2067,6 @@
  "ee0eb92e": "Închisă",
  "38d8fe5e": "Nicio filă potrivită",
  "9ed0e8eb": "Zona de notificare pe două rânduri",
- "03429b74": "Pictogramele din zona de notificare a insulei din dreapta își păstrează mărimea obișnuită și stau pe două rânduri: în aceeași lățime încap de două ori mai multe.",
  "f19b9d2a": "Nume sub pictograme",
  "985e4d39": "Insula din mijloc afișează numele fiecărei aplicații sub pictograma ei.",
  "f65a0ac5": "Aplicațiile fixate care nu rulează în stânga",
@@ -2511,5 +2509,7 @@
  "f6c1940c": "Unități de rețea",
  "e3f873e0": "Unități de indexat",
  "e0782fe3": "Unitățile de rețea (partajări SMB) sunt indexate dacă le alegeți aici: modificările sunt urmărite, iar indexul este reparcurs din când în când. Dacă nu alegeți nicio unitate, unitățile locale sunt indexate automat.",
- "c37c3a51": "Căutare peste tot"
+ "c37c3a51": "Căutare peste tot",
+ "3aae437a": "Pictogramele din zona de notificare a insulei din dreapta își păstrează mărimea obișnuită și stau pe două rânduri: în aceeași lățime încap de două ori mai multe. Se aplică doar pictogramelor de programe afișate pe insulă, nu și celor din panoul ^ sau indicatorilor proprii Windows (rețea, sunet, securitate).",
+ "2e8c7ea1": "Pictogramele zonei de notificare din insula din dreapta sunt mai apropiate; în același spațiu încap mai multe pictograme. Se aplică doar pictogramelor de programe afișate pe insulă, nu și celor din panoul ^ sau indicatorilor proprii Windows (rețea, sunet, securitate)."
 }
