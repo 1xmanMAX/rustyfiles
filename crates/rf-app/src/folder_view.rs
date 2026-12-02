@@ -1499,7 +1499,7 @@ impl FolderView {
                     .child(div().flex_shrink_0().on_mouse_down(MouseButton::Left, cx.listener(|this, _: &MouseDownEvent, _, _| this.icon_hit = true)).child(download_marked(link_marked(
                         faded(match &shell_icon {
                             Some(im) => img(im.clone()).size(px(16.)).flex_shrink_0().into_any_element(),
-                            None => crate::settings::loading_icon(icons::icon_for(cat), px(16.), theme::kind_color(cat, p.dark)),
+                            None => crate::settings::loading_icon(icons::icon_for(cat), px(16.), theme::kind_color(cat, p.dark), is_dir),
                         }, dim, px(16.)),
                         px(16.),
                         e.link,
@@ -3988,7 +3988,7 @@ impl FolderView {
         });
         // Settings › "Windows' icons while pictures load": until the tile's own picture comes, Windows' icon for the type (one for
         // every plain folder, one per file type) instead of ours
-        let placeholder = thumb.is_none() && cx.global::<crate::settings::Settings>().windows_placeholder_icons;
+        let placeholder = thumb.is_none() && cx.global::<crate::settings::Settings>().windows_placeholder_icons.applies(e.is_dir());
         let thumb = if placeholder {
             self.parent_of(ei).map(|d| d.to_path_buf()).and_then(|d| self.images.update(cx, |c, cx| c.windows_icon(&d, e, thumb_px, cx)))
         } else {
@@ -4004,7 +4004,7 @@ impl FolderView {
                 let (fw, fh) = if iw >= ih { (visual_px, visual_px * (ih / iw)) } else { (visual_px * (iw / ih), visual_px) };
                 (img(im).w(fw).h(fh).flex_shrink_0().object_fit(ObjectFit::Contain).when(is_thumb, |i| i.rounded(px(4.))).into_any_element(), visual_px)
             }
-            None => (crate::settings::loading_icon(icons::icon_for(cat), visual_px * 0.6, theme::kind_color(cat, p.dark)), visual_px * 0.6),
+            None => (crate::settings::loading_icon(icons::icon_for(cat), visual_px * 0.6, theme::kind_color(cat, p.dark), e.is_dir()), visual_px * 0.6),
         };
         let visual = faded(visual, dim, drawn_px);
         // a video's thumbnail looked like a picture's: a small play mark in its corner (issue 452)
@@ -6491,7 +6491,7 @@ impl FolderView {
                         .child(div().flex_shrink_0().on_mouse_down(MouseButton::Left, cx.listener(|this, _: &MouseDownEvent, _, _| this.icon_hit = true)).child(download_marked(link_marked(
                             faded(match &shell_icon {
                                 Some(im) => img(im.clone()).size(px(16.)).flex_shrink_0().into_any_element(),
-                                None => crate::settings::loading_icon(icons::icon_for(cat), px(16.), theme::kind_color(cat, p.dark)),
+                                None => crate::settings::loading_icon(icons::icon_for(cat), px(16.), theme::kind_color(cat, p.dark), e.is_dir()),
                             }, dim, px(16.)),
                             px(16.),
                             e.link,
@@ -7220,8 +7220,9 @@ impl FolderView {
                 crate::icon_theme::image_names(cat, ext)
             };
             let picture = item_icon(cx, &r.target, &names, cat, ext, is_dir, 16.);
+            let use_win = windows_icons.applies(is_dir);
             // Settings › "Windows' icons while pictures load": Windows' own icon for the item's type, as the lists show, instead of ours
-            let picture = match (picture, windows_icons, r.target.parent()) {
+            let picture = match (picture, use_win, r.target.parent()) {
                 (None, true, Some(dir)) => self.images.update(cx, |c, cx| c.windows_icon(dir, &e, crate::image_cache::ICON_PX, cx)),
                 (picture, _, _) => picture,
             };
@@ -7242,7 +7243,7 @@ impl FolderView {
                     .cursor_pointer()
                     // (with Windows' icons, nothing of ours stands in for one still on its way)
                     .child(match picture {
-                        None if windows_icons => div().size(px(16.)).flex_shrink_0().into_any_element(),
+                        None if use_win => div().size(px(16.)).flex_shrink_0().into_any_element(),
                         picture => home_icon(picture, icons::icon_for(cat), 16., Some(theme::kind_color(cat, p.dark))),
                     })
                     .child(div().w(px(260.)).flex_shrink_0().overflow_hidden().text_ellipsis().whitespace_nowrap().child(shown))
@@ -7776,7 +7777,7 @@ fn static_column(
                             .when(!on, |d| d.hover(|s| s.bg(hover)).text_color(pal.text_secondary))
                             .child(match &shell_icon {
                                 Some(im) => img(im.clone()).size(px(16.)).flex_shrink_0().into_any_element(),
-                                None => crate::settings::loading_icon(icons::icon_for(cat), px(16.), theme::kind_color(cat, pal.dark)),
+                                None => crate::settings::loading_icon(icons::icon_for(cat), px(16.), theme::kind_color(cat, pal.dark), is_dir),
                             })
                             .child(div().flex_1().min_w_0().overflow_hidden().text_ellipsis().whitespace_nowrap().child(crate::rtl::display_text(&shown_name(e, show_ext))))
                             .when(is_dir, |d| d.child(Icon::new(L::ChevronRight).size(px(12.)).text_color(pal.text_tertiary)))
