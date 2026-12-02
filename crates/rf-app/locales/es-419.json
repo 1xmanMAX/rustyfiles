@@ -2501,5 +2501,15 @@
  "9e680daf": "Solo archivos",
  "cd04e20a": "Igual que arriba",
  "cba0f573": "Íconos de Windows en el panel de vista previa para elementos sin miniatura",
- "f1769221": "Contraer todas las carpetas"
+ "f1769221": "Contraer todas las carpetas",
+ "3d198f2c": "Copiar la disposición del escritorio de Windows",
+ "0218bbfd": "La próxima vez que se inicie el escritorio de rustyfiles, tomará otra vez las posiciones de los íconos del escritorio de Windows, para que tus íconos no se mezclen. Mientras se use el escritorio de Windows, activa esta opción y desactiva «Usar el escritorio de Windows». Se desactiva sola una vez copiada y reemplaza la disposición que tiene ahora el escritorio de rustyfiles.",
+ "7d965929": "Dividir las unidades en grupos",
+ "c3f0ab9e": "Los discos locales, las unidades extraíbles (USB, discos ópticos) y las unidades de red se muestran bajo sus propios encabezados, como en Este equipo.",
+ "8d5106e6": "Discos locales",
+ "3e10ae30": "Unidades extraíbles",
+ "f6c1940c": "Unidades de red",
+ "e3f873e0": "Unidades para indexar",
+ "e0782fe3": "Las unidades de red (recursos compartidos SMB) se indexan cuando se eligen aquí: se vigilan los cambios y el índice se vuelve a recorrer de vez en cuando. Si no se elige ninguna unidad, las unidades locales se indexan automáticamente.",
+ "c37c3a51": "Buscar en todas partes"
 }

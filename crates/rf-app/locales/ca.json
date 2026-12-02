@@ -2501,5 +2501,15 @@
  "9e680daf": "Només fitxers",
  "cd04e20a": "Igual que a dalt",
  "cba0f573": "Icones de Windows a la subfinestra de visualització per a elements sense miniatura",
- "f1769221": "Replega totes les carpetes"
+ "f1769221": "Replega totes les carpetes",
+ "3d198f2c": "Copia la disposició de l'escriptori de Windows",
+ "0218bbfd": "La pròxima vegada que s'inicie l'escriptori de rustyfiles, en prendrà de nou les posicions de les icones de l'escriptori de Windows, perquè les icones no es barregin. Mentre s'usi l'escriptori de Windows, activeu-la i desactiveu «Usa l'escriptori de Windows». Es desactiva sola una vegada copiada, i substitueix la disposició que té ara l'escriptori de rustyfiles.",
+ "7d965929": "Agrupa les unitats",
+ "c3f0ab9e": "Els discos locals, les unitats extraïbles (USB, discos) i les unitats de xarxa es mostren sota els seus propis encapçalaments, com a Aquest equip.",
+ "8d5106e6": "Discos locals",
+ "3e10ae30": "Unitats extraïbles",
+ "f6c1940c": "Unitats de xarxa",
+ "e3f873e0": "Unitats a indexar",
+ "e0782fe3": "Les unitats de xarxa (recursos compartits SMB) s'indexen quan es trien aquí: se'n vigilen els canvis i l'índex es torna a recórrer de tant en tant. Si no se'n tria cap, les unitats locals s'indexen automàticament.",
+ "c37c3a51": "Cerca a tot arreu"
 }

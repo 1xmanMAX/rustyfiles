@@ -2501,5 +2501,15 @@
  "9e680daf": "Nur Dateien",
  "cd04e20a": "Wie oben",
  "cba0f573": "Windows-Symbole im Vorschaubereich für Elemente ohne Miniaturansicht",
- "f1769221": "Alle Ordner zuklappen"
+ "f1769221": "Alle Ordner zuklappen",
+ "3d198f2c": "Windows-Desktop-Anordnung übernehmen",
+ "0218bbfd": "Beim nächsten Start des rustyfiles-Desktops werden die Symbolpositionen wieder vom Windows-Desktop übernommen, damit deine Symbole nicht durcheinandergeraten. Solange der Windows-Desktop verwendet wird, aktiviere dies und deaktiviere „Windows-eigenen Desktop verwenden“. Nach dem Übernehmen schaltet sich die Option selbst aus und ersetzt die aktuelle Anordnung des rustyfiles-Desktops.",
+ "7d965929": "Laufwerke in Gruppen einteilen",
+ "c3f0ab9e": "Lokale Datenträger, Wechseldatenträger (USB, Discs) und Netzlaufwerke werden wie im Dieser PC unter eigenen Überschriften angezeigt.",
+ "8d5106e6": "Lokale Datenträger",
+ "3e10ae30": "Wechseldatenträger",
+ "f6c1940c": "Netzlaufwerke",
+ "e3f873e0": "Zu indizierende Laufwerke",
+ "e0782fe3": "Netzlaufwerke (SMB-Freigaben) werden indiziert, wenn sie hier ausgewählt werden: Änderungen werden beobachtet, und der Index wird von Zeit zu Zeit neu durchlaufen. Ist kein Laufwerk ausgewählt, werden lokale Laufwerke automatisch indiziert.",
+ "c37c3a51": "Überall suchen"
 }

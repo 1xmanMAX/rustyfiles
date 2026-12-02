@@ -2501,5 +2501,15 @@
  "9e680daf": "Tikai faili",
  "cd04e20a": "Tāpat kā augstāk",
  "cba0f573": "Windows ikonas priekšskatījuma rūtī vienumiem bez sīktēla",
- "f1769221": "Sakļaut visas mapes"
+ "f1769221": "Sakļaut visas mapes",
+ "3d198f2c": "Kopēt Windows darbvirsmas izkārtojumu",
+ "0218bbfd": "Nākamreiz, kad sāksies rustyfiles darbvirsma, ikonu vietas atkal tiks paņemtas no Windows darbvirsmas, lai ikonas nesajauktos. Kamēr tiek izmantota Windows darbvirsma, ieslēdziet šo un izslēdziet „Izmantot Windows darbvirsmu”. Pēc kopēšanas tas izslēdzas pats un aizstāj rustyfiles darbvirsmas pašreizējo izkārtojumu.",
+ "7d965929": "Sadalīt diskus grupās",
+ "c3f0ab9e": "Lokālie diski, noņemamās ierīces (USB, diski) un tīkla diski tiek rādīti zem saviem virsrakstiem, kā Šis dators.",
+ "8d5106e6": "Lokālie diski",
+ "3e10ae30": "Noņemamie diski",
+ "f6c1940c": "Tīkla diski",
+ "e3f873e0": "Indeksējamie diski",
+ "e0782fe3": "Tīkla diski (SMB koplietojumi) tiek indeksēti, ja tie izvēlēti šeit: izmaiņas tiek novērotas, un indekss laiku pa laikam tiek pārlasīts. Ja neviens disks nav izvēlēts, lokālie diski tiek indeksēti automātiski.",
+ "c37c3a51": "Meklēt visur"
 }

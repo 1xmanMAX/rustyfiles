@@ -2501,5 +2501,15 @@
  "9e680daf": "Fichiers uniquement",
  "cd04e20a": "Comme ci-dessus",
  "cba0f573": "Icônes de Windows dans le volet d'aperçu pour les éléments sans miniature",
- "f1769221": "Réduire tous les dossiers"
+ "f1769221": "Réduire tous les dossiers",
+ "3d198f2c": "Copier la disposition du bureau Windows",
+ "0218bbfd": "Au prochain démarrage du bureau rustyfiles, les positions des icônes sont à nouveau reprises du bureau Windows, afin que vos icônes ne soient pas mélangées. Pendant l'utilisation du bureau Windows, activez cette option et désactivez « Utiliser le bureau Windows ». Elle se désactive d'elle-même une fois la copie faite, et remplace la disposition actuelle du bureau rustyfiles.",
+ "7d965929": "Regrouper les lecteurs par type",
+ "c3f0ab9e": "Les disques locaux, les lecteurs amovibles (USB, disques optiques) et les lecteurs réseau s'affichent sous leurs propres titres, comme dans Ce PC.",
+ "8d5106e6": "Disques locaux",
+ "3e10ae30": "Lecteurs amovibles",
+ "f6c1940c": "Lecteurs réseau",
+ "e3f873e0": "Lecteurs à indexer",
+ "e0782fe3": "Les lecteurs réseau (partages SMB) sont indexés lorsqu'ils sont choisis ici : les modifications sont surveillées et l'index est reparcouru de temps à autre. Si aucun lecteur n'est choisi, les lecteurs locaux sont indexés automatiquement.",
+ "c37c3a51": "Rechercher partout"
 }

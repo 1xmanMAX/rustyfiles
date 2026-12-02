@@ -2501,5 +2501,15 @@
  "9e680daf": "Iba súbory",
  "cd04e20a": "Rovnako ako vyššie",
  "cba0f573": "Ikony Windows na table ukážky pre položky bez miniatúry",
- "f1769221": "Zbaliť všetky priečinky"
+ "f1769221": "Zbaliť všetky priečinky",
+ "3d198f2c": "Skopírovať rozloženie pracovnej plochy Windows",
+ "0218bbfd": "Pri najbližšom spustení pracovnej plochy rustyfiles sa pozície ikon znova prevezmú z pracovnej plochy Windows, aby sa vaše ikony nepomiešali. Kým sa používa pracovná plocha Windows, zapnite túto možnosť a vypnite „Použiť vlastnú pracovnú plochu Windows“. Po skopírovaní sa samo vypne a nahradí rozloženie, ktoré má pracovná plocha rustyfiles teraz.",
+ "7d965929": "Rozdeliť jednotky do skupín",
+ "c3f0ab9e": "Lokálne disky, vymeniteľné jednotky (USB, disky) a sieťové jednotky sa zobrazia pod vlastnými nadpismi, ako v Tento počítač.",
+ "8d5106e6": "Lokálne disky",
+ "3e10ae30": "Vymeniteľné jednotky",
+ "f6c1940c": "Sieťové jednotky",
+ "e3f873e0": "Jednotky na indexovanie",
+ "e0782fe3": "Sieťové jednotky (zdieľania SMB) sa indexujú, ak sa vyberú tu: zmeny sa sledujú a index sa čas od času znova prejde. Ak nie je vybraná žiadna jednotka, lokálne jednotky sa indexujú automaticky.",
+ "c37c3a51": "Hľadať všade"
 }

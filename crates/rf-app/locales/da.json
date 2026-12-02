@@ -2501,5 +2501,15 @@
  "9e680daf": "Kun filer",
  "cd04e20a": "Som ovenfor",
  "cba0f573": "Windows' ikoner i eksempelruden for elementer uden miniature",
- "f1769221": "Skjul alle mapper"
+ "f1769221": "Skjul alle mapper",
+ "3d198f2c": "Kopiér layoutet fra Windows-skrivebordet",
+ "0218bbfd": "Næste gang rustyfiles-skrivebordet starter, henter det ikonernes placeringer fra Windows-skrivebordet igen, så dine ikoner ikke bliver blandet sammen. Slå denne til, mens Windows' eget skrivebord er i brug, og slå \"Brug Windows' eget skrivebord\" fra. Den slår sig selv fra, når layoutet er kopieret, og erstatter det layout rustyfiles-skrivebordet har nu.",
+ "7d965929": "Opdel drevene i grupper",
+ "c3f0ab9e": "Lokale diske, flytbare drev (USB, diske) og netværksdrev vises under hver sin overskrift, ligesom i Denne pc.",
+ "8d5106e6": "Lokale diske",
+ "3e10ae30": "Flytbare drev",
+ "f6c1940c": "Netværksdrev",
+ "e3f873e0": "Drev til indeksering",
+ "e0782fe3": "Netværksdrev (SMB-delinger) indekseres, når de vælges her: ændringer overvåges, og indekset gennemgås igen nu og da. Når intet drev er valgt, indekseres lokale drev automatisk.",
+ "c37c3a51": "Søg overalt"
 }

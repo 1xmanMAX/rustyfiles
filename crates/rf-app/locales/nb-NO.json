@@ -2501,5 +2501,15 @@
  "9e680daf": "Bare filer",
  "cd04e20a": "Som ovenfor",
  "cba0f573": "Windows-ikoner i forhåndsvisningsruten for elementer uten miniatyrbilde",
- "f1769221": "Skjul alle mapper"
+ "f1769221": "Skjul alle mapper",
+ "3d198f2c": "Kopier skrivebordsoppsettet i Windows",
+ "0218bbfd": "Neste gang rustyfiles-skrivebordet starter, hentes ikonplasseringene fra Windows-skrivebordet på nytt, slik at ikonene dine ikke blir blandet sammen. Mens Windows-skrivebordet er i bruk, slå på dette og slå av «Bruk Windows' eget skrivebord». Den slår seg av når kopieringen er gjort, og erstatter oppsettet rustyfiles-skrivebordet har nå.",
+ "7d965929": "Del stasjonene inn i grupper",
+ "c3f0ab9e": "Lokale disker, flyttbare stasjoner (USB, plater) og nettverksstasjoner vises under egne overskrifter, som i Denne PC-en.",
+ "8d5106e6": "Lokale disker",
+ "3e10ae30": "Flyttbare stasjoner",
+ "f6c1940c": "Nettverksstasjoner",
+ "e3f873e0": "Stasjoner å indeksere",
+ "e0782fe3": "Nettverksstasjoner (SMB-delinger) indekseres når de velges her: endringer overvåkes, og indeksen gjennomsøkes på nytt nå og da. Når ingen stasjon er valgt, indekseres lokale stasjoner automatisk.",
+ "c37c3a51": "Søk overalt"
 }

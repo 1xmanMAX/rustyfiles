@@ -2501,5 +2501,15 @@
  "9e680daf": "Mga file lang",
  "cd04e20a": "Katulad ng nasa itaas",
  "cba0f573": "Mga icon ng Windows sa preview pane para sa mga item na walang thumbnail",
- "f1769221": "I-collapse ang lahat ng folder"
+ "f1769221": "I-collapse ang lahat ng folder",
+ "3d198f2c": "Kopyahin ang layout ng Windows desktop",
+ "0218bbfd": "Sa susunod na pagsisimula ng rustyfiles desktop, kukunin muli nito ang mga posisyon ng icon mula sa Windows desktop para hindi magulo ang mga icon mo. Habang ginagamit ang desktop ng Windows, i-on ito at i-off ang \"Gamitin ang sariling desktop ng Windows\". Awtomatikong nag-o-off ito pagkatapos makopya, at papalitan nito ang kasalukuyang layout ng rustyfiles desktop.",
+ "7d965929": "Hatiin ang mga drive sa mga grupo",
+ "c3f0ab9e": "Ipinapakita ang mga lokal na disk, removable drive (USB, disc) at network drive sa sarili nilang heading, gaya sa PC na ito.",
+ "8d5106e6": "Mga lokal na disk",
+ "3e10ae30": "Mga removable drive",
+ "f6c1940c": "Mga network drive",
+ "e3f873e0": "Mga drive na i-index",
+ "e0782fe3": "Ang mga network drive (SMB share) ay ini-index kapag napili dito: binabantayan ang mga pagbabago at paminsan-minsang muling ini-index ang listahan. Kapag walang napiling drive, awtomatikong ini-index ang mga lokal na drive.",
+ "c37c3a51": "Maghanap sa lahat ng dako"
 }

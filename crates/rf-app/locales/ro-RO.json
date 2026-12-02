@@ -2501,5 +2501,15 @@
  "9e680daf": "Doar fișiere",
  "cd04e20a": "La fel ca mai sus",
  "cba0f573": "Pictogramele Windows în panoul de previzualizare pentru elementele fără miniatură",
- "f1769221": "Restrânge toate folderele"
+ "f1769221": "Restrânge toate folderele",
+ "3d198f2c": "Copiază aspectul desktopului Windows",
+ "0218bbfd": "Data următoare când pornește desktopul rustyfiles, preia din nou pozițiile pictogramelor de pe desktopul Windows, ca pictogramele să nu se amestece. Cât timp se folosește desktopul Windows, activați această opțiune și dezactivați „Utilizează desktopul propriu al Windows”. Se dezactivează singură după copiere și înlocuiește aspectul pe care îl are acum desktopul rustyfiles.",
+ "7d965929": "Împarte unitățile în grupuri",
+ "c3f0ab9e": "Discurile locale, unitățile detașabile (USB, discuri) și unitățile de rețea sunt afișate sub propriile titluri, ca în Acest computer.",
+ "8d5106e6": "Discuri locale",
+ "3e10ae30": "Unități detașabile",
+ "f6c1940c": "Unități de rețea",
+ "e3f873e0": "Unități de indexat",
+ "e0782fe3": "Unitățile de rețea (partajări SMB) sunt indexate dacă le alegeți aici: modificările sunt urmărite, iar indexul este reparcurs din când în când. Dacă nu alegeți nicio unitate, unitățile locale sunt indexate automat.",
+ "c37c3a51": "Căutare peste tot"
 }

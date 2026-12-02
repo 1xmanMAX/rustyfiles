@@ -2501,5 +2501,15 @@
  "9e680daf": "Hanya file",
  "cd04e20a": "Sama seperti di atas",
  "cba0f573": "Ikon Windows di panel pratinjau untuk item tanpa gambar mini",
- "f1769221": "Ciutkan semua folder"
+ "f1769221": "Ciutkan semua folder",
+ "3d198f2c": "Salin tata letak desktop Windows",
+ "0218bbfd": "Saat desktop rustyfiles dimulai berikutnya, posisi ikon diambil lagi dari desktop Windows agar ikon Anda tidak tercampur. Selama desktop Windows digunakan, aktifkan ini dan nonaktifkan \"Gunakan desktop Windows\". Opsi ini mati otomatis setelah disalin, dan menggantikan tata letak desktop rustyfiles yang ada sekarang.",
+ "7d965929": "Kelompokkan drive",
+ "c3f0ab9e": "Disk lokal, drive yang dapat dilepas (USB, disc) dan drive jaringan ditampilkan di bawah judulnya masing-masing, seperti di This PC.",
+ "8d5106e6": "Disk lokal",
+ "3e10ae30": "Drive yang dapat dilepas",
+ "f6c1940c": "Drive jaringan",
+ "e3f873e0": "Drive yang diindeks",
+ "e0782fe3": "Drive jaringan (berbagi SMB) diindeks saat dipilih di sini: perubahannya dipantau dan indeksnya dibaca ulang dari waktu ke waktu. Jika tidak ada drive yang dipilih, drive lokal diindeks secara otomatis.",
+ "c37c3a51": "Cari di mana saja"
 }

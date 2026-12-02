@@ -2501,5 +2501,15 @@
  "9e680daf": "Tylko pliki",
  "cd04e20a": "Tak jak wyżej",
  "cba0f573": "Ikony systemu Windows w okienku podglądu dla elementów bez miniatury",
- "f1769221": "Zwiń wszystkie foldery"
+ "f1769221": "Zwiń wszystkie foldery",
+ "3d198f2c": "Skopiuj układ pulpitu Windows",
+ "0218bbfd": "Przy następnym uruchomieniu pulpitu rustyfiles pozycje ikon zostaną ponownie pobrane z pulpitu Windows, dzięki czemu ikony nie będą się mieszać. Gdy używasz pulpitu Windows, włącz tę opcję i wyłącz „Użyj pulpitu Windows”. Po skopiowaniu opcja wyłączy się sama i zastąpi obecny układ pulpitu rustyfiles.",
+ "7d965929": "Podziel dyski na grupy",
+ "c3f0ab9e": "Dyski lokalne, wymienne (USB, płyty) i sieciowe są wyświetlane pod własnymi nagłówkami, jak w Tym komputerze.",
+ "8d5106e6": "Dyski lokalne",
+ "3e10ae30": "Dyski wymienne",
+ "f6c1940c": "Dyski sieciowe",
+ "e3f873e0": "Dyski do indeksowania",
+ "e0782fe3": "Dyski sieciowe (udziały SMB) są indeksowane, gdy zostaną tu wybrane: zmiany są śledzone, a indeks jest od czasu do czasu ponownie przeglądany. Jeśli nie wybrano żadnego dysku, dyski lokalne są indeksowane automatycznie.",
+ "c37c3a51": "Szukaj wszędzie"
 }

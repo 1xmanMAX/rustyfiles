@@ -2501,5 +2501,15 @@
  "9e680daf": "Alleen bestanden",
  "cd04e20a": "Zoals hierboven",
  "cba0f573": "Windows-pictogrammen in het voorbeeldvenster voor items zonder miniatuur",
- "f1769221": "Alle mappen samenvouwen"
+ "f1769221": "Alle mappen samenvouwen",
+ "3d198f2c": "Bureaubladindeling van Windows kopiëren",
+ "0218bbfd": "Bij de volgende start van het rustyfiles-bureaublad worden de pictogramposities opnieuw van het Windows-bureaublad overgenomen, zodat uw pictogrammen niet door elkaar lopen. Zet dit aan terwijl het Windows-bureaublad in gebruik is en zet \"Het eigen bureaublad van Windows gebruiken\" uit. Het schakelt zichzelf uit na het kopiëren en vervangt de indeling die het rustyfiles-bureaublad nu heeft.",
+ "7d965929": "Schijven in groepen indelen",
+ "c3f0ab9e": "Lokale schijven, verwisselbare schijven (USB, cd's en dvd's) en netwerkschijven worden onder eigen koppen getoond, zoals in Deze pc.",
+ "8d5106e6": "Lokale schijven",
+ "3e10ae30": "Verwisselbare schijven",
+ "f6c1940c": "Netwerkschijven",
+ "e3f873e0": "Te indexeren schijven",
+ "e0782fe3": "Netwerkschijven (SMB-shares) worden geïndexeerd wanneer u ze hier kiest: wijzigingen worden in de gaten gehouden en de index wordt af en toe opnieuw doorlopen. Als er geen schijf is gekozen, worden lokale schijven automatisch geïndexeerd.",
+ "c37c3a51": "Overal zoeken"
 }

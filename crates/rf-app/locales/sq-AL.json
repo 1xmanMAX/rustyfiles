@@ -2501,5 +2501,15 @@
  "9e680daf": "Vetëm skedarët",
  "cd04e20a": "Njësoj si më lart",
  "cba0f573": "Ikonat e Windows në panelin e parapamjes për artikujt pa miniaturë",
- "f1769221": "Palos të gjitha dosjet"
+ "f1769221": "Palos të gjitha dosjet",
+ "3d198f2c": "Kopjo paraqitjen e desktopit të Windows",
+ "0218bbfd": "Hera e ardhshme që niset desktopi i rustyfiles, pozicionet e ikonave merren përsëri nga desktopi i Windows, që ikonat të mos përziheshin. Ndërsa përdoret desktopi i Windows, aktivizoje këtë dhe çaktivizo \"Përdor desktopin e vetë Windows\". Çaktivizohet vetvetiu pasi kopjohet, dhe zëvendëson paraqitjen që ka tani desktopi i rustyfiles.",
+ "7d965929": "Ndaj disqet në grupe",
+ "c3f0ab9e": "Disqet lokale, disqet e heqshëm (USB, disqet optike) dhe disqet e rrjetit shfaqen nën titujt e tyre, si te Ky kompjuter.",
+ "8d5106e6": "Disqet lokale",
+ "3e10ae30": "Disqet e heqshëm",
+ "f6c1940c": "Disqet e rrjetit",
+ "e3f873e0": "Disqet për t'u indeksuar",
+ "e0782fe3": "Disqet e rrjetit (ndarjet SMB) indeksohen kur zgjidhen këtu: ndryshimet ndiqen dhe indeksi rilexohet herë pas here. Kur nuk zgjidhet asnjë disk, disqet lokale indeksohen automatikisht.",
+ "c37c3a51": "Kërko kudo"
 }

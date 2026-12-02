@@ -2501,5 +2501,15 @@
  "9e680daf": "Tik failai",
  "cd04e20a": "Kaip aukščiau",
  "cba0f573": "„Windows“ piktogramos peržiūros srityje elementams be miniatiūros",
- "f1769221": "Sutraukti visus aplankus"
+ "f1769221": "Sutraukti visus aplankus",
+ "3d198f2c": "Nukopijuoti Windows darbalaukio išdėstymą",
+ "0218bbfd": "Kitą kartą paleidus rustyfiles darbalaukį, ikonų padėtys vėl imamos iš Windows darbalaukio, kad ikonos nesusimaišytų. Kol naudojamas Windows darbalaukis, įjunkite šią parinktį ir išjunkite „Naudoti Windows darbalaukį“. Nukopijavus ji išsijungia pati ir pakeičia dabartinį rustyfiles darbalaukio išdėstymą.",
+ "7d965929": "Suskirstyti diskus į grupes",
+ "c3f0ab9e": "Vietiniai diskai, keičiamieji diskai (USB, diskai) ir tinklo diskai rodomi atskiromis antraštėmis, kaip Šis kompiuteris.",
+ "8d5106e6": "Vietiniai diskai",
+ "3e10ae30": "Keičiamieji diskai",
+ "f6c1940c": "Tinklo diskai",
+ "e3f873e0": "Diskai, kuriuos indeksuoti",
+ "e0782fe3": "Tinklo diskai (SMB bendrinimai) indeksuojami, kai pasirenkami čia: pokyčiai stebimi, o indeksas kartais perskaitomas iš naujo. Jei nieko nepasirinkta, vietiniai diskai indeksuojami automatiškai.",
+ "c37c3a51": "Ieškoti visur"
 }

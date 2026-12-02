@@ -2501,5 +2501,15 @@
  "9e680daf": "Pouze soubory",
  "cd04e20a": "Stejně jako výše",
  "cba0f573": "Ikony Windows v podokně náhledu pro položky bez miniatury",
- "f1769221": "Sbalit všechny složky"
+ "f1769221": "Sbalit všechny složky",
+ "3d198f2c": "Zkopírovat rozložení plochy Windows",
+ "0218bbfd": "Až se plocha rustyfiles příště spustí, převezme pozice ikon z plochy Windows znovu, aby se vaše ikony nepromíchaly. Dokud se používá plocha Windows, zapněte to a vypněte „Používat plochu Windows“. Po zkopírování se samo vypne a nahradí rozložení, které má plocha rustyfiles nyní.",
+ "7d965929": "Rozdělit jednotky do skupin",
+ "c3f0ab9e": "Místní disky, výměnné jednotky (USB, disky) a síťové jednotky se zobrazují pod vlastními nadpisy, jako v Tento počítač.",
+ "8d5106e6": "Místní disky",
+ "3e10ae30": "Výměnné jednotky",
+ "f6c1940c": "Síťové jednotky",
+ "e3f873e0": "Jednotky k indexování",
+ "e0782fe3": "Síťové jednotky (sdílené složky SMB) se indexují, pokud je zde vyberete: změny se sledují a index se čas od času znovu prochází. Pokud není vybrána žádná jednotka, místní jednotky se indexují automaticky.",
+ "c37c3a51": "Hledat všude"
 }

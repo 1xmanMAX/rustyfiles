@@ -2501,5 +2501,15 @@
  "9e680daf": "Fail sahaja",
  "cd04e20a": "Sama seperti di atas",
  "cba0f573": "Ikon Windows dalam anak tetingkap pratonton untuk item tanpa lakaran kecil",
- "f1769221": "Runtuhkan semua folder"
+ "f1769221": "Runtuhkan semua folder",
+ "3d198f2c": "Salin susun atur desktop Windows",
+ "0218bbfd": "Kali berikutnya desktop rustyfiles dimulakan, ia akan mengambil semula kedudukan ikon daripada desktop Windows, supaya ikon anda tidak bercampur. Semasa desktop Windows digunakan, hidupkan ini dan matikan \"Guna desktop Windows sendiri\". Ia mati sendiri selepas disalin, dan menggantikan susun atur desktop rustyfiles yang ada sekarang.",
+ "7d965929": "Bahagikan pemacu kepada kumpulan",
+ "c3f0ab9e": "Cakera tempatan, pemacu boleh alih (USB, cakera) dan pemacu rangkaian dipaparkan di bawah tajuk masing-masing, seperti dalam PC Ini.",
+ "8d5106e6": "Cakera tempatan",
+ "3e10ae30": "Pemacu boleh alih",
+ "f6c1940c": "Pemacu rangkaian",
+ "e3f873e0": "Pemacu untuk diindeks",
+ "e0782fe3": "Pemacu rangkaian (kongsi SMB) diindeks apabila dipilih di sini: perubahan dipantau dan indeks dibina semula sekali-sekala. Jika tiada pemacu dipilih, pemacu tempatan diindeks secara automatik.",
+ "c37c3a51": "Cari di mana-mana"
 }

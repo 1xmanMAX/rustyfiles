@@ -2501,5 +2501,15 @@
  "9e680daf": "Vain tiedostot",
  "cd04e20a": "Sama kuin yllä",
  "cba0f573": "Windowsin kuvakkeet esikatseluruudussa kohteille, joilla ei ole pikkukuvaa",
- "f1769221": "Kutista kaikki kansiot"
+ "f1769221": "Kutista kaikki kansiot",
+ "3d198f2c": "Kopioi Windowsin työpöydän asettelu",
+ "0218bbfd": "Seuraavalla rustyfiles-työpöydän käynnistyskerralla kuvakkeiden paikat otetaan jälleen Windowsin työpöydältä, jotta kuvakkeet eivät sekoitu. Kun Windowsin oma työpöytä on käytössä, ota tämä käyttöön ja poista käytöstä \"Käytä Windowsin omaa työpöytää\". Asetus poistuu itsestään kopioinnin jälkeen ja korvaa rustyfiles-työpöydän nykyisen asettelun.",
+ "7d965929": "Jaa levyt ryhmiin",
+ "c3f0ab9e": "Paikalliset levyt, irrotettavat asemat (USB, levyt) ja verkkoasemat näkyvät omina otsikoidensa alla, kuten Tämä tietokone -näkymässä.",
+ "8d5106e6": "Paikalliset levyt",
+ "3e10ae30": "Irrotettavat asemat",
+ "f6c1940c": "Verkkoasemat",
+ "e3f873e0": "Indeksoitavat asemat",
+ "e0782fe3": "Verkkoasemat (SMB-jaot) indeksoidaan, kun ne valitaan tässä: muutoksia seurataan ja indeksi käydään silloin tällöin uudelleen läpi. Kun asemia ei ole valittu, paikalliset asemat indeksoidaan automaattisesti.",
+ "c37c3a51": "Hae kaikkialta"
 }

@@ -2501,5 +2501,15 @@
  "9e680daf": "Files only",
  "cd04e20a": "Same as above",
  "cba0f573": "Windows' icons in the preview pane for items without a thumbnail",
- "f1769221": "Collapse all folders"
+ "f1769221": "Collapse all folders",
+ "3d198f2c": "Copy the Windows desktop layout",
+ "0218bbfd": "The next time the rustyfiles desktop starts, it takes the icon positions from the Windows desktop again, so your icons are not mixed up. While Windows' desktop is in use, turn this on and turn off \"Use Windows' own desktop\". It turns itself off once copied, and replaces the layout the rustyfiles desktop has now.",
+ "7d965929": "Split the drives into groups",
+ "c3f0ab9e": "Local disks, removable drives (USB, discs) and network drives are shown under their own headings, as in This PC.",
+ "8d5106e6": "Local disks",
+ "3e10ae30": "Removable drives",
+ "f6c1940c": "Network drives",
+ "e3f873e0": "Drives to index",
+ "e0782fe3": "Network drives (SMB shares) are indexed when picked here: changes are watched and the index is walked again now and then. With no drive picked, local drives are indexed automatically.",
+ "c37c3a51": "Search everywhere"
 }

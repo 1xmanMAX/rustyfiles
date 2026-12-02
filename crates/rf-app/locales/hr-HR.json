@@ -2501,5 +2501,15 @@
  "9e680daf": "Samo datoteke",
  "cd04e20a": "Isto kao gore",
  "cba0f573": "Ikone sustava Windows u oknu pretpregleda za stavke bez minijature",
- "f1769221": "Sažmi sve mape"
+ "f1769221": "Sažmi sve mape",
+ "3d198f2c": "Kopiraj raspored Windows radne površine",
+ "0218bbfd": "Sljedeći put kad se rustyfiles radna površina pokrene, položaji ikona ponovno se uzimaju s Windows radne površine, da se ikone ne bi pomiješale. Dok se koristi Windowsova radna površina, uključite ovo i isključite \"Koristi Windowsovu radnu površinu\". Nakon kopiranja se samo isključi i zamijeni raspored koji rustyfiles radna površina ima sada.",
+ "7d965929": "Razvrstaj pogone u skupine",
+ "c3f0ab9e": "Lokalni diskovi, izmjenjivi pogoni (USB, diskovi) i mrežni pogoni prikazuju se pod vlastitim naslovima, kao u odjeljku Ovo računalo.",
+ "8d5106e6": "Lokalni diskovi",
+ "3e10ae30": "Izmjenjivi diskovi",
+ "f6c1940c": "Mrežni pogoni",
+ "e3f873e0": "Pogoni za indeksiranje",
+ "e0782fe3": "Mrežni pogoni (SMB dijeljenja) indeksiraju se kad se ovdje odaberu: promjene se prate, a indeks se povremeno ponovno obilazi. Ako nijedan pogon nije odabran, lokalni se pogoni indeksiraju automatski.",
+ "c37c3a51": "Pretraži svugdje"
 }

@@ -2501,5 +2501,15 @@
  "9e680daf": "Solo file",
  "cd04e20a": "Come sopra",
  "cba0f573": "Icone di Windows nel riquadro di anteprima per gli elementi senza miniatura",
- "f1769221": "Comprimi tutte le cartelle"
+ "f1769221": "Comprimi tutte le cartelle",
+ "3d198f2c": "Copia il layout del desktop di Windows",
+ "0218bbfd": "Alla prossima avvio del desktop di rustyfiles, le posizioni delle icone vengono di nuovo prese dal desktop di Windows, così le icone non si confondono. Mentre si usa il desktop di Windows, attiva questa opzione e disattiva \"Usa il desktop di Windows\". Dopo la copia si disattiva da sola e sostituisce il layout attuale del desktop di rustyfiles.",
+ "7d965929": "Dividi le unità in gruppi",
+ "c3f0ab9e": "I dischi locali, le unità rimovibili (USB, dischi ottici) e le unità di rete sono mostrati sotto intestazioni proprie, come in Questo PC.",
+ "8d5106e6": "Dischi locali",
+ "3e10ae30": "Unità rimovibili",
+ "f6c1940c": "Unità di rete",
+ "e3f873e0": "Unità da indicizzare",
+ "e0782fe3": "Le unità di rete (condivisioni SMB) vengono indicizzate quando sono scelte qui: le modifiche vengono monitorate e l'indice viene ricostruito di tanto in tanto. Se non si sceglie nessuna unità, le unità locali vengono indicizzate automaticamente.",
+ "c37c3a51": "Cerca ovunque"
 }

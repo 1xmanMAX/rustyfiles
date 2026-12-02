@@ -2501,5 +2501,15 @@
  "9e680daf": "Csak fájlok",
  "cd04e20a": "Ugyanaz, mint fent",
  "cba0f573": "A Windows ikonjai az előnézeti ablaktáblában a miniatűr nélküli elemekhez",
- "f1769221": "Az összes mappa összecsukása"
+ "f1769221": "Az összes mappa összecsukása",
+ "3d198f2c": "Windows asztali elrendezésének másolása",
+ "0218bbfd": "A rustyfiles asztala a következő indításkor ismét átveszi az ikonpozíciókat a Windows asztaláról, így az ikonok nem keverednek össze. Amíg a Windows asztala használatban van, kapcsolja be, és kapcsolja ki a „Windows saját asztalának használata” beállítást. A másolás után magától kikapcsol, és felülírja a rustyfiles asztalán jelenleg lévő elrendezést.",
+ "7d965929": "Meghajtók csoportosítása",
+ "c3f0ab9e": "A helyi lemezek, a cserélhető meghajtók (USB, lemezek) és a hálózati meghajtók külön címsor alatt jelennek meg, ahogy a Ez a számítógép nézetben is.",
+ "8d5106e6": "Helyi lemezek",
+ "3e10ae30": "Cserélhető meghajtók",
+ "f6c1940c": "Hálózati meghajtók",
+ "e3f873e0": "Indexelendő meghajtók",
+ "e0782fe3": "A hálózati meghajtók (SMB-megosztások) akkor kerülnek indexelésre, ha itt ki vannak jelölve: a változásokat figyeljük, az indexet pedig időnként újra bejárjuk. Ha nincs meghajtó kijelölve, a helyi meghajtók automatikusan indexelésre kerülnek.",
+ "c37c3a51": "Keresés mindenhol"
 }

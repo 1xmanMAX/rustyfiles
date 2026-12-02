@@ -2501,5 +2501,15 @@
  "9e680daf": "Somente arquivos",
  "cd04e20a": "Igual ao de cima",
  "cba0f573": "Ícones do Windows no painel de visualização para itens sem miniatura",
- "f1769221": "Recolher todas as pastas"
+ "f1769221": "Recolher todas as pastas",
+ "3d198f2c": "Copiar o layout da área de trabalho do Windows",
+ "0218bbfd": "Na próxima vez que a área de trabalho do rustyfiles for iniciada, ela voltará a pegar as posições dos ícones da área de trabalho do Windows, para que os seus ícones não fiquem misturados. Enquanto a área de trabalho do Windows estiver em uso, ative esta opção e desative \"Usar a área de trabalho do próprio Windows\". Ela se desativa sozinha depois de copiada e substitui o layout que a área de trabalho do rustyfiles tem agora.",
+ "7d965929": "Separar as unidades em grupos",
+ "c3f0ab9e": "Discos locais, unidades removíveis (USB, discos ópticos) e unidades de rede são exibidos sob os seus próprios títulos, como em Este Computador.",
+ "8d5106e6": "Discos locais",
+ "3e10ae30": "Unidades removíveis",
+ "f6c1940c": "Unidades de rede",
+ "e3f873e0": "Unidades a indexar",
+ "e0782fe3": "As unidades de rede (compartilhamentos SMB) são indexadas quando selecionadas aqui: as alterações são monitoradas e o índice é atualizado de tempos em tempos. Sem nenhuma unidade selecionada, as unidades locais são indexadas automaticamente.",
+ "c37c3a51": "Pesquisar em todos os lugares"
 }

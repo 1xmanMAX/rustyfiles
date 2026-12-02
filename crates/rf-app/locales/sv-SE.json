@@ -2501,5 +2501,15 @@
  "9e680daf": "Endast filer",
  "cd04e20a": "Samma som ovan",
  "cba0f573": "Windows ikoner i förhandsgranskningsfönstret för objekt utan miniatyr",
- "f1769221": "Fäll ihop alla mappar"
+ "f1769221": "Fäll ihop alla mappar",
+ "3d198f2c": "Kopiera Windows-skrivbordets layout",
+ "0218bbfd": "Nästa gång rustyfiles-skrivbordet startar hämtas ikonernas positioner från Windows-skrivbordet igen, så att dina ikoner inte blandas ihop. Medan Windows eget skrivbord används, slå på detta och stäng av \"Använd Windows eget skrivbord\". Det stängs av sig självt när layouten har kopierats och ersätter den layout rustyfiles-skrivbordet har nu.",
+ "7d965929": "Dela upp enheterna i grupper",
+ "c3f0ab9e": "Lokala diskar, flyttbara enheter (USB, skivor) och nätverksenheter visas under egna rubriker, precis som i Den här datorn.",
+ "8d5106e6": "Lokala diskar",
+ "3e10ae30": "Flyttbara enheter",
+ "f6c1940c": "Nätverksenheter",
+ "e3f873e0": "Enheter att indexera",
+ "e0782fe3": "Nätverksenheter (SMB-resurser) indexeras när de väljs här: ändringar övervakas och indexet läses om då och då. Om ingen enhet väljs indexeras lokala enheter automatiskt.",
+ "c37c3a51": "Sök överallt"
 }

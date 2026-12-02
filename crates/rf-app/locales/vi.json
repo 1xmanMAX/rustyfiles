@@ -2501,5 +2501,15 @@
  "9e680daf": "Chỉ tệp",
  "cd04e20a": "Giống như trên",
  "cba0f573": "Biểu tượng của Windows trong ngăn xem trước cho các mục không có hình thu nhỏ",
- "f1769221": "Thu gọn tất cả thư mục"
+ "f1769221": "Thu gọn tất cả thư mục",
+ "3d198f2c": "Sao chép bố cục màn hình nền Windows",
+ "0218bbfd": "Lần tới khi màn hình nền rustyfiles khởi động, vị trí biểu tượng sẽ được lấy lại từ màn hình nền Windows để các biểu tượng không bị xáo trộn. Khi đang dùng màn hình nền của Windows, hãy bật tùy chọn này và tắt \"Dùng màn hình nền của Windows\". Sau khi sao chép xong, tùy chọn này tự tắt và thay thế bố cục hiện có của màn hình nền rustyfiles.",
+ "7d965929": "Chia ổ đĩa thành nhóm",
+ "c3f0ab9e": "Ổ đĩa cục bộ, ổ đĩa di động (USB, đĩa quang) và ổ đĩa mạng được hiển thị dưới các tiêu đề riêng, giống như trong This PC.",
+ "8d5106e6": "Ổ đĩa cục bộ",
+ "3e10ae30": "Ổ đĩa di động",
+ "f6c1940c": "Ổ đĩa mạng",
+ "e3f873e0": "Ổ đĩa cần lập chỉ mục",
+ "e0782fe3": "Ổ đĩa mạng (thư mục chia sẻ SMB) được lập chỉ mục khi được chọn tại đây: các thay đổi được theo dõi và chỉ mục được quét lại định kỳ. Khi không chọn ổ đĩa nào, ổ đĩa cục bộ sẽ được lập chỉ mục tự động.",
+ "c37c3a51": "Tìm kiếm ở mọi nơi"
 }

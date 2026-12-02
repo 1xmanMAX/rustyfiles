@@ -2501,5 +2501,15 @@
  "9e680daf": "Net lêers",
  "cd04e20a": "Soos hierbo",
  "cba0f573": "Windows se ikone in die voorskoupaneel vir items sonder 'n duimnael",
- "f1769221": "Vou alle omslae in"
+ "f1769221": "Vou alle omslae in",
+ "3d198f2c": "Kopieer die Windows-lessenaar se uitleg",
+ "0218bbfd": "Die volgende keer as die rustyfiles-lessenaar begin, neem dit die ikoonposisies weer van die Windows-lessenaar af, sodat jou ikone nie deurmekaar raak nie. Solank Windows se lessenaar in gebruik is, skakel dit aan en skakel \"Gebruik Windows se eie lessenaar\" af. Dit skakel self af sodra dit gekopieer is, en vervang die uitleg wat die rustyfiles-lessenaar nou het.",
+ "7d965929": "Verdeel die aandrywers in groepe",
+ "c3f0ab9e": "Plaaslike skywe, verwyderbare aandrywers (USB, skywe) en netwerkaandrywers word onder hul eie opskrifte gewys, soos in Hierdie rekenaar.",
+ "8d5106e6": "Plaaslike skywe",
+ "3e10ae30": "Verwyderbare aandrywers",
+ "f6c1940c": "Netwerkaandrywers",
+ "e3f873e0": "Aandrywers om te indekseer",
+ "e0782fe3": "Netwerkaandrywers (SMB-deelings) word geïndekseer wanneer hulle hier gekies word: veranderinge word dopgehou en die indeks word van tyd tot tyd weer deurloop. As geen aandrywer gekies is nie, word plaaslike aandrywers outomaties geïndekseer.",
+ "c37c3a51": "Soek oral"
 }

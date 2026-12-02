@@ -2501,5 +2501,15 @@
  "9e680daf": "Apenas ficheiros",
  "cd04e20a": "Igual ao de cima",
  "cba0f573": "Ícones do Windows no painel de pré-visualização para itens sem miniatura",
- "f1769221": "Fechar todas as pastas"
+ "f1769221": "Fechar todas as pastas",
+ "3d198f2c": "Copiar o esquema do ambiente de trabalho do Windows",
+ "0218bbfd": "Na próxima vez que o ambiente de trabalho do rustyfiles arrancar, as posições dos ícones são novamente obtidas do ambiente de trabalho do Windows, para que os seus ícones não fiquem misturados. Enquanto o ambiente de trabalho do Windows estiver em uso, ative esta opção e desative \"Usar o ambiente de trabalho do Windows\". Desativa-se sozinha depois de copiar e substitui o esquema que o ambiente de trabalho do rustyfiles tem agora.",
+ "7d965929": "Agrupar as unidades",
+ "c3f0ab9e": "Os discos locais, as unidades removíveis (USB, discos) e as unidades de rede são mostrados sob os seus próprios títulos, como em Este PC.",
+ "8d5106e6": "Discos locais",
+ "3e10ae30": "Unidades removíveis",
+ "f6c1940c": "Unidades de rede",
+ "e3f873e0": "Unidades a indexar",
+ "e0782fe3": "As unidades de rede (partilhas SMB) são indexadas quando escolhidas aqui: as alterações são vigiadas e o índice é novamente percorrido de vez em quando. Sem nenhuma unidade escolhida, as unidades locais são indexadas automaticamente.",
+ "c37c3a51": "Pesquisar em toda a parte"
 }
