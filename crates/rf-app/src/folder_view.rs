@@ -4651,6 +4651,12 @@ impl FolderView {
         }
         let d = ev.position - press.origin;
         if let Some(add) = press.band.filter(|_| d.x.abs() + d.y.abs() > px(4.)) {
+            // (a folder that could not be opened shows a message, not a list: there is nothing to select, and the list's place is
+            // not laid out, so the box was drawn off to one side, issue 766)
+            if self.error.is_some() {
+                self.drag_origin = None;
+                return;
+            }
             let start = self.content_point(press.origin);
             let base = if add { self.selected.clone() } else { HashSet::new() };
             self.drag_origin = None;
@@ -4677,6 +4683,9 @@ impl FolderView {
     }
 
     fn begin_marquee(&mut self, ev: &MouseDownEvent) {
+        if self.error.is_some() {
+            return;
+        }
         let p = self.content_point(ev.position);
         let base = if ev.modifiers.control || ev.modifiers.shift { self.selected.clone() } else { HashSet::new() };
         self.marquee = Some(Marquee { start: p, cur: p, base });
