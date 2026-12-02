@@ -4764,9 +4764,18 @@ impl FolderView {
             match self.view_mode {
                 ViewMode::Details => {
                     let pad = 4.0;
-                    let h = f32::from(self.row_h());
+                    let rows = if self.grouped() { self.rows.len() } else { n };
+                    // the list's own pitch: it puts row i at i x its height in WHOLE device pixels, so at 175 % a 30 px row is 29.71 px
+                    // apart and 30 drifted by 0.29 px a row, two rows off by row 100 (issue 807)
+                    let h = self
+                        .scroll
+                        .0
+                        .borrow()
+                        .last_item_size
+                        .map(|s| f32::from(s.contents.height) / rows.max(1) as f32)
+                        .filter(|h| *h > 1.0)
+                        .unwrap_or_else(|| f32::from(self.row_h()));
                     if y1 >= pad {
-                        let rows = if self.grouped() { self.rows.len() } else { n };
                         let first = ((y0 - pad).max(0.0) / h) as usize;
                         let last = (((y1 - pad) / h) as usize).min(rows - 1);
                         for r in first..=last.max(first).min(rows - 1) {
