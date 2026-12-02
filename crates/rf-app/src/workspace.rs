@@ -3831,7 +3831,7 @@ impl Workspace {
             let word = look.word_shown(false).then(|| crate::i18n::t_tip(tip).split("  ").next().unwrap_or_default().to_string());
             div()
                 .id(id)
-                .h(px(32.))
+                .h(px(theme::command_button_px()))
                 .when(word.is_none(), |d| d.w(command_width).justify_center())
                 .when(word.is_some(), |d| d.px_2().gap_1p5().text_sm())
                 .flex_shrink_0()
@@ -3860,7 +3860,7 @@ impl Workspace {
             let label: Option<SharedString> = look.word_shown(label.is_some()).then(|| label.map(SharedString::from).unwrap_or_else(|| crate::i18n::t(tip).into()));
             h_flex()
                 .id(id)
-                .h(px(32.))
+                .h(px(theme::command_button_px()))
                 .px_2()
                 .gap_1()
                 .flex_shrink_0()
@@ -4081,7 +4081,7 @@ impl Workspace {
                                 .id(("cb-command", i))
                                 .role(Role::Button)
                                 .aria_label(tip.clone())
-                                .h(px(32.))
+                                .h(px(theme::command_button_px()))
                                 .max_w(px(160.))
                                 .flex_shrink_0()
                                 .px_2()
@@ -4110,7 +4110,7 @@ impl Workspace {
                 d.child(
                     h_flex().id("cb-quick-menu")
                         .role(Role::Button).aria_label(menu_name)
-                        .h(px(32.)).px_2().gap_1().flex_shrink_0().items_center()
+                        .h(px(theme::command_button_px())).px_2().gap_1().flex_shrink_0().items_center()
                         .rounded(theme::RADIUS_SM).tab_index(0).cursor_pointer()
                         .hover(|s| s.bg(p.hover)).active(|s| s.bg(p.pressed))
                         .when(!popups_open, |d| d.tooltip(move |w, cx| gpui_kit::component::tooltip::Tooltip::new(menu_name).build(w, cx)))
@@ -4130,7 +4130,7 @@ impl Workspace {
                 d.child(
                     div()
                         .id("cb-groups")
-                        .h(px(32.))
+                        .h(px(theme::command_button_px()))
                         .w(px(36.))
                         .flex()
                         .items_center()
@@ -4154,7 +4154,7 @@ impl Workspace {
                         "filter" => on("filter").then(|| {
                 div()
                     .id("cb-filter")
-                    .h(px(32.))
+                    .h(px(theme::command_button_px()))
                     .w(command_width)
                     .flex()
                     .items_center()
@@ -4175,7 +4175,7 @@ impl Workspace {
                         "preview" => on("preview").then(|| h_flex().items_center().child(sep()).child({
                 div()
                     .id("cb-preview")
-                    .h(px(32.))
+                    .h(px(theme::command_button_px()))
                     .w(command_width)
                     .flex()
                     .items_center()
@@ -6140,7 +6140,9 @@ impl Render for Workspace {
         let show_commandbar = matches!(self.active_tab().read(cx).location(), Location::Path(_) | Location::Search { .. } | Location::Library { .. } | Location::Tag(_) | Location::Shell { .. })
             || (explorer_look && matches!(self.active_tab().read(cx).location(), Location::Home));
         let commandbar = (show_commandbar && show_toolbar).then(|| self.render_commandbar(&p, cx).into_any_element());
-        let (top_commandbar, content_commandbar) = if windows_theme { (commandbar, None) } else { (None, commandbar) };
+        // (Settings › "The command bar over the list only" keeps it over the list in the Windows look too, clear of the sidebar)
+        let over_list = cx.global::<crate::settings::Settings>().commandbar_over_list;
+        let (top_commandbar, content_commandbar) = if windows_theme && !over_list { (commandbar, None) } else { (None, commandbar) };
         let filter_strip = self.render_filter_bar(&p, window, cx);
         // Adaptive layout (as Files does): a narrow window gives the list its room first by
         // hiding the preview, then the sidebar. The settings themselves are not changed.

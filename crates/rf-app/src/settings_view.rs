@@ -1952,6 +1952,31 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         ),
         card(
             p,
+            L::PanelTop,
+            t!("Komut çubuğu yalnızca listenin üstünde"),
+            Some(t!("Windows Dosya Gezgini görünümünde komut çubuğu kenar çubuğunun üstüne uzanmaz, bu görünüm kapalıyken olduğu gibi yalnızca listenin üstünde durur")),
+            sw("commandbar-over-list", p, s.commandbar_over_list, |s, v| s.commandbar_over_list = v),
+        ),
+        card(
+            p,
+            L::PanelTop,
+            t!("Komut çubuğunun yüksekliği"),
+            None,
+            dropdown(
+                "command-bar-height",
+                p,
+                s.command_bar_height,
+                vec![
+                    (0u8, t!("Görünümün kendi yüksekliği").to_string()),
+                    (48, "48 px".to_string()),
+                    (44, "44 px".to_string()),
+                    (36, "36 px".to_string()),
+                ],
+                |s, v| s.command_bar_height = v,
+            ),
+        ),
+        card(
+            p,
             L::Minimize2,
             t!("Kompakt pencere"),
             Some(t!("Sekmeler, adres çubuğu ve komut çubuğu daha ince olur, içerik pencerenin sağına ve altına kadar uzanır. Simgeler ve yazılar aynı boyda kalır.")),
