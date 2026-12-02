@@ -82,12 +82,6 @@ fn inside(inner: [i32; 4], outer: [i32; 4]) -> bool {
     inner[2] > inner[0] && inner[3] > inner[1] && inner[0] >= outer[0] && inner[1] >= outer[1] && inner[2] <= outer[2] && inner[3] <= outer[3]
 }
 
-// Explorer can park an auto-hiding taskbar below the screen, leaving only a few pixels at the edge.
-fn parked_bottom(monitor: [i32; 4], bar: [i32; 4]) -> bool {
-    (1..=8).contains(&(monitor[3] - bar[1])) && bar[3] > monitor[3] + 1
-        && bar[3] - bar[1] < (monitor[3] - monitor[1]) / 2
-}
-
 /// The edge a bar is on: it spans (nearly) the whole monitor along that edge and touches it. `None`: it is not a bar on an edge.
 pub fn side_of(monitor: [i32; 4], bar: [i32; 4]) -> Option<Side> {
     let (mw, mh) = (monitor[2] - monitor[0], monitor[3] - monitor[1]);
@@ -97,7 +91,7 @@ pub fn side_of(monitor: [i32; 4], bar: [i32; 4]) -> Option<Side> {
     }
     let wide = i64::from(bw) * 10 >= i64::from(mw) * 9;
     let tall = i64::from(bh) * 10 >= i64::from(mh) * 9;
-    if wide && (near(bar[3], monitor[3]) || parked_bottom(monitor, bar)) && bar[1] > monitor[1] + mh / 2 {
+    if wide && near(bar[3], monitor[3]) && bar[1] > monitor[1] + mh / 2 {
         Some(Side::Bottom)
     } else if wide && near(bar[1], monitor[1]) && bar[3] < monitor[1] + mh / 2 {
         Some(Side::Top)
@@ -112,9 +106,6 @@ pub fn side_of(monitor: [i32; 4], bar: [i32; 4]) -> Option<Side> {
 
 /// The work area with only an identified edge taskbar reserving room.
 pub fn without_strip(monitor: [i32; 4], bar: [i32; 4]) -> [i32; 4] {
-    if parked_bottom(monitor, bar) {
-        return monitor;
-    }
     let [l, t, r, b] = monitor;
     match side_of(monitor, bar) {
         Some(Side::Left) => [bar[2], t, r, b],
@@ -356,20 +347,6 @@ mod tests {
 
     fn verdicts(p: &EdgePlan) -> Vec<Verdict> {
         p.monitors.iter().map(|m| m.verdict).collect()
-    }
-
-    #[test]
-    fn parked_taskbar_at_125_percent_scale_allows_the_docks_band_to_be_recovered() {
-        let monitor = [0, 0, 1920, 1080];
-        let parked = [0, 1078, 1920, 1138];
-        let target = [0, 0, 1920, 1010];
-        assert_eq!(side_of(monitor, parked), Some(Side::Bottom));
-        assert_eq!(without_strip(monitor, parked), monitor);
-        let plan = plan_edge(&[mon("A", monitor, monitor, true)], &[parked], Some(70));
-        assert_eq!(plan.changes(), vec![WorkChange { id: "A".into(), from: monitor, to: target }]);
-        assert_eq!(plan.primary().unwrap().user_work, monitor);
-        let foreign = plan_edge(&[mon("A", monitor, [0, 30, 1920, 1080], true)], &[parked], Some(70));
-        assert_eq!(verdicts(&foreign), vec![Verdict::Foreign]);
     }
 
     // ---------------------------------------------------------------- the target
