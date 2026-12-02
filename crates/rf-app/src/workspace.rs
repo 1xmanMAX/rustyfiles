@@ -2083,6 +2083,10 @@ impl Workspace {
             cx.notify();
             return;
         }
+        // a rename box open under the palette ends: it would keep Escape for itself
+        if self.active_view().read(cx).renaming.is_some() {
+            self.active_view().update(cx, |v, cx| v.cancel_rename(window, cx));
+        }
         let folders = match mode {
             PaletteMode::Commands { with_folders: false } => Vec::new(),
             _ => crate::folder_history::snapshot(),
@@ -3256,6 +3260,10 @@ impl Workspace {
                 Item::action(t!("Terminalde yönetici olarak aç"), MenuIcon::Lucide(L::ShieldCheck), with(|_, p, _, _| crate::ctx_menu::open_terminal_admin(p))),
             ]);
         }
+        // a drive's disk usage, in a tab of its own (it was offered only on Home: a Discord report)
+        if path.parent().is_none() && !rf_win::localized::is_network(&path) {
+            items.push(Item::action(t!("Disk kullanımını göster"), MenuIcon::Lucide(L::ChartPie), with(|ws, p, w, cx| ws.open_tab(Location::DiskUsage(p), w, cx))));
+        }
         // Flatten folder, as in the file list's menu (Discord: looked for in the folder tree too); not for a drive's root
         if cx.global::<crate::settings::Settings>().show_flatten && path.parent().is_some() {
             items.push(Item::action(
@@ -4243,6 +4251,8 @@ impl Workspace {
                 crumbs
             }
             Location::DiskUsage(path) => vec![(crate::disk_usage::title(path), loc.clone())],
+            // the tag's own name, as the tab says it ("Tag: Red"), not the bare word (a Discord report: the address bar said "Tag")
+            Location::Tag(_) => vec![(self.active_tab().read(cx).title(cx), loc.clone())],
             other => vec![(crate::i18n::td(&other.title()), other.clone())],
         };
         // Too long for the address box: hide leading segments after the drive behind "…"
