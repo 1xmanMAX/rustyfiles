@@ -355,8 +355,8 @@ fn explorer_taking_the_strip_back_is_answered_a_few_times_and_then_left_alone() 
         w.now += 1_000;
         c.work_area_changed(&mut w);
     }
-    // the first batch used one slot of four; three more were allowed
-    assert_eq!(w.work_sets.len(), first + 3, "{:?}", w.work_sets);
+    // Initial acquisition is free; only one unsolicited recovery is allowed per minute.
+    assert_eq!(w.work_sets.len(), first + 1, "{:?}", w.work_sets);
     assert!(w.lines.iter().any(|l| l.contains("too often")));
     // and a minute later it is answered again
     w.now += 60_000;
@@ -386,7 +386,7 @@ fn a_display_change_after_explorer_was_throttled_sets_the_work_area_again_at_onc
         w.now += 1_000;
         c.work_area_changed(&mut w);
     }
-    assert_eq!(w.work_sets.len(), before + 3, "{:?}", w.work_sets);
+    assert_eq!(w.work_sets.len(), before, "{:?}", w.work_sets);
 }
 
 #[test]
@@ -468,7 +468,7 @@ fn explorer_taking_the_work_area_back_is_still_throttled_after_the_docks_own_cha
         w.now += 1_000;
         c.work_area_changed(&mut w);
     }
-    assert_eq!(w.work_sets.len(), before + 3, "{:?}", w.work_sets);
+    assert_eq!(w.work_sets.len(), before + 1, "{:?}", w.work_sets);
     assert!(w.lines.iter().any(|l| l.contains("too often")));
 }
 
@@ -821,4 +821,62 @@ fn bands_for_other_monitors_wait_for_the_edge_and_cost_nothing_when_nothing_is_h
     on(&mut c, &mut w);
     assert_eq!(work_b(&w), [-1440, -200, 0, 2279]);
     assert_eq!(work_a(&w), [0, 0, 2560, 1362]);
+}
+
+#[test]
+fn fullscreen_on_any_monitor_leaves_parked_secondary_and_work_areas_alone_777() {
+    let (mut c, mut w) = settled();
+    c.set_other_bands(&mut w, vec![("B".into(), BAND)]);
+    w.fullscreen_active = true;
+    {
+        let mut desktop = w.desktop.borrow_mut();
+        let secondary = desktop.iter_mut().find(|bar| bar.class == SECONDARY).unwrap();
+        secondary.rect = [-1440, 2357, 0, 2405];
+        secondary.visible = true;
+    }
+    w.monitors[0].work = A;
+    w.monitors[1].work = B;
+    let before = w.work_sets.len();
+    let hides = w.count("hide:");
+    let dock = w.count("dock.");
+    for _ in 0..70 {
+        w.now += 1_000;
+        c.tick(&mut w);
+        c.work_area_changed(&mut w);
+    }
+    c.set_band(&mut w, Some(68));
+    assert_eq!(w.work_sets.len(), before);
+    assert_eq!(w.count("hide:"), hides);
+    assert_eq!(w.count("dock."), dock);
+    assert_eq!((work_a(&w), work_b(&w)), (A, B));
+    // Once full screen ends, Explorer returns its taskbar to its normal position.
+    w.fullscreen_active = false;
+    w.desktop.borrow_mut().iter_mut().find(|bar| bar.class == SECONDARY).unwrap().rect = [-1440, 2311, 0, 2359];
+    c.tick(&mut w);
+    assert_eq!(work_a(&w), [0, 0, 2560, 1372]);
+    assert_eq!(work_b(&w), [-1440, -200, 0, 2281]);
+}
+
+#[test]
+fn single_monitor_parked_taskbar_recovers_lost_band_at_most_once_per_minute() {
+    let (mut c, mut w) = world(true);
+    w.monitors.truncate(1);
+    w.desktop.borrow_mut().retain(|bar| bar.class == PRIMARY);
+    on(&mut c, &mut w);
+    w.desktop.borrow_mut()[0].rect = [0, 1438, 2560, 1486];
+    w.monitors[0].work = A;
+    w.now += 1_000;
+    c.tick(&mut w);
+    assert_eq!(work_a(&w), [0, 0, 2560, 1362]);
+    let before = w.work_sets.len();
+    for _ in 0..59 {
+        w.now += 1_000;
+        w.monitors[0].work = A;
+        c.tick(&mut w);
+    }
+    assert_eq!(w.work_sets.len(), before);
+    w.now += 1_000;
+    c.tick(&mut w);
+    assert_eq!(work_a(&w), [0, 0, 2560, 1362]);
+    assert_eq!(w.work_sets.len(), before + 1);
 }
