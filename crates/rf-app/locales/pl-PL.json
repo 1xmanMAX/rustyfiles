@@ -2458,5 +2458,17 @@
  "6f0823a3": "Sesja o tej nazwie jest już zapisana. Naciśnij Zapisz ponownie, aby ją zastąpić.",
  "2f4ffabc": "Pulpit to ten, który rustyfiles rysuje zamiast Eksploratora: tapeta, ikony, przeciąganie i upuszczanie oraz menu. Domyślnie jest wyłączony.",
  "0595b100": "Używaj Docka rustyfiles",
- "aed5a071": "Dock to trzy pływające wyspy u dołu ekranu: Start i wyszukiwanie, aplikacje, ikony systemowe i zegar. Jeden przełącznik go włącza i uruchamia wszystko, czego potrzebuje. Domyślnie jest wyłączony."
+ "aed5a071": "Dock to trzy pływające wyspy u dołu ekranu: Start i wyszukiwanie, aplikacje, ikony systemowe i zegar. Jeden przełącznik go włącza i uruchamia wszystko, czego potrzebuje. Domyślnie jest wyłączony.",
+ "9a13c276": "Dysk twardy (HDD)",
+ "fee9f170": "SATA SSD",
+ "61f180c5": "NVMe SSD",
+ "f15e9dd4": "NVMe SSD bez DRAM",
+ "537e3910": "Pendrive, karta pamięci",
+ "cc929223": "Według Windows",
+ "b580039f": "Rodzaje dysków przy kopiowaniu",
+ "a9893b03": "Silnik kopiowania wybiera, ile plików kopiuje naraz na każdym dysku, według rodzaju dysku: jeden naraz na dysku twardym, wiele na SSD. Automatycznie używa tego, co zgłasza Windows.",
+ "7e55fbf3": "Windows traktuje ten dysk jako dysk twardy: kopiowanie kilku plików naraz powoduje skakanie głowicy między nimi i może znacznie spowolnić kopiowanie.",
+ "ff28e1db": "Windows traktuje ten dysk jako SSD bez DRAM: przy dużych kopiowaniach prędkość może spaść, gdy pamięć podręczna dysku się zapełni.",
+ "c681d9b3": "Windows nie traktuje tego dysku jako dysku twardego: pliki są kopiowane jeden po drugim, przez co kopiowanie trwa dłużej, niż musi.",
+ "e62dacfe": "Windows zgłasza ten dysk jako inny rodzaj; kopiowanie jest ustawione zgodnie z rodzajem, który wybrałeś."
 }

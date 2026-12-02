@@ -2458,5 +2458,17 @@
  "6f0823a3": "O sesiune cu acest nume este deja salvată. Apasă din nou pe Salvare pentru a o înlocui.",
  "2f4ffabc": "Desktopul este cel pe care rustyfiles îl desenează peste Explorer: fundalul, pictogramele, tragerea și plasarea elementelor și meniurile. Este dezactivat implicit.",
  "0595b100": "Folosește Dock-ul rustyfiles",
- "aed5a071": "Dock-ul este format din trei insule plutitoare în partea de jos a ecranului: Început și căutare, aplicații, pictograme de sistem și ceasul. Un comutator îl activează și aduce tot ce îi trebuie. Este dezactivat implicit."
+ "aed5a071": "Dock-ul este format din trei insule plutitoare în partea de jos a ecranului: Început și căutare, aplicații, pictograme de sistem și ceasul. Un comutator îl activează și aduce tot ce îi trebuie. Este dezactivat implicit.",
+ "9a13c276": "Hard disk (HDD)",
+ "fee9f170": "SSD SATA",
+ "61f180c5": "SSD NVMe",
+ "f15e9dd4": "SSD NVMe fără DRAM",
+ "537e3910": "Stick USB, card de memorie",
+ "cc929223": "Ce raportează Windows",
+ "b580039f": "Tipuri de discuri pentru copiere",
+ "a9893b03": "Motorul de copiere alege câte fișiere copiază simultan pe fiecare unitate, în funcție de tipul discului: unul câte unul pe un disc rotativ, mai multe pe un SSD. Automat folosește ce raportează Windows.",
+ "7e55fbf3": "Windows raportează acest disc ca fiind rotativ: copierea mai multor fișiere simultan face capul să sară între ele și poate încetini mult copierea.",
+ "ff28e1db": "Windows raportează acest disc ca SSD fără DRAM: la copieri mari, viteza poate scădea când memoria cache a discului se umple.",
+ "c681d9b3": "Windows nu raportează acest disc ca disc rotativ: fișierele sunt copiate unul câte unul, iar copierea este mai lentă decât ar trebui.",
+ "e62dacfe": "Windows raportează această unitate ca alt tip; copierea este configurată pentru tipul ales."
 }

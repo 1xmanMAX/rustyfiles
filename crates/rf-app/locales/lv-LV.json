@@ -2458,5 +2458,17 @@
  "6f0823a3": "Sesija ar šo nosaukumu jau ir saglabāta. Nospiediet Saglabāt vēlreiz, lai to aizstātu.",
  "2f4ffabc": "Darbvirsma ir tā, ko rustyfiles zīmē pāri Explorer: jūsu tapetes, jūsu ikonas, velkšana un nomešana un izvēlnes. Pēc noklusējuma tā ir izslēgta.",
  "0595b100": "Izmantot rustyfiles Dock",
- "aed5a071": "Dock ir trīs peldošas salas ekrāna apakšā: Sākums un meklēšana, lietotnes, sistēmas ikonas un pulkstenis. Viens slēdzis to ieslēdz un uzreiz atver visu, kas tam nepieciešams. Pēc noklusējuma tas ir izslēgts."
+ "aed5a071": "Dock ir trīs peldošas salas ekrāna apakšā: Sākums un meklēšana, lietotnes, sistēmas ikonas un pulkstenis. Viens slēdzis to ieslēdz un uzreiz atver visu, kas tam nepieciešams. Pēc noklusējuma tas ir izslēgts.",
+ "9a13c276": "Cietais disks (HDD)",
+ "fee9f170": "SATA SSD",
+ "61f180c5": "NVMe SSD",
+ "f15e9dd4": "NVMe SSD bez DRAM",
+ "537e3910": "USB zibatmiņa, atmiņas karte",
+ "cc929223": "Ko ziņo Windows",
+ "b580039f": "Diska veidi kopēšanai",
+ "a9893b03": "Kopēšanas dzinējs izvēlas, cik failus katrā diskā kopēt vienlaikus, atkarībā no diska veida: cietajā diskā pa vienam, SSD diskā — daudzus. Automātiski izmanto to, ko ziņo Windows.",
+ "7e55fbf3": "Windows šo disku uzskata par cieto disku: vienlaikus kopējot vairākus failus, galviņa starp tiem pārlec, un kopēšana var ievērojami palēnināties.",
+ "ff28e1db": "Windows šo disku uzskata par SSD bez DRAM: lielu kopēšanu ātrums var samazināties, kad diska kešatmiņa ir pilna.",
+ "c681d9b3": "Windows šo disku neuzskata par cieto disku: failus kopē pa vienam, un kopēšana ir lēnāka, nekā vajadzētu.",
+ "e62dacfe": "Windows šo disku uzskata par citu veidu; kopēšana ir iestatīta atbilstoši veidam, ko izvēlējāties."
 }

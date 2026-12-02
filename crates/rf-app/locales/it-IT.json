@@ -2458,5 +2458,17 @@
  "6f0823a3": "Esiste già una sessione salvata con questo nome. Premi di nuovo Salva per sostituirla.",
  "2f4ffabc": "Il desktop è quello che rustyfiles disegna al posto di quello di Esplora file: lo sfondo, le icone, trascina e rilascia e i menu. È disattivato per impostazione predefinita.",
  "0595b100": "Usa il Dock di rustyfiles",
- "aed5a071": "Il Dock è formato da tre isole mobili in fondo allo schermo: Inizio e ricerca, app, icone di sistema e orologio. Un unico interruttore lo attiva e porta con sé tutto ciò che serve. È disattivato per impostazione predefinita."
+ "aed5a071": "Il Dock è formato da tre isole mobili in fondo allo schermo: Inizio e ricerca, app, icone di sistema e orologio. Un unico interruttore lo attiva e porta con sé tutto ciò che serve. È disattivato per impostazione predefinita.",
+ "9a13c276": "Disco rigido (HDD)",
+ "fee9f170": "SSD SATA",
+ "61f180c5": "SSD NVMe",
+ "f15e9dd4": "SSD NVMe senza DRAM",
+ "537e3910": "Chiavetta USB, scheda di memoria",
+ "cc929223": "Come lo segnala Windows",
+ "b580039f": "Tipi di disco per la copia",
+ "a9893b03": "Il motore di copia decide quanti file copiare contemporaneamente su ogni unità in base al tipo di disco: uno alla volta su un disco rotante, molti su un SSD. Automatico usa ciò che segnala Windows.",
+ "7e55fbf3": "Windows segnala questo come disco rotante: copiare più file contemporaneamente fa spostare la testina tra l'uno e l'altro e può rallentare molto le copie.",
+ "ff28e1db": "Windows segnala questo come SSD senza DRAM: nelle copie grandi la velocità può calare quando la cache del disco è piena.",
+ "c681d9b3": "Windows non lo segnala come disco rotante: i file vengono copiati uno alla volta e le copie sono più lente del necessario.",
+ "e62dacfe": "Windows segnala questa unità come un altro tipo: la copia è impostata in base al tipo che hai scelto."
 }

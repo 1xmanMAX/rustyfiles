@@ -2458,5 +2458,17 @@
  "6f0823a3": "Já existe uma sessão salva com este nome. Pressione Salvar novamente para substituí-la.",
  "2f4ffabc": "A área de trabalho é a que o rustyfiles desenha sobre o Explorador: seu papel de parede, seus ícones, arrastar e soltar e menus. Vem desativada por padrão.",
  "0595b100": "Usar o Dock do rustyfiles",
- "aed5a071": "O Dock são três ilhas flutuantes na parte inferior da tela: Início e pesquisa, aplicativos, ícones do sistema e o relógio. Um único interruptor o ativa e traz tudo o que ele precisa. Vem desativado por padrão."
+ "aed5a071": "O Dock são três ilhas flutuantes na parte inferior da tela: Início e pesquisa, aplicativos, ícones do sistema e o relógio. Um único interruptor o ativa e traz tudo o que ele precisa. Vem desativado por padrão.",
+ "9a13c276": "Disco rígido (HDD)",
+ "fee9f170": "SSD SATA",
+ "61f180c5": "SSD NVMe",
+ "f15e9dd4": "SSD NVMe sem DRAM",
+ "537e3910": "Pen drive, cartão de memória",
+ "cc929223": "O que o Windows informa",
+ "b580039f": "Tipos de disco para cópia",
+ "a9893b03": "O mecanismo de cópia escolhe quantos arquivos copia ao mesmo tempo em cada unidade, pelo tipo de disco: um por vez em disco rígido, vários em SSD. Automático usa o que o Windows informa.",
+ "7e55fbf3": "O Windows informa este disco como disco rígido: copiar vários arquivos ao mesmo tempo faz a cabeça de leitura pular entre eles e pode deixar as cópias bem mais lentas.",
+ "ff28e1db": "O Windows informa este disco como SSD sem DRAM: em cópias grandes, a velocidade pode cair quando o cache do disco fica cheio.",
+ "c681d9b3": "O Windows não informa este disco como disco rígido: os arquivos são copiados um por vez, e as cópias são mais lentas do que precisariam ser.",
+ "e62dacfe": "O Windows informa esta unidade como outro tipo; a cópia está configurada para o tipo que você escolheu."
 }

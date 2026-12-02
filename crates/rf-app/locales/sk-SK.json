@@ -2458,5 +2458,17 @@
  "6f0823a3": "Relácia s týmto názvom je už uložená. Stlačte Uložiť znova na jej nahradenie.",
  "2f4ffabc": "Pracovná plocha je tá, ktorú rustyfiles kreslí nad Prieskumníkom: vaša tapeta, vaše ikony, presúvanie a ponuky. Je predvolene vypnutá.",
  "0595b100": "Použiť rustyfiles Dock",
- "aed5a071": "Dock sú tri plávajúce ostrovy pri spodnom okraji obrazovky: Štart a hľadanie, aplikácie, ikony systému a hodiny. Jedným prepínačom sa zapne a spustí všetko, čo potrebuje. Je predvolene vypnutý."
+ "aed5a071": "Dock sú tri plávajúce ostrovy pri spodnom okraji obrazovky: Štart a hľadanie, aplikácie, ikony systému a hodiny. Jedným prepínačom sa zapne a spustí všetko, čo potrebuje. Je predvolene vypnutý.",
+ "9a13c276": "Pevný disk (HDD)",
+ "fee9f170": "SATA SSD",
+ "61f180c5": "NVMe SSD",
+ "f15e9dd4": "NVMe SSD bez DRAM",
+ "537e3910": "USB kľúč, pamäťová karta",
+ "cc929223": "Podľa údajov systému Windows",
+ "b580039f": "Druhy diskov pre kopírovanie",
+ "a9893b03": "Kopírovanie na každom disku podľa druhu disku určuje, koľko súborov sa naraz skopíruje: jeden naraz na točivom disku, viac naraz na SSD. Automaticky používa údaj, ktorý hlási Windows.",
+ "7e55fbf3": "Windows tento disk hlási ako točivý disk: keď sa naraz kopíruje viac súborov, hlava disku skáče medzi nimi a kopírovanie môže byť výrazne pomalšie.",
+ "ff28e1db": "Windows tento disk hlási ako NVMe SSD bez DRAM: pri veľkých kopírovaniach môže rýchlosť klesnúť, keď sa zaplní vyrovnávacia pamäť disku.",
+ "c681d9b3": "Windows tento disk neoznačuje ako točivý disk: súbory sa kopírujú jeden po druhom a kopírovanie je pomalšie, než by mohlo byť.",
+ "e62dacfe": "Windows tento disk hlási ako iný druh; kopírovanie je nastavené podľa druhu, ktorý ste zvolili."
 }

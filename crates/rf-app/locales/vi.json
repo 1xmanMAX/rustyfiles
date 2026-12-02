@@ -2458,5 +2458,17 @@
  "6f0823a3": "Đã có phiên được lưu với tên này. Nhấn Lưu lần nữa để thay thế.",
  "2f4ffabc": "Màn hình nền là phần rustyfiles vẽ lên trên của Explorer: hình nền, biểu tượng, kéo thả và menu của bạn. Mặc định tắt.",
  "0595b100": "Dùng Dock của rustyfiles",
- "aed5a071": "Dock là ba đảo nổi ở cuối màn hình: Bắt đầu và tìm kiếm, ứng dụng, biểu tượng hệ thống và đồng hồ. Một công tắc bật nó và đưa vào mọi thứ nó cần. Mặc định tắt."
+ "aed5a071": "Dock là ba đảo nổi ở cuối màn hình: Bắt đầu và tìm kiếm, ứng dụng, biểu tượng hệ thống và đồng hồ. Một công tắc bật nó và đưa vào mọi thứ nó cần. Mặc định tắt.",
+ "9a13c276": "Ổ cứng cơ học (HDD)",
+ "fee9f170": "SSD SATA",
+ "61f180c5": "SSD NVMe",
+ "f15e9dd4": "SSD NVMe không DRAM",
+ "537e3910": "USB, thẻ nhớ",
+ "cc929223": "Theo Windows báo cáo",
+ "b580039f": "Loại ổ đĩa để sao chép",
+ "a9893b03": "Công cụ sao chép chọn số tệp sao chép cùng lúc trên mỗi ổ theo loại ổ đĩa: mỗi lần một tệp trên ổ quay, nhiều tệp trên SSD. Tự động dùng loại mà Windows báo cáo.",
+ "7e55fbf3": "Windows báo cáo đây là ổ quay: sao chép nhiều tệp cùng lúc khiến đầu đọc phải nhảy qua lại giữa chúng và có thể làm việc sao chép chậm đi nhiều.",
+ "ff28e1db": "Windows báo cáo đây là SSD không DRAM: khi sao chép lượng lớn, tốc độ có thể giảm khi bộ nhớ đệm của ổ đã đầy.",
+ "c681d9b3": "Windows không báo cáo đây là ổ quay: các tệp được sao chép từng cái một, nên việc sao chép chậm hơn mức cần thiết.",
+ "e62dacfe": "Windows báo cáo ổ này thuộc loại khác; việc sao chép được thiết lập theo loại bạn đã chọn."
 }

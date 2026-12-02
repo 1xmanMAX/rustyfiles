@@ -2458,5 +2458,17 @@
  "6f0823a3": "Ja hi ha una sessió desada amb aquest nom. Prem Desa de nou per substituir-la.",
  "2f4ffabc": "L’escriptori és el que rustyfiles dibuixa sobre el de l’Explorador: el fons de pantalla, les icones, arrossegar i deixar anar i els menús. Està desactivat per defecte.",
  "0595b100": "Usa el Dock de rustyfiles",
- "aed5a071": "El dock són tres illes flotants a la part inferior de la pantalla: Inici i cerca, aplicacions, icones del sistema i el rellotge. Un interruptor l’activa i porta tot el que necessita. Està desactivat per defecte."
+ "aed5a071": "El dock són tres illes flotants a la part inferior de la pantalla: Inici i cerca, aplicacions, icones del sistema i el rellotge. Un interruptor l’activa i porta tot el que necessita. Està desactivat per defecte.",
+ "9a13c276": "Disc dur (HDD)",
+ "fee9f170": "SSD SATA",
+ "61f180c5": "SSD NVMe",
+ "f15e9dd4": "SSD NVMe sense DRAM",
+ "537e3910": "Memòria USB, targeta de memòria",
+ "cc929223": "El que informa Windows",
+ "b580039f": "Tipus de disc per a la còpia",
+ "a9893b03": "El motor de còpia decideix quants fitxers copia alhora a cada unitat segons el tipus de disc: un a la vegada en un disc magnètic, molts en un SSD. Automàtic fa servir el que informa Windows.",
+ "7e55fbf3": "Windows ho informa com a disc magnètic: copiar diversos fitxers alhora fa que el capçal salti d’un a l’altre i pot alentir molt les còpies.",
+ "ff28e1db": "Windows ho informa com a SSD sense DRAM: en les còpies grans la velocitat pot baixar quan s’omple la memòria cau del disc.",
+ "c681d9b3": "Windows no ho informa com a disc magnètic: els fitxers es copien d’un en un i les còpies són més lentes del que caldria.",
+ "e62dacfe": "Windows informa que aquesta unitat és d’un altre tipus; la còpia està configurada segons el tipus que has triat."
 }

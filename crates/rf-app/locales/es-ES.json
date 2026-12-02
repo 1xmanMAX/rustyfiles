@@ -2458,5 +2458,17 @@
  "6f0823a3": "Ya hay una sesión guardada con este nombre. Pulsa Guardar de nuevo para reemplazarla.",
  "2f4ffabc": "El escritorio es el que rustyfiles dibuja sobre el de Explorer: tu fondo de pantalla, tus iconos, arrastrar y soltar y los menús. Está desactivado de forma predeterminada.",
  "0595b100": "Usar el Dock de rustyfiles",
- "aed5a071": "El Dock son tres islas flotantes en la parte inferior de la pantalla: Inicio y búsqueda, aplicaciones, iconos del sistema y el reloj. Un interruptor lo activa y pone en marcha todo lo que necesita. Está desactivado de forma predeterminada."
+ "aed5a071": "El Dock son tres islas flotantes en la parte inferior de la pantalla: Inicio y búsqueda, aplicaciones, iconos del sistema y el reloj. Un interruptor lo activa y pone en marcha todo lo que necesita. Está desactivado de forma predeterminada.",
+ "9a13c276": "Disco duro (HDD)",
+ "fee9f170": "SSD SATA",
+ "61f180c5": "SSD NVMe",
+ "f15e9dd4": "SSD NVMe sin DRAM",
+ "537e3910": "Memoria USB, tarjeta de memoria",
+ "cc929223": "Lo que indica Windows",
+ "b580039f": "Tipos de disco para copiar",
+ "a9893b03": "El motor de copia decide cuántos archivos copia a la vez en cada unidad según el tipo de disco: uno a uno en un disco giratorio, varios en una SSD. Automático usa lo que indica Windows.",
+ "7e55fbf3": "Windows indica que este es un disco giratorio: copiar varios archivos a la vez hace que su cabezal salte entre ellos y puede ralentizar mucho las copias.",
+ "ff28e1db": "Windows indica que este es un SSD sin DRAM: en copias grandes la velocidad puede bajar cuando se llena la caché del disco.",
+ "c681d9b3": "Windows no indica que esto sea un disco giratorio: los archivos se copian uno a uno y las copias son más lentas de lo necesario.",
+ "e62dacfe": "Windows indica que esta unidad es de otro tipo; la copia está configurada según el tipo que has elegido."
 }

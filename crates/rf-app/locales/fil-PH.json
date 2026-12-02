@@ -2458,5 +2458,17 @@
  "6f0823a3": "May naka-save nang session na may ganitong pangalan. Pindutin ulit ang I-save para palitan ito.",
  "2f4ffabc": "Ang desktop ay ang iginuguhit ng rustyfiles sa ibabaw ng Explorer: ang wallpaper mo, ang mga icon mo, drag and drop, at mga menu. Naka-off ito bilang default.",
  "0595b100": "Gamitin ang Dock ng rustyfiles",
- "aed5a071": "Ang Dock ay tatlong lumulutang na isla sa ilalim ng screen: Start at paghahanap, mga app, mga icon ng system, at ang orasan. Isang switch lang ang magpapagana nito at maghahanda ng lahat ng kailangan nito. Naka-off ito bilang default."
+ "aed5a071": "Ang Dock ay tatlong lumulutang na isla sa ilalim ng screen: Start at paghahanap, mga app, mga icon ng system, at ang orasan. Isang switch lang ang magpapagana nito at maghahanda ng lahat ng kailangan nito. Naka-off ito bilang default.",
+ "9a13c276": "Hard disk (HDD)",
+ "fee9f170": "SATA SSD",
+ "61f180c5": "NVMe SSD",
+ "f15e9dd4": "NVMe SSD na walang DRAM",
+ "537e3910": "USB stick, memory card",
+ "cc929223": "Ang iniulat ng Windows",
+ "b580039f": "Uri ng disk para sa pagkopya",
+ "a9893b03": "Pinipili ng copy engine kung ilang file ang sabay-sabay nitong kokopyahin sa bawat drive ayon sa uri ng disk: isa-isa sa umiikot na disk, marami sa SSD. Ang Awto ay gumagamit ng iniulat ng Windows.",
+ "7e55fbf3": "Iniuulat ng Windows na umiikot na disk ito: kapag sabay-sabay na kinopya ang maraming file, palipat-lipat ang ulo ng disk sa mga ito at maaaring bumagal nang malaki ang pagkopya.",
+ "ff28e1db": "Iniuulat ng Windows na NVMe SSD na walang DRAM ito: sa malalaking pagkopya, maaaring bumaba ang bilis kapag puno na ang cache ng disk.",
+ "c681d9b3": "Hindi ito iniuulat ng Windows bilang umiikot na disk: isa-isang kinokopya ang mga file, at mas mabagal ang pagkopya kaysa kailangan.",
+ "e62dacfe": "Iniuulat ng Windows na ibang uri ang drive na ito; nakaayos ang pagkopya para sa uri na pinili mo."
 }

@@ -2458,5 +2458,17 @@
  "6f0823a3": "Une session portant ce nom est déjà enregistrée. Appuyez à nouveau sur Enregistrer pour la remplacer.",
  "2f4ffabc": "Le bureau est celui que rustyfiles dessine par-dessus l'Explorateur : votre fond d'écran, vos icônes, le glisser-déposer et les menus. Il est désactivé par défaut.",
  "0595b100": "Utiliser le Dock de rustyfiles",
- "aed5a071": "Le Dock se compose de trois îlots flottants au bas de l'écran : Démarrer et recherche, applications, icônes système et horloge. Un seul interrupteur l'active et installe tout ce dont il a besoin. Il est désactivé par défaut."
+ "aed5a071": "Le Dock se compose de trois îlots flottants au bas de l'écran : Démarrer et recherche, applications, icônes système et horloge. Un seul interrupteur l'active et installe tout ce dont il a besoin. Il est désactivé par défaut.",
+ "9a13c276": "Disque dur (HDD)",
+ "fee9f170": "SSD SATA",
+ "61f180c5": "SSD NVMe",
+ "f15e9dd4": "SSD NVMe sans DRAM",
+ "537e3910": "Clé USB, carte mémoire",
+ "cc929223": "Ce que signale Windows",
+ "b580039f": "Types de disques pour la copie",
+ "a9893b03": "Le moteur de copie choisit combien de fichiers il copie à la fois sur chaque lecteur, selon le type de disque : un à la fois sur un disque mécanique, plusieurs sur un SSD. Automatique utilise ce que signale Windows.",
+ "7e55fbf3": "Windows signale ce disque comme un disque mécanique : copier plusieurs fichiers à la fois fait bouger sa tête d'un fichier à l'autre et peut ralentir fortement les copies.",
+ "ff28e1db": "Windows signale ce disque comme un SSD sans DRAM : lors de grosses copies, la vitesse peut chuter une fois le cache du disque plein.",
+ "c681d9b3": "Windows ne signale pas ce disque comme un disque mécanique : les fichiers sont copiés un à la fois, et les copies sont plus lentes que nécessaire.",
+ "e62dacfe": "Windows signale ce lecteur comme un autre type : la copie est réglée pour le type que vous avez choisi."
 }

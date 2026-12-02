@@ -2458,5 +2458,17 @@
  "6f0823a3": "Një seancë me këtë emër është ruajtur tashmë. Shtyp Ruaj përsëri për ta zëvendësuar.",
  "2f4ffabc": "Desktopi është ai që rustyfiles vizaton mbi Explorer: sfondi yt, ikonat e tua, tërheqja dhe lëshimi dhe menutë. Është i çaktivizuar si parazgjedhje.",
  "0595b100": "Përdor Dock-un e rustyfiles",
- "aed5a071": "Dock-u është tre ishuj lundrues në fund të ekranit: Fillimi dhe kërkimi, aplikacionet, ikonat e sistemit dhe ora. Një çelës e ndez dhe sjell gjithçka që i nevojitet. Është i çaktivizuar si parazgjedhje."
+ "aed5a071": "Dock-u është tre ishuj lundrues në fund të ekranit: Fillimi dhe kërkimi, aplikacionet, ikonat e sistemit dhe ora. Një çelës e ndez dhe sjell gjithçka që i nevojitet. Është i çaktivizuar si parazgjedhje.",
+ "9a13c276": "Disku i fortë (HDD)",
+ "fee9f170": "SATA SSD",
+ "61f180c5": "NVMe SSD",
+ "f15e9dd4": "NVMe SSD pa DRAM",
+ "537e3910": "Memorie USB, kartë memorie",
+ "cc929223": "Ajo që raporton Windows",
+ "b580039f": "Llojet e diskut për kopjim",
+ "a9893b03": "Motori i kopjimit përcakton sa skedarë kopjon njëkohësisht në çdo disk sipas llojit të diskut: një nga një në disk rrotullues, shumë në një SSD. Automatik përdor atë që raporton Windows.",
+ "7e55fbf3": "Windows e raporton këtë si disk rrotullues: kopjimi i disa skedarëve njëkohësisht e bën kokën e diskut të kërcejë midis tyre dhe mund ta ngadalësojë shumë kopjimin.",
+ "ff28e1db": "Windows e raporton këtë si SSD pa DRAM: në kopjimet e mëdha shpejtësia mund të bjerë kur mbushet memoria e përkohshme e diskut.",
+ "c681d9b3": "Windows nuk e raporton këtë si disk rrotullues: skedarët kopjohen një nga një dhe kopjimi është më i ngadaltë se sa duhet.",
+ "e62dacfe": "Windows e raporton këtë disk si lloj tjetër; kopjimi është rregulluar sipas llojit që keni zgjedhur."
 }

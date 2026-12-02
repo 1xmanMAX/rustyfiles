@@ -2458,5 +2458,17 @@
  "6f0823a3": "Sesi dengan nama ini sudah disimpan. Tekan Simpan sekali lagi untuk menggantikannya.",
  "2f4ffabc": "Desktop ialah yang dilukis rustyfiles di atas Explorer: kertas dinding, ikon, seret dan lepas serta menu anda. Ia dimatikan secara lalai.",
  "0595b100": "Guna Dock rustyfiles",
- "aed5a071": "Dock ialah tiga pulau terapung di bahagian bawah skrin: Mula dan carian, aplikasi, ikon sistem dan jam. Satu suis menghidupkannya dan membawa semua yang diperlukannya. Ia dimatikan secara lalai."
+ "aed5a071": "Dock ialah tiga pulau terapung di bahagian bawah skrin: Mula dan carian, aplikasi, ikon sistem dan jam. Satu suis menghidupkannya dan membawa semua yang diperlukannya. Ia dimatikan secara lalai.",
+ "9a13c276": "Cakera keras (HDD)",
+ "fee9f170": "SSD SATA",
+ "61f180c5": "SSD NVMe",
+ "f15e9dd4": "SSD NVMe tanpa DRAM",
+ "537e3910": "Pemacu USB, kad memori",
+ "cc929223": "Seperti yang Windows laporkan",
+ "b580039f": "Jenis cakera untuk penyalinan",
+ "a9893b03": "Enjin penyalinan memilih bilangan fail yang disalin serentak pada setiap pemacu mengikut jenis cakera: satu demi satu pada cakera berputar, banyak sekaligus pada SSD. Automatik menggunakan apa yang Windows laporkan.",
+ "7e55fbf3": "Windows melaporkan ini sebagai cakera berputar: menyalin beberapa fail serentak menyebabkan kepalanya melompat antara fail dan boleh memperlahankan salinan dengan ketara.",
+ "ff28e1db": "Windows melaporkan ini sebagai SSD tanpa DRAM: dalam salinan besar, kelajuan boleh menurun apabila cache cakera penuh.",
+ "c681d9b3": "Windows tidak melaporkan ini sebagai cakera berputar: fail disalin satu demi satu, dan salinan menjadi lebih perlahan daripada yang sepatutnya.",
+ "e62dacfe": "Windows melaporkan pemacu ini sebagai jenis lain; penyalinan disediakan mengikut jenis yang anda pilih."
 }

@@ -2458,5 +2458,17 @@
  "6f0823a3": "Ezzel a névvel már van mentett munkamenet. A cseréhez nyomja meg újra a Mentés gombot.",
  "2f4ffabc": "Az asztal az, amelyet a rustyfiles rajzol az Explorer asztala fölé: a háttérkép, az ikonok, a húzás és ejtés és a menük. Alapértelmezés szerint ki van kapcsolva.",
  "0595b100": "A rustyfiles Dock használata",
- "aed5a071": "A dock három lebegő sziget a képernyő alján: Start és keresés, alkalmazások, rendszerikonok és az óra. Egy kapcsolóval bekapcsolható, és minden szükséges összetevő betöltődik. Alapértelmezés szerint ki van kapcsolva."
+ "aed5a071": "A dock három lebegő sziget a képernyő alján: Start és keresés, alkalmazások, rendszerikonok és az óra. Egy kapcsolóval bekapcsolható, és minden szükséges összetevő betöltődik. Alapértelmezés szerint ki van kapcsolva.",
+ "9a13c276": "Merevlemez (HDD)",
+ "fee9f170": "SATA SSD",
+ "61f180c5": "NVMe SSD",
+ "f15e9dd4": "DRAM nélküli NVMe SSD",
+ "537e3910": "USB-meghajtó, memóriakártya",
+ "cc929223": "Amit a Windows jelez",
+ "b580039f": "Lemeztípusok a másoláshoz",
+ "a9893b03": "A másolómotor lemeztípus szerint választja ki, hogy meghajtónként egyszerre hány fájlt másoljon: forgó lemezen egyet, SSD-n többet. Az Automatikus a Windows által jelzett típust használja.",
+ "7e55fbf3": "A Windows forgó lemezként jelzi: ha egyszerre több fájlt másolunk, a fej ide-oda ugrál közöttük, és a másolás jelentősen lelassulhat.",
+ "ff28e1db": "A Windows DRAM nélküli SSD-ként jelzi: nagy másolásoknál a sebesség csökkenhet, amint a meghajtó gyorsítótára megtelik.",
+ "c681d9b3": "A Windows nem forgó lemezként jelzi: a fájlokat egyesével másolja, ezért a másolás lassabb, mint szükséges lenne.",
+ "e62dacfe": "A Windows más típusként jelzi ezt a meghajtót; a másolás a kiválasztott típusra van beállítva."
 }

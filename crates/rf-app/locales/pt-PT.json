@@ -2458,5 +2458,17 @@
  "6f0823a3": "Já existe uma sessão guardada com este nome. Prima Guardar de novo para a substituir.",
  "2f4ffabc": "O ambiente de trabalho é o que o rustyfiles desenha sobre o do Explorer: o seu fundo, os seus ícones, arrastar e largar e menus. Está desativado por predefinição.",
  "0595b100": "Usar a Dock do rustyfiles",
- "aed5a071": "A Dock são três ilhas flutuantes na parte inferior do ecrã: Início e pesquisa, aplicações, ícones do sistema e o relógio. Um interruptor ativa-a e traz tudo o que precisa. Está desativada por predefinição."
+ "aed5a071": "A Dock são três ilhas flutuantes na parte inferior do ecrã: Início e pesquisa, aplicações, ícones do sistema e o relógio. Um interruptor ativa-a e traz tudo o que precisa. Está desativada por predefinição.",
+ "9a13c276": "Disco rígido (HDD)",
+ "fee9f170": "SSD SATA",
+ "61f180c5": "SSD NVMe",
+ "f15e9dd4": "SSD NVMe sem DRAM",
+ "537e3910": "Pen USB, cartão de memória",
+ "cc929223": "O que o Windows indica",
+ "b580039f": "Tipos de disco para cópia",
+ "a9893b03": "O motor de cópia escolhe quantos ficheiros copia de cada vez em cada unidade, conforme o tipo de disco: um de cada vez num disco rotativo, vários num SSD. Automático usa o que o Windows indica.",
+ "7e55fbf3": "O Windows indica este como disco rotativo: copiar vários ficheiros ao mesmo tempo faz a cabeça do disco saltar entre eles e pode abrandar muito as cópias.",
+ "ff28e1db": "O Windows indica este como SSD sem DRAM: em cópias grandes, a velocidade pode cair quando a cache do disco fica cheia.",
+ "c681d9b3": "O Windows não indica este como disco rotativo: os ficheiros são copiados um de cada vez, e as cópias são mais lentas do que precisam de ser.",
+ "e62dacfe": "O Windows indica esta unidade como outro tipo; a cópia está configurada para o tipo que escolheu."
 }

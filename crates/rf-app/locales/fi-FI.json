@@ -2458,5 +2458,17 @@
  "6f0823a3": "Tällä nimellä on jo tallennettu istunto. Korvaa se painamalla Tallenna uudelleen.",
  "2f4ffabc": "Työpöytä on se, jonka rustyfiles piirtää Resurssienhallinnan päälle: taustakuvasi, kuvakkeesi, raahaus ja pudotus sekä valikot. Se on oletuksena pois päältä.",
  "0595b100": "Käytä rustyfiles Dockia",
- "aed5a071": "Dock on kolme kelluvaa saareketta näytön alareunassa: Alku ja haku, sovellukset, järjestelmän kuvakkeet ja kello. Yksi kytkin ottaa sen käyttöön ja tuo mukanaan kaiken tarvittavan. Se on oletuksena pois päältä."
+ "aed5a071": "Dock on kolme kelluvaa saareketta näytön alareunassa: Alku ja haku, sovellukset, järjestelmän kuvakkeet ja kello. Yksi kytkin ottaa sen käyttöön ja tuo mukanaan kaiken tarvittavan. Se on oletuksena pois päältä.",
+ "9a13c276": "Kiintolevy (HDD)",
+ "fee9f170": "SATA SSD",
+ "61f180c5": "NVMe SSD",
+ "f15e9dd4": "DRAM-less NVMe SSD",
+ "537e3910": "USB-muistitikku, muistikortti",
+ "cc929223": "Windowsin ilmoittama",
+ "b580039f": "Levytyypit kopiointia varten",
+ "a9893b03": "Kopiointi valitsee jokaisella levyllä, montako tiedostoa kopioidaan samanaikaisesti levytyypin mukaan: pyörivällä levyllä yksi kerrallaan, SSD-levyllä useita. Automaattinen käyttää Windowsin ilmoittamaa tyyppiä.",
+ "7e55fbf3": "Windows ilmoittaa tämän pyörivänä levynä: useiden tiedostojen samanaikainen kopiointi saa pään hyppimään tiedostojen välillä ja voi hidastaa kopiointia huomattavasti.",
+ "ff28e1db": "Windows ilmoittaa tämän DRAM-less SSD -levynä: suurissa kopioinneissa nopeus voi laskea, kun levyn välimuisti täyttyy.",
+ "c681d9b3": "Windows ei ilmoita tätä pyörivänä levynä: tiedostot kopioidaan yksi kerrallaan, ja kopiointi on hitaampi kuin tarpeen.",
+ "e62dacfe": "Windows ilmoittaa tämän aseman muuna tyyppinä; kopiointi on määritetty valitsemasi tyypin mukaan."
 }

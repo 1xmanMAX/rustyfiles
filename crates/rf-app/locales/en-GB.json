@@ -2458,5 +2458,17 @@
  "6f0823a3": "A session with this name is already saved. Press Save again to replace it.",
  "2f4ffabc": "The desktop is the one rustyfiles draws over Explorer's: your wallpaper, your icons, drag and drop and menus. It is off by default.",
  "0595b100": "Use the rustyfiles Dock",
- "aed5a071": "The dock is three floating islands at the bottom of the screen: Start and search, apps, system icons and the clock. One switch turns it on and brings everything it needs. It is off by default."
+ "aed5a071": "The dock is three floating islands at the bottom of the screen: Start and search, apps, system icons and the clock. One switch turns it on and brings everything it needs. It is off by default.",
+ "9a13c276": "Hard disk (HDD)",
+ "fee9f170": "SATA SSD",
+ "61f180c5": "NVMe SSD",
+ "f15e9dd4": "DRAM-less NVMe SSD",
+ "537e3910": "USB stick, memory card",
+ "cc929223": "What Windows reports",
+ "b580039f": "Disk kinds for copying",
+ "a9893b03": "The copy engine chooses how many files to copy at once on each drive according to the kind of disk: one at a time on a spinning disk, many on an SSD. Automatic uses what Windows reports.",
+ "7e55fbf3": "Windows reports this as a spinning disk: copying several files at once makes the head jump between them and can slow copies down considerably.",
+ "ff28e1db": "Windows reports this as a DRAM-less SSD: in large copies, the speed can drop once the disk's cache is full.",
+ "c681d9b3": "Windows doesn't report this as a spinning disk: files are copied one at a time, so copies may be slower than they need to be.",
+ "e62dacfe": "Windows reports this drive as another kind; copying is set up for the kind you chose."
 }

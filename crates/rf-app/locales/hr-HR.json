@@ -2458,5 +2458,17 @@
  "6f0823a3": "Sesija s ovim nazivom već je spremljena. Pritisnite Spremi ponovo da je zamijenite.",
  "2f4ffabc": "Radna površina je ona koju rustyfiles iscrtava preko Explorerove: vaša pozadina, vaše ikone, povlačenje i ispuštanje te izbornici. Podrazumijevano je isključeno.",
  "0595b100": "Koristi rustyfiles Dock",
- "aed5a071": "Dock su tri plutajuća otoka pri dnu zaslona: Start i pretraga, aplikacije, sistemske ikone i sat. Jednim prekidačem uključuje se i donosi sve što mu treba. Podrazumijevano je isključeno."
+ "aed5a071": "Dock su tri plutajuća otoka pri dnu zaslona: Start i pretraga, aplikacije, sistemske ikone i sat. Jednim prekidačem uključuje se i donosi sve što mu treba. Podrazumijevano je isključeno.",
+ "9a13c276": "Tvrdi disk (HDD)",
+ "fee9f170": "SATA SSD",
+ "61f180c5": "NVMe SSD",
+ "f15e9dd4": "NVMe SSD bez DRAM-a",
+ "537e3910": "USB stick, memorijska kartica",
+ "cc929223": "Kako Windows prijavljuje",
+ "b580039f": "Vrste diskova za kopiranje",
+ "a9893b03": "Mehanizam kopiranja određuje koliko se datoteka istodobno kopira na svakom disku prema vrsti diska: jednu po jednu na klasičnom tvrdom disku, više na SSD-u. Automatski koristi ono što prijavi Windows.",
+ "7e55fbf3": "Windows ovaj disk prijavljuje kao klasični tvrdi disk: kopiranje više datoteka istodobno tjera glavu da skače između njih i može znatno usporiti kopiranje.",
+ "ff28e1db": "Windows ovaj disk prijavljuje kao SSD bez DRAM-a: kod velikih kopiranja brzina može pasti kada se predmemorija diska napuni.",
+ "c681d9b3": "Windows ovaj disk ne prijavljuje kao klasični tvrdi disk: datoteke se kopiraju jednu po jednu pa je kopiranje sporije nego što bi moralo biti.",
+ "e62dacfe": "Windows ovaj disk prijavljuje kao drugu vrstu; kopiranje je postavljeno prema vrsti koju ste odabrali."
 }

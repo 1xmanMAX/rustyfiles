@@ -2458,5 +2458,17 @@
  "6f0823a3": "Der er allerede gemt en session med dette navn. Tryk på Gem igen for at erstatte den.",
  "2f4ffabc": "Skrivebordet er det, rustyfiles tegner over Explorer: dit baggrundsbillede, dine ikoner, træk og slip samt menuer. Det er slået fra som standard.",
  "0595b100": "Brug rustyfiles-docken",
- "aed5a071": "Docken er tre svævende øer nederst på skærmen: Start og søgning, apps, systemikoner og uret. Én kontakt slår den til og henter alt, den har brug for. Den er slået fra som standard."
+ "aed5a071": "Docken er tre svævende øer nederst på skærmen: Start og søgning, apps, systemikoner og uret. Én kontakt slår den til og henter alt, den har brug for. Den er slået fra som standard.",
+ "9a13c276": "Harddisk (HDD)",
+ "fee9f170": "SATA SSD",
+ "61f180c5": "NVMe SSD",
+ "f15e9dd4": "NVMe SSD uden DRAM",
+ "537e3910": "USB-stik, hukommelseskort",
+ "cc929223": "Det Windows angiver",
+ "b580039f": "Disktyper til kopiering",
+ "a9893b03": "Kopieringsmotoren vælger, hvor mange filer den kopierer ad gangen på hvert drev, efter disktypen: én ad gangen på en harddisk, mange på en SSD. Automatisk bruger det, Windows angiver.",
+ "7e55fbf3": "Windows angiver denne som en harddisk: Hvis flere filer kopieres samtidig, flytter diskens læsehoved sig mellem dem, og kopieringen kan blive meget langsommere.",
+ "ff28e1db": "Windows angiver denne som en SSD uden DRAM: ved store kopieringer kan hastigheden falde, når diskens cache er fyldt.",
+ "c681d9b3": "Windows angiver ikke denne som en harddisk: filer kopieres én ad gangen, og kopieringen er langsommere, end den behøver at være.",
+ "e62dacfe": "Windows angiver dette drev som en anden type; kopieringen er indstillet til den type, du valgte."
 }

@@ -2458,5 +2458,17 @@
  "6f0823a3": "Sesi dengan nama ini sudah tersimpan. Tekan Simpan lagi untuk menggantinya.",
  "2f4ffabc": "Desktop adalah desktop yang digambar rustyfiles di atas Explorer: wallpaper, ikon, seret dan lepas, serta menu Anda. Fitur ini nonaktif secara bawaan.",
  "0595b100": "Gunakan Dock rustyfiles",
- "aed5a071": "Dock adalah tiga pulau mengambang di bagian bawah layar: Mulai dan pencarian, aplikasi, ikon sistem dan jam. Satu sakelar mengaktifkannya beserta semua yang dibutuhkannya. Fitur ini nonaktif secara bawaan."
+ "aed5a071": "Dock adalah tiga pulau mengambang di bagian bawah layar: Mulai dan pencarian, aplikasi, ikon sistem dan jam. Satu sakelar mengaktifkannya beserta semua yang dibutuhkannya. Fitur ini nonaktif secara bawaan.",
+ "9a13c276": "Hard disk (HDD)",
+ "fee9f170": "SSD SATA",
+ "61f180c5": "SSD NVMe",
+ "f15e9dd4": "SSD NVMe tanpa DRAM",
+ "537e3910": "Flash USB, kartu memori",
+ "cc929223": "Yang dilaporkan Windows",
+ "b580039f": "Jenis disk untuk penyalinan",
+ "a9893b03": "Mesin salin memilih berapa banyak file yang disalin sekaligus pada tiap drive menurut jenis disk: satu per satu pada disk berputar, banyak sekaligus pada SSD. Otomatis memakai yang dilaporkan Windows.",
+ "7e55fbf3": "Windows melaporkan ini sebagai disk berputar: menyalin beberapa file sekaligus membuat kepalanya berpindah-pindah di antara file dan dapat memperlambat penyalinan secara signifikan.",
+ "ff28e1db": "Windows melaporkan ini sebagai SSD tanpa DRAM: pada penyalinan besar, kecepatannya dapat turun setelah cache disk penuh.",
+ "c681d9b3": "Windows tidak melaporkan ini sebagai disk berputar: file disalin satu per satu, dan penyalinan menjadi lebih lambat daripada yang diperlukan.",
+ "e62dacfe": "Windows melaporkan drive ini sebagai jenis lain; penyalinan diatur sesuai jenis yang Anda pilih."
 }

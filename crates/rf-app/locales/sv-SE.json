@@ -2458,5 +2458,17 @@
  "6f0823a3": "En session med det här namnet är redan sparad. Tryck på Spara igen för att ersätta den.",
  "2f4ffabc": "Skrivbordet är det rustyfiles ritar ovanpå Utforskaren: din bakgrund, dina ikoner, dra och släpp samt menyer. Det är av som standard.",
  "0595b100": "Använd rustyfiles Dock",
- "aed5a071": "Dock är tre flytande öar längst ned på skärmen: Start och sök, appar, systemikoner och klockan. En brytare slår på den och hämtar allt den behöver. Den är av som standard."
+ "aed5a071": "Dock är tre flytande öar längst ned på skärmen: Start och sök, appar, systemikoner och klockan. En brytare slår på den och hämtar allt den behöver. Den är av som standard.",
+ "9a13c276": "Hårddisk (HDD)",
+ "fee9f170": "SATA SSD",
+ "61f180c5": "NVMe SSD",
+ "f15e9dd4": "NVMe SSD utan DRAM",
+ "537e3910": "USB-minne, minneskort",
+ "cc929223": "Vad Windows rapporterar",
+ "b580039f": "Disktyper för kopiering",
+ "a9893b03": "Kopieringsmotorn väljer hur många filer den kopierar samtidigt på varje enhet utifrån disktypen: en i taget på en snurrande disk, många på en SSD. Automatiskt använder det som Windows rapporterar.",
+ "7e55fbf3": "Windows rapporterar detta som en snurrande disk. Om flera filer kopieras samtidigt hoppar läshuvudet mellan dem, och kopieringen kan bli betydligt långsammare.",
+ "ff28e1db": "Windows rapporterar detta som en SSD utan DRAM. Vid stora kopieringar kan hastigheten sjunka när diskens cache är full.",
+ "c681d9b3": "Windows rapporterar inte detta som en snurrande disk. Filerna kopieras en i taget, och kopieringen går långsammare än den behöver.",
+ "e62dacfe": "Windows rapporterar att den här enheten är en annan typ. Kopieringen är inställd för den typ du valde."
 }

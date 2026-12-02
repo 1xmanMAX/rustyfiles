@@ -14867,5 +14867,77 @@
   "key": "Dock, ekranın altındaki üç yüzen adadır: Başlat ve arama, uygulamalar, sistem simgeleri ve saat. Tek anahtarla açılır ve gereken her şeyi birlikte getirir. Varsayılan olarak kapalıdır.",
   "tr": "Dock, ekranın altındaki üç yüzen adadır: Başlat ve arama, uygulamalar, sistem simgeleri ve saat. Tek anahtarla açılır ve gereken her şeyi birlikte getirir. Varsayılan olarak kapalıdır.",
   "en": "The dock is three floating islands at the bottom of the screen: Start and search, apps, system icons and the clock. One switch turns it on and brings everything it needs. It is off by default."
+ },
+ {
+  "id": "9a13c276",
+  "key": "Sabit disk (HDD)",
+  "tr": "Sabit disk (HDD)",
+  "en": "Hard disk (HDD)"
+ },
+ {
+  "id": "fee9f170",
+  "key": "SATA SSD",
+  "tr": "SATA SSD",
+  "en": "SATA SSD"
+ },
+ {
+  "id": "61f180c5",
+  "key": "NVMe SSD",
+  "tr": "NVMe SSD",
+  "en": "NVMe SSD"
+ },
+ {
+  "id": "f15e9dd4",
+  "key": "DRAM'siz NVMe SSD",
+  "tr": "DRAM'siz NVMe SSD",
+  "en": "DRAM-less NVMe SSD"
+ },
+ {
+  "id": "537e3910",
+  "key": "USB bellek, hafıza kartı",
+  "tr": "USB bellek, hafıza kartı",
+  "en": "USB stick, memory card"
+ },
+ {
+  "id": "cc929223",
+  "key": "Windows'un bildirdiği",
+  "tr": "Windows'un bildirdiği",
+  "en": "What Windows reports"
+ },
+ {
+  "id": "b580039f",
+  "key": "Kopyalamada disk türleri",
+  "tr": "Kopyalamada disk türleri",
+  "en": "Disk kinds for copying"
+ },
+ {
+  "id": "a9893b03",
+  "key": "Kopyalama motoru her sürücüde aynı anda kaç dosya kopyalayacağını diskin türüne göre seçer: dönen diskte tek tek, SSD'de birçoğunu birden. Otomatik, Windows'un bildirdiğini kullanır.",
+  "tr": "Kopyalama motoru her sürücüde aynı anda kaç dosya kopyalayacağını diskin türüne göre seçer: dönen diskte tek tek, SSD'de birçoğunu birden. Otomatik, Windows'un bildirdiğini kullanır.",
+  "en": "The copy engine chooses how many files it copies at once on each drive by the kind of disk: one at a time on a spinning disk, many on an SSD. Automatic uses what Windows reports."
+ },
+ {
+  "id": "7e55fbf3",
+  "key": "Windows bunu dönen bir disk olarak bildiriyor: aynı anda birden çok dosya kopyalamak kafayı dosyalar arasında gezdirir ve kopyaları çok yavaşlatabilir.",
+  "tr": "Windows bunu dönen bir disk olarak bildiriyor: aynı anda birden çok dosya kopyalamak kafayı dosyalar arasında gezdirir ve kopyaları çok yavaşlatabilir.",
+  "en": "Windows reports this as a spinning disk: copying several files at once makes its head jump between them and can slow copies down a lot."
+ },
+ {
+  "id": "ff28e1db",
+  "key": "Windows bunu DRAM'siz bir SSD olarak bildiriyor: büyük kopyalarda diskin önbelleği dolunca hız düşebilir.",
+  "tr": "Windows bunu DRAM'siz bir SSD olarak bildiriyor: büyük kopyalarda diskin önbelleği dolunca hız düşebilir.",
+  "en": "Windows reports this as a DRAM-less SSD: in big copies the speed can drop once the disk's cache is full."
+ },
+ {
+  "id": "c681d9b3",
+  "key": "Windows bunu dönen bir disk olarak bildirmiyor: dosyalar tek tek kopyalanır, kopyalar gereğinden yavaş olur.",
+  "tr": "Windows bunu dönen bir disk olarak bildirmiyor: dosyalar tek tek kopyalanır, kopyalar gereğinden yavaş olur.",
+  "en": "Windows doesn't report this as a spinning disk: files are copied one at a time, and copies are slower than they need to be."
+ },
+ {
+  "id": "e62dacfe",
+  "key": "Windows bu sürücüyü başka bir tür olarak bildiriyor; kopyalama hızı seçtiğiniz türe göre ayarlanır.",
+  "tr": "Windows bu sürücüyü başka bir tür olarak bildiriyor; kopyalama hızı seçtiğiniz türe göre ayarlanır.",
+  "en": "Windows reports this drive as another kind; copying is set up for the kind you chose."
  }
 ]
