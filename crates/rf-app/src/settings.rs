@@ -924,6 +924,10 @@ pub struct Settings {
     /// Folder sizes also on network drives and shares (a discussion of 2026-11-30: off keeps the network quiet while local folders
     /// are measured). Only counts while `calculate_folder_sizes` is on.
     pub folder_sizes_on_network: bool,
+    /// Folder sizes from Everything's index (voidtools), when it is running and indexes folder sizes: every folder of a listing at
+    /// once, in a few milliseconds, without walking the disk (`rf_win::everything`). A folder it does not know is walked only with
+    /// `calculate_folder_sizes` on, or when its size is asked for by hand.
+    pub folder_sizes_everything: bool,
     /// Folders show their size on disk (files rounded up to whole clusters) instead of the sum
     /// of their file sizes.
     pub folder_size_on_disk: bool,
@@ -1387,6 +1391,7 @@ impl Default for Settings {
             binary_prefixes: false,
             calculate_folder_sizes: false,
             folder_sizes_on_network: true,
+            folder_sizes_everything: false,
             folder_size_on_disk: false,
             fast_file_ops: true,
             fast_recycle: true,

@@ -651,6 +651,9 @@ pub(crate) enum DirSize {
     /// Being measured: bytes counted so far.
     Partial(u64),
     Done(rf_win::foldersize::FolderSize),
+    /// Sizes from Everything, which does not know this one (and the disk is not walked for it unless asked: "Calculate size" is
+    /// offered again).
+    Unknown,
 }
 
 impl From<rf_win::foldersize::SizeState> for DirSize {
@@ -671,12 +674,18 @@ impl DirSize {
             DirSize::Partial(0) => "…".into(),
             DirSize::Partial(b) => format!("{}…", format::size(b)),
             DirSize::Done(s) => format::size(Self::bytes(s, on_disk)),
+            DirSize::Unknown => String::new(),
         }
+    }
+
+    /// [`Self::text`] for the Size column, `None` where nothing is known (the column then offers "Calculate size").
+    pub(crate) fn shown(self, on_disk: bool) -> Option<String> {
+        (self != DirSize::Unknown).then(|| self.text(on_disk))
     }
 
     fn measured_text(self, on_disk: bool) -> Option<String> {
         match self {
-            DirSize::Partial(_) => None,
+            DirSize::Partial(_) | DirSize::Unknown => None,
             DirSize::Done(size) => Some(format::size(Self::bytes(size, on_disk))),
         }
     }
@@ -931,6 +940,8 @@ pub struct FolderView {
     size_queue: Vec<PathBuf>,
     size_batches: Vec<(Arc<rf_win::foldersize::SizeBatch>, Vec<PathBuf>)>,
     size_polling: bool,
+    /// Folders whose size was asked for by hand ("Calculate size"): walked on the disk even with Everything's sizes on.
+    pub(crate) size_walk_only: std::collections::HashSet<PathBuf>,
     col_scroll: ScrollHandle,
     /// The columns strip is to show its last column at the next frame its width is known (see `render_columns`).
     col_reveal: bool,
@@ -1177,6 +1188,7 @@ impl FolderView {
             size_queue: Default::default(),
             size_batches: Default::default(),
             size_polling: false,
+            size_walk_only: Default::default(),
             col_scroll: ScrollHandle::new(),
             col_reveal: false,
             col_view_w: px(0.),
@@ -1660,6 +1672,7 @@ impl FolderView {
         // F5 measures folder sizes afresh (deep changes don't move a folder's own date)
         if let Some(p) = self.location().path() {
             rf_win::foldersize::shared_cache().invalidate(p);
+            rf_win::everything::forget(p);
         }
         if matches!(self.location(), Location::Home) {
             self.places.update(cx, |p, cx| p.refresh(cx));
@@ -3921,9 +3934,9 @@ impl FolderView {
         .then(|| self.path_of(ei))
         .flatten()
         .and_then(|path| {
-            let calc = self.folder_sizes_here(cx);
+            let calc = self.folder_sizes_here(cx) || cx.global::<crate::settings::Settings>().folder_sizes_everything;
             let on_disk = cx.global::<crate::settings::Settings>().folder_size_on_disk;
-            if calc { Some(self.folder_size(path, cx).text(on_disk)) } else { self.folder_sizes.get(&path).map(|z| z.text(on_disk)) }
+            if calc { self.folder_size(path, cx).shown(on_disk) } else { self.folder_sizes.get(&path).and_then(|z| z.shown(on_disk)) }
         });
         let e = &self.entries[ei as usize];
         let selected = self.selected.contains(&ei);
@@ -5002,7 +5015,7 @@ impl FolderView {
     /// Sorted by Size with folder sizes on: every folder of the listing is measured, not only those on the screen, so the biggest
     /// one comes to the top without scrolling down to it first (issue 283: "Largest folder is somewhere on the list, but not on top").
     fn measure_all_for_size_sort(&mut self, cx: &mut Context<Self>) {
-        if self.sort.key != SortKey::Size || !self.folder_sizes_here(cx) {
+        if self.sort.key != SortKey::Size || !(self.folder_sizes_here(cx) || cx.global::<crate::settings::Settings>().folder_sizes_everything) {
             return;
         }
         if self.location().path().is_some_and(crate::archive_view::is_browsable_path) {
@@ -5045,6 +5058,56 @@ impl FolderView {
         if dirs.is_empty() {
             return;
         }
+        // Settings › "Folder sizes from Everything": its index is asked first (one query per parent folder, a few milliseconds);
+        // what it does not know is walked only with "Calculate folder sizes" on, or when asked for by hand (walked as that setting
+        // says, network drives included or not)
+        let (everything, walk_unknown) = (cx.global::<crate::settings::Settings>().folder_sizes_everything, self.folder_sizes_here(cx));
+        if !everything {
+            self.walk_sizes(dirs, cx);
+            return;
+        }
+        let (walk, ask): (Vec<PathBuf>, Vec<PathBuf>) = dirs.into_iter().partition(|d| self.size_walk_only.contains(d));
+        if !walk.is_empty() {
+            self.walk_sizes(walk, cx);
+        }
+        if ask.is_empty() {
+            return;
+        }
+        let task = cx.background_executor().spawn(async move {
+            let sizes = rf_win::everything::folder_sizes(&ask);
+            (ask, sizes)
+        });
+        cx.spawn(async move |this, cx| {
+            let (ask, sizes) = task.await;
+            let _ = this.update(cx, |v, cx| {
+                let mut unknown = Vec::new();
+                for d in ask {
+                    // (a folder no longer waiting for its size, the listing having changed meanwhile, is left alone)
+                    if !matches!(v.folder_sizes.get(&d), Some(DirSize::Partial(0))) {
+                        continue;
+                    }
+                    match sizes.get(&d) {
+                        Some(&bytes) => {
+                            v.folder_sizes.insert(d, DirSize::Done(rf_win::foldersize::FolderSize { bytes, ..Default::default() }));
+                        }
+                        None if walk_unknown => unknown.push(d),
+                        None => {
+                            v.folder_sizes.insert(d, DirSize::Unknown);
+                        }
+                    }
+                }
+                if !unknown.is_empty() {
+                    v.walk_sizes(unknown, cx);
+                }
+                v.resort_for_sizes(cx);
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    /// Measures `dirs` by walking them on the disk (the shared workers), the running totals shown as they grow.
+    fn walk_sizes(&mut self, dirs: Vec<PathBuf>, cx: &mut Context<Self>) {
         self.size_batches.push((rf_win::foldersize::SizeBatch::start(dirs.clone()), dirs));
         if self.size_polling {
             return;
@@ -5971,7 +6034,7 @@ impl FolderView {
         let alternating = prefs.alternating_rows;
         // folders inside an archive have no size of their own to measure
         let measurable = !self.location().path().is_some_and(crate::archive_view::is_browsable_path);
-        let folder_sizes = self.folder_sizes_here(cx);
+        let folder_sizes = self.folder_sizes_here(cx) || prefs.folder_sizes_everything;
         let on_disk = prefs.folder_size_on_disk;
         let vis = self.visible_cols(cx);
         let show_date = vis.modified;
@@ -6038,9 +6101,9 @@ impl FolderView {
             let dir_path = (show_size && measurable && self.entries[ei as usize].is_dir()).then(|| self.path_of(ei)).flatten();
             let dir_size: Option<String> = dir_path.clone().and_then(|p| {
                 if folder_sizes {
-                    Some(self.folder_size(p, cx).text(on_disk))
+                    self.folder_size(p, cx).shown(on_disk)
                 } else {
-                    self.folder_sizes.get(&p).map(|s| s.text(on_disk))
+                    self.folder_sizes.get(&p).and_then(|s| s.shown(on_disk))
                 }
             });
             let calc_link = dir_path.filter(|_| dir_size.is_none());
@@ -6371,6 +6434,9 @@ impl FolderView {
                                     MouseButton::Left,
                                     cx.listener(move |this, _: &MouseDownEvent, _, cx| {
                                         cx.stop_propagation();
+                                        // asked for by hand: the disk is walked, whatever Everything said
+                                        this.size_walk_only.insert(dir.clone());
+                                        this.folder_sizes.remove(&dir);
                                         this.folder_size(dir.clone(), cx);
                                         cx.notify();
                                     }),
