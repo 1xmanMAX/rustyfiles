@@ -2572,6 +2572,7 @@ dock_own_notifications = 3
 
     #[test]
     fn the_dock_settings_round_trip() {
+        use super::DockPosition;
         assert_eq!(Settings::default().dock_position, DockPosition::Bottom);
         let s = Settings { dock_enabled: true, dock_reserve: false, dock_position: DockPosition::Right, dock_weather_city: "Erzincan".into(), ..Default::default() };
         let text = toml::to_string_pretty(&s).unwrap();
