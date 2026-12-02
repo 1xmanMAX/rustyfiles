@@ -2082,6 +2082,8 @@ pub const EN: &[(&str, &str)] = &[
     ("Seç", "Select"),
     ("Seçtiğim klasör", "A folder of my choice"),
     ("Sekmelerde kapatma düğmesi", "Close buttons on tabs"),
+    ("Pencere büyükken sekmeler ekranın üst kenarına kadar", "Tabs reach the top of the screen when the window is maximized"),
+    ("İmleci ekranın en üstüne atıp sekmeye tıklayabilirsiniz. Kapalıyken sekmelerin üstündeki şerit pencereyi tutup çekmek için kalır.", "Throw the pointer to the very top of the screen and click a tab. Off, the strip above the tabs stays for grabbing the window."),
     ("Benzer komutlar satırın yanında düğme olarak", "Variants as buttons beside their command"),
     ("Sağ tık menüsünde her zaman tüm komutlar", "Always every command in the right-click menu"),
     ("Kapalıyken seyrek kullanılan komutlar (Çoğalt, Kullanan programlar, Kalıcı olarak sil, Kısayol oluştur, takma ad, disk kullanımı…) Shift basılıyken gelir: Shift+sağ tık ya da Shift+F10.", "Off, the commands needed less often (Duplicate, Programs using it, Delete permanently, Create shortcut, alias, disk usage…) come with Shift held: Shift+right click or Shift+F10."),

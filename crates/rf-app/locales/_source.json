@@ -4964,12 +4964,6 @@
   "en": "Type this in the address bar to go to the folder:"
  },
  {
-  "id": "3582acb6",
-  "key": "Adres çubuğuna @ad yazarak klasöre gidin. Eklemek için bir klasöre sağ tıklayıp \"Takma ad ver…\" seçin.",
-  "tr": "Adres çubuğuna @ad yazarak klasöre gidin. Eklemek için bir klasöre sağ tıklayıp \"Takma ad ver…\" seçin.",
-  "en": "Type @name in the address bar to go to a folder. To add one, right-click a folder and choose \"Add alias…\"."
- },
- {
   "id": "3803cdbb",
   "key": "Ad boş olamaz ve \\ ya da / içeremez",
   "tr": "Ad boş olamaz ve \\ ya da / içeremez",
@@ -14939,5 +14933,11 @@
   "key": "Windows bu sürücüyü başka bir tür olarak bildiriyor; kopyalama hızı seçtiğiniz türe göre ayarlanır.",
   "tr": "Windows bu sürücüyü başka bir tür olarak bildiriyor; kopyalama hızı seçtiğiniz türe göre ayarlanır.",
   "en": "Windows reports this drive as another kind; copying is set up for the kind you chose."
+ },
+ {
+  "id": "7bd35446",
+  "key": "Adres çubuğuna @ad yazarak klasöre gidin. Eklemek için bir klasöre Shift basılıyken sağ tıklayıp \"Takma ad ver…\" seçin (ya da Ayarlar › Genel › Sağ tık menüsünde her zaman tüm komutlar).",
+  "tr": "Adres çubuğuna @ad yazarak klasöre gidin. Eklemek için bir klasöre Shift basılıyken sağ tıklayıp \"Takma ad ver…\" seçin (ya da Ayarlar › Genel › Sağ tık menüsünde her zaman tüm komutlar).",
+  "en": "Type @name in the address bar to go to a folder. To add one, right-click a folder with Shift held and choose \"Add alias…\" (or turn on Settings › General › Always every command in the right-click menu)."
  }
 ]

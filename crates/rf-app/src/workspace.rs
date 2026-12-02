@@ -2725,6 +2725,10 @@ impl Workspace {
         let close_buttons = cx.global::<crate::settings::Settings>().tab_close_buttons;
         let mut tab_claimed = false;
         let windows_theme = cx.global::<crate::settings::Settings>().windows_file_explorer_theme;
+        // Maximized: the strip above the tabs is theirs (Settings > "Tabs reach the top of the screen"), so the pointer thrown to the top
+        // edge lands on a tab, as in browsers. How high that strip is: the row's height less the tab and the 2 px under it.
+        let reach_top = window.is_maximized() && cx.global::<crate::settings::Settings>().tabs_reach_top;
+        let row_h = f32::from(theme::titlebar_h());
         // tabs of folders with the same name: each gets a folder above it that tells them apart (issue 243)
         let hints = tab_hints(&self.tabs.iter().map(|t| t.view().read(cx).location().path().map(Path::to_path_buf)).collect::<Vec<_>>());
         for (i, tab) in self.tabs.iter().enumerate() {
@@ -2917,14 +2921,50 @@ impl Workspace {
                             .on_drag_move::<ExternalPaths>(crate::folder_view::drop_effect_over(dir.clone()))
                             .on_drop(move |paths: &ExternalPaths, _, cx| drop_files(paths, dir.clone(), cx))
                     });
-            tabs = match anim {
+            let item: AnyElement = match anim {
                 // grows from a compact width to its full size, contents fading in
-                Some(serial) => tabs.child(el.overflow_hidden().with_animation(
-                    ("tab-open", serial),
-                    Animation::new(std::time::Duration::from_millis(TAB_ANIM_MS)).with_easing(ease_out_quint()),
-                    move |el, d| el.w(px(28. + (tab_w - 28.) * d)).h(px(28. + (tab_h - 28.) * d)).opacity(0.25 + 0.75 * d),
-                )),
-                None => tabs.child(el),
+                Some(serial) => el
+                    .overflow_hidden()
+                    .with_animation(
+                        ("tab-open", serial),
+                        Animation::new(std::time::Duration::from_millis(TAB_ANIM_MS)).with_easing(ease_out_quint()),
+                        move |el, d| el.w(px(28. + (tab_w - 28.) * d)).h(px(28. + (tab_h - 28.) * d)).opacity(0.25 + 0.75 * d),
+                    )
+                    .into_any_element(),
+                None => el.into_any_element(),
+            };
+            // (the strip above the tab: a press there is a press on the tab; the tab's own presses never reach it, it stops them or
+            // they are below the strip's line)
+            let strip_bottom = px((row_h - if self.tab_lens { tab_h } else { tab_h + 2. }).max(0.));
+            tabs = if reach_top && strip_bottom > px(0.) {
+                tabs.child(
+                    v_flex()
+                        .id(("tab-reach", i))
+                        .flex_shrink_0()
+                        .h_full()
+                        .justify_end()
+                        .occlude()
+                        .on_mouse_down(
+                            MouseButton::Left,
+                            cx.listener(move |this, ev: &MouseDownEvent, window, cx| {
+                                if ev.position.y < strip_bottom {
+                                    cx.stop_propagation();
+                                    this.activate(i, window, cx)
+                                }
+                            }),
+                        )
+                        .on_mouse_down(
+                            MouseButton::Middle,
+                            cx.listener(move |this, ev: &MouseDownEvent, window, cx| {
+                                if ev.position.y < strip_bottom {
+                                    this.close_tab(i, window, cx)
+                                }
+                            }),
+                        )
+                        .child(item),
+                )
+            } else {
+                tabs.child(item)
             };
         }
         self.tab_lens_claimed = tab_claimed;

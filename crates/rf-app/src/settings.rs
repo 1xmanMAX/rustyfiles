@@ -762,6 +762,10 @@ pub struct Settings {
     pub last_tab_close: LastTabClose,
     /// The x on the tabs (a discussion of 2026-11-30: off, the room goes to the title; a middle click or Ctrl+W still closes a tab).
     pub tab_close_buttons: bool,
+    /// With the window maximized, the room above the tabs belongs to them: the pointer thrown to the top of the screen lands on a tab
+    /// (Discord, 2026-12-01: "toss the mouse up ... and hover over tabs", as browsers do). Off: that strip stays the title bar, to grab
+    /// the window by.
+    pub tabs_reach_top: bool,
     /// A variant of a menu command (as administrator, in a new tab, to the left, move instead of copy) is a small button at the side
     /// of its row (on, the user's choice of 2026-11-30); off, it is a row of its own as before.
     pub menu_side_buttons: bool,
@@ -1333,6 +1337,7 @@ impl Default for Settings {
             new_tab_folder: String::new(),
             last_tab_close: LastTabClose::Window,
             tab_close_buttons: true,
+            tabs_reach_top: true,
             menu_side_buttons: true,
             menu_show_all: false,
             new_tab_address: false,
