@@ -183,7 +183,13 @@ pub struct ShellItem {
     pub enabled: bool,
     pub separator: bool,
     pub children: Vec<ShellItem>,
+    /// A submenu [`build_deferring`] left unfilled (the shell fills it when it opens, and that is slow: "Open with" took 70–210 ms):
+    /// its items come from [`fill_deferred`] under this number.
+    pub deferred: Option<u8>,
 }
+
+/// At most this many submenus are left for later in one menu; any more are filled at once, as before.
+pub const MAX_DEFERRED: usize = 4;
 
 struct Session {
     id: u64,
@@ -191,6 +197,8 @@ struct Session {
     /// The folder a command runs in (see [`working_dir`]).
     dir: Option<PathBuf>,
     hmenu: windows::Win32::UI::WindowsAndMessaging::HMENU,
+    /// The submenus left unfilled, in [`ShellItem::deferred`]'s order: their position in the top level and their menu.
+    deferred: Vec<(u32, windows::Win32::UI::WindowsAndMessaging::HMENU)>,
 }
 
 impl Drop for Session {
@@ -231,6 +239,66 @@ fn context_menu_for(owner: HWND, target: &ShellTarget) -> anyhow::Result<(IConte
 /// [`invoke`]. Submenus that fill themselves on demand (Send to, Open with…) are initialised
 /// here. Call on the shell STA thread.
 pub fn build(owner: HWND, target: &ShellTarget, extended: bool) -> anyhow::Result<(u64, Vec<ShellItem>)> {
+    build_ex(owner, target, extended, false)
+}
+
+/// [`build`], leaving for later the first-level submenus the shell fills only when they open ("Open with", "Cast to device"): they
+/// come back with [`ShellItem::deferred`] set and no items, and [`fill_deferred`] fills them. Call on the shell STA thread.
+pub fn build_deferring(owner: HWND, target: &ShellTarget) -> anyhow::Result<(u64, Vec<ShellItem>)> {
+    build_ex(owner, target, false, true)
+}
+
+/// Fills the submenus [`build_deferring`] left for later in session `session`: (their [`ShellItem::deferred`] number, their
+/// items). Call on the shell STA thread, after `build_deferring`.
+pub fn fill_deferred(session: u64) -> anyhow::Result<Vec<(u8, Vec<ShellItem>)>> {
+    SESSION.with(|s| {
+        let s = s.borrow();
+        let s = s.as_ref().filter(|s| s.id == session).ok_or_else(|| anyhow::anyhow!("menu session expired"))?;
+        let cm3: Option<IContextMenu3> = s.cm.cast().ok();
+        let cm2: Option<IContextMenu2> = s.cm.cast().ok();
+        let mut out = Vec::new();
+        for (k, &(pos, sub)) in s.deferred.iter().enumerate() {
+            unsafe {
+                init_submenu(cm3.as_ref(), cm2.as_ref(), sub, pos);
+                let mut children = read_menu(&s.cm, cm3.as_ref(), cm2.as_ref(), sub, 1, None);
+                trim_separators(&mut children);
+                out.push((k as u8, children));
+            }
+        }
+        // a submenu filled now may have loaded handlers of its own: kept loaded as well (issue 605)
+        crate::extpin::pin_loaded();
+        Ok(out)
+    })
+}
+
+/// Lets a submenu that fills itself when it opens (Send to, Open with…) do so.
+unsafe fn init_submenu(
+    cm3: Option<&IContextMenu3>,
+    cm2: Option<&IContextMenu2>,
+    sub: windows::Win32::UI::WindowsAndMessaging::HMENU,
+    pos: u32,
+) {
+    let (wp, lp) = (WPARAM(sub.0 as usize), LPARAM(pos as isize));
+    unsafe {
+        if let Some(c3) = cm3 {
+            let mut res = LRESULT(0);
+            let _ = c3.HandleMenuMsg2(WM_INITMENUPOPUP, wp, lp, Some(&mut res));
+        } else if let Some(c2) = cm2 {
+            let _ = c2.HandleMenuMsg(WM_INITMENUPOPUP, wp, lp);
+        }
+    }
+}
+
+fn trim_separators(items: &mut Vec<ShellItem>) {
+    while items.first().is_some_and(|c| c.separator) {
+        items.remove(0);
+    }
+    while items.last().is_some_and(|c| c.separator) {
+        items.pop();
+    }
+}
+
+fn build_ex(owner: HWND, target: &ShellTarget, extended: bool, defer: bool) -> anyhow::Result<(u64, Vec<ShellItem>)> {
     let (cm, can_rename) = context_menu_for(owner, target)?;
     unsafe {
         let hmenu = CreatePopupMenu()?;
@@ -247,11 +315,12 @@ pub fn build(owner: HWND, target: &ShellTarget, extended: bool) -> anyhow::Resul
         }
         let cm3: Option<IContextMenu3> = cm.cast().ok();
         let cm2: Option<IContextMenu2> = cm.cast().ok();
-        let items = read_menu(&cm, cm3.as_ref(), cm2.as_ref(), hmenu, 0);
+        let mut deferred = Vec::new();
+        let items = read_menu(&cm, cm3.as_ref(), cm2.as_ref(), hmenu, 0, defer.then_some(&mut deferred));
         // the handlers are loaded now: keep them loaded (a handler unloaded under its own objects ends the process, issue 605)
         crate::extpin::pin_loaded();
         let id = NEXT_SESSION.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-        SESSION.with(|s| *s.borrow_mut() = Some(Session { id, cm, dir: working_dir(target), hmenu }));
+        SESSION.with(|s| *s.borrow_mut() = Some(Session { id, cm, dir: working_dir(target), hmenu, deferred }));
         Ok((id, items))
     }
 }
@@ -386,6 +455,8 @@ unsafe fn read_menu(
     cm2: Option<&IContextMenu2>,
     hmenu: windows::Win32::UI::WindowsAndMessaging::HMENU,
     depth: u32,
+    // (the top level only) where to leave for later the submenus the shell fills when they open: see `build_deferring`
+    mut defer: Option<&mut Vec<(u32, windows::Win32::UI::WindowsAndMessaging::HMENU)>>,
 ) -> Vec<ShellItem> {
     use windows::Win32::UI::WindowsAndMessaging::{
         GetMenuItemCount, GetMenuItemInfoW, MENUITEMINFOW, MFS_DISABLED, MFT_OWNERDRAW, MFT_SEPARATOR, MIIM_BITMAP,
@@ -417,6 +488,7 @@ unsafe fn read_menu(
                 enabled: false,
                 separator: true,
                 children: Vec::new(),
+                deferred: None,
             });
             continue;
         }
@@ -430,24 +502,34 @@ unsafe fn read_menu(
             if depth >= 3 {
                 continue;
             }
+            // A submenu the shell fills only when it opens holds, until then, one item that repeats its own name ("Open with",
+            // "Cast to device"). Filling it is what is slow: left for later (`fill_deferred`).
+            if let Some(list) = defer.as_deref_mut()
+                && list.len() < MAX_DEFERRED
+                && unsafe { is_placeholder_submenu(mii.hSubMenu, &raw) }
+            {
+                let k = list.len() as u8;
+                list.push((i as u32, mii.hSubMenu));
+                let verb = if (1..=0x7FFF).contains(&mii.wID) { verb_of(cm, (mii.wID - 1) as usize) } else { String::new() };
+                out.push(ShellItem {
+                    id: 0,
+                    label,
+                    hint,
+                    mnemonic,
+                    verb,
+                    icon: unsafe { item_icon(&mii) },
+                    enabled: !mii.fState.contains(MFS_DISABLED),
+                    separator: false,
+                    children: Vec::new(),
+                    deferred: Some(k),
+                });
+                continue;
+            }
             // let lazily filled submenus (Send to, Open with…) populate themselves
-            let (wp, lp) = (WPARAM(mii.hSubMenu.0 as usize), LPARAM(i as isize));
-            unsafe {
-                if let Some(c3) = cm3 {
-                    let mut res = LRESULT(0);
-                    let _ = c3.HandleMenuMsg2(WM_INITMENUPOPUP, wp, lp, Some(&mut res));
-                } else if let Some(c2) = cm2 {
-                    let _ = c2.HandleMenuMsg(WM_INITMENUPOPUP, wp, lp);
-                }
-            }
-            children = unsafe { read_menu(cm, cm3, cm2, mii.hSubMenu, depth + 1) };
+            unsafe { init_submenu(cm3, cm2, mii.hSubMenu, i as u32) };
+            children = unsafe { read_menu(cm, cm3, cm2, mii.hSubMenu, depth + 1, None) };
             // trim separators at the ends / empty submenus
-            while children.first().is_some_and(|c| c.separator) {
-                children.remove(0);
-            }
-            while children.last().is_some_and(|c| c.separator) {
-                children.pop();
-            }
+            trim_separators(&mut children);
             if children.is_empty() {
                 continue;
             }
@@ -467,9 +549,34 @@ unsafe fn read_menu(
             enabled: !mii.fState.contains(MFS_DISABLED),
             separator: false,
             children,
+            deferred: None,
         });
     }
     out
+}
+
+/// Whether `sub`, not yet opened, holds only the one item the shell puts in a submenu it fills when it opens: an item with the
+/// submenu's own name (`parent_raw`, the parent item's text as the menu has it).
+unsafe fn is_placeholder_submenu(sub: windows::Win32::UI::WindowsAndMessaging::HMENU, parent_raw: &str) -> bool {
+    use windows::Win32::UI::WindowsAndMessaging::{GetMenuItemCount, GetMenuItemInfoW, MENUITEMINFOW, MIIM_STRING};
+    unsafe {
+        if GetMenuItemCount(Some(sub)) != 1 {
+            return false;
+        }
+        let mut buf = [0u16; 512];
+        let mut mii = MENUITEMINFOW {
+            cbSize: std::mem::size_of::<MENUITEMINFOW>() as u32,
+            fMask: MIIM_STRING,
+            dwTypeData: windows::core::PWSTR(buf.as_mut_ptr()),
+            cch: (buf.len() - 1) as u32,
+            ..Default::default()
+        };
+        if GetMenuItemInfoW(sub, 0, true, &mut mii).is_err() {
+            return false;
+        }
+        let text = String::from_utf16_lossy(&buf[..(mii.cch as usize).min(buf.len())]);
+        !text.is_empty() && text == parent_raw
+    }
 }
 
 /// An item's picture: its item bitmap, or else the check-mark bitmap that some handlers
