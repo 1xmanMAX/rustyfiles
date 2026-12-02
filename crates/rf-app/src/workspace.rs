@@ -3322,7 +3322,7 @@ impl Workspace {
             Item::action(t!("Özellikler"), MenuIcon::Lucide(L::Wrench), with(|ws, p, _, cx| {
                 crate::properties_view::open(vec![p], ws.images.clone(), cx);
             }))
-            .hint("Alt+Enter"),
+            .hint(crate::keymap_editor::menu_keys("Alt+Enter", cx)),
             Item::Separator,
             Item::Sub { hint: None, mnemonic: None, label: t!("Diğer seçenekleri göster").into(), icon: MenuIcon::Lucide(L::Ellipsis), items: Sub::Pending { key: "more", fallback: None }, click: None },
         ]);
