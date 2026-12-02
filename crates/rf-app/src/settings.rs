@@ -1074,6 +1074,8 @@ pub struct Settings {
     /// The thumbnail cache's limit in MB (the cache is in memory); `None` = the default, 64 MB, and no key in the file.
     pub thumb_cache_mb: Option<u32>,
     pub show_libraries: bool,
+    /// HyperDownload's row stands with the pinned folders, at the top of the sidebar, instead of above the Recycle Bin.
+    pub hd_pinned_top: bool,
     /// Each drive in the sidebar says how much of it is used, in numbers ("238 GB / 500 GB"), under its bar. Issue 167.
     pub sidebar_drive_space: bool,
     /// A "Klasörler" section in the sidebar: the folder tree (drives and the profile folder as roots). Off by default.
@@ -1306,6 +1308,9 @@ pub struct Settings {
     /// All four corners of every monitor, black behind them (`rf_core::desktop::corners` for the bottom pixel row). An experiment
     /// to go with the dock's round islands.
     pub desktop_corner_radius: u8,
+    /// A request, taken once: the next time rustyfiles' own desktop starts, it takes the icon positions of Windows' desktop again (as the
+    /// first start does) and clears this. Off by itself afterwards.
+    pub desktop_copy_windows: bool,
 
     // ---- Ferry (sending files to rustyfiles on the network's other devices; Settings -> "Ferry"; crates/rf-nearby and ferry.rs)
     /// Ferry runs in the main process (off by default: it listens on a network port, and Windows' firewall may ask about that).
@@ -1538,6 +1543,7 @@ impl Default for Settings {
             transfer_progress: TransferProgress::StatusBar,
             thumb_cache_mb: None,
             show_libraries: false,
+            hd_pinned_top: false,
             sidebar_drive_space: false,
             sidebar_tree: false,
             sidebar_tree_follow: true,
@@ -1629,6 +1635,7 @@ impl Default for Settings {
             desktop_icon_control_panel: Default::default(),
             desktop_show_icons: Default::default(),
             desktop_corner_radius: 0,
+            desktop_copy_windows: false,
             ferry_enabled: false,
             ferry_visibility: FerryVisibility::Trusted,
             ferry_name: String::new(),
