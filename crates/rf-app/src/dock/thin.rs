@@ -40,7 +40,6 @@ use futures::StreamExt;
 use futures::channel::mpsc::{UnboundedSender, unbounded};
 use gpui_kit::*;
 use rf_win::dock::hover::Slot;
-use rf_win::dock::layout::MIDDLE_HEIGHT;
 use rf_win::dock::magnify::{Frame, Presence};
 use rf_win::dock::thin::{Model, Squeeze, Zone};
 use rf_win::dock::zoomwatch::{self, ZoomWatch};
