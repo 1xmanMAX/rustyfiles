@@ -583,7 +583,14 @@ fn picture_of(st: &TrayState, i: usize, size: f32, scale: f32, pal: Palette) -> 
 pub fn wire(cell: Stateful<Div>, src: Source) -> Stateful<Div> {
     cell.on_hover(move |on: &bool, _, cx| hover(src, *on, cx))
         .on_mouse_down(MouseButton::Left, move |e: &MouseDownEvent, _, cx| press(src, PointerButton::Left, e.click_count, cx))
-        .on_mouse_down(MouseButton::Right, move |e: &MouseDownEvent, _, cx| press(src, PointerButton::Right, e.click_count, cx))
+        .on_mouse_down(MouseButton::Right, move |e: &MouseDownEvent, _, cx| {
+            // Right-clicking the overflow chevron (or Shift+Right-clicking any tray icon) is handled by the right island to open the
+            // dock's own menu rather than swallowed here.
+            if src == Source::Chevron || e.modifiers.shift {
+                return;
+            }
+            press(src, PointerButton::Right, e.click_count, cx);
+        })
         .on_mouse_down(MouseButton::Middle, move |e: &MouseDownEvent, _, cx| press(src, PointerButton::Middle, e.click_count, cx))
 }
 

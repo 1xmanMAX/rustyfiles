@@ -372,14 +372,20 @@ impl RightIsland {
         cx.notify();
     }
 
-    /// A right click at `at` (the window's logical px): the island's menu for what is there (`island_menu`): the empty glass, one of
-    /// the island's own symbols, the clock or the bell. A tray icon's right click is its program's, and the volume symbol's is the
-    /// list of output devices: nothing here.
-    fn right_click(&mut self, at: Point<Pixels>, cx: &mut Context<Self>) {
-        let Some(spot) = self.spot_at(at, cx) else { return };
-        if spot == super::island_menu::Spot::Status(Status::Volume) {
-            return;
-        }
+    /// A right click at `at` (the window's logical px): the island's menu for what is there (`island_menu`): the empty glass (or
+    /// anywhere on the island with Shift held, or a plain right click on the overflow chevron), one of the island's own symbols, the
+    /// clock or the bell. Without Shift, a tray icon's right click is its program's, and the volume symbol's is the list of output
+    /// devices: nothing here.
+    fn right_click(&mut self, at: Point<Pixels>, shift: bool, cx: &mut Context<Self>) {
+        let spot = if shift {
+            super::island_menu::Spot::Glass
+        } else {
+            let Some(spot) = self.spot_at(at, true, cx) else { return };
+            if spot == super::island_menu::Spot::Status(Status::Volume) {
+                return;
+            }
+            spot
+        };
         let Some((x, _)) = geo::cursor() else { return };
         let offered = if self.mon.is_home() { super::island_menu::offered(self.lang.layouts >= 2, super::sysstate::has_battery(cx)) } else { Vec::new() };
         let tray = self.mon.is_home() && super::tray_strip::shape(cx).is_some();
@@ -389,14 +395,15 @@ impl RightIsland {
     /// A left press at `at`: the second of a double click on the empty glass shows the desktop (again: brings the windows back), as
     /// the island's menu says beside "Masaüstünü göster".
     fn left_down(&mut self, at: Point<Pixels>, clicks: usize, cx: &mut Context<Self>) {
-        if clicks == 2 && self.spot_at(at, cx) == Some(super::island_menu::Spot::Glass) {
+        if clicks == 2 && self.spot_at(at, false, cx) == Some(super::island_menu::Spot::Glass) {
             crate::shell::keylayer::toggle_show_desktop();
         }
     }
 
-    /// What is at `at` (the window's logical px): the empty glass (the "Show desktop" strip counts as glass), one of the island's own
-    /// symbols, the clock or the bell. `None` off the glass and on a tray icon or the chevron.
-    fn spot_at(&self, at: Point<Pixels>, cx: &App) -> Option<super::island_menu::Spot> {
+    /// What is at `at` (the window's logical px): the empty glass (the "Show desktop" strip counts as glass, and for a right click
+    /// `for_menu = true` the tray overflow chevron counts as glass too), one of the island's own symbols, the clock or the bell.
+    /// `None` off the glass and on a tray icon (and on the chevron for a left double click, so double-clicking it never minimizes windows).
+    fn spot_at(&self, at: Point<Pixels>, for_menu: bool, cx: &App) -> Option<super::island_menu::Spot> {
         use super::island_menu::Spot;
         let k = super::host::size_on(self.mon, cx);
         let [ml, mt, ..] = super::host::insets_on(self.mon, Kind::Right, cx).margins;
@@ -412,16 +419,11 @@ impl RightIsland {
         if !self.mon.is_home() {
             return Some(if hit == 0 { Spot::Clock } else { Spot::Bell });
         }
-        let cells = super::tray_strip::shape(cx).map_or(0, |s| s.visible + usize::from(s.chevron));
+        let shape = super::tray_strip::shape(cx);
+        let visible = shape.map_or(0, |s| s.visible);
+        let has_chevron = shape.is_some_and(|s| s.chevron);
         let buttons = self.status_buttons(cx);
-        match hit.checked_sub(cells) {
-            None => None,
-            Some(i) if i < buttons.len() => Some(Spot::Status(buttons[i])),
-            Some(i) if i == buttons.len() => Some(Spot::Clock),
-            Some(i) if i == buttons.len() + 1 => Some(Spot::Bell),
-            // (the "Show desktop" strip)
-            Some(_) => Some(Spot::Glass),
-        }
+        classify_home_hit(hit, visible, has_chevron, &buttons, for_menu)
     }
 
     /// The boxes of the island's controls, dock units from its glass's top left corner (`empty.rs`).
@@ -823,8 +825,14 @@ impl Render for RightIsland {
                             super::tray_tip::press(cx);
                             me.status_down(which, e.click_count, cx)
                         }))
-                        // a right click on the volume symbol: the output devices, to choose from
-                        .when(which == Status::Volume, |d| d.on_mouse_up(MouseButton::Right, |_, _, cx| open_output_devices(cx)))
+                        // a right click on the volume symbol: the output devices, to choose from (Shift+Right-click opens the dock menu instead)
+                        .when(which == Status::Volume, |d| {
+                            d.on_mouse_up(MouseButton::Right, |ev: &MouseUpEvent, _, cx| {
+                                if !ev.modifiers.shift {
+                                    open_output_devices(cx);
+                                }
+                            })
+                        })
                         // the wheel over it: the system's volume, as over Windows' own symbol (issue 136)
                         .when(which == Status::Volume, |d| d.on_scroll(cx.listener(|me, ev: &ScrollEvent, _, cx| me.volume_scrolled(ev, cx))))
                         .child(button),
@@ -847,10 +855,10 @@ impl Render for RightIsland {
         // (keys are listened to, and focus tracked, only while a strip is drawn)
         let focus = tray.is_some().then(|| self.focus.get_or_insert_with(|| cx.focus_handle()).clone());
         super::host::island_box(pal, fallback, k)
-            // a right click: the island's menu for what is under the pointer (`island_menu`; the controls are told from the glass
-            // by their boxes, `empty.rs::right_controls`, which mirror the row below in its order and distances: tray strip, the
-            // island's own buttons, separator, clock, bell; change one, change both)
-            .on_mouse_up(MouseButton::Right, cx.listener(|me, ev: &MouseUpEvent, _, cx| me.right_click(ev.position, cx)))
+            // a right click: the island's menu for what is under the pointer (`island_menu`; Shift+Right-click always opens the full
+            // glass menu; the controls are told from the glass by their boxes, `empty.rs::right_controls`, which mirror the row below
+            // in its order and distances: tray strip, the island's own buttons, separator, clock, bell; change one, change both)
+            .on_mouse_up(MouseButton::Right, cx.listener(|me, ev: &MouseUpEvent, _, cx| me.right_click(ev.position, ev.modifiers.shift, cx)))
             // a double click there: the desktop (`left_down`)
             .on_mouse_down(MouseButton::Left, cx.listener(|me, ev: &MouseDownEvent, _, cx| me.left_down(ev.position, ev.click_count, cx)))
             .when_some(focus, |d, focus| {
@@ -895,6 +903,22 @@ impl Render for RightIsland {
     }
 }
 
+/// Classifies a hit control index on the home right island into its menu spot.
+/// The tray overflow chevron opens the full glass menu on right-click (`for_menu = true`) since it has no right-click action of its
+/// own, while returning `None` for left double-clicks (`for_menu = false`) so rapidly toggling the overflow panel never triggers Show desktop.
+fn classify_home_hit(hit: usize, visible_tray: usize, has_chevron: bool, buttons: &[Status], for_menu: bool) -> Option<super::island_menu::Spot> {
+    use super::island_menu::Spot;
+    let cells = visible_tray + usize::from(has_chevron);
+    match hit.checked_sub(cells) {
+        None => (for_menu && has_chevron && hit == visible_tray).then_some(Spot::Glass),
+        Some(i) if i < buttons.len() => Some(Spot::Status(buttons[i])),
+        Some(i) if i == buttons.len() => Some(Spot::Clock),
+        Some(i) if i == buttons.len() + 1 => Some(Spot::Bell),
+        // (the "Show desktop" strip)
+        Some(_) => Some(Spot::Glass),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     #[test]
@@ -905,5 +929,22 @@ mod tests {
         assert_eq!(super::volume_after_notches(0.01, -1), 0.0);
         // a level between steps comes to the nearest step first
         assert_eq!(super::volume_after_notches(0.411, 1), 0.44, "0.411 is taken as the step 0.42, one notch up");
+    }
+
+    #[test]
+    fn tray_chevron_opens_glass_menu_on_right_click_but_not_double_click_show_desktop() {
+        use super::Status;
+        use super::super::island_menu::Spot;
+        let buttons = [Status::Network, Status::Volume];
+        // 2 visible tray icons (indices 0, 1) + chevron (index 2)
+        assert_eq!(super::classify_home_hit(0, 2, true, &buttons, true), None, "tray icon keeps its own app menu");
+        assert_eq!(super::classify_home_hit(1, 2, true, &buttons, true), None, "tray icon keeps its own app menu");
+        assert_eq!(super::classify_home_hit(2, 2, true, &buttons, true), Some(Spot::Glass), "chevron right-click opens full dock menu");
+        assert_eq!(super::classify_home_hit(2, 2, true, &buttons, false), None, "chevron double-click must not toggle show desktop");
+        assert_eq!(super::classify_home_hit(3, 2, true, &buttons, true), Some(Spot::Status(Status::Network)));
+        assert_eq!(super::classify_home_hit(4, 2, true, &buttons, true), Some(Spot::Status(Status::Volume)));
+        assert_eq!(super::classify_home_hit(5, 2, true, &buttons, true), Some(Spot::Clock));
+        assert_eq!(super::classify_home_hit(6, 2, true, &buttons, true), Some(Spot::Bell));
+        assert_eq!(super::classify_home_hit(7, 2, true, &buttons, true), Some(Spot::Glass), "show desktop strip");
     }
 }
