@@ -14999,5 +14999,17 @@
   "key": "İmleci ekranın en üstüne atıp sekmeye tıklayabilirsiniz. Kapalıyken sekmelerin üstündeki şerit pencereyi tutup çekmek için kalır.",
   "tr": "İmleci ekranın en üstüne atıp sekmeye tıklayabilirsiniz. Kapalıyken sekmelerin üstündeki şerit pencereyi tutup çekmek için kalır.",
   "en": "Throw the pointer to the very top of the screen and click a tab. Off, the strip above the tabs stays for grabbing the window."
+ },
+ {
+  "id": "cd401ec5",
+  "key": "Dock sag kenarda",
+  "tr": "Dock sag kenarda",
+  "en": "Dock on the right edge"
+ },
+ {
+  "id": "7ddaefd0",
+  "key": "Dock'u ekranin sag kenarina tasi. Kapaliyken alt kenarda kalir.",
+  "tr": "Dock'u ekranin sag kenarina tasi. Kapaliyken alt kenarda kalir.",
+  "en": "Move the dock to the right edge. When off, it stays at the bottom."
  }
 ]
