@@ -2497,5 +2497,9 @@
  "9c595d54": "Conectar automaticamente",
  "19e2c99d": "Dock na borda direita",
  "a71428b1": "Move o dock para a borda direita. Quando desativado, ele fica na parte inferior.",
- "af996016": "Filtrar esta pasta"
+ "af996016": "Filtrar esta pasta",
+ "9e680daf": "Somente arquivos",
+ "cd04e20a": "Igual ao de cima",
+ "cba0f573": "Ícones do Windows no painel de visualização para itens sem miniatura",
+ "f1769221": "Recolher todas as pastas"
 }

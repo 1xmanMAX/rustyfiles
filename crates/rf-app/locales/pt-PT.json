@@ -2497,5 +2497,9 @@
  "9c595d54": "Ligar automaticamente",
  "19e2c99d": "Dock na margem direita",
  "a71428b1": "Mover o dock para a margem direita. Quando desativado, fica na parte inferior.",
- "af996016": "Filtrar esta pasta"
+ "af996016": "Filtrar esta pasta",
+ "9e680daf": "Apenas ficheiros",
+ "cd04e20a": "Igual ao de cima",
+ "cba0f573": "Ícones do Windows no painel de pré-visualização para itens sem miniatura",
+ "f1769221": "Fechar todas as pastas"
 }

@@ -2497,5 +2497,9 @@
  "9c595d54": "Connect automatically",
  "19e2c99d": "Dock on the right edge",
  "a71428b1": "Move the dock to the right edge. When off, it stays at the bottom.",
- "af996016": "Filter this folder"
+ "af996016": "Filter this folder",
+ "9e680daf": "Files only",
+ "cd04e20a": "Same as above",
+ "cba0f573": "Windows' icons in the preview pane for items without a thumbnail",
+ "f1769221": "Collapse all folders"
 }

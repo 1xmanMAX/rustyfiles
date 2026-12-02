@@ -2497,5 +2497,9 @@
  "9c595d54": "Conectar automáticamente",
  "19e2c99d": "Dock en el borde derecho",
  "a71428b1": "Mover el dock al borde derecho. Cuando está desactivado, permanece abajo.",
- "af996016": "Filtrar esta carpeta"
+ "af996016": "Filtrar esta carpeta",
+ "9e680daf": "Solo archivos",
+ "cd04e20a": "Igual que arriba",
+ "cba0f573": "Íconos de Windows en el panel de vista previa para elementos sin miniatura",
+ "f1769221": "Contraer todas las carpetas"
 }

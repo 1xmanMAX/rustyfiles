@@ -15105,5 +15105,29 @@
   "key": "Bu klasörü filtrele",
   "tr": "Bu klasörü filtrele",
   "en": "Filter this folder"
+ },
+ {
+  "id": "9e680daf",
+  "key": "Yalnızca dosyalar",
+  "tr": "Yalnızca dosyalar",
+  "en": "Files only"
+ },
+ {
+  "id": "cd04e20a",
+  "key": "Yukarıdakiyle aynı",
+  "tr": "Yukarıdakiyle aynı",
+  "en": "Same as above"
+ },
+ {
+  "id": "cba0f573",
+  "key": "Önizleme panelinde küçük resmi olmayan öğeler için Windows simgeleri",
+  "tr": "Önizleme panelinde küçük resmi olmayan öğeler için Windows simgeleri",
+  "en": "Windows' icons in the preview pane for items without a thumbnail"
+ },
+ {
+  "id": "f1769221",
+  "key": "Tüm klasörleri daralt",
+  "tr": "Tüm klasörleri daralt",
+  "en": "Collapse all folders"
  }
 ]
