@@ -253,11 +253,14 @@ fn a_parked_taskbar_losing_the_entire_band_recovers_even_after_the_normal_thrott
     c.tick(&mut w);
     assert_eq!(work_a(&w), [0, 0, 2560, 1362]);
 
-    w.monitors[0].work = A;
-    w.now += 1_000;
-    c.tick(&mut w);
-    assert_eq!(work_a(&w), A, "repeated recovery is rate limited");
-    w.now += 1_001;
+    // Explorer taking it again and again (a full-screen app on another monitor, issue 777): no fight, one recovery a minute
+    for _ in 0..20 {
+        w.monitors[0].work = A;
+        w.now += 2_000;
+        c.tick(&mut w);
+        assert_eq!(work_a(&w), A, "repeated recovery is rate limited");
+    }
+    w.now += 21_000;
     c.tick(&mut w);
     assert_eq!(work_a(&w), [0, 0, 2560, 1362]);
 }

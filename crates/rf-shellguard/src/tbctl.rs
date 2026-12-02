@@ -197,7 +197,10 @@ impl Controller {
             guard_confirmed_ms: 0,
             // Explorer may recompute the work area whenever it likes: give it back at most 4 times a minute.
             throttle: Throttle::new(4, 60_000),
-            recovery_throttle: Throttle::new(1, 2_000),
+            // One recovery a minute beyond `throttle` (issue 777: at one every two seconds, a full-screen app on the other monitor
+            // made Explorer reset this work area as often, and the two fought without end: the taskbar and the dock flickered and
+            // maximized windows were resized up and down).
+            recovery_throttle: Throttle::new(1, 60_000),
             held: Vec::new(),
             throttle_said: false,
             band_owed: false,
@@ -734,11 +737,6 @@ impl Controller {
     }
 
     fn set_changes(&mut self, w: &mut dyn HideWorld, now: u64, plan: &tbwork::EdgePlan) {
-        for m in &plan.monitors {
-            if m.verdict == tbwork::Verdict::AsWanted && m.target != m.rect {
-                w.repair_maximized(m.target);
-            }
-        }
         let mut changes = plan.changes();
         if changes.is_empty() {
             self.band_owed = false;
@@ -773,6 +771,12 @@ impl Controller {
                 Ok(()) => {
                     self.held.retain(|(id, _)| *id != c.id);
                     self.held.push((c.id.clone(), c.to));
+                    // Maximized windows that opened at the monitor's full size while the band was lost are fitted to it, only here,
+                    // where the work area was really set: before the throttle (until issue 777) they were fitted to a work area that
+                    // was then not written, and Explorer's grew them back.
+                    if c.from != c.to {
+                        w.repair_maximized(c.to);
+                    }
                 }
                 Err(e) => w.warn(&format!("taskbar: a work area could not be set: {e}")),
             }
