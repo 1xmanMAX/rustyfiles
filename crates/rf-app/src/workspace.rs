@@ -4839,10 +4839,14 @@ impl Workspace {
         let accent = p.accent;
         // the open folder is already a selected row of the sidebar (a pinned folder or a drive): the tree draws no second selection
         let mut shown_elsewhere = pinned.iter().any(|f| cur == Location::Path(f.path.clone()));
+        let labels = {
+            let named: Vec<(String, &std::path::Path)> = pinned.iter().map(|f| (crate::i18n::td(&f.title), f.path.as_path())).collect();
+            crate::places::pin_labels(&named)
+        };
         for (i, f) in pinned.into_iter().enumerate() {
             let loc = Location::Path(f.path.clone());
             let active = cur == loc;
-            let title = crate::i18n::td(&f.title);
+            let title = labels[i].clone();
             let drag = PinDrag { ix: i, path: f.path.clone(), title: title.clone().into() };
             let target_path = f.path.clone();
             let item = self.sidebar_item(("sb-pin", i).into(), f.icon, p.accent, title, loc, active, true, None, p, cx, crate::icon_theme::FOLDER_NAMES);

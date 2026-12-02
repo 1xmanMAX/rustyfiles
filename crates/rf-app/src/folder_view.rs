@@ -6873,6 +6873,10 @@ impl FolderView {
         // equal-width columns: a card alone on the last row is as wide as the others
         let avail = f32::from(self.content_width) - 48.; // p_6 on both sides
         let mut pinned_grid = div().grid().grid_cols(tile_cols(avail, 140., 220., 12.)).gap_3();
+        let labels = {
+            let named: Vec<(String, &std::path::Path)> = pinned.iter().map(|f| (crate::i18n::td(&f.title), f.path.as_path())).collect();
+            crate::places::pin_labels(&named)
+        };
         for (i, f) in pinned.into_iter().enumerate() {
             let path = f.path.clone();
             let menu_path = f.path.clone();
@@ -6889,7 +6893,7 @@ impl FolderView {
             pinned_grid = pinned_grid.child(
                 card(("pin", i).into())
                     .child(home_icon(picture.or(shell_icon), f.icon, 28., (!windows_file_explorer_theme).then_some(p.accent)))
-                    .child(div().text_sm().child(crate::i18n::td(&f.title)))
+                    .child(div().text_sm().child(labels[i].clone()))
                     .on_click(cx.listener(move |this, _, _, cx| this.navigate(Location::Path(path.clone()), cx)))
                     // the sidebar's menu for the folder (Open in a new tab, Remove from the sidebar, …), as the drive tiles have it
                     // (a Discord report: Quick access items had no right-click menu)
@@ -6937,11 +6941,15 @@ impl FolderView {
                                             .bg(p.pressed)
                                             .child(div().h_full().rounded_full().bg(bar_color).w(relative(frac))),
                                     )
-                                    .child(div().text_xs().text_color(p.text_secondary).child(if d.total > 0 {
-                                        format!("{} {} / {}", format::size(d.free), t!("boş"), format::size(d.total))
-                                    } else {
-                                        String::new()
-                                    })),
+                                    // free of total, and how full in per cent at the right (a Discord request: the card had room for it)
+                                    .child(
+                                        h_flex()
+                                            .justify_between()
+                                            .text_xs()
+                                            .text_color(p.text_secondary)
+                                            .child(if d.total > 0 { format!("{} {} / {}", format::size(d.free), t!("boş"), format::size(d.total)) } else { String::new() })
+                                            .when(d.total > 0, |r| r.child(format!("{}%", (frac * 100.).round() as u32))),
+                                    ),
                             )
                             // where the space goes, as its own tab (the card itself opens the drive)
                             .child(
