@@ -4103,7 +4103,7 @@ impl Workspace {
                         .child(Icon::new(L::Layers).size(px(16.)))
                         .child(Icon::new(L::ChevronDown).size(px(12.)).text_color(p.text_secondary))
                         .on_click(move |ev, window, cx| {
-                            let bars = if windows_theme { 60. + 58. } else { 48. + 44. };
+                            let bars = theme::address_row_h(windows_theme) + theme::command_bar_h(windows_theme);
                             let pos = point(ev.position().x - px(14.), theme::TITLEBAR_H + px(bars));
                             crate::fluent_menu::show(Menu { quick: Vec::new(), items: menu_commands.clone() }, pos, window, cx);
                         }),
