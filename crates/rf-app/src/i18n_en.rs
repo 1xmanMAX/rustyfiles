@@ -1108,7 +1108,7 @@ pub const EN: &[(&str, &str)] = &[
     ("Henüz takma ad yok", "No aliases yet"),
     ("ad", "name"),
     ("Adres çubuğuna yazarak bu klasöre gidin:", "Type this in the address bar to go to the folder:"),
-    ("Adres çubuğuna @ad yazarak klasöre gidin. Eklemek için bir klasöre sağ tıklayıp \"Takma ad ver…\" seçin.", "Type @name in the address bar to go to a folder. To add one, right-click a folder and choose \"Add alias…\"."),
+    ("Adres çubuğuna @ad yazarak klasöre gidin. Eklemek için bir klasöre Shift basılıyken sağ tıklayıp \"Takma ad ver…\" seçin (ya da Ayarlar › Genel › Sağ tık menüsünde her zaman tüm komutlar).", "Type @name in the address bar to go to a folder. To add one, right-click a folder with Shift held and choose \"Add alias…\" (or turn on Settings › General › Always every command in the right-click menu)."),
     ("Ad boş olamaz ve \\ ya da / içeremez", "The name can't be empty or contain \\ or /"),
     ("Bu ad başka bir klasörde kullanılıyor", "This name is used by another folder"),
     ("Pencere kapatılınca arka planda çalışmaya devam et", "Keep running in the background when the window is closed"),
