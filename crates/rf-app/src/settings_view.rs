@@ -1211,6 +1211,13 @@ fn general(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     ));
     v.push(card(
         p,
+        L::ArrowUpToLine,
+        t!("Pencere büyükken sekmeler ekranın üst kenarına kadar"),
+        Some(t!("İmleci ekranın en üstüne atıp sekmeye tıklayabilirsiniz. Kapalıyken sekmelerin üstündeki şerit pencereyi tutup çekmek için kalır.")),
+        sw("tabs-reach-top", p, s.tabs_reach_top, |s, v| s.tabs_reach_top = v),
+    ));
+    v.push(card(
+        p,
         L::TextCursorInput,
         t!("Yeni sekmede adres çubuğuna yaz"),
         Some(t!("Ctrl+T ve + düğmesi: bir yolu hemen yazabilir ya da yapıştırabilirsiniz")),
