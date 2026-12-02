@@ -3627,7 +3627,7 @@ impl FolderView {
 
     /// One size step bigger (`delta` > 0) or smaller, as Explorer's Ctrl+wheel goes: Details, List, then the grid from its smallest
     /// size up, and back down the same way. (The List step was missing until 1.0.7: from the smallest grid it went straight to
-    /// Details; Discord, 2026-12-02.)
+    /// Details.)
     pub fn zoom(&mut self, delta: i32, cx: &mut Context<Self>) {
         let list = self.view_mode == ViewMode::Grid && self.grid_style == GridStyle::List;
         if self.view_mode != ViewMode::Grid || self.grid_style != GridStyle::Tiles {
@@ -5445,8 +5445,8 @@ impl FolderView {
     }
 
     /// A wheel click on a folder opens it in a new tab, in front or behind as Settings › "Always switch to a newly opened tab" says;
-    /// with Shift held, the other way this once, as in browsers (Discord, 2026-12-02: "a foreground tab instead ... no keyboard
-    /// modifier toggles this behavior on the fly").
+    /// with Shift held, the other way this once, as in browsers: a key that turns the choice
+    /// round for one click.
     fn middle_open(&mut self, vi: usize, shift: bool, cx: &mut Context<Self>) {
         let Some(&ei) = self.visible.get(vi) else { return };
         if self.entries[ei as usize].is_dir() {
@@ -7093,13 +7093,13 @@ impl FolderView {
                             .child(home_icon(pack_icon(cx, places::drive_icon_names(d.kind), 28.).or(shell_icon), places::drive_icon(&d), 28., (!windows_file_explorer_theme).then_some(p.text_secondary)))
                             .child(
                                 // (min_w_0 and the ellipsis: a long network drive name (a share name with its server) pushed
-                                // the bar and the usage button out of the card; Discord, 2026-12-02)
+                                // the bar and the usage button out of the card)
                                 v_flex()
                                     .flex_1()
                                     .min_w_0()
                                     .gap_1()
                                     .child({
-                                        // the whole name on hover, as it is cut short when it does not fit (Discord, 2026-12-02)
+                                        // the whole name on hover, as it is cut short when it does not fit
                                         let full: SharedString = crate::places::drive_name(&d).into();
                                         let tip = full.clone();
                                         div()

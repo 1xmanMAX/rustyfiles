@@ -288,7 +288,7 @@ pub fn bind(cx: &mut App) {
         KeyBinding::new("alt-d", FocusAddress, None),
         KeyBinding::new("ctrl-f", FocusSearch, None),
         KeyBinding::new("ctrl-e", FocusSearch, None),
-        // the "Filter by" strip (Discord, 2026-12-02: it could only be opened with the mouse)
+        // the "Filter by" strip, which could only be opened with the mouse before
         KeyBinding::new("ctrl-shift-f", ToggleFilter, None),
         KeyBinding::new("ctrl-h", ToggleHidden, None),
         KeyBinding::new("ctrl-shift-`", OpenTerminal, None),
