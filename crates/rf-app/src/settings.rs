@@ -311,6 +311,89 @@ pub enum ClickPref {
     Always,
 }
 
+/// Settings › Files & folders › "Windows' icons while pictures load": which items show Windows' icon for their type (a folder's, a
+/// file type's, a custom one) until their own picture comes, and in the preview pane when they have none (issue 695).
+///
+/// Backwards-compatible with the original boolean setting: `false` loads as [`Self::Off`] and `true` loads as [`Self::All`], and those
+/// two save back as booleans so older builds keep reading the file unchanged.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum PlaceholderIconsPref {
+    #[default]
+    Off,
+    Folders,
+    Files,
+    All,
+}
+
+impl PlaceholderIconsPref {
+    /// Whether an item (`is_dir`: folder vs file/image) uses Windows' icon while its own picture loads.
+    pub fn applies(self, is_dir: bool) -> bool {
+        match self {
+            Self::Off => false,
+            Self::Folders => is_dir,
+            Self::Files => !is_dir,
+            Self::All => true,
+        }
+    }
+
+    pub fn as_u8(self) -> u8 {
+        match self {
+            Self::Off => 0,
+            Self::Folders => 1,
+            Self::Files => 2,
+            Self::All => 3,
+        }
+    }
+
+    pub fn from_u8(v: u8) -> Self {
+        match v {
+            1 => Self::Folders,
+            2 => Self::Files,
+            3 => Self::All,
+            _ => Self::Off,
+        }
+    }
+}
+
+impl Serialize for PlaceholderIconsPref {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::Off => serializer.serialize_bool(false),
+            Self::Folders => serializer.serialize_str("folders"),
+            Self::Files => serializer.serialize_str("files"),
+            Self::All => serializer.serialize_bool(true),
+        }
+    }
+}
+
+impl<'de> Deserialize<'de> for PlaceholderIconsPref {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct Visitor;
+        impl serde::de::Visitor<'_> for Visitor {
+            type Value = PlaceholderIconsPref;
+
+            fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+                f.write_str("a boolean or one of \"off\", \"folders\", \"files\", \"all\"")
+            }
+
+            fn visit_bool<E: serde::de::Error>(self, v: bool) -> Result<Self::Value, E> {
+                Ok(if v { PlaceholderIconsPref::All } else { PlaceholderIconsPref::Off })
+            }
+
+            fn visit_str<E: serde::de::Error>(self, v: &str) -> Result<Self::Value, E> {
+                match v.trim().to_ascii_lowercase().as_str() {
+                    "off" | "none" | "never" | "false" => Ok(PlaceholderIconsPref::Off),
+                    "folders" | "folder" => Ok(PlaceholderIconsPref::Folders),
+                    "files" | "file" => Ok(PlaceholderIconsPref::Files),
+                    "all" | "both" | "always" | "true" => Ok(PlaceholderIconsPref::All),
+                    _ => Err(E::invalid_value(serde::de::Unexpected::Str(v), &self)),
+                }
+            }
+        }
+        deserializer.deserialize_any(Visitor)
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum IdePref {
@@ -868,9 +951,13 @@ pub struct Settings {
     /// Names starting with "." count as hidden when off.
     pub show_dot_files: bool,
     pub show_thumbnails: bool,
-    /// Until an item's own picture comes, and in the preview pane for what has none, Windows' icon for its type (a folder's, a file
-    /// type's, a custom one) instead of ours; while Windows' icon is on its way, nothing (issue 695).
-    pub windows_placeholder_icons: bool,
+    /// Until an item's own picture comes, Windows' icon for its type (a folder's, a file type's, a custom one) instead of ours;
+    /// while Windows' icon is on its way, nothing (issue 695).
+    pub windows_placeholder_icons: PlaceholderIconsPref,
+    /// Independent override for Windows' icons in the preview pane (items without a thumbnail). `None` follows
+    /// [`Self::windows_placeholder_icons`] so existing configurations keep their behaviour unchanged.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub windows_preview_icons: Option<PlaceholderIconsPref>,
     /// The bookmarks bar under the address bar (`bookmarks`, issue 694).
     pub bookmarks_bar: bool,
     /// A bookmark dragged along the bar takes its new place while it is dragged, the others making room, as tabs do in a browser,
@@ -1376,7 +1463,8 @@ impl Default for Settings {
             show_system_files: false,
             show_dot_files: true,
             show_thumbnails: true,
-            windows_placeholder_icons: false,
+            windows_placeholder_icons: PlaceholderIconsPref::Off,
+            windows_preview_icons: None,
             bookmarks_bar: false,
             bookmarks_live_drag: true,
             bookmarks_bar_tab_height: false,
@@ -1537,7 +1625,7 @@ static ICON_PACK: std::sync::OnceLock<parking_lot::RwLock<String>> = std::sync::
 static HG_SURFACE: AtomicU8 = AtomicU8::new(HG_DEFAULT[4]);
 static SOLID: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static HOME_RECENT_OWN_MENU: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-static WINDOWS_PLACEHOLDER_ICONS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static WINDOWS_PLACEHOLDER_ICONS: AtomicU8 = AtomicU8::new(0);
 static SOLID_CLEARTYPE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static EXPLORER_METRICS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static COMPACT_MENUS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
@@ -1569,14 +1657,19 @@ pub fn home_recent_own_menu() -> bool {
 }
 
 /// Settings › "Windows' icons while pictures load", read where there is no `App` at hand.
-pub fn windows_placeholder_icons() -> bool {
-    WINDOWS_PLACEHOLDER_ICONS.load(Ordering::Relaxed)
+pub fn windows_placeholder_icons() -> PlaceholderIconsPref {
+    PlaceholderIconsPref::from_u8(WINDOWS_PLACEHOLDER_ICONS.load(Ordering::Relaxed))
 }
 
-/// The picture of an item whose own (Windows') icon has not come yet: ours, or with `windows_placeholder_icons` an empty box of its
-/// size, so that nothing of ours shows for a moment before Windows' icon.
-pub fn loading_icon(icon: gpui_kit::assets::IconName, size: Pixels, color: Hsla) -> AnyElement {
-    if windows_placeholder_icons() {
+/// Whether Windows' placeholder icons are enabled for an item of this kind (`is_dir`: folder vs file/image).
+pub fn windows_placeholder_icons_for(is_dir: bool) -> bool {
+    windows_placeholder_icons().applies(is_dir)
+}
+
+/// The picture of an item whose own (Windows') icon has not come yet: ours, or when `windows_placeholder_icons` applies to this item
+/// kind an empty box of its size, so that nothing of ours shows for a moment before Windows' icon.
+pub fn loading_icon(icon: gpui_kit::assets::IconName, size: Pixels, color: Hsla, is_dir: bool) -> AnyElement {
+    if windows_placeholder_icons_for(is_dir) {
         div().size(size).flex_shrink_0().into_any_element()
     } else {
         gpui_kit::component::Icon::new(icon).size(size).flex_shrink_0().text_color(color).into_any_element()
@@ -1894,6 +1987,11 @@ impl Settings {
         [self.hg_frost, self.hg_tint, self.hg_refraction, self.hg_saturation, self.hg_surface] = HG_DEFAULT;
     }
 
+    /// Which items use Windows' icons in the preview pane: the independent override when set, otherwise [`Self::windows_placeholder_icons`].
+    pub fn effective_windows_preview_icons(&self) -> PlaceholderIconsPref {
+        self.windows_preview_icons.unwrap_or(self.windows_placeholder_icons)
+    }
+
     /// For "Import settings".
     pub fn parse_lenient_pub(text: &str) -> Result<Settings, toml::de::Error> {
         Self::parse_lenient(text)
@@ -1927,7 +2025,7 @@ impl Settings {
         rf_core::format::set_binary_prefixes(self.binary_prefixes);
         SOLID.store(self.backdrop == BackdropPref::Solid, Ordering::Relaxed);
         HOME_RECENT_OWN_MENU.store(self.menu.home_recent_own_menu, Ordering::Relaxed);
-        WINDOWS_PLACEHOLDER_ICONS.store(self.windows_placeholder_icons, Ordering::Relaxed);
+        WINDOWS_PLACEHOLDER_ICONS.store(self.windows_placeholder_icons.as_u8(), Ordering::Relaxed);
         SOLID_CLEARTYPE.store(self.solid_cleartype, Ordering::Relaxed);
         EXPLORER_METRICS.store(self.windows_file_explorer_theme && self.explorer_metrics, Ordering::Relaxed);
         COMPACT_MENUS.store(self.windows_file_explorer_theme && self.compact_menus, Ordering::Relaxed);
@@ -2422,6 +2520,52 @@ theme = \"dark\"
         assert_eq!(s.backdrop, BackdropPref::Mica);
         assert!(s.show_hidden);
         assert_eq!(s.theme, super::ThemePref::Dark);
+    }
+
+    #[test]
+    fn placeholder_icons_applies_by_item_kind() {
+        use super::PlaceholderIconsPref as P;
+        assert!(!P::Off.applies(true) && !P::Off.applies(false));
+        assert!(P::Folders.applies(true) && !P::Folders.applies(false));
+        assert!(!P::Files.applies(true) && P::Files.applies(false));
+        assert!(P::All.applies(true) && P::All.applies(false));
+        for pref in [P::Off, P::Folders, P::Files, P::All] {
+            assert_eq!(P::from_u8(pref.as_u8()), pref);
+        }
+        assert_eq!(P::from_u8(99), P::Off);
+    }
+
+    #[test]
+    fn placeholder_icons_round_trip_and_legacy_booleans() {
+        use super::PlaceholderIconsPref as P;
+        // legacy booleans still load and save as booleans
+        assert_eq!(Settings::parse_lenient("windows_placeholder_icons = false\n").unwrap().windows_placeholder_icons, P::Off);
+        assert_eq!(Settings::parse_lenient("windows_placeholder_icons = true\n").unwrap().windows_placeholder_icons, P::All);
+        assert!(toml::to_string_pretty(&Settings { windows_placeholder_icons: P::Off, ..Default::default() }).unwrap().contains("windows_placeholder_icons = false"));
+        assert!(toml::to_string_pretty(&Settings { windows_placeholder_icons: P::All, ..Default::default() }).unwrap().contains("windows_placeholder_icons = true"));
+        // string modes round-trip cleanly
+        for (pref, expected) in [(P::Folders, "windows_placeholder_icons = \"folders\""), (P::Files, "windows_placeholder_icons = \"files\"")] {
+            let text = toml::to_string_pretty(&Settings { windows_placeholder_icons: pref, ..Default::default() }).unwrap();
+            assert!(text.contains(expected), "{text}");
+            assert_eq!(Settings::parse_lenient(&text).unwrap().windows_placeholder_icons, pref);
+        }
+        assert_eq!(Settings::parse_lenient("windows_placeholder_icons = \"off\"\n").unwrap().windows_placeholder_icons, P::Off);
+        assert_eq!(Settings::parse_lenient("windows_placeholder_icons = \"all\"\n").unwrap().windows_placeholder_icons, P::All);
+        // unknown value falls back to Off without losing neighbouring fields
+        let bad = Settings::parse_lenient("windows_placeholder_icons = \"bogus\"\nshow_hidden = true\n").unwrap();
+        assert_eq!(bad.windows_placeholder_icons, P::Off);
+        assert!(bad.show_hidden);
+        // preview pane override defaults to following windows_placeholder_icons and leaves no key until set
+        let legacy_on = Settings::parse_lenient("windows_placeholder_icons = true\n").unwrap();
+        assert_eq!(legacy_on.windows_preview_icons, None);
+        assert_eq!(legacy_on.effective_windows_preview_icons(), P::All);
+        assert!(!toml::to_string_pretty(&legacy_on).unwrap().contains("windows_preview_icons"));
+        let split = Settings { windows_placeholder_icons: P::Folders, windows_preview_icons: Some(P::Off), ..Default::default() };
+        assert_eq!(split.effective_windows_preview_icons(), P::Off);
+        let split_text = toml::to_string_pretty(&split).unwrap();
+        assert!(split_text.contains("windows_preview_icons = false"), "{split_text}");
+        let split_back = Settings::parse_lenient(&split_text).unwrap();
+        assert_eq!((split_back.windows_placeholder_icons, split_back.windows_preview_icons), (P::Folders, Some(P::Off)));
     }
 }
 

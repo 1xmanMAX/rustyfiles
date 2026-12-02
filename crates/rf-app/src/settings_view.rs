@@ -15,7 +15,7 @@ use crate::fluent_menu::{self, Item, Menu, MenuIcon};
 use crate::select_box::{Choice, select_box};
 use crate::i18n::Lang;
 use crate::settings::{
-    self, AnimPref, BackdropPref, ClickPref, DatePref, DefaultView, DeletePref, IconThemePref, IdePref, RendererPref, Settings, StartupPref,
+    self, AnimPref, BackdropPref, ClickPref, DatePref, DefaultView, DeletePref, IconThemePref, IdePref, PlaceholderIconsPref, RendererPref, Settings, StartupPref,
     ThemePref,
 };
 use crate::t;
@@ -2946,12 +2946,43 @@ fn files(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     ));
     v.push(card(p, L::FileType, t!("Dosya uzantılarını göster"), None, sw("ext", p, s.show_extensions, |s, v| s.show_extensions = v)));
     v.push(card(p, L::Image, t!("Küçük resimleri göster"), None, sw("thumbs", p, s.show_thumbnails, |s, v| s.show_thumbnails = v)));
-    v.push(card(
+    let placeholder_choices = || {
+        vec![
+            (PlaceholderIconsPref::Off, t!("Kapalı").into()),
+            (PlaceholderIconsPref::Folders, t!("Yalnızca klasörler").into()),
+            (PlaceholderIconsPref::Files, t!("Yalnızca dosyalar").into()),
+            (PlaceholderIconsPref::All, t!("Dosyalar ve klasörler").into()),
+        ]
+    };
+    let preview_placeholder = s.windows_preview_icons;
+    v.push(expander(
+        "win-icons",
         p,
         L::Image,
         t!("Yüklenirken Windows simgeleri"),
         Some(t!("Bir öğenin kendi resmi gelene kadar ve önizleme bölmesinde, rustyfiles'ın simgeleri yerine Windows'un o türün simgesi gösterilir (klasörün, dosya türünün, kişiselleştirilmiş simgenin)")),
-        sw("win-icons", p, s.windows_placeholder_icons, |s, v| s.windows_placeholder_icons = v),
+        Some(dropdown("win-icons", p, s.windows_placeholder_icons, placeholder_choices(), |s, v| s.windows_placeholder_icons = v)),
+        move || {
+            vec![sub(
+                &pp,
+                t!("Önizleme paneli"),
+                Some(t!("Önizleme panelinde küçük resmi olmayan öğeler için Windows simgeleri")),
+                dropdown(
+                    "win-preview-icons",
+                    &pp,
+                    preview_placeholder,
+                    vec![
+                        (None, t!("Yukarıdakiyle aynı").into()),
+                        (Some(PlaceholderIconsPref::Off), t!("Kapalı").into()),
+                        (Some(PlaceholderIconsPref::Folders), t!("Yalnızca klasörler").into()),
+                        (Some(PlaceholderIconsPref::Files), t!("Yalnızca dosyalar").into()),
+                        (Some(PlaceholderIconsPref::All), t!("Dosyalar ve klasörler").into()),
+                    ],
+                    |s, v| s.windows_preview_icons = v,
+                ),
+            )]
+        },
+        cx,
     ));
     v.push(card(
         p,

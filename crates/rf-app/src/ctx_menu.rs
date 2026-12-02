@@ -352,7 +352,8 @@ impl FolderView {
                 // Settings › "Windows' icons while pictures load": while that one is on its way, the icon its row shows (one per type,
                 // most often at hand already), or none; never ours
                 .or_else(|| {
-                    if !crate::settings::windows_placeholder_icons() {
+                    let first_is_dir = single_dir || items.first().is_some_and(|p| p.is_dir());
+                    if !crate::settings::windows_placeholder_icons_for(first_is_dir) {
                         return None;
                     }
                     Some(items.first().and_then(|p| self.row_icon_of(p, cx)).map(MenuIcon::Image).unwrap_or(MenuIcon::None))

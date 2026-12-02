@@ -1116,9 +1116,10 @@ impl Render for Preview {
         } else {
             self.hide_host();
             let thumb = self.thumb_or_hold(&dir, &e, PREVIEW_PX, cx);
-            // Settings › "Windows' icons while pictures load": what has no picture shows Windows' own big icon for its type (a
-            // folder's, a program's own), as Explorer's preview pane does, instead of ours
-            let windows_icon = if thumb.is_none() && cx.global::<crate::settings::Settings>().windows_placeholder_icons {
+            // Settings › "Windows' icons while pictures load" › "Preview pane": what has no picture shows Windows' own big icon for its
+            // type (a folder's, a program's own), as Explorer's preview pane does, instead of ours
+            let preview_win_icons = cx.global::<crate::settings::Settings>().effective_windows_preview_icons().applies(e.is_dir());
+            let windows_icon = if thumb.is_none() && preview_win_icons {
                 self.images.update(cx, |c, cx| c.windows_icon(&dir, &e, 256, cx))
             } else {
                 None
@@ -1126,7 +1127,8 @@ impl Render for Preview {
             let visual: AnyElement = match (thumb, windows_icon) {
                 (Some(im), _) => img(im).w_full().map(|i| if fill { i.h_full() } else { i.h(px(220.)) }).object_fit(ObjectFit::Contain).into_any_element(),
                 (None, Some(icon)) => img(icon).size(px(128.)).object_fit(ObjectFit::Contain).into_any_element(),
-                (None, None) => crate::settings::loading_icon(icons::icon_for(cat), px(96.), theme::kind_color(cat, p.dark)),
+                (None, None) if preview_win_icons => div().size(px(96.)).flex_shrink_0().into_any_element(),
+                (None, None) => Icon::new(icons::icon_for(cat)).size(px(96.)).flex_shrink_0().text_color(theme::kind_color(cat, p.dark)).into_any_element(),
             };
             div()
                 .w_full()
