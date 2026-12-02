@@ -201,7 +201,7 @@ impl Palette {
         p.liquid = crate::glass::liquid(hwnd);
         if crate::glass::shown(hwnd) {
             // Over the glass the two washes are the veil: Mica is already a quiet, nearly opaque tone, the glass is the live screen.
-            // At the strength made for Mica they hid two thirds of it in the dark theme (the user: too black), so the default is half
+            // At the strength made for Mica they hid two thirds of it in the dark theme (too black), so the default is half
             // of that; the HyperGlass "surface wash" setting moves it either way.
             (p.window_bg.a, p.content_bg.a) = glass_washes(p.dark, crate::settings::hg_surface());
             if explorer_look {
@@ -218,8 +218,7 @@ impl Palette {
 
 impl Palette {
     /// The palette of a window that is MATTE whatever material the user chose: its own plain colour as the window's surface, the
-    /// one the "Solid" material has. For the Open / Save window (the user, with a picture of it over a busy desktop: "aç
-    /// penceresinde ... arkaplanı da mat"): it opens over another program's window, and a see-through material showed that program
+    /// one the "Solid" material has. For the Open / Save window: it opens over another program's window, and a see-through material showed that program
     /// and the desktop through the file list.
     pub fn matte(mut self) -> Self {
         self.window_bg = if self.dark { hex(0x202020) } else { hex(0xF3F3F3) };
@@ -361,8 +360,7 @@ pub fn selection_pill(p: &Palette) -> Div {
 }
 
 /// The pill of a selected row whose neighbour above or below is selected too: it reaches nearly to that edge with a square end, so
-/// that a run of selected rows reads as ONE line cut between its rows, each row still counted by its own piece. The user,
-/// 2026-11-20: "ortadakiler birleşik gibi mi olsa ... hem bir görünür hem de sayılabilir çizgiler ile"; 2026-11-27: the gaps should
+/// that a run of selected rows reads as ONE line cut between its rows, each row still counted by its own piece. The gaps should
 /// look cut, not like separate lines (they were rounded pills 4 px apart).
 pub fn selection_pill_joined(p: &Palette, above: bool, below: bool) -> Div {
     let (top, bottom) = pill_insets(above, below);

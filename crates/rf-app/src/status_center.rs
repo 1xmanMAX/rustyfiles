@@ -2262,7 +2262,7 @@ fn open_popup(ops: &Entity<Ops>, owner: AnyWindowHandle, cx: &mut App) -> Option
         .ok()?;
     // the popup menus' material when it is not Automatic, as the menus have it (issue 380); an opaque one draws the card
     let material = cx.global::<crate::settings::Settings>().menu_material;
-    // on HyperGlass the panel is on the same glass as the menus (it was Acrylic there: the user, 2026-12-01, "HyperGlass desteklesin")
+    // on HyperGlass the panel is on the same glass as the menus (it was Acrylic there)
     let (liquid, bg) = material.resolve(crate::glass::liquid(owner_hwnd), explorer_style, crate::settings::materials_available());
     let explorer_style = bg == WindowBackgroundAppearance::Opaque;
     let backdrop = if bg == WindowBackgroundAppearance::Blurred { crate::theme::window_material(bg) } else { bg };

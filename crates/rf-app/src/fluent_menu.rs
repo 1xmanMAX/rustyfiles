@@ -49,7 +49,7 @@ pub enum Sub {
     Pending { key: &'static str, fallback: Option<Rc<Vec<Item>>> },
 }
 
-/// A small button at the leading edge of a row: a second way to do the row's thing (the user, 2026-11-30: "Open in Terminal as
+/// A small button at the leading edge of a row: a second way to do the row's thing ("Open in Terminal as
 /// administrator" as a button beside "Open in Terminal" instead of a row of its own). Its tooltip says what it does; `magic` sends a
 /// light through the icon's lines now and then (none while animations are off).
 #[derive(Clone)]
@@ -84,8 +84,8 @@ pub enum Item {
         click: Option<Run>,
     },
     Separator,
-    /// One row with two commands side by side, each its own half (the user, 2026-11-30: rotate left and right "in one row, two
-    /// columns"). The keyboard takes the row as one: Enter does the right half.
+    /// One row with two commands side by side, each its own half (rotate left and right: one row, two
+    /// columns). The keyboard takes the row as one: Enter does the right half.
     Pair {
         left: Half,
         right: Half,
@@ -1386,7 +1386,7 @@ fn side_button(level: usize, ix: usize, s: &Side, p: &Palette, cx: &mut Context<
     let accent = p.accent;
     let moving = s.magic && crate::settings::animations();
     let id = level * 1000 + ix;
-    // the shimmer (the user: "the gradient should move inside the icon"): a light copy of the icon seen through narrow windows that
+    // the shimmer (the gradient moves inside the icon): a light copy of the icon seen through narrow windows that
     // slide across it, so the light runs inside the icon's own lines; three windows of falling strength make the band a gradient
     let light = gpui_kit::Hsla { l: (accent.l + 0.28).min(0.95), s: (accent.s * 0.7).min(1.0), ..accent };
     let cycle = Duration::from_millis(2400);
@@ -1481,7 +1481,7 @@ fn row_content(
         .items_center()
         .text_sm()
         .text_color(if enabled { p.text } else { p.text_tertiary })
-        // one leading column for both the side buttons and the ticks, at the leading edge (the user, 2026-12-01: a column for each took
+        // one leading column for both the side buttons and the ticks, at the leading edge (a column for each took
         // the room the side buttons were there to save); no row has both
         .when(lead, |d| {
             let ticked = (tick == liquid::TickSlot::Tick)

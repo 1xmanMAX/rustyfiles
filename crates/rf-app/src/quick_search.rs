@@ -742,8 +742,7 @@ pub(crate) fn recent() -> Vec<Item> {
     let used: HashMap<String, Use> = with_usage(|m| m.clone());
     let mut v: Vec<&Use> = used.values().filter(|u| !matches!(u.target, Target::Web { .. })).collect();
     v.sort_by_key(|u| std::cmp::Reverse(boost(u)));
-    // a file deleted since is left out, and so is an app that is no longer installed (the owner, 2026-11-17: "kaldırılan uygulamalar
-    // görünmeye devam ediyor ... fl studio 2025 mesela": the usage memory kept FL Studio 2025 after it was replaced by 2026)
+    // a file deleted since is left out, and so is an app that is no longer installed (the usage memory kept FL Studio 2025 after it was replaced by 2026)
     let installed = apps();
     v.into_iter()
         .filter(|u| !matches!(&u.target, Target::Path { path, .. } if !path.exists()))
@@ -988,7 +987,7 @@ pub fn toggle(cx: &mut App) {
         .map(|d| d.id());
     // automated UI tests: shown without taking the foreground from the user
     let test = std::env::var_os("RUSTYFILES_QUICK_SEARCH_NOACTIVATE").is_some();
-    // with HyperGlass as the app's backdrop the search is on the same glass (the user asked); else Windows' acrylic as before
+    // with HyperGlass as the app's backdrop the search is on the same glass; else Windows' acrylic as before
     // (not on a Windows without materials: there only the main window takes HyperGlass, issue 78)
     let glassy = crate::settings::materials_available()
         && cx.try_global::<Settings>().is_some_and(|s| s.backdrop_in_use() == crate::settings::BackdropPref::Glass);

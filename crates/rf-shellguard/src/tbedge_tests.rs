@@ -16,7 +16,7 @@ const BAND: i32 = 78;
 const A: [i32; 4] = [0, 0, 2560, 1440];
 const B: [i32; 4] = [-1440, -200, 0, 2359];
 
-/// The user's PC: a 2560x1440 primary monitor with a 48 px taskbar on the bottom edge and the dock's 78 px band registered with
+/// A typical setup: a 2560x1440 primary monitor with a 48 px taskbar on the bottom edge and the dock's 78 px band registered with
 /// Explorer (work area 2560x1314), and a portrait monitor to its left with its own taskbar.
 fn world(dock_reserve: bool) -> (Controller, FakeWorld) {
     let band = dock_reserve.then_some(BAND);

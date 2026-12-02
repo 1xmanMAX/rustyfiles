@@ -326,7 +326,7 @@ impl FolderView {
             v.push(Item::action(t!("Öğe yolunu kopyala"), icon(L::ClipboardCopy), act(me, |v, _, cx| v.copy_path(cx))).hint("Ctrl+Shift+C"));
         }
         // The commands seldom needed come with Shift held (Shift+right click, Shift+F10), as Explorer's extended commands do, or always
-        // with Settings › General › "Always show every command" (the user, 2026-11-30: the menus were too long).
+        // with Settings › General › "Always show every command" (the full menus are long).
         let full = shift_down() || cx.global::<crate::settings::Settings>().menu_show_all;
         if full && !in_archive {
             v.push(Item::action(t!("Çoğalt"), icon(L::CopyPlus), act(me, |v, _, cx| v.duplicate_selected(cx))).hint("Ctrl+Alt+D"));
@@ -394,7 +394,7 @@ impl FolderView {
         // type-specific actions (Files: rotate, set as background, install font, run as administrator)
         let type_from = v.len();
         if !items.is_empty() && items.iter().all(|p| rf_win::rotate::can_rotate(p) && crate::archive_view::split(p).is_none()) {
-            // one row, two halves: left and right (the user, 2026-11-30)
+            // one row, two halves: left and right
             v.push(Item::Pair {
                 left: crate::fluent_menu::Half::new(t!("Sola döndür"), L::RotateCcw, act(me, |v, w, cx| v.rotate_selection(false, w, cx))),
                 right: crate::fluent_menu::Half::new(t!("Sağa döndür"), L::RotateCw, act(me, |v, w, cx| v.rotate_selection(true, w, cx))),
@@ -407,7 +407,7 @@ impl FolderView {
                     let p = p.clone();
                     std::thread::spawn(move || {
                         // A picture inside an archive has no file of its own: Windows was given the path inside the archive, could not
-                        // read it and left a plain colour (the owner, 2026-11-18: the background turned purple and pink). It is
+                        // read it and left a plain colour (the background turned purple and pink). It is
                         // extracted first, into the app's own folder (not the temp folder, which is cleaned after two days: the
                         // background must still be there next week).
                         let Some(real) = wallpaper_file(&p) else {
@@ -563,7 +563,7 @@ impl FolderView {
         if single_dir && mp.terminal && can_open_terminal(&target_dir) {
             v.push(Item::Separator);
             let d = target_dir.clone();
-            // "as administrator" is the row's side button, not a row of its own (the user, 2026-11-30)
+            // "as administrator" is the row's side button, not a row of its own
             let da = d.clone();
             v.push(
                 Item::action(t!("Terminalde aç"), icon(L::SquareTerminal), move |_, _| open_terminal(d.clone()))
@@ -647,7 +647,7 @@ impl FolderView {
         v.push(Item::Separator);
         if can_open_terminal(dir) {
             let d = dir.to_path_buf();
-            // "as administrator" is the row's side button, not a row of its own (the user, 2026-11-30)
+            // "as administrator" is the row's side button, not a row of its own
             let da = d.clone();
             v.push(
                 Item::action(t!("Terminalde aç"), icon(L::SquareTerminal), move |_, _| open_terminal(d.clone()))

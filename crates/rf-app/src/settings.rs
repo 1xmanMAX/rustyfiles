@@ -1059,7 +1059,7 @@ pub struct Settings {
     /// A line between the pinned apps and the running ones that are not pinned (off; the same request).
     pub dock_running_divider: bool,
     /// The dock's springs swing a little past their target and back (off): the icons' growth as the pointer comes in, an icon's
-    /// slide into its new place (the user, 2026-11-28, about the dock's spring: "bi deneyelim").
+    /// slide into its new place.
     pub dock_lively: bool,
     /// The dock's icons stay where they are: a drag does not move them (off; a Discord request, 2026-11-28: "fixing the icon
     /// position").
@@ -1098,7 +1098,7 @@ pub struct Settings {
     pub dock_start_grow: bool,
     /// How big the whole dock is (small / medium / large / extra large; medium is the dock as it always was).
     pub dock_size: crate::dock::size_pref::DockSizePref,
-    /// A dock on every monitor, not only the primary one (on by default: the user asked for it; the dock itself is opt-in). The other
+    /// A dock on every monitor, not only the primary one (on by default; the dock itself is opt-in). The other
     /// monitors' docks hold the Start logo and search, the apps, and the clock and bell. Off, or with one monitor: the single dock of before.
     pub dock_all_monitors: bool,
     /// With a dock on every monitor: whether every dock shows every running app, or an app only where its window is.
@@ -1147,7 +1147,7 @@ pub struct Settings {
     pub desktop_show_icons: rf_core::desktop::virtuals::IconChoice,
     /// The desktop's wallpaper is drawn with rounded corners of this radius (logical px; 0, the default: square, as it always was).
     /// All four corners of every monitor, black behind them (`rf_core::desktop::corners` for the bottom pixel row). An experiment
-    /// the user asked for, to go with the dock's round islands.
+    /// to go with the dock's round islands.
     pub desktop_corner_radius: u8,
 
     // ---- Ferry (sending files to rustyfiles on the network's other devices; Settings -> "Ferry"; crates/rf-nearby and ferry.rs)
@@ -1435,7 +1435,7 @@ impl Default for Settings {
             dock_app_menu: true,
             dock_thin_when_maximized: true,
             dock_start_recommended: true,
-            // on: the user asked for the Start panel to grow out of the island; the switch on the Dock page turns it off
+            // on: the Start panel grows out of the island; the switch on the Dock page turns it off
             dock_start_grow: true,
             dock_size: Default::default(),
             dock_all_monitors: true,
