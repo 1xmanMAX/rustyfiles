@@ -95,11 +95,12 @@ impl DiskUsageView {
         &self.root
     }
 
-    /// Watches the walk: counters twice a second, the finished tree when it arrives.
+    /// Watches the walk: the counters 20 times a second (they are atomics: reading them costs nothing, and four updates a second
+    /// looked stuck next to the copy cards, a Discord report), the finished tree when it arrives.
     fn poll(&mut self, cx: &mut Context<Self>) {
         self._poll = Some(cx.spawn(async move |this, cx| {
             loop {
-                cx.background_executor().timer(std::time::Duration::from_millis(250)).await;
+                cx.background_executor().timer(std::time::Duration::from_millis(50)).await;
                 let Ok(done) = this.update(cx, |v, cx| {
                     let Some(scan) = &v.scan else { return true };
                     v.progress = scan.progress();
