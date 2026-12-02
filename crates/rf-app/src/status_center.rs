@@ -1340,7 +1340,12 @@ pub fn extract_pick(cx: &mut App, archives: Vec<std::path::PathBuf>) {
 /// Asks for the password of the last archive of `rest`, starts it, and goes on with the others.
 fn ask_then_extract(cx: &mut App, mut rest: Vec<std::path::PathBuf>, to: ExtractTo) {
     let Some(archive) = rest.pop() else { return };
-    if let Some(w) = cx.active_window() {
+    // The question goes to a main window. The window in front can be the right-click menu's own, which is closing: the prompt was
+    // drawn there and went with it, so no password was asked and nothing was extracted (Discord, 2026-12-02: "When a ZIP archive is
+    // password-protected, extraction just never happens").
+    let main = crate::workspace::main_windows(cx);
+    let front = cx.active_window().filter(|a| main.iter().any(|m| m.window_id() == a.window_id())).or_else(|| main.first().copied());
+    if let Some(w) = front {
         let (a, t, r) = (archive.clone(), to.clone(), rest.clone());
         let asked = w
             .update(cx, |_, window, cx| {
