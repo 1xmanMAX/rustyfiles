@@ -255,6 +255,21 @@ pub fn plan_edge_bands_on(monitors: &[MonitorGeom], bars: &[[i32; 4]], band: Opt
         let mut plan = MonitorPlan { id: m.id.clone(), primary: m.primary, rect: m.rect, work_now: m.work, target, user_work: m.rect, band_held: false, verdict: Verdict::NotOurs };
         if let Some(bar) = bar {
             plan.verdict = Verdict::Foreign;
+            // On a single display a parked bottom taskbar can leave the entire work area exposed.
+            // Never infer ownership from parked secondary taskbars (#777), or from an unknown reservation.
+            let parked = monitors.len() == 1 && m.primary
+                && near(bar[0], m.rect[0]) && near(bar[2], m.rect[2])
+                && (1..=8).contains(&(m.rect[3] - bar[1]))
+                && bar[3] > m.rect[3] + 1 && bar[3] - bar[1] < (m.rect[3] - m.rect[1]) / 2;
+            if parked {
+                if same(m.work, target) {
+                    plan.verdict = Verdict::AsWanted;
+                } else if same(m.work, m.rect) || held.iter().any(|h| same(m.work, *h)) {
+                    plan.verdict = Verdict::Set;
+                }
+                out.push(plan);
+                continue;
+            }
             if let Some(side) = side_of(m.rect, *bar) {
                 let strip_only = without_strip(m.rect, *bar);
                 // The user's own work area is what the taskbar's strip leaves. With the whole monitor read (an auto-hiding taskbar that
