@@ -934,6 +934,10 @@ pub struct Settings {
     /// Our own parallel engine for copies, moves to other drives and permanent deletes
     /// (off: Windows' engine for everything, like Explorer).
     pub fast_file_ops: bool,
+    /// Disk kinds chosen by hand for the copy engine, by drive ("E:"): they win over what Windows reports (Settings › Advanced ›
+    /// Disk kinds for copying). A drive not named here is detected.
+    #[serde(default)]
+    pub copy_disk_kinds: std::collections::BTreeMap<String, rf_win::drives::DiskKind>,
     /// To the Recycle Bin by renaming each item into it on NTFS drives (`rf_win::fastrecycle`), instead of Windows' engine, which
     /// takes ~47 s for 20,000 files. Its own switch, so it can be turned off by itself if it ever misbehaves on a PC.
     pub fast_recycle: bool,
@@ -1394,6 +1398,7 @@ impl Default for Settings {
             folder_sizes_everything: false,
             folder_size_on_disk: false,
             fast_file_ops: true,
+            copy_disk_kinds: Default::default(),
             fast_recycle: true,
             copy_verify: CopyVerify::Off,
             wsl_drop_zone: false,

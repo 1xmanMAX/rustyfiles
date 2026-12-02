@@ -508,6 +508,114 @@ pub(crate) fn card(p: &Palette, icon: L, title: &str, desc: Option<&str>, contro
         .into_any_element()
 }
 
+/// A disk kind's name, as Settings shows it.
+fn disk_kind_name(kind: rf_win::drives::DiskKind) -> &'static str {
+    use rf_win::drives::DiskKind::*;
+    match kind {
+        Hdd => t!("Sabit disk (HDD)"),
+        SataSsd => t!("SATA SSD"),
+        NvmeSsd => t!("NVMe SSD"),
+        DramlessSsd => t!("DRAM'siz NVMe SSD"),
+        UsbStick => t!("USB bellek, hafıza kartı"),
+        Network => t!("Ağ"),
+        Unknown => t!("Bilinmiyor"),
+    }
+}
+
+/// What to say when the kind chosen by hand is not the one Windows reports: what the choice costs.
+fn disk_kind_warning(detected: rf_win::drives::DiskKind, chosen: rf_win::drives::DiskKind) -> Option<&'static str> {
+    use rf_win::drives::DiskKind::*;
+    if detected == chosen || detected == Unknown {
+        return None;
+    }
+    Some(match (detected, chosen) {
+        (Hdd, _) => t!("Windows bunu dönen bir disk olarak bildiriyor: aynı anda birden çok dosya kopyalamak kafayı dosyalar arasında gezdirir ve kopyaları çok yavaşlatabilir."),
+        (DramlessSsd, NvmeSsd) => t!("Windows bunu DRAM'siz bir SSD olarak bildiriyor: büyük kopyalarda diskin önbelleği dolunca hız düşebilir."),
+        (_, Hdd) => t!("Windows bunu dönen bir disk olarak bildirmiyor: dosyalar tek tek kopyalanır, kopyalar gereğinden yavaş olur."),
+        _ => t!("Windows bu sürücüyü başka bir tür olarak bildiriyor; kopyalama hızı seçtiğiniz türe göre ayarlanır."),
+    })
+}
+
+/// The drives the copy engine sizes its work for, each with what Windows reports (read once a minute at most: a query per drive is
+/// a few device calls, not something to do on every frame).
+fn detected_disks() -> Vec<(String, String, rf_win::drives::DiskKind)> {
+    use std::sync::Mutex;
+    use std::time::{Duration, Instant};
+    static SEEN: Mutex<Option<(Instant, Vec<(String, String, rf_win::drives::DiskKind)>)>> = Mutex::new(None);
+    let mut seen = SEEN.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some((when, list)) = seen.as_ref()
+        && when.elapsed() < Duration::from_secs(60)
+    {
+        return list.clone();
+    }
+    let list: Vec<(String, String, rf_win::drives::DiskKind)> = rf_win::drives::list_drives()
+        .into_iter()
+        .filter(|d| matches!(d.kind, rf_win::drives::DriveKind::Fixed | rf_win::drives::DriveKind::Removable))
+        .map(|d| {
+            let info = rf_win::drives::disk_info(&d.root);
+            let name = info.model.clone().unwrap_or_else(|| d.label.clone());
+            (format!("{}:", d.letter.to_ascii_uppercase()), name, rf_win::drives::kind_from(&info))
+        })
+        .collect();
+    *seen = Some((Instant::now(), list.clone()));
+    list
+}
+
+/// Settings › Advanced › Disk kinds for copying: each drive, what Windows reports, and the kind the copy engine uses (Automatic, or
+/// one chosen by hand, with a warning when it is not what Windows reports).
+fn disk_kinds(p: &Palette, s: &Settings, cx: &mut App) -> AnyElement {
+    let chosen = s.copy_disk_kinds.clone();
+    let pp = *p;
+    expander(
+        "disk-kinds",
+        p,
+        L::HardDrive,
+        t!("Kopyalamada disk türleri"),
+        Some(t!("Kopyalama motoru her sürücüde aynı anda kaç dosya kopyalayacağını diskin türüne göre seçer: dönen diskte tek tek, SSD'de birçoğunu birden. Otomatik, Windows'un bildirdiğini kullanır.")),
+        None,
+        move || {
+            detected_disks()
+                .into_iter()
+                .map(|(drive, model, detected)| {
+                    let current = chosen.get(&drive).copied();
+                    let label: SharedString = match current {
+                        None => format!("{} ({})", t!("Otomatik"), disk_kind_name(detected)).into(),
+                        Some(k) => disk_kind_name(k).into(),
+                    };
+                    let key = drive.clone();
+                    let picker = select_box(SharedString::from(format!("disk-kind-{drive}")), &pp, label, move |_| {
+                        let mut out = vec![{
+                            let key = key.clone();
+                            Choice::new(format!("{} ({})", t!("Otomatik"), disk_kind_name(detected)), current.is_none(), move |_, cx| {
+                                let key = key.clone();
+                                settings::update(cx, move |s| {
+                                    s.copy_disk_kinds.remove(&key);
+                                })
+                            })
+                        }];
+                        for kind in rf_win::drives::DiskKind::CHOICES {
+                            let key = key.clone();
+                            out.push(Choice::new(disk_kind_name(kind).to_string(), current == Some(kind), move |_, cx| {
+                                let key = key.clone();
+                                settings::update(cx, move |s| {
+                                    s.copy_disk_kinds.insert(key, kind);
+                                })
+                            }));
+                        }
+                        out
+                    });
+                    let mut desc = format!("{model} · {}: {}", t!("Windows'un bildirdiği"), disk_kind_name(detected));
+                    if let Some(w) = current.and_then(|c| disk_kind_warning(detected, c)) {
+                        desc = format!("{desc}\n⚠ {w}");
+                    }
+                    card(&pp, L::HardDrive, &drive, Some(&desc), picker)
+                })
+                .collect()
+        },
+        cx,
+    )
+}
+
 /// A card that opens to show `children` (state kept per `key`).
 fn expander(key: &'static str, p: &Palette, icon: L, title: &str, desc: Option<&str>, control: Option<AnyElement>, children: impl FnOnce() -> Vec<AnyElement>, cx: &mut App) -> AnyElement {
     let open = ui(cx).open.contains(key);
@@ -3875,6 +3983,7 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             Some(t!("Kopyalama, başka sürücüye taşıma ve kalıcı silme kendi paralel motorumuzla. Kapalıyken her şey Windows'un motoruyla yapılır.")),
             sw("fast-ops", p, s.fast_file_ops, |s, v| s.fast_file_ops = v),
         ),
+        disk_kinds(p, s, cx),
         card(
             p,
             L::Trash,
