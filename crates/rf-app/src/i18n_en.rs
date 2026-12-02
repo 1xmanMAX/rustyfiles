@@ -2516,4 +2516,6 @@ pub const EN: &[(&str, &str)] = &[
     ("Yerel diskler", "Local disks"),
     ("Çıkarılabilir sürücüler", "Removable drives"),
     ("Ağ sürücüleri", "Network drives"),
+    ("Kenar çubuğu simge şeridi", "Sidebar icon rail"),
+    ("Açıkken kenar çubuğu dar bir simge şeridine dönüşür ve üstüne gelince açılır. Kenarını sürükleyerek de değiştirebilirsiniz.", "When on, collapses the sidebar into a narrow icon rail that slides out on hover. You can also drag its edge to switch."),
 ];
