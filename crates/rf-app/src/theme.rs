@@ -182,6 +182,10 @@ impl Palette {
             },
         };
         let explorer_look = crate::settings::windows_file_explorer_theme();
+        // with Explorer's measures, its black text (the classic File Explorer draws names in black, not 1A1A1A)
+        if explorer_look && !p.dark && crate::settings::explorer_metrics() {
+            p.text = hex(0x000000);
+        }
         if explorer_look && !p.dark {
             let material = light_explorer_uses_material();
             apply_explorer_light(&mut p, window.is_window_active(), material);

@@ -1938,6 +1938,13 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         ),
         card(
             p,
+            L::Ruler,
+            t!("Dosya Gezgini'nin ölçüleri"),
+            Some(t!("Windows Dosya Gezgini görünümünde onun ölçüleri: listede ve kenar çubuğunda 12 piksel Segoe UI (açık temada siyah), Ayrıntılar satırları 28, kenar çubuğu satırları 32 piksel")),
+            sw("explorer-metrics", p, s.explorer_metrics, |s, v| s.explorer_metrics = v),
+        ),
+        card(
+            p,
             L::Minimize2,
             t!("Kompakt pencere"),
             Some(t!("Sekmeler, adres çubuğu ve komut çubuğu daha ince olur, içerik pencerenin sağına ve altına kadar uzanır. Simgeler ve yazılar aynı boyda kalır.")),

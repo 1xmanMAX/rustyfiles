@@ -785,6 +785,9 @@ pub struct Settings {
     /// corners at its right and bottom; icons and text keep their size (a Discord request, 2026-11-22: room on small laptop screens).
     #[serde(default)]
     pub compact_window: bool,
+    /// With the Windows File Explorer look, File Explorer's own measures (issue 693): Segoe UI at 12 px (9 pt) in the list and the
+    /// sidebar, black in the light theme, Details rows 28 px apart at the default size, the sidebar's rows 32.
+    pub explorer_metrics: bool,
     /// "Compact items", Explorer's "Compact view": every folder's Details rows are thinner (30 → 22 at the default size) and the grid's
     /// tiles closer, the name nearer its picture (a Discord request, 2026-11-23).
     #[serde(default)]
@@ -1296,6 +1299,7 @@ impl Default for Settings {
             windows_file_explorer_theme: false,
             menu_material: MenuMaterial::default(),
             compact_window: false,
+            explorer_metrics: false,
             compact_items: false,
             alternating_rows: false,
             tile_name_lines: 2,
@@ -1485,6 +1489,7 @@ static SOLID: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new
 static HOME_RECENT_OWN_MENU: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static WINDOWS_PLACEHOLDER_ICONS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static SOLID_CLEARTYPE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static EXPLORER_METRICS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 /// The chosen material is one a Windows without materials can still give the MAIN window (Acrylic, HyperGlass): see
 /// [`main_window_only`].
 static MAIN_ONLY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
@@ -1529,6 +1534,16 @@ pub fn loading_icon(icon: gpui_kit::assets::IconName, size: Pixels, color: Hsla)
 /// Settings › Appearance › "ClearType text" (shown with the Solid material), read where there is no `App` at hand.
 pub fn solid_cleartype() -> bool {
     SOLID_CLEARTYPE.load(Ordering::Relaxed)
+}
+
+/// Settings › "File Explorer's measures", with the Windows look on, read where there is no `App` at hand.
+pub fn explorer_metrics() -> bool {
+    EXPLORER_METRICS.load(Ordering::Relaxed)
+}
+
+/// The size of the list's text: Explorer's 12 px with its measures, else `text_sm`.
+pub fn list_text_px(window: &Window) -> Pixels {
+    if explorer_metrics() { px(12.) } else { px(f32::from(window.rem_size()) * 0.875) }
 }
 
 pub fn solid_backdrop() -> bool {
@@ -1852,6 +1867,7 @@ impl Settings {
         HOME_RECENT_OWN_MENU.store(self.menu.home_recent_own_menu, Ordering::Relaxed);
         WINDOWS_PLACEHOLDER_ICONS.store(self.windows_placeholder_icons, Ordering::Relaxed);
         SOLID_CLEARTYPE.store(self.solid_cleartype, Ordering::Relaxed);
+        EXPLORER_METRICS.store(self.windows_file_explorer_theme && self.explorer_metrics, Ordering::Relaxed);
         MAIN_ONLY.store(main_window_only(self.backdrop), Ordering::Relaxed);
         // (the Dock's performance mode: no motion in the Dock's process, whatever the app's own setting)
         let dock_still = self.dock_performance && crate::background::DOCK_PROCESS.load(Ordering::Relaxed);
@@ -1942,8 +1958,16 @@ pub fn apply_component_theme(cx: &mut App) {
         t.selection = p.accent.opacity(if dark { 0.45 } else { 0.32 });
     });
     // the chosen font, else Windows 11's own typeface (optical sizes) when present
+    let explorer_font = {
+        let s = cx.global::<Settings>();
+        s.windows_file_explorer_theme && s.explorer_metrics
+    };
     if let Some(f) = cx.global::<Settings>().font.clone() {
         Theme::update(cx, |t| t.font_family = f.into());
+    } else if explorer_font {
+        // with Explorer's measures, its typeface too: the classic File Explorer writes in Segoe UI, not in Windows 11's Segoe UI
+        // Variable (other shapes, side by side)
+        Theme::update(cx, |t| t.font_family = "Segoe UI".into());
     } else if std::path::Path::new(r"C:\Windows\Fonts\SegUIVar.ttf").exists() {
         Theme::update(cx, |t| t.font_family = "Segoe UI Variable Text".into());
     }

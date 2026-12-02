@@ -1386,6 +1386,7 @@ impl FolderView {
     }
 
     fn render_col_rows(&mut self, range: std::ops::Range<usize>, window: &mut Window, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        let list_text = crate::settings::list_text_px(window);
         let hover_select = cx.global::<crate::settings::Settings>().select_on_hover;
         let show_ext = cx.global::<crate::settings::Settings>().show_extensions;
         let on_disk = cx.global::<crate::settings::Settings>().folder_size_on_disk;
@@ -1463,7 +1464,7 @@ impl FolderView {
                     .gap_2()
                     .items_center()
                     .rounded(theme::RADIUS_SM)
-                    .text_sm()
+                    .text_size(list_text)
                     .relative()
                     .when(selected, |d| d.bg(p.selection).child(theme::selection_pill(&p)))
                     // Settings → "Alternating row colors", as in Details
@@ -3470,7 +3471,13 @@ impl FolderView {
     }
 
     pub fn row_h(&self) -> Pixels {
-        let sizes = if crate::settings::compact_items() { &COMPACT_ROW_SIZES } else { &ROW_SIZES };
+        let sizes = if crate::settings::compact_items() {
+            &COMPACT_ROW_SIZES
+        } else if crate::settings::explorer_metrics() {
+            &EXPLORER_ROW_SIZES
+        } else {
+            &ROW_SIZES
+        };
         px(sizes[(self.row_size as usize).min(sizes.len() - 1)])
     }
 
@@ -3665,7 +3672,7 @@ impl FolderView {
         if count > LIST_MEASURE_MOST {
             return vec![f32::from(self.grid_tile_w()); cols];
         }
-        let font_px = rems(0.875).to_pixels(window.rem_size());
+        let font_px = crate::settings::list_text_px(window);
         let key = {
             use std::hash::{Hash, Hasher};
             let mut h = std::collections::hash_map::DefaultHasher::new();
@@ -3845,6 +3852,7 @@ impl FolderView {
     /// One tile of the grid, in any of its looks, for the visible index `vi` (`part`: the slice of its row in the grouped Grid).
     fn grid_cell(&mut self, vi: usize, part: Option<usize>, g: &GridCellCtx, window: &mut Window, cx: &mut Context<Self>) -> Option<Stateful<Div>> {
         let GridCellCtx { hover_select, p, tile_w, row_h, thumb_px, style, visual_px, show_ext, hover, .. } = *g;
+        let list_text = crate::settings::list_text_px(window);
         let renamed = &g.renamed;
         let &ei = self.visible.get(vi)?;
         // a folder's size on its card, as the Size column has it (issue 568): measured with Settings › "Calculate folder sizes",
@@ -4058,7 +4066,8 @@ impl FolderView {
                         .flex_1()
                         .min_w_0()
                         .gap(px(CARD_LINE_GAP))
-                        .child(div().text_sm().line_height(px(CARD_NAME_LINE)).font_weight(FontWeight::MEDIUM).whitespace_nowrap().overflow_hidden().text_ellipsis().when(dim, |d| d.opacity(0.6)).on_mouse_down(MouseButton::Left, cx.listener(|this, _: &MouseDownEvent, _, _| this.name_hit = true)).child(name_text.clone()))
+                        // (with Explorer's measures the name is in the list's 12 px and not heavier, as Explorer's Content and Tiles views write it)
+                        .child(div().map(|d| if crate::settings::explorer_metrics() { d.text_size(px(12.)) } else { d.text_sm().font_weight(FontWeight::MEDIUM) }).line_height(px(CARD_NAME_LINE)).whitespace_nowrap().overflow_hidden().text_ellipsis().when(dim, |d| d.opacity(0.6)).on_mouse_down(MouseButton::Left, cx.listener(|this, _: &MouseDownEvent, _, _| this.name_hit = true)).child(name_text.clone()))
                         .children(facts.unwrap_or_default().into_iter().map(|t| div().text_xs().line_height(px(CARD_FACT_LINE)).text_color(p.text_secondary).whitespace_nowrap().overflow_hidden().text_ellipsis().child(t))),
                 ),
             GridStyle::List => h_flex()
@@ -4075,7 +4084,7 @@ impl FolderView {
                     h_flex()
                         .flex_1()
                         .min_w_0()
-                        .text_sm()
+                        .text_size(list_text)
                         .whitespace_nowrap()
                         .when(dim, |d| d.opacity(0.6))
                         .on_mouse_down(MouseButton::Left, cx.listener(|this, _: &MouseDownEvent, _, _| this.name_hit = true))
@@ -5893,6 +5902,7 @@ impl FolderView {
 
     fn render_rows(&mut self, range: std::ops::Range<usize>, window: &mut Window, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let p = Palette::for_window(window);
+        let list_text = crate::settings::list_text_px(window);
         let search_mode = self.is_search();
         let prefs = cx.global::<crate::settings::Settings>();
         let show_ext = prefs.show_extensions;
@@ -6177,7 +6187,7 @@ impl FolderView {
                 .px(px(4.))
                 .rounded(theme::RADIUS_SM)
                 .items_center()
-                .text_sm()
+                .text_size(list_text)
                 .relative()
                 .when(selected, |d| d.bg(p.selection).child(theme::selection_pill_joined(&p, sel_above, sel_below)))
                 // Settings → "Alternating row colors": by the visible index, which counts the rows as they are drawn (folded groups'
@@ -7472,8 +7482,11 @@ fn static_column(
                             .gap_2()
                             .items_center()
                             .rounded(theme::RADIUS_SM)
-                            .text_sm()
-                            .when(on, |d| d.bg(hover).font_weight(FontWeight::MEDIUM))
+                            // (with Explorer's measures the other columns write as the current one does: 12 px, the folder on the path not
+                            // heavier)
+                            .map(|d| if crate::settings::explorer_metrics() { d.text_size(px(12.)) } else { d.text_sm() })
+                            .when(on, |d| d.bg(hover))
+                            .when(on && !crate::settings::explorer_metrics(), |d| d.font_weight(FontWeight::MEDIUM))
                             .when(!on && alternating && i % 2 == 1, |d| d.bg(pal.stripe()))
                             .when(!on, |d| d.hover(|s| s.bg(hover)).text_color(pal.text_secondary))
                             .child(match &shell_icon {
@@ -7605,6 +7618,8 @@ const DEFAULT_GRID_SIZE: u8 = 2;
 pub(crate) const ROW_SIZES: [f32; 5] = [22., 30., 36., 44., 52.];
 /// The same with "Compact items" on (Explorer's compact view: its rows are 22 px at the default size).
 const COMPACT_ROW_SIZES: [f32; 5] = [20., 22., 28., 34., 42.];
+/// The same with File Explorer's measures (`explorer_metrics`): its Details rows are 28 px apart at 100 % (Windows 11, classic look).
+const EXPLORER_ROW_SIZES: [f32; 5] = [22., 28., 34., 42., 50.];
 /// What "Compact items" takes off a tile's height: the picture's 4 px frame, the 4 px gap under it and 4 of the cell's 8 px padding.
 const COMPACT_TILE_SAVE: f32 = 12.;
 /// A line of the List layout, and the same with compact spacing (8 px less, as a Details row of the middle size).
