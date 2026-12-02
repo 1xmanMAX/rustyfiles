@@ -650,7 +650,7 @@ pub fn strip_element(pal: Palette, cx: &App) -> Option<AnyElement> {
         .cursor_pointer()
         .when(chevron_hot, |d| d.bg(if target == Some(DropTarget::Chevron) { drop_bg } else { hover_bg }))
         .when(pressed == Some(Source::Chevron), |d| d.bg(press_bg))
-        .child(Icon::new(L::ChevronUp).size(px(14. * k)).text_color(pal.text_secondary().hsla()));
+        .child(Icon::new(L::ChevronUp).size(px(18. * k)).text_color(pal.text_secondary().hsla()));
     row = row.child(wire(chevron, Source::Chevron));
     Some(
         div()
