@@ -5943,8 +5943,8 @@ fn parse_location(text: &str) -> Option<Location> {
     if lower == "home" || lower == "ana sayfa" {
         return Some(Location::Home);
     }
-    // Environment variables like %USERPROFILE%
-    let expanded = expand_env(t);
+    // Environment variables like %USERPROFILE%; a drive or server path written as Explorer writes it (e:/ -> E:\)
+    let expanded = rf_core::addrcmd::tidy_typed_path(&expand_env(t));
     let mut p = PathBuf::from(&expanded);
     if expanded.starts_with(crate::aliases::PREFIX) {
         // "@name\sub": a folder alias; unknown names fall through as a plain path

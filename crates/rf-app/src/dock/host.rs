@@ -2084,7 +2084,22 @@ pub fn run(messages: Option<UnboundedReceiver<String>>, cx: &mut App) {
     super::parts_status::start(cx);
     // the parts that depend on who owns the shell window (see shell::live)
     crate::shell::live::start(cx);
-    // Tell the shell guard the desktop is usable after the setup job.
+    // The guard that started this host as the Windows shell waits for word that the desktop is usable (issue 757: the word never
+    // came, so every sign-in ended in the guard's fall-back to Explorer). Queued after the windows' setup job above, so it comes once
+    // they exist. Nothing happens in a dock the file manager started (the guard's variable is not there).
+    // Started by the guard as the Windows shell: the mapped network drives Explorer would have connected at sign-in are connected
+    // here (issue 751), on a thread of their own (a server that is away takes seconds).
+    if std::env::var_os(rf_win::shellhost::ready::VAR).is_some() {
+        let _ = std::thread::Builder::new().name("restore network drives".into()).spawn(|| {
+            for (letter, answer) in rf_win::network::restore_remembered_drives() {
+                if answer == 0 {
+                    log::info!("shell: network drive {letter}: connected again");
+                } else {
+                    log::warn!("shell: network drive {letter}: not connected again (error {answer})");
+                }
+            }
+        });
+    }
     on_message_loop(cx, || match rf_win::shellhost::ready::signal_if_asked() {
         Ok(true) => log::info!("shell: the guard was told the desktop is ready"),
         Ok(false) => {}
