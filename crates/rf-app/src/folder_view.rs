@@ -838,6 +838,8 @@ pub struct FolderView {
     settings_scroll: ScrollHandle,
     /// A wheel click's auto-scroll while it runs (see [`FolderView::begin_autoscroll`]).
     autoscroll: Option<AutoScroll>,
+    /// The Details columns this folder was given in it (see [`FolderView::col_prefs`]); `None`: those of Settings.
+    own_cols: Option<crate::settings::ColumnPrefs>,
     pub focus: FocusHandle,
     /// Re-select this name after the next load (e.g. after going up a level).
     reselect: Option<String>,
@@ -1033,7 +1035,7 @@ impl FolderView {
             // folders show (and sort by) size on disk or the sum of their files, as set
             this.resort_for_sizes(cx);
             // turning a commit column on loads the commits
-            if this.git.is_some() && this.git_commits.is_none() && Self::commit_cols_on(cx) {
+            if this.git.is_some() && this.git_commits.is_none() && this.commit_cols_on(cx) {
                 this.refresh_git(cx);
             }
             // another Git program was chosen: what it says of this folder
@@ -1130,6 +1132,7 @@ impl FolderView {
             scroll: UniformListScrollHandle::new(),
             settings_scroll: ScrollHandle::new(),
             autoscroll: None,
+            own_cols: None,
             focus: cx.focus_handle(),
             reselect: None,
             menu_after_load: None,
@@ -1722,7 +1725,7 @@ impl FolderView {
             self.git = None;
             return;
         };
-        let commits = Self::commit_cols_on(cx);
+        let commits = self.commit_cols_on(cx);
         let d = dir.clone();
         let work = cx.background_spawn(async move {
             let root = rf_win::git::repo_root(&d)?;
@@ -1829,8 +1832,8 @@ impl FolderView {
         self.images.update(cx, |c, cx| c.overlay(index, device, cx))
     }
 
-    fn commit_cols_on(cx: &App) -> bool {
-        let c = &cx.global::<crate::settings::Settings>().columns;
+    fn commit_cols_on(&self, cx: &App) -> bool {
+        let c = self.col_prefs(cx);
         c.git_message || c.git_author || c.git_date || c.git_hash
     }
 
@@ -3155,6 +3158,11 @@ impl FolderView {
     }
 
     fn apply_folder_layout_inner(&mut self, cx: &mut Context<Self>) {
+        // the folder's own Details columns, when it keeps its own layout (issue 755)
+        self.own_cols = match self.location().clone() {
+            Location::Path(p) if !cx.global::<crate::settings::Settings>().sync_layout => crate::layouts::columns(&p, cx),
+            _ => None,
+        };
         let s = cx.global::<crate::settings::Settings>().clone();
         let first = !std::mem::replace(&mut self.layout_seeded, true);
         if s.sync_layout {
@@ -5612,7 +5620,7 @@ impl FolderView {
     /// …then the commit columns (message, author, date, hash) at 7..11.
     fn col_widths(&self, cx: &App) -> [f32; 11] {
         self.col_live.unwrap_or_else(|| {
-            let c = &cx.global::<crate::settings::Settings>().columns;
+            let c = self.col_prefs(cx);
             let (a, b, g) = (c.widths, c.extra_widths, c.git_widths);
             self.auto_cols.apply([a[0], a[1], a[2], a[3], b[0], b[1], b[2], g[0], g[1], g[2], g[3]].map(f32::from))
         })
@@ -5621,7 +5629,7 @@ impl FolderView {
     /// The Name column is about a third of the list by default in the Explorer look; otherwise the other columns leave the spare room.
     fn name_fixed(&self, cx: &App) -> Option<f32> {
         self.name_live.or_else(|| {
-            let w = cx.global::<crate::settings::Settings>().columns.name_width;
+            let w = self.col_prefs(cx).name_width;
             if w > 0 {
                 Some(f32::from(w))
             } else if cx.global::<crate::settings::Settings>().windows_file_explorer_theme {
@@ -5641,7 +5649,7 @@ impl FolderView {
     /// repository, sync with cloud files, location in search), then as many as fit the pane
     /// in priority order — the name column keeps at least 180 px.
     fn visible_cols(&self, cx: &App) -> Cols {
-        let c = &cx.global::<crate::settings::Settings>().columns;
+        let c = self.col_prefs(cx);
         const PINNED: u32 = 0x80000;
         let cloud = c.sync && self.location().path().is_some() && {
             match self.cloud_cache.get() {
@@ -5982,7 +5990,7 @@ impl FolderView {
                         (key, cell.into_any_element())
                     })
                     .collect();
-                in_col_order(&col_order(&cx.global::<crate::settings::Settings>().columns.order), cells)
+                in_col_order(&col_order(&self.col_prefs(cx).order), cells)
             })
             .children(self.props_header_cells(p, cx))))
             // (the room left over, once the Name column has a width of its own)
@@ -5990,12 +5998,37 @@ impl FolderView {
     }
 
     /// A header dropped on another: the dragged column takes that one's place, and the order is kept in Settings.
+    /// The Details columns shown here: the folder's own when it was given some in it (Settings › Layout › the same layout in all
+    /// folders off; issue 755), else those of Settings.
+    pub(crate) fn col_prefs<'a>(&'a self, cx: &'a App) -> &'a crate::settings::ColumnPrefs {
+        self.own_cols.as_ref().unwrap_or(&cx.global::<crate::settings::Settings>().columns)
+    }
+
+    /// Changes the Details columns: with each folder keeping its own layout, those of this folder (from Settings' the first time);
+    /// with one layout everywhere, or where the place is not a folder (a search, a tag), those of Settings.
+    pub(crate) fn update_cols(&mut self, cx: &mut Context<Self>, f: impl FnOnce(&mut crate::settings::ColumnPrefs)) {
+        let own = match self.location() {
+            Location::Path(p) if !cx.global::<crate::settings::Settings>().sync_layout => Some(p.clone()),
+            _ => None,
+        };
+        match own {
+            Some(dir) => {
+                let mut c = self.col_prefs(cx).clone();
+                f(&mut c);
+                crate::layouts::set_columns(&dir, c.clone(), cx);
+                self.own_cols = Some(c);
+            }
+            None => crate::settings::update(cx, |s| f(&mut s.columns)),
+        }
+        cx.notify();
+    }
+
     fn move_column(&mut self, from: ColKey, to: ColKey, cx: &mut Context<Self>) {
         if from == to {
             return;
         }
-        let order = col_moved(&col_order(&cx.global::<crate::settings::Settings>().columns.order), from, to);
-        crate::settings::update(cx, |s| s.columns.order = order.iter().map(|k| k.name().to_string()).collect());
+        let order = col_moved(&col_order(&self.col_prefs(cx).order), from, to);
+        self.update_cols(cx, |c| c.order = order.iter().map(|k| k.name().to_string()).collect());
         cx.notify();
     }
 
@@ -6027,7 +6060,7 @@ impl FolderView {
         let most = f32::from(self.content_width) - 20. - self.gutter() - 60.;
         let w = want.clamp(120., most.max(120.));
         self.name_live = None;
-        crate::settings::update(cx, |s| s.columns.name_width = w as u16);
+        self.update_cols(cx, |c| c.name_width = w as u16);
         cx.notify();
     }
 
@@ -6043,7 +6076,7 @@ impl FolderView {
             4..=6 => d.extra_widths[ix - 4],
             _ => d.git_widths[(ix - 7).min(3)],
         };
-        crate::settings::update(cx, |s| Self::store_col_width(&mut s.columns, ix, stock));
+        self.update_cols(cx, |c| Self::store_col_width(c, ix, stock));
         cx.notify();
     }
 
@@ -6060,16 +6093,16 @@ impl FolderView {
                 }
                 if let Some(n) = v.name_live.take() {
                     v.col_drag = None;
-                    crate::settings::update(cx, |s| s.columns.name_width = n.round().clamp(120., 4000.) as u16);
+                    v.update_cols(cx, |c| c.name_width = n.round().clamp(120., 4000.) as u16);
                 }
                 if let Some(w) = v.col_live.take() {
                     v.col_drag = None;
                     // only the columns that were dragged: the live widths of the others are measured ones, and storing them would
                     // end their being automatic
                     let dragged = std::mem::take(&mut v.col_dragged);
-                    crate::settings::update(cx, |s| {
+                    v.update_cols(cx, |c| {
                         for ix in (0..w.len()).filter(|ix| dragged & (1 << ix) != 0) {
-                            Self::store_col_width(&mut s.columns, ix, auto_cols::kept(ix, w[ix]));
+                            Self::store_col_width(c, ix, auto_cols::kept(ix, w[ix]));
                         }
                     });
                 }
@@ -6505,7 +6538,7 @@ impl FolderView {
                     };
                     cells.push((ColKey::Size, cell.into_any_element()));
                     }
-                    in_col_order(&col_order(&cx.global::<crate::settings::Settings>().columns.order), cells)
+                    in_col_order(&col_order(&self.col_prefs(cx).order), cells)
                 })
                 .children(prop_cells)))
                 // (not while a menu is open: the details stood behind the right-click menu, a Discord report)
