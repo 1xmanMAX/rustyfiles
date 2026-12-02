@@ -95,6 +95,13 @@ pub fn visible_drives() -> Vec<Drive> {
     list_drives_except(hidden() | policy_hidden())
 }
 
+/// Whether drive letter `letter` exists in the system at all right now (one call, nothing is read from the drive): a drive the user
+/// hides from the list still exists; an unplugged one does not.
+pub fn letter_present(letter: char) -> bool {
+    let l = letter.to_ascii_uppercase();
+    l.is_ascii_uppercase() && unsafe { GetLogicalDrives() } & (1 << (l as u32 - 'A' as u32)) != 0
+}
+
 /// Lists drive letters. Volume info can stall on disconnected network / empty optical drives,
 /// so call this off the UI thread.
 pub fn list_drives() -> Vec<Drive> {
