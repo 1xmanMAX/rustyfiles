@@ -14999,5 +14999,29 @@
   "key": "İmleci ekranın en üstüne atıp sekmeye tıklayabilirsiniz. Kapalıyken sekmelerin üstündeki şerit pencereyi tutup çekmek için kalır.",
   "tr": "İmleci ekranın en üstüne atıp sekmeye tıklayabilirsiniz. Kapalıyken sekmelerin üstündeki şerit pencereyi tutup çekmek için kalır.",
   "en": "Throw the pointer to the very top of the screen and click a tab. Off, the strip above the tabs stays for grabbing the window."
+ },
+ {
+  "id": "bd057a64",
+  "key": "Bağlı · ses, müzik",
+  "tr": "Bağlı · ses, müzik",
+  "en": "Connected · voice, music"
+ },
+ {
+  "id": "a9b57a82",
+  "key": "Bağlı · ses",
+  "tr": "Bağlı · ses",
+  "en": "Connected · voice"
+ },
+ {
+  "id": "4bfdd9d3",
+  "key": "Bağlı · müzik",
+  "tr": "Bağlı · müzik",
+  "en": "Connected · music"
+ },
+ {
+  "id": "9c595d54",
+  "key": "Otomatik bağlan",
+  "tr": "Otomatik bağlan",
+  "en": "Connect automatically"
  }
 ]
