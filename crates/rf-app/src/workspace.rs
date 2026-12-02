@@ -7021,6 +7021,12 @@ impl Render for Workspace {
             .on_action(cx.listener(|this, _: &SortTypeZToA, _, cx| this.with_tab(cx, |v, cx| v.sort_fixed(rf_core::SortKey::Type, rf_core::SortDir::Desc, cx))))
             .on_action(cx.listener(|this, _: &SortSizeLargestFirst, _, cx| this.with_tab(cx, |v, cx| v.sort_fixed(rf_core::SortKey::Size, rf_core::SortDir::Desc, cx))))
             .on_action(cx.listener(|this, _: &SortSizeSmallestFirst, _, cx| this.with_tab(cx, |v, cx| v.sort_fixed(rf_core::SortKey::Size, rf_core::SortDir::Asc, cx))))
+            .on_action(cx.listener(|this, _: &ToggleFilter, window, cx| {
+                // (as the toolbar's button: only where there is a folder to filter, or to close an open strip)
+                if this.filter_bar || this.active_tab().read(cx).location().path().is_some() {
+                    this.toggle_filter_bar(window, cx);
+                }
+            }))
             .on_action(cx.listener(|this, _: &FocusSearch, window, cx| {
                 this.enter_search(window, cx);
             }))

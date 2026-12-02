@@ -60,6 +60,7 @@ fn commands() -> Vec<Cmd> {
         cmd!("Geri dönüşüm kutusu", "", L::Trash, GoRecycleBin),
         cmd!("Adres çubuğuna git", "Ctrl+L", L::TextCursorInput, FocusAddress),
         cmd!("Ara", "Ctrl+F", L::Search, FocusSearch),
+        cmd!("Bu klasörü filtrele", "Ctrl+Shift+F", L::ListFilter, ToggleFilter),
         cmd!("Gizli öğeleri göster/gizle", "Ctrl+H", L::Eye, ToggleHidden),
         cmd!("Detay görünümü", "Ctrl+Shift+1", L::List, ViewDetails),
         cmd!("Izgara görünümü", "Ctrl+Shift+2", L::LayoutGrid, ViewGrid),

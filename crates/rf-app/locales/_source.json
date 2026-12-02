@@ -15099,5 +15099,11 @@
   "key": "Dock'u ekranın sağ kenarına taşı. Kapalıyken alt kenarda kalır.",
   "tr": "Dock'u ekranın sağ kenarına taşı. Kapalıyken alt kenarda kalır.",
   "en": "Move the dock to the right edge. When off, it stays at the bottom."
+ },
+ {
+  "id": "af996016",
+  "key": "Bu klasörü filtrele",
+  "tr": "Bu klasörü filtrele",
+  "en": "Filter this folder"
  }
 ]
