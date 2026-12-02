@@ -496,10 +496,16 @@ fn hold_source(src: &Path) -> Option<std::fs::File> {
     std::fs::OpenOptions::new().read(true).share_mode(FILE_SHARE_READ_WRITE).open(src).ok()
 }
 
+/// Sources at least this big are held while they are copied ([`hold_source`]).
+const HOLD_MIN: u64 = 1 << 20;
+
 /// `restart`: carry on a restartable copy into an existing partial `dst`.
 fn copy_file(src: &Path, dst: &Path, size: u64, run: &Run, restart: bool) -> windows::core::Result<()> {
-    // (let go when this returns: a move deletes the source after it)
-    let _held = hold_source(src);
+    // (let go when this returns: a move deletes the source after it). Only a file big enough to take a while is held: the second
+    // handle more than doubled the time of each small file (10,000 files of 4 KB to another NVMe: 2.46 s held, 1.03 s not;
+    // robocopy /MT:16 0.97 s), most likely because CopyFile2 then can't take its oplock on the source, and a file copied in well
+    // under a millisecond has no time to be deleted halfway (issue 608 was about big files).
+    let _held = (size >= HOLD_MIN).then(|| hold_source(src)).flatten();
     let (s, d) = (long_path(src), long_path(dst));
     // Buffered, like Explorer: unbuffered writes of big files measured twice as slow
     // (1 GB: 755 ms against Windows' 348 ms; buffered 285 against 265).
@@ -1261,7 +1267,8 @@ fn same_volume(a: &Path, b: &Path) -> bool {
 
 /// Parallel copies pay off on SSDs. A spinning disk on either side copies ONE file at a time: two at once already make its head
 /// jump between them, and the copy turns from sequential into random reads (issue 679: an HDD and an HDD-backed NAS were much slower
-/// than Explorer). Network shares (whose disks we can't ask about) and USB sticks take two.
+/// than Explorer). So does a USB disk that does not say what it is (most likely a spinning one in an enclosure). Network shares
+/// (whose disks we can't ask about) and USB sticks take two.
 fn threads_for(sources: &[PathBuf], dest: &Path) -> usize {
     let cores = std::thread::available_parallelism().map_or(4, |n| n.get());
     let paths = sources.iter().map(PathBuf::as_path).chain(std::iter::once(dest));
@@ -1276,6 +1283,9 @@ fn threads_for(sources: &[PathBuf], dest: &Path) -> usize {
         match crate::drives::seek_penalty(p) {
             Some(true) => return 1,
             Some(false) => {}
+            // A USB enclosure seldom passes the disk's answer on: there it is most likely a spinning disk, one file at a time (a USB
+            // HDD fell from MB/s to kB/s with two at once, Discord 2026-12-02; a USB stick says "removable" and keeps two)
+            None if !crate::drives::is_removable(p) && crate::drives::disk_info(p).bus == Some(crate::drives::Bus::Usb) => return 1,
             None => slow = true,
         }
         slow |= crate::drives::is_removable(p);
