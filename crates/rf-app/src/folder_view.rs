@@ -127,8 +127,8 @@ const PAGE_STEP: isize = 20;
 /// The card an item shows when the pointer rests on it: its name with a dot in its kind's colour, then its details as a table
 /// with the labels dimmed, so that the eye finds the value it is after, and its Git state spelled out.
 ///
-/// It was plain lines of "label: value" in one colour. The owner, 2026-11-26, with a picture of it: the letters beside the names
-/// (M, U, I) should say what they mean in it, and the card should be designed, "hafiften renk, boşluklandırma". A card of
+/// It was plain lines of "label: value" in one colour. The letters beside the names
+/// (M, U, I) should say what they mean in it, and the card should be designed (lighter colour, spacing). A card of
 /// title and supporting text at about 320 wide is what Material calls a rich tooltip; the rest is ordinary table typography.
 fn item_tip_card(
     entry: &Entry,
@@ -616,8 +616,7 @@ enum Msg {
     ShellName(String),
     /// The shell folders above the open one, outermost first (name, parsing name), for the address bar.
     ShellTrail(Vec<(String, String)>),
-    /// What a search is doing now, shown while it runs (the owner, issue 67: "bu adımları ui'da gösterelim de kullanıcıya. sonra
-    /// yavaş demesinler").
+    /// What a search is doing now, shown while it runs (issue 67: the steps are shown, so a slow search is understood).
     Stage(SearchStage),
     Done(Result<usize, String>),
 }
@@ -832,8 +831,7 @@ pub struct FolderView {
     /// Re-select this name after the next load (e.g. after going up a level).
     reselect: Option<String>,
     /// A rename that is under way: the item's name on disk until now, and the name it is getting. Its row shows the NEW name from
-    /// the moment the rename box closes. WHY (the user: "isim değiştikten sonra çok kısa eski ismi gösterip sonra yeni isim oluyor
-    /// ya, o olmasın"): the rename itself is done off this thread and the list learns of it from the folder's watcher, so for a
+    /// the moment the rename box closes. WHY (the old name flashed for a moment after the rename box closed): the rename itself is done off this thread and the list learns of it from the folder's watcher, so for a
     /// moment the row had nothing but the entry's old name to show. Taken away when the listing no longer holds the old name
     /// (the rename landed) or the rename did not happen.
     renamed: Option<(Arc<str>, Arc<str>)>,
@@ -966,8 +964,7 @@ pub struct FolderView {
     pub(crate) native_menu: bool,
     /// The pointer has left the window and has not come back: the items' details cards are held back. WHY: the toolkit puts a
     /// tooltip away at the next mouse move it hears, and once the pointer is over another program's window it hears none, so the
-    /// card of the last item stayed on the screen, over that program, until the pointer came back (the user: "fare başka pencereye
-    /// gidince orada takılı kalabiliyor"). A card whose delay was still running when the pointer left came up afterwards, the same way.
+    /// card of the last item stayed on the screen, over that program, until the pointer came back. A card whose delay was still running when the pointer left came up afterwards, the same way.
     pointer_away: bool,
     /// Rubber-band selection in list-content coordinates.
     marquee: Option<Marquee>,
@@ -1067,7 +1064,9 @@ impl FolderView {
             auto_cols: Default::default(),
             auto_key: None,
             grid_style: GridStyle::Tiles,
-            content_width: px(900.),
+            // the width last measured: a new tab drawn first at a made-up width laid Home's tiles out in other columns for one frame,
+            // and they jumped to their size on the next (issue 607)
+            content_width: LAST_CONTENT_WIDTH.with(|w| w.get()),
             content_origin: Point::default(),
             entries: Vec::new(),
             sorted_cache: None,
@@ -3986,7 +3985,7 @@ impl FolderView {
                 .text_center()
                 .line_clamp(2 + extra_name_lines())
                 // a name longer than two lines ends in "…": without this the second line holds everything that is left and is
-                // cut at both ends by the tile ("ding Page HTML Tem"), which reads as a broken name (a user's report)
+                // cut at both ends by the tile ("ding Page HTML Tem"), which reads as a broken name
                 .text_ellipsis()
                 .when(dim, |d| d.opacity(0.6))
                 .on_mouse_down(MouseButton::Left, cx.listener(|this, _: &MouseDownEvent, _, _| this.name_hit = true))
@@ -6389,6 +6388,7 @@ impl FolderView {
                     let changed = v.content_width != bounds.size.width;
                     if changed {
                         v.content_width = bounds.size.width;
+                        LAST_CONTENT_WIDTH.with(|w| w.set(bounds.size.width));
                         cx.notify();
                     }
                     changed
@@ -6971,7 +6971,7 @@ impl FolderView {
                             .text_color(p.text_secondary)
                             .child(time),
                     )
-                    // dragged out like a row of the list (the owner: "son kullanılanlarda ... drag drop ta olmuyor")
+                    // dragged out like a row of the list
                     .on_mouse_down(MouseButton::Left, {
                         let target = target.clone();
                         cx.listener(move |this, ev: &MouseDownEvent, _, _| this.home_press = Some((target.clone(), ev.position)))
@@ -7033,8 +7033,7 @@ impl FolderView {
                         if is_dir {
                             this.navigate(Location::Path(target.clone()), cx);
                         } else if this.picking {
-                            // the Open dialog (the owner: "aç penceresinde ana sayfada son kullanılanlarda dosya seçilemiyor. direkt
-                            // açıyor"): a click shows the file selected in its folder, as a click in the list selects it; a double
+                            // the Open dialog (on Home, recent files could not be selected, they opened at once): a click shows the file selected in its folder, as a click in the list selects it; a double
                             // click picks it, as in the list
                             if ev.click_count() >= 2 {
                                 cx.emit(FolderEvent::Picked(vec![target.clone()]));
@@ -7057,6 +7056,7 @@ impl FolderView {
                     let changed = v.content_width != bounds.size.width;
                     if changed {
                         v.content_width = bounds.size.width;
+                        LAST_CONTENT_WIDTH.with(|w| w.set(bounds.size.width));
                         cx.notify();
                     }
                     changed
@@ -7138,6 +7138,11 @@ fn recent_time_width(widest: f32) -> f32 {
         return 130.;
     }
     (widest.ceil() + 4.).clamp(130., 260.)
+}
+
+thread_local! {
+    /// The width of the list or page last measured in any folder view: where a new one starts (`content_width`).
+    static LAST_CONTENT_WIDTH: std::cell::Cell<Pixels> = const { std::cell::Cell::new(px(900.)) };
 }
 
 /// Columns for a row of equal cards: as many as fit at `min` width, but enough that none is
@@ -7633,7 +7638,7 @@ const RENAME_INSET: f32 = 5.;
 /// column takes what is free, so the strip is made on purpose. The rows, their hover and selection fill and the column headings all
 /// end before it; the scrollbar, when shown, lies over its outer part.
 ///
-/// HOW WIDE (the user, of a fixed 24 px: "bu 24px olayı büyük monitörlerde nasıl olacak peki?"): 3 % of the list's width, never
+/// HOW WIDE (a fixed 24 px does not suit big monitors): 3 % of the list's width, never
 /// under 24 px and never over 56. A fixed strip is the same few millimetres on every screen, since these are the pixels Windows'
 /// display scaling multiplies, but beside a list 1600 px wide it is a sliver, and that is where the name column has width to
 /// spare. So a narrow list (a small window, two panes, the preview pane open) keeps the 24 px it can afford and a wide one gets

@@ -630,6 +630,11 @@ pub fn open_named_session(name: &str, cx: &mut App) {
     PENDING_NAMED.lock().unwrap().take();
 }
 
+/// The first "Oturum N" (N from 1) that no saved session has.
+fn free_session_name(taken: &[String]) -> String {
+    (1..).map(|n| format!("{} {n}", t!("Oturum"))).find(|n| !taken.contains(n)).unwrap_or_default()
+}
+
 /// The saved sessions after saving `session`: one of the same name is replaced where it stood, a new name goes at the end.
 fn remember_named(list: &mut Vec<crate::settings::NamedSession>, session: crate::settings::NamedSession) {
     match list.iter_mut().find(|s| s.name.eq_ignore_ascii_case(&session.name)) {
@@ -1787,22 +1792,31 @@ impl Workspace {
         cx.notify();
     }
 
-    /// Asks for a name and saves this window's tabs under it (`settings::NamedSession`); a name already taken is replaced.
+    /// Asks for a name and saves this window's tabs under it (`settings::NamedSession`). The name offered is the window's own
+    /// session's, or the first "Oturum N" not taken; another session's name is replaced only after a second press of Kaydet, which
+    /// the question asks for (issue 742: "Oturum 1" was offered again and the saved one replaced without a word).
     fn save_named_session(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let (tabs, panes) = self.session_now(cx);
         let active = self.active;
-        let count = cx.global::<crate::settings::Settings>().saved_sessions.len();
-        let first = self.session_name.clone().unwrap_or_else(|| format!("{} {}", t!("Oturum"), count + 1));
+        let taken: Vec<String> = cx.global::<crate::settings::Settings>().saved_sessions.iter().map(|s| s.name.clone()).collect();
+        let first = self.session_name.clone().unwrap_or_else(|| free_session_name(&taken));
+        let own = self.session_name.clone();
+        let asked = std::rc::Rc::new(std::cell::RefCell::new(None::<String>));
         let me = cx.entity().downgrade();
         crate::prompt::show(
             t!("Oturumu kaydet"),
-            Some(t!("Bu penceredeki sekmeler bu adla kaydedilir; sekme menüsündeki Oturum aç ile yeni bir pencerede açılır.").to_string()),
+            Some(t!("Bu penceredeki sekmeler bu adla kaydedilecek. Kaydedilen bir oturumu açmak için sekme menüsünden Oturum aç'ı seçin; yeni bir pencerede açılır.").to_string()),
             Some((first, String::new())),
             vec![
                 crate::prompt::Button::new(t!("Kaydet"), crate::prompt::Kind::Primary, move |text, _, cx| {
                     let name = text.unwrap_or_default().trim().to_string();
                     if name.is_empty() {
                         return Err(t!("Bir ad yazın.").to_string());
+                    }
+                    // another session of this name: replaced only when Kaydet is pressed again for the same name
+                    if taken.contains(&name) && own.as_deref() != Some(name.as_str()) && asked.borrow().as_deref() != Some(name.as_str()) {
+                        *asked.borrow_mut() = Some(name.clone());
+                        return Err(t!("Bu adla kaydedilmiş bir oturum var. Üzerine yazmak için yeniden Kaydet'e basın.").to_string());
                     }
                     let session = crate::settings::NamedSession { name: name.clone(), tabs: tabs.clone(), panes: panes.clone(), active };
                     crate::settings::update(cx, move |s| remember_named(&mut s.saved_sessions, session));
@@ -3218,6 +3232,17 @@ impl Workspace {
                 Item::action(t!("Terminalde aç"), MenuIcon::Lucide(L::SquareTerminal), with(|_, p, _, _| crate::ctx_menu::open_terminal(p))),
                 Item::action(t!("Terminalde yönetici olarak aç"), MenuIcon::Lucide(L::ShieldCheck), with(|_, p, _, _| crate::ctx_menu::open_terminal_admin(p))),
             ]);
+        }
+        // Flatten folder, as in the file list's menu (Discord: looked for in the folder tree too); not for a drive's root
+        if cx.global::<crate::settings::Settings>().show_flatten && path.parent().is_some() {
+            items.push(Item::action(
+                t!("Klasörü düzleştir"),
+                MenuIcon::Lucide(L::FolderTree),
+                with(|ws, p, w, cx| {
+                    let view = ws.active_view();
+                    view.update(cx, |v, cx| v.flatten_folder(p, w, cx));
+                }),
+            ));
         }
         items.extend([
             // our Properties window (a drive gets its own page there)
@@ -4831,7 +4856,7 @@ impl Workspace {
             col = col.child(head);
             None
         };
-        // the folder tree stands right under the pinned folders, above the drives and the tags (where the user asked for it: the
+        // the folder tree stands right under the pinned folders, above the drives and the tags (the
         // tree is what one works in, the drives and tags are looked at less often)
         let hidden = cx.global::<crate::settings::Settings>().sidebar_hidden.clone();
         let shown = |k: &str| !hidden.iter().any(|h| h == k);
@@ -4981,7 +5006,7 @@ impl Workspace {
             }
         }
         // The tags are known at once, the pins and drives above them a moment later: drawn before those, the coloured tag rows stood
-        // at the top of the sidebar for the first 90 ms of a cold start and then jumped down (seen frame by frame: a user's report of
+        // at the top of the sidebar for the first 90 ms of a cold start and then jumped down (seen frame by frame:
         // a red and blue flash when a folder is opened with the app closed). They wait for the places.
         let tag_defs = if shown("tags") && places_loaded { cx.global::<crate::tags::Tags>().0.defs.clone() } else { Vec::new() };
         if !tag_defs.is_empty() {
@@ -5531,7 +5556,7 @@ pub(crate) fn sweep_old_drops(temp: &Path) {
 /// copied, and the transfer takes them from there. Anything else is returned as it was: a user's own files are never touched.
 /// Returns the items to transfer and the folder they were kept in (to remove once they have arrived), if any.
 fn hold_archiver_drop(sources: Vec<PathBuf>, temp: &Path) -> (Vec<PathBuf>, Option<PathBuf>) {
-    // (TEMP can be written short, `C:\Users\OZERO~1\...`, by one side and long by the other: both are compared in their long form)
+    // (TEMP can be written short, `C:\Users\ALEXAN~1\...`, by one side and long by the other: both are compared in their long form)
     let long = |p: &Path| -> PathBuf {
         std::fs::canonicalize(p).map_or_else(|_| p.to_path_buf(), |c| PathBuf::from(c.to_string_lossy().trim_start_matches(r"\\?\").to_string()))
     };
@@ -6143,8 +6168,7 @@ impl Render for Workspace {
         }
         self.assign_settings_lens(plan.settings_owner, cx);
         // The full sidebar over the content, while the pointer is on the rail or on it. It comes out of the rail on a SPRING and goes
-        // back in quickly (the user, of the Open window: "buraya hızlı bir animasyon ekle ... spring animasyonu olması gerektiğini
-        // unutma"): until then it was there, or not, from one frame to the next.
+        // back in quickly: until then it was there, or not, from one frame to the next.
         let peek_wanted = show_sidebar && self.sidebar_rail && (self.rail_peek[0] || self.rail_peek[1]);
         if peek_wanted != self.rail_peek_open {
             self.rail_peek_open = peek_wanted;
