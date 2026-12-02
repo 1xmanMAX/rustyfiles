@@ -2,8 +2,9 @@
 //!
 //! Capturing uses a keystroke interceptor, so the pressed keys never reach their current action
 //! (pressing Ctrl+N while recording does not open a window). Escape cancels. The new binding is
-//! stored in `settings.toml` → `[keybindings]` and bound immediately; bindings are additive, so
-//! the previous keys keep working until restart after a reset.
+//! stored in `settings.toml` → `[keybindings]` and bound immediately. It replaces the command's
+//! built-in keys, which are left unbound from the next start (`actions::bind_defaults`); until then,
+//! and after a reset until restart, the previous keys keep working too.
 
 use gpui_kit::*;
 
