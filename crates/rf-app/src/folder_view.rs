@@ -3403,6 +3403,14 @@ impl FolderView {
         cx.notify();
     }
 
+    /// By `key` in direction `dir`, whatever the list was sorted by (a sort by a property column ends too). Unlike a click on the
+    /// column header it never flips: the same command again leaves the order as it is, so a shortcut always lands on it.
+    pub fn sort_fixed(&mut self, key: SortKey, dir: SortDir, cx: &mut Context<Self>) {
+        let spec = SortSpec { key, dir, ..self.sort };
+        self.props_drop_sort();
+        self.set_sort_spec(spec, cx);
+    }
+
     pub fn set_sort(&mut self, key: SortKey, cx: &mut Context<Self>) {
         // from a sort by a property column, a fixed column starts as a new sort (not a flip of the one under it)
         self.sort = if self.props.sort_active() { self.props_fixed_sort(key) } else { self.sort.toggled(key) };

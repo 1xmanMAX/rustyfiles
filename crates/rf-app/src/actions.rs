@@ -117,6 +117,16 @@ gpui_kit::actions!(
         OrganizeFolder,
         ToggleAllGroups,
         OpenIconThemesFolder,
+        SortNameAToZ,
+        SortNameZToA,
+        SortModifiedNewestFirst,
+        SortModifiedOldestFirst,
+        SortCreatedNewestFirst,
+        SortCreatedOldestFirst,
+        SortTypeAToZ,
+        SortTypeZToA,
+        SortSizeLargestFirst,
+        SortSizeSmallestFirst,
     ]
 );
 
