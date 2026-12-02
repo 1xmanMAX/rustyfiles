@@ -427,7 +427,7 @@ impl MenuView {
 
     fn on_shown(&mut self, dark: bool, window: &mut Window, cx: &mut Context<Self>) {
         if self.popup.is_none() && self.shown {
-            self.popup = Some(PopupGlass::start_panel(self.hwnd, dark));
+            self.popup = Some(PopupGlass::start_dock_panel(self.hwnd, dark));
             self._watch = Some(glass_watch::watch(cx, |this: &mut Self| this.popup.as_mut()));
         }
         window.focus(&self.focus, cx);
@@ -785,7 +785,7 @@ impl Render for MenuView {
         }
         let (pal, _) = host::frame_palette(&self.island, window);
         let dark = pal.mix < 0.5;
-        let fill = glass_watch::panel_fill(dark, self.popup.as_ref().is_none_or(|g| g.fallback()));
+        let fill = glass_watch::dock_panel_fill(dark, self.popup.as_ref().is_none_or(|g| g.fallback()));
         let frame = match self.anim {
             Some((t, opening)) => geo::frame(t.elapsed().as_millis() as u32, opening, crate::settings::animations()),
             None => geo::Frame { opacity: 1.0, drop_px: 0.0, done: true },

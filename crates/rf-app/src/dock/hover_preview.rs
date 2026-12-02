@@ -518,7 +518,7 @@ impl PreviewView {
     /// above them). Returns how many cards have a live picture.
     fn on_shown(&mut self, dark: bool, cx: &mut Context<Self>) -> usize {
         if self.popup.is_none() && self.shown {
-            self.popup = Some(PopupGlass::start_panel_thin_rim(self.hwnd, dark, rim_cap()));
+            self.popup = Some(PopupGlass::start_dock_panel_thin_rim(self.hwnd, dark, rim_cap()));
             self._watch = Some(glass_watch::watch(cx, |this: &mut Self| this.popup.as_mut()));
         }
         // THE SAME BOX the card is painted with (`Layout::card(i).picture`), in device px. DWM measures its destination from the window's
@@ -605,7 +605,7 @@ impl Render for PreviewView {
         }
         let (pal, _) = host::frame_palette(&self.island, window);
         let dark = pal.mix < 0.5;
-        let fill = glass_watch::panel_fill(dark, self.popup.as_ref().is_none_or(|g| g.fallback()));
+        let fill = glass_watch::dock_panel_fill(dark, self.popup.as_ref().is_none_or(|g| g.fallback()));
         // ONE BACKGROUND: the window's glass. A card has no fill and no outline of its own while it rests (it had both, and one window's
         // preview read as a panel inside a panel); only the card under the pointer is
         // marked, as in Windows' own previews.
