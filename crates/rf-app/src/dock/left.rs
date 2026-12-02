@@ -462,7 +462,16 @@ impl Render for LeftIsland {
             // (away: the panel's field stands in its place, same size, same look, with the keyboard; this one keeps its room, so the
             // weather does not move, and takes the press for the panel's field, which lies under this window: the text cursor over it,
             // and a press gives the keyboard to the panel's field and does not close the panel)
-            .when(field_hidden, |d| d.opacity(0.0).cursor_text().on_mouse_down(MouseButton::Left, |_, _, cx| super::panel::focus_start_field(cx)))
+            .when(field_hidden, |d| {
+                d.opacity(0.0)
+                    .cursor_text()
+                    .on_mouse_down(MouseButton::Left, |_, _, cx| super::panel::focus_start_field(cx))
+                    .on_mouse_down(MouseButton::Right, |ev, window, cx| {
+                        cx.stop_propagation();
+                        let pos = window.bounds().origin + ev.position;
+                        cx.defer(move |cx| super::panel::start_field_context_menu(pos, cx));
+                    })
+            })
             .when(!field_hidden, |d| d.cursor_pointer().hover(move |s| s.bg(pressed)).active(move |s| s.bg(plate)))
             .child(Icon::new(L::Search).size(px(plan::FIELD_ICON * k)).flex_shrink_0().text_color(secondary))
             // what is being typed in the panel above is shown here too; the panel's own field takes the keys (this window is never
@@ -506,7 +515,15 @@ impl Render for LeftIsland {
                 .items_center()
                 .opacity(weather_alpha)
                 // (the panel's widened field lies under this part of the island's window: a press here is a press on that field)
-                .when(field_hidden, |d| d.cursor_text().on_mouse_down(MouseButton::Left, |_, _, cx| super::panel::focus_start_field(cx)))
+                .when(field_hidden, |d| {
+                    d.cursor_text()
+                        .on_mouse_down(MouseButton::Left, |_, _, cx| super::panel::focus_start_field(cx))
+                        .on_mouse_down(MouseButton::Right, |ev, window, cx| {
+                            cx.stop_propagation();
+                            let pos = window.bounds().origin + ev.position;
+                            cx.defer(move |cx| super::panel::start_field_context_menu(pos, cx));
+                        })
+                })
                 .child(Icon::new(picture_icon(plan::weather_picture(o.code, o.is_day))).size(px(plan::WEATHER_ICON * k)).flex_shrink_0().text_color(pal.text().hsla()))
                 .child(text)
         });

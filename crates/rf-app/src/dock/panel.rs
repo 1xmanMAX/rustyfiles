@@ -90,6 +90,8 @@ trait Hooks {
     fn redraw(&self, _cx: &mut App) {}
     /// The keyboard goes to the view's text field (only the Start panel has one).
     fn focus_field(&self, _cx: &mut App) {}
+    /// Opens the text right-click menu on the view's text field at `screen_pos` (logical screen coords).
+    fn field_context_menu(&self, _screen_pos: Point<Pixels>, _cx: &mut App) {}
     /// The dock ends: the window goes with it.
     fn remove(&self, cx: &mut App);
 }
@@ -244,6 +246,9 @@ impl Hooks for StartHooks {
     fn focus_field(&self, cx: &mut App) {
         let _ = self.handle.update(cx, |v, window, cx| v.focus_search(window, cx));
     }
+    fn field_context_menu(&self, screen_pos: Point<Pixels>, cx: &mut App) {
+        let _ = self.handle.update(cx, |v, window, cx| v.open_field_menu(screen_pos, window, cx));
+    }
     fn remove(&self, cx: &mut App) {
         let _ = self.handle.update(cx, |v, window, cx| {
             v.on_hidden(window, cx);
@@ -388,6 +393,13 @@ pub fn set_typed(text: &str, cx: &mut App) {
 pub fn focus_start_field(cx: &mut App) {
     let Some(hooks) = panel(cx).and_then(|p| p.slot(PanelId::START)).map(|s| s.hooks.clone()) else { return };
     hooks.focus_field(cx);
+}
+
+/// A right click on the left island's search field while the panel's glass has grown out of it:
+/// forwards the text-box context menu to the Start panel's own search field.
+pub fn start_field_context_menu(screen_pos: Point<Pixels>, cx: &mut App) {
+    let Some(hooks) = panel(cx).and_then(|p| p.slot(PanelId::START)).map(|s| s.hooks.clone()) else { return };
+    hooks.field_context_menu(screen_pos, cx);
 }
 
 /// A right click on the island's Start button: the Start panel with the button's own menu (`sys_menu.rs`) open in it. The panel is
@@ -766,7 +778,7 @@ fn watch_once(serial: u64, cx: &mut App) -> bool {
     let Some(p) = cx.try_global::<PanelHost>() else { return false };
     let Some(open) = p.open.filter(|_| p.serial == serial) else { return false };
     let Some(slot) = p.slot(open) else { return false };
-    let (hwnd, kind) = (slot.hwnd, slot.kind);
+    let (hwnd, kind, slot_window) = (slot.hwnd, slot.kind, slot.window);
     let (rect, opened_at, been_front, was_down) = (p.rect, p.opened_at, p.been_front, p.mouse_was_down);
     // (a panel that grows is "on" where its glass is now, not where it will be: a click on the desktop above the half-grown glass is outside)
     let rect = grow_host::visible_rect(cx).unwrap_or(rect);
@@ -776,6 +788,16 @@ fn watch_once(serial: u64, cx: &mut App) -> bool {
     let fg = rf_win::dock::foreground_root();
     let front = fg == hwnd;
     let down = geo::any_button_down();
+    // Keep the panel up while its own text-box right-click menu (text_menu.rs) has the foreground.
+    if crate::fluent_menu::is_open_for(slot_window, cx) {
+        let p = cx.global_mut::<PanelHost>();
+        p.mouse_was_down = down;
+        p.opened_at = Instant::now()
+            .checked_sub(Duration::from_millis(geo::FOREGROUND_GRACE_MS.saturating_sub(300)))
+            .unwrap_or_else(Instant::now);
+        p.been_front = false;
+        return true;
+    }
     // (the Start corner of its monitor is the open left panel's own button too: closing on its press would open it again on the
     // release, issue 313)
     let at = geo::cursor();
