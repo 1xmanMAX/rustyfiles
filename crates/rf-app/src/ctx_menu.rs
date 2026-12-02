@@ -62,6 +62,60 @@ fn icon(l: L) -> MenuIcon {
 /// The lazy keys of the submenus the shell's worker leaves for later (`ShellItem::deferred` is the index).
 const DEFERRED_KEYS: [&str; rf_win::ctxmenu::MAX_DEFERRED] = ["shell-later-0", "shell-later-1", "shell-later-2", "shell-later-3"];
 
+/// How long the pointer rests on an item before its menu is prepared (Settings › "Prepare the menu ahead").
+const PREPARE_AFTER: std::time::Duration = std::time::Duration::from_millis(350);
+/// How long a prepared menu is used for a right click; older, it is built again.
+const PREPARED_FOR: std::time::Duration = std::time::Duration::from_secs(30);
+
+/// What the shell's worker gives for a menu: the classic menu (session, items), the user's own programs for "Open with", the SendTo
+/// folder's entries, Windows 11's packaged commands.
+type MenuFirst = (Result<(u64, Vec<ShellItem>), String>, Vec<OwnProgram>, Vec<SendTarget>, Vec<Packaged>);
+/// The submenus the worker left for later, filled right after: (`ShellItem::deferred`, items).
+type MenuLater = Result<Vec<(u8, Vec<ShellItem>)>, String>;
+
+/// A menu being built (or built) on the shell's worker: its first part, and the submenus left for later.
+pub(crate) struct MenuJob {
+    first: oneshot::Receiver<MenuFirst>,
+    later: oneshot::Receiver<MenuLater>,
+}
+
+/// A menu prepared while the pointer rested on these items (Settings › "Prepare the menu ahead").
+pub(crate) struct PreparedMenu {
+    key: Vec<PathBuf>,
+    at: std::time::Instant,
+    job: MenuJob,
+}
+
+/// Builds a menu's shell parts on the shell's worker: the classic menu (its self-filling submenus left for a second step that
+/// follows at once), "Open with"'s own programs, "Send to", Windows 11's packaged commands.
+fn start_menu_job(target: ShellTarget, own: Vec<String>, send_to: bool, pkg_items: Vec<PathBuf>, background: bool) -> MenuJob {
+    let (tx, first) = oneshot::channel();
+    // The submenus the shell fills only when they open ("Open with", "Cast to device") are left out of the first answer and filled
+    // right after it: filling "Open with" took 70–210 ms, and nothing of Windows' showed until it was done.
+    let (tx_later, later) = oneshot::channel();
+    rf_win::sta::run(move |owner| {
+        let packaged = packaged_commands(rf_win::pkgverbs::for_items(&pkg_items, background));
+        let own: Vec<OwnProgram> = own
+            .into_iter()
+            .map(|program| {
+                let icon = rf_win::thumbs::get_image(std::path::Path::new(&program), 32, rf_win::thumbs::Kind::Icon).ok();
+                (program, icon)
+            })
+            .collect();
+        let targets: Vec<SendTarget> = if send_to { send_to_targets() } else { Vec::new() };
+        // (the empty area's menu fills "New" at once: its submenu is how "New" is told)
+        let built = if background { rf_win::ctxmenu::build(owner, &target, false) } else { rf_win::ctxmenu::build_deferring(owner, &target) };
+        let built = built.map_err(|e| format!("{e:#}"));
+        let later = built.as_ref().ok().filter(|(_, items)| items.iter().any(|i| i.deferred.is_some())).map(|(s, _)| *s);
+        let _ = tx.send((built, own, targets, packaged));
+        let _ = tx_later.send(match later {
+            Some(session) => rf_win::ctxmenu::fill_deferred(session).map_err(|e| format!("{e:#}")),
+            None => Ok(Vec::new()),
+        });
+    });
+    MenuJob { first, later }
+}
+
 fn cursor() -> (i32, i32) {
     let mut pt = POINT::default();
     unsafe {
@@ -118,30 +172,13 @@ impl FolderView {
         let send_items = items.clone();
         // the packaged apps' commands of Windows 11's new menu (issue 107), read on the worker with their icons
         let pkg_items = if background { vec![dir.clone()] } else { items.clone() };
-        let (tx, rx) = oneshot::channel();
-        // The submenus the shell fills only when they open ("Open with", "Cast to device") are left out of the first answer and filled
-        // right after it: filling "Open with" took 70–210 ms, and nothing of Windows' showed until it was done.
-        let (tx_later, rx_later) = oneshot::channel::<Result<Vec<(u8, Vec<ShellItem>)>, String>>();
-        rf_win::sta::run(move |owner| {
-            let packaged = packaged_commands(rf_win::pkgverbs::for_items(&pkg_items, background));
-            let own: Vec<OwnProgram> = own
-                .into_iter()
-                .map(|program| {
-                    let icon = rf_win::thumbs::get_image(std::path::Path::new(&program), 32, rf_win::thumbs::Kind::Icon).ok();
-                    (program, icon)
-                })
-                .collect();
-            let targets: Vec<SendTarget> = if send_to { send_to_targets() } else { Vec::new() };
-            // (the empty area's menu fills "New" at once: its submenu is how "New" is told)
-            let built = if background { rf_win::ctxmenu::build(owner, &target, false) } else { rf_win::ctxmenu::build_deferring(owner, &target) };
-            let built = built.map_err(|e| format!("{e:#}"));
-            let later = built.as_ref().ok().filter(|(_, items)| items.iter().any(|i| i.deferred.is_some())).map(|(s, _)| *s);
-            let _ = tx.send((built, own, targets, packaged));
-            let _ = tx_later.send(match later {
-                Some(session) => rf_win::ctxmenu::fill_deferred(session).map_err(|e| format!("{e:#}")),
-                None => Ok(Vec::new()),
-            });
-        });
+        // a menu prepared while the pointer rested on these same items is used as it is (Settings › "Prepare the menu ahead"); any
+        // other prepared one is dropped
+        let job = match self.prepared_menu.take() {
+            Some(p) if !background && p.key == items && p.at.elapsed() < PREPARED_FOR => p.job,
+            _ => start_menu_job(target, own, send_to, pkg_items, background),
+        };
+        let MenuJob { first: rx, later: rx_later } = job;
         let menu_weak = menu_view.downgrade();
         cx.spawn(async move |_, cx| {
             let (result, own, targets, packaged) = rx.await.unwrap_or_else(|_| (Err("cancelled".into()), Vec::new(), Vec::new(), Vec::new()));
@@ -218,6 +255,47 @@ impl FolderView {
             });
         })
         .detach();
+    }
+
+    /// Settings › "Prepare the menu ahead". The pointer came onto item `vi` (`on`) or left it: once it has rested there
+    /// `PREPARE_AFTER`, the item's menu is built in the background, so that a right click on it opens at once.
+    pub(crate) fn menu_prefetch_hover(&mut self, vi: usize, on: bool, cx: &mut Context<Self>) {
+        self.prefetch_serial += 1;
+        if !on || !cx.global::<crate::settings::Settings>().menu.prepare_on_hover {
+            return;
+        }
+        let serial = self.prefetch_serial;
+        cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(PREPARE_AFTER).await;
+            let _ = this.update(cx, |v, cx| {
+                if v.prefetch_serial == serial {
+                    v.prepare_menu_for(vi, cx);
+                }
+            });
+        })
+        .detach();
+    }
+
+    fn prepare_menu_for(&mut self, vi: usize, cx: &mut Context<Self>) {
+        if fluent_menu::is_open(cx) || self.native_menu || self.renaming.is_some() {
+            return;
+        }
+        if matches!(self.location(), rf_core::history::Location::Shell { .. }) {
+            return;
+        }
+        let Some(&ei) = self.visible.get(vi) else { return };
+        // what a right click on it would show the menu of: the selection if it is in it, else the item alone
+        let items: Vec<PathBuf> = if self.selected.contains(&ei) { self.selection_paths() } else { self.path_of(ei).into_iter().collect() };
+        if items.is_empty() || self.menu_dir(&items).is_none() {
+            return;
+        }
+        if self.prepared_menu.as_ref().is_some_and(|p| p.key == items && p.at.elapsed() < PREPARED_FOR) {
+            return;
+        }
+        let own = items.first().map(|f| rf_win::openrules::programs_for(f)).unwrap_or_default();
+        let send_to = send_to_fits(&items, cx);
+        let job = start_menu_job(ShellTarget::Items(items.clone()), own, send_to, items.clone(), false);
+        self.prepared_menu = Some(PreparedMenu { key: items, at: std::time::Instant::now(), job });
     }
 
     fn quick_clipboard(&self, me: &Me, with_items: bool) -> Vec<Quick> {
