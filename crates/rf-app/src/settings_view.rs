@@ -3215,6 +3215,7 @@ fn files(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             Some(t!("Dönen diskler (HDD) varsayılan olarak dizine alınmaz: taranmaları dakikalar sürer ve duyulur. Açılırsa tarama bilgisayar boştayken yapılır.")),
             sw("index-hard-drives", p, s.index_hard_drives, |s, v| s.index_hard_drives = v),
         ));
+        v.push(index_drives_card(p, s, cx));
         v.push(index_exclusions(p, s));
     }
     v.push(card(
@@ -4807,6 +4808,87 @@ fn program_key_name(key: &str) -> &'static str {
         "app_icon" => t!("Uygulama simgesi"),
         _ => t!("Tema klasörü"),
     }
+}
+
+/// The drives to pick from for the drives-to-index card (issue 736), read off the UI thread like
+/// the editors are: a network drive whose server is away answers slowly. With them, the letters
+/// the automatic set would index with and without hard drives, so the card can draw every drive
+/// with its switch already right. Refreshed while the page is open: a drive plugged in
+/// meanwhile shows up.
+type DrivePick = (Vec<rf_win::drives::Drive>, Vec<String>, Vec<String>);
+
+fn drive_pick(cx: &mut App) -> DrivePick {
+    static PICK: parking_lot::Mutex<Option<(std::time::Instant, DrivePick)>> = parking_lot::Mutex::new(None);
+    static LOOKING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    let fresh = PICK.lock().as_ref().is_some_and(|(at, _)| at.elapsed() < std::time::Duration::from_secs(60));
+    if !fresh && !LOOKING.swap(true, std::sync::atomic::Ordering::Relaxed) {
+        cx.spawn(async move |cx| {
+            let pick = cx
+                .background_executor()
+                .spawn(async {
+                    let drives = rf_win::drives::list_drives();
+                    let letters = |roots: Vec<std::path::PathBuf>| {
+                        roots.iter().filter_map(|r| r.to_string_lossy().chars().next().map(|c| c.to_ascii_uppercase().to_string())).collect::<Vec<_>>()
+                    };
+                    (drives, letters(rf_win::indexer::local_roots(false)), letters(rf_win::indexer::local_roots(true)))
+                })
+                .await;
+            *PICK.lock() = Some((std::time::Instant::now(), pick));
+            LOOKING.store(false, std::sync::atomic::Ordering::Relaxed);
+            let _ = cx.update(|cx| cx.refresh_windows());
+        })
+        .detach();
+    }
+    PICK.lock().as_ref().map(|(_, d)| d.clone()).unwrap_or_else(|| (Vec::new(), Vec::new(), Vec::new()))
+}
+
+/// The drives of the name index, one switch each (issue 736). Toggling one freezes the automatic
+/// set into the list of drives to index, so a drive that appears later is not indexed unasked —
+/// and a network drive (SMB share) only ever is when it was picked here.
+fn index_drives_card(p: &Palette, s: &Settings, cx: &mut App) -> AnyElement {
+    let (drives, auto_soft, auto_hard) = drive_pick(cx);
+    let auto: HashSet<String> = if s.index_hard_drives { auto_hard } else { auto_soft }.into_iter().collect();
+    let mut rows = v_flex().py_1();
+    for d in drives {
+        let letter = d.letter.to_ascii_uppercase().to_string();
+        let on = s.index_drives.iter().any(|l| l.eq_ignore_ascii_case(&letter)) || (s.index_drives.is_empty() && auto.contains(&letter));
+        let (auto_at_click, letter_at_click) = (auto.iter().cloned().collect::<Vec<String>>(), letter.clone());
+        rows = rows.child(
+            h_flex()
+                .min_h(px(40.))
+                .pl(px(56.))
+                .pr_4()
+                .gap_3()
+                .items_center()
+                .child(Icon::new(if d.kind == rf_win::drives::DriveKind::Network { L::Network } else { L::HardDrive }).size(px(14.)).text_color(p.text_secondary))
+                .child(div().flex_1().min_w_0().text_sm().text_ellipsis().overflow_hidden().whitespace_nowrap().child(d.display_name()))
+                .child(switch(
+                    ElementId::Name(SharedString::from(format!("idx-drive-{letter}"))),
+                    p,
+                    on,
+                    move |_, cx| {
+                        let (auto_at_click, letter) = (auto_at_click.clone(), letter_at_click.clone());
+                        settings::update(cx, |s| {
+                            let mut list: Vec<String> = if s.index_drives.is_empty() { auto_at_click } else { s.index_drives.clone() };
+                            if list.iter().any(|l| l.eq_ignore_ascii_case(&letter)) {
+                                list.retain(|l| !l.eq_ignore_ascii_case(&letter));
+                            } else {
+                                list.push(letter);
+                                list.sort_by_key(|l| l.to_ascii_uppercase());
+                            }
+                            s.index_drives = list;
+                        });
+                    },
+                )),
+        );
+    }
+    card(
+        p,
+        L::Network,
+        t!("Dizine alınacak sürücüler"),
+        Some(t!("Ağ sürücüleri (SMB paylaşımları) buradan seçilirse dizine alınır: değişiklikler izlenir ve dizin arada bir yeniden taranır. Hiçbir sürücü seçilmemişse yerel diskler otomatik dizine alınır.")),
+        rows.into_any_element(),
+    )
 }
 
 /// "Local drives' file names are kept in an index … · C:\ 2.1 million entries, 84 MB · E:\ indexing…"

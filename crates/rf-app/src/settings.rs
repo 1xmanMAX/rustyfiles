@@ -1108,6 +1108,11 @@ pub struct Settings {
     pub index_excluded: Vec<String>,
     /// Hard drives (disks with a seek penalty) in the name index too: off by default, walking one is minutes of audible seeking.
     pub index_hard_drives: bool,
+    /// The drive letters the name index covers, when the user chose them one by one ("C", "Z:").
+    /// Empty: the automatic set — every local fixed NTFS/ReFS drive (plus hard drives per
+    /// [`Self::index_hard_drives`]); network drives are indexed only when picked here (issue 736:
+    /// a share is walked, and not everyone wants that traffic).
+    pub index_drives: Vec<String>,
 
     // ---- Developer tools
     pub ide_button: IdePref,
@@ -1548,6 +1553,7 @@ impl Default for Settings {
             name_index: true,
             index_excluded: Vec::new(),
             index_hard_drives: false,
+            index_drives: Vec::new(),
             ide_button: IdePref::GitRepos,
             ide_path: String::new(),
             terminal_path: String::new(),
@@ -2025,7 +2031,7 @@ impl Settings {
     pub(crate) fn apply_side_effects(&self) {
         rf_win::dock::layout::set_radius(self.dock_corner_radius as f32);
         rf_win::dock::preview::set_size(self.dock_preview_size.max(1) as f32 / 100.0);
-        sync_name_index(self.name_index, &self.index_excluded, self.index_hard_drives);
+        sync_name_index(self.name_index, &self.index_excluded, self.index_hard_drives, &self.index_drives);
         crate::i18n::set(self.language);
         crate::aliases::set(self.folder_aliases.clone());
         rf_win::openrules::set(self.open_rules.clone());
@@ -2596,7 +2602,7 @@ theme = \"dark\"
 
 /// Starts or stops the name index when the setting changes. The first start waits a few seconds
 /// so it never competes with opening the window.
-fn sync_name_index(on: bool, excluded: &[String], hard_drives: bool) {
+fn sync_name_index(on: bool, excluded: &[String], hard_drives: bool, drives: &[String]) {
     use std::sync::atomic::{AtomicU8, Ordering};
     // DirectLook reads these settings too: the index is rustyfiles' (a second indexer would walk
     // every drive again and write the same index files)
@@ -2607,6 +2613,7 @@ fn sync_name_index(on: bool, excluded: &[String], hard_drives: bool) {
     static STATE: AtomicU8 = AtomicU8::new(0);
     static EXCLUDED: parking_lot::Mutex<Option<Vec<String>>> = parking_lot::Mutex::new(None);
     static HARD_DRIVES: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    static DRIVES: parking_lot::Mutex<Option<Vec<String>>> = parking_lot::Mutex::new(None);
     let list_changed = {
         let mut e = EXCLUDED.lock();
         let changed = e.as_deref() != Some(excluded);
@@ -2615,7 +2622,14 @@ fn sync_name_index(on: bool, excluded: &[String], hard_drives: bool) {
             rf_win::nameindex::set_excluded(&excluded.iter().map(std::path::PathBuf::from).collect::<Vec<_>>());
         }
         // (hard drives in or out: another set of roots, started anew like a changed list)
-        HARD_DRIVES.swap(hard_drives, Ordering::Relaxed) != hard_drives || changed
+        let mut changed = HARD_DRIVES.swap(hard_drives, Ordering::Relaxed) != hard_drives || changed;
+        let mut d = DRIVES.lock();
+        if d.as_deref() != Some(drives) {
+            *d = Some(drives.to_vec());
+            // a letter taken in or out is another set of roots, started anew like a changed list
+            changed = true;
+        }
+        changed
     };
     let want = if on { 2 } else { 1 };
     let was = STATE.swap(want, Ordering::Relaxed);
@@ -2628,6 +2642,7 @@ fn sync_name_index(on: bool, excluded: &[String], hard_drives: bool) {
         return;
     }
     let delay = if was == 0 { 5 } else { 0 };
+    let drives = drives.to_vec();
     std::thread::spawn(move || {
         std::thread::sleep(std::time::Duration::from_secs(delay));
         // extra instances (tests, the speed test's) leave it to the main one
@@ -2644,7 +2659,10 @@ fn sync_name_index(on: bool, excluded: &[String], hard_drives: bool) {
         // RUSTYFILES_INDEX_ROOTS="E:\;F:\" picks the roots (testing)
         let roots = match std::env::var("RUSTYFILES_INDEX_ROOTS") {
             Ok(v) => v.split(';').filter(|s| !s.is_empty()).map(std::path::PathBuf::from).collect(),
-            Err(_) => rf_win::indexer::local_roots(HARD_DRIVES.load(Ordering::Relaxed)),
+            // the drives picked one by one (empty: the automatic set — every local fixed
+            // NTFS/ReFS drive, plus hard drives per the setting; network drives only when picked)
+            Err(_) if drives.is_empty() => rf_win::indexer::local_roots(HARD_DRIVES.load(Ordering::Relaxed)),
+            Err(_) => rf_win::indexer::roots_for_letters(&drives),
         };
         rf_win::indexer::start(roots, dir);
     });
