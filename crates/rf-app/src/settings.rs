@@ -788,6 +788,9 @@ pub struct Settings {
     /// With the Windows File Explorer look, File Explorer's own measures (issue 693): Segoe UI at 12 px (9 pt) in the list and the
     /// sidebar, black in the light theme, Details rows 28 px apart at the default size, the sidebar's rows 32.
     pub explorer_metrics: bool,
+    /// With the Windows File Explorer look, menus at the size of Windows' own: rows 24 px apart (Windows' classic menu: 22), 12 px
+    /// text, narrower (issue 693).
+    pub compact_menus: bool,
     /// "Compact items", Explorer's "Compact view": every folder's Details rows are thinner (30 → 22 at the default size) and the grid's
     /// tiles closer, the name nearer its picture (a Discord request, 2026-11-23).
     #[serde(default)]
@@ -1300,6 +1303,7 @@ impl Default for Settings {
             menu_material: MenuMaterial::default(),
             compact_window: false,
             explorer_metrics: false,
+            compact_menus: false,
             compact_items: false,
             alternating_rows: false,
             tile_name_lines: 2,
@@ -1490,6 +1494,7 @@ static HOME_RECENT_OWN_MENU: std::sync::atomic::AtomicBool = std::sync::atomic::
 static WINDOWS_PLACEHOLDER_ICONS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static SOLID_CLEARTYPE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static EXPLORER_METRICS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static COMPACT_MENUS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 /// The chosen material is one a Windows without materials can still give the MAIN window (Acrylic, HyperGlass): see
 /// [`main_window_only`].
 static MAIN_ONLY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
@@ -1544,6 +1549,11 @@ pub fn explorer_metrics() -> bool {
 /// The size of the list's text: Explorer's 12 px with its measures, else `text_sm`.
 pub fn list_text_px(window: &Window) -> Pixels {
     if explorer_metrics() { px(12.) } else { px(f32::from(window.rem_size()) * 0.875) }
+}
+
+/// Settings › "Compact menus", with the Windows look on: read by the menus' measures, where there is no `App` at hand.
+pub fn compact_menus() -> bool {
+    COMPACT_MENUS.load(Ordering::Relaxed)
 }
 
 pub fn solid_backdrop() -> bool {
@@ -1868,6 +1878,7 @@ impl Settings {
         WINDOWS_PLACEHOLDER_ICONS.store(self.windows_placeholder_icons, Ordering::Relaxed);
         SOLID_CLEARTYPE.store(self.solid_cleartype, Ordering::Relaxed);
         EXPLORER_METRICS.store(self.windows_file_explorer_theme && self.explorer_metrics, Ordering::Relaxed);
+        COMPACT_MENUS.store(self.windows_file_explorer_theme && self.compact_menus, Ordering::Relaxed);
         MAIN_ONLY.store(main_window_only(self.backdrop), Ordering::Relaxed);
         // (the Dock's performance mode: no motion in the Dock's process, whatever the app's own setting)
         let dock_still = self.dock_performance && crate::background::DOCK_PROCESS.load(Ordering::Relaxed);
