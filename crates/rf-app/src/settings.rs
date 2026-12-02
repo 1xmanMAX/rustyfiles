@@ -856,6 +856,13 @@ pub struct Settings {
     /// Until an item's own picture comes, and in the preview pane for what has none, Windows' icon for its type (a folder's, a file
     /// type's, a custom one) instead of ours; while Windows' icon is on its way, nothing (issue 695).
     pub windows_placeholder_icons: bool,
+    /// The bookmarks bar under the address bar (`bookmarks`, issue 694).
+    pub bookmarks_bar: bool,
+    /// A bookmark dragged along the bar takes its new place while it is dragged, the others making room, as tabs do in a browser,
+    /// instead of a line where it will go.
+    pub bookmarks_live_drag: bool,
+    /// The bookmarks bar as high as the tab row, its buttons as the tabs; off, as high as its text needs.
+    pub bookmarks_bar_tab_height: bool,
     /// The marks sync and version-control programs put on icons in Explorer (Google Drive, OneDrive, TortoiseGit, Dropbox), drawn
     /// over ours. A user on Discord, 2026-11-20.
     pub show_overlays: bool,
@@ -1344,6 +1351,9 @@ impl Default for Settings {
             show_dot_files: true,
             show_thumbnails: true,
             windows_placeholder_icons: false,
+            bookmarks_bar: false,
+            bookmarks_live_drag: true,
+            bookmarks_bar_tab_height: false,
             show_overlays: true,
             show_checkboxes: false,
             state_api: false,

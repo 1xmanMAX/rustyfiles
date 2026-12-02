@@ -19,6 +19,7 @@ mod hyperdownload;
 mod hd_history;
 mod downloads_view;
 mod archive_view;
+mod bookmarks;
 mod bulk_rename;
 mod calc;
 mod command_palette;
