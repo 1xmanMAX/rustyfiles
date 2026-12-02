@@ -6113,6 +6113,8 @@ impl FolderView {
 
     fn render_rows(&mut self, range: std::ops::Range<usize>, window: &mut Window, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let p = Palette::for_window(window);
+        // the items a copy or a move is still writing here (a folder copied in shows up before its files are all in)
+        let arriving = self.location().path().map(crate::status_center::arriving_names_in).unwrap_or_default();
         let list_text = crate::settings::list_text_px(window);
         let search_mode = self.is_search();
         let prefs = cx.global::<crate::settings::Settings>();
@@ -6375,16 +6377,36 @@ impl FolderView {
                     .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, window, cx| this.commit_rename_if_open(window, cx)))
                     .child(crate::text_menu::input(&inp).appearance(false).small().px_0())
                     .into_any_element(),
-                None => div()
-                    .min_w_0()
-                    .flex_shrink(1.)
-                    .overflow_hidden()
-                    .whitespace_nowrap()
-                    .text_ellipsis()
-                    .when(dim, |d| d.opacity(0.6))
-                    .on_mouse_down(MouseButton::Left, cx.listener(|this, _: &MouseDownEvent, _, _| this.name_hit = true))
-                    .child(name)
-                    .into_any_element(),
+                None => {
+                    let plain = div()
+                        .min_w_0()
+                        .flex_shrink(1.)
+                        .overflow_hidden()
+                        .whitespace_nowrap()
+                        .text_ellipsis()
+                        .when(dim, |d| d.opacity(0.6))
+                        .on_mouse_down(MouseButton::Left, cx.listener(|this, _: &MouseDownEvent, _, _| this.name_hit = true))
+                        .child(name);
+                    if arriving.iter().any(|n| n.eq_ignore_ascii_case(&e.name)) {
+                        // still being written into: an arrow that breathes beside the name, until the transfer is over
+                        h_flex()
+                            .min_w_0()
+                            .flex_shrink(1.)
+                            .gap_1p5()
+                            .items_center()
+                            .child(plain)
+                            .child(
+                                Icon::new(L::ArrowDownToLine).size(px(14.)).text_color(p.accent).flex_shrink_0().with_animation(
+                                    ("arriving", vi),
+                                    Animation::new(std::time::Duration::from_millis(1200)).repeat(),
+                                    |icon, t| icon.opacity(0.35 + 0.65 * (1. - (2. * t - 1.).abs())),
+                                ),
+                            )
+                            .into_any_element()
+                    } else {
+                        plain.into_any_element()
+                    }
+                }
             };
             let row = h_flex()
                 .id(("row", vi))
