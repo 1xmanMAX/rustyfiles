@@ -1,7 +1,7 @@
 //! Safe removal, in a panel of our own: the right island's removal button opens it, each removable drive has a row with its
 //! letter, its label and a "Çıkar" button, and a drive that is in use says so in its row.
 //!
-//! The user asked for it as OUR window ("aygıt çıkarma bizim penceremiz ile olsun"), not Windows' own notification icon and its
+//! It is OUR window, not Windows' own notification icon and its
 //! menu, which reach a taskbar that is not Explorer's only by luck. The drives are read by the right island (every few seconds,
 //! off the UI thread) and kept in [`Removables`]; this view draws them and ejects one the way the file manager does
 //! (`rf_win::volume::eject`: the shell's own verb, on the shell thread).
@@ -165,8 +165,8 @@ impl EjectView {
         if self.popup.is_none() && self.shown {
             // an island growing into this panel: its glass is a shape in the window that the growth moves (grow_host.rs)
             self.popup = Some(match super::grow_host::shape_for_attach(super::panel::EJECT, cx) {
-                Some((shape, radius)) => PopupGlass::start_panel_shaped(self.hwnd, dark, shape, radius),
-                None => PopupGlass::start_panel(self.hwnd, dark),
+                Some((shape, radius)) => PopupGlass::start_dock_panel_shaped(self.hwnd, dark, shape, radius),
+                None => PopupGlass::start_dock_panel(self.hwnd, dark),
             });
             self._watch = Some(glass_watch::watch(cx, |this: &mut Self| this.popup.as_mut()));
         }
@@ -239,7 +239,7 @@ impl Render for EjectView {
         let (pal, _) = super::host::frame_palette(&self.island, window);
         let look = Look::of(pal);
         let grown = super::grow_host::view_frame(super::panel::EJECT, cx);
-        let fill = glass_watch::panel_fill(look.dark, grown.map_or_else(|| self.popup.as_ref().is_none_or(|g| g.fallback()), |g| g.plain));
+        let fill = glass_watch::dock_panel_fill(look.dark, grown.map_or_else(|| self.popup.as_ref().is_none_or(|g| g.fallback()), |g| g.plain));
         let frame = match (self.anim, grown) {
             (_, Some(_)) | (None, None) => geo::Frame { opacity: 1.0, drop_px: 0.0, done: true },
             (Some((t, opening)), None) => geo::frame(t.elapsed().as_millis() as u32, opening, crate::settings::animations()),

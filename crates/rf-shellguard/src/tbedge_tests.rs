@@ -16,7 +16,7 @@ const BAND: i32 = 78;
 const A: [i32; 4] = [0, 0, 2560, 1440];
 const B: [i32; 4] = [-1440, -200, 0, 2359];
 
-/// The user's PC: a 2560x1440 primary monitor with a 48 px taskbar on the bottom edge and the dock's 78 px band registered with
+/// A typical setup: a 2560x1440 primary monitor with a 48 px taskbar on the bottom edge and the dock's 78 px band registered with
 /// Explorer (work area 2560x1314), and a portrait monitor to its left with its own taskbar.
 fn world(dock_reserve: bool) -> (Controller, FakeWorld) {
     let band = dock_reserve.then_some(BAND);
@@ -241,6 +241,31 @@ fn settled() -> (Controller, FakeWorld) {
 }
 
 #[test]
+fn a_parked_taskbar_losing_the_entire_band_recovers_even_after_the_normal_throttle() {
+    let (mut c, mut w) = settled();
+    for _ in 0..8 {
+        w.monitors[0].work = [0, 0, 2560, 1392];
+        w.now += 1_000;
+        c.work_area_changed(&mut w);
+    }
+    w.desktop.borrow_mut().iter_mut().find(|x| x.class == PRIMARY).unwrap().rect = [0, 1438, 2560, 1486];
+    w.monitors[0].work = A;
+    c.tick(&mut w);
+    assert_eq!(work_a(&w), [0, 0, 2560, 1362]);
+
+    // Explorer taking it again and again (a full-screen app on another monitor, issue 777): no fight, one recovery a minute
+    for _ in 0..20 {
+        w.monitors[0].work = A;
+        w.now += 2_000;
+        c.tick(&mut w);
+        assert_eq!(work_a(&w), A, "repeated recovery is rate limited");
+    }
+    w.now += 21_000;
+    c.tick(&mut w);
+    assert_eq!(work_a(&w), [0, 0, 2560, 1362]);
+}
+
+#[test]
 fn switching_off_puts_things_back_in_a_fixed_order_and_the_dock_registers_its_band_again() {
     let (mut c, mut w) = settled();
     c.set_wanted(&mut w, false);
@@ -362,6 +387,46 @@ fn explorer_taking_the_strip_back_is_answered_a_few_times_and_then_left_alone() 
     w.now += 60_000;
     c.work_area_changed(&mut w);
     assert_eq!(work_a(&w), [0, 0, 2560, 1362]);
+}
+
+#[test]
+fn a_display_change_after_explorer_was_throttled_sets_the_work_area_again_at_once() {
+    // The monitor is switched off and on: the sets around it used up the slots, and the new screen's work area (the taskbar strip
+    // reserved again) must not wait a minute for them to run out.
+    let (mut c, mut w) = settled();
+    for _ in 0..8 {
+        w.monitors[0].work = [0, 0, 2560, 1392];
+        w.now += 1_000;
+        c.work_area_changed(&mut w);
+    }
+    assert!(w.lines.iter().any(|l| l.contains("too often")));
+    w.monitors[0].work = [0, 0, 2560, 1392];
+    w.now += 1_000;
+    c.screens_changed(&mut w);
+    assert_eq!(work_a(&w), [0, 0, 2560, 1362]);
+    // Explorer recomputing after it is still answered, and still limited
+    let before = w.work_sets.len();
+    for _ in 0..8 {
+        w.monitors[0].work = [0, 0, 2560, 1392];
+        w.now += 1_000;
+        c.work_area_changed(&mut w);
+    }
+    assert_eq!(w.work_sets.len(), before + 3, "{:?}", w.work_sets);
+}
+
+#[test]
+fn the_look_again_after_an_explorer_restart_does_not_free_the_throttle() {
+    let (mut c, mut w) = settled();
+    for _ in 0..8 {
+        w.monitors[0].work = [0, 0, 2560, 1392];
+        w.now += 1_000;
+        c.work_area_changed(&mut w);
+    }
+    let before = w.work_sets.len();
+    w.monitors[0].work = [0, 0, 2560, 1392];
+    w.now += 700;
+    c.displays_changed(&mut w);
+    assert_eq!(w.work_sets.len(), before, "{:?}", w.work_sets);
 }
 
 #[test]
@@ -680,17 +745,26 @@ fn nothing_is_taken_until_the_dock_has_said_what_its_band_is() {
 }
 
 #[test]
-fn a_taskbar_on_the_left_is_hidden_but_the_edge_and_the_work_areas_are_left_alone() {
-    let mut c = Controller::new(HOST_PID, HOST_START).with_band(Some(BAND));
-    let mut w = FakeWorld::new(Rc::new(RefCell::new(vec![window(0x1001, PRIMARY, [0, 0, 48, 1440])])));
-    w.monitors = vec![MonitorGeom { id: "A".into(), rect: A, work: [48, 0, 2560, 1440 - BAND], primary: true }];
-    w.dock_band = Some(BAND);
-    w.dock_wants_band = Some(BAND);
-    on(&mut c, &mut w);
-    assert_eq!(c.status(), Status::Hidden(1));
-    assert_eq!((w.count("dock."), w.count("work:"), c.edge(), w.dock_edge), (0, 0, Edge::Free, None), "{:?}", w.calls);
-    assert_eq!(w.dock_band, Some(BAND), "the dock keeps its own registration");
-    assert!(w.state.original_work_areas().is_empty());
+fn a_side_taskbar_releases_its_strip_and_restores_it_after_quit() {
+    for (bar, strip) in [
+        ([0, 0, 48, 1440], [48, 0, 2560, 1440]),
+        ([2512, 0, 2560, 1440], [0, 0, 2512, 1440]),
+    ] {
+        let mut c = Controller::new(HOST_PID, HOST_START).with_band(Some(BAND));
+        let mut w = FakeWorld::new(Rc::new(RefCell::new(vec![window(0x1001, PRIMARY, bar)])));
+        let registered = crate::tbwork::monitor_less_band(strip, BAND);
+        w.monitors = vec![MonitorGeom { id: "A".into(), rect: A, work: registered, primary: true }];
+        w.dock_band = Some(BAND);
+        w.dock_wants_band = Some(BAND);
+        on(&mut c, &mut w);
+        assert_eq!(c.status(), Status::Hidden(1));
+        assert_eq!(c.edge(), Edge::Ours);
+        assert_eq!(work_a(&w), [0, 0, 2560, 1440 - BAND]);
+        assert_eq!(w.state.original_work_areas()[0].rect, strip);
+        c.set_wanted(&mut w, false);
+        assert_eq!(work_a(&w), registered);
+        assert!(w.state.original_work_areas().is_empty());
+    }
 }
 
 #[test]

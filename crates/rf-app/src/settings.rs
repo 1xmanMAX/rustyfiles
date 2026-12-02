@@ -180,6 +180,24 @@ pub enum DockSearch {
     Hidden,
 }
 
+/// The edge on which the dock is placed. Older settings keep the bottom dock.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum DockPosition {
+    #[default]
+    Bottom,
+    Right,
+}
+
+impl DockPosition {
+    pub fn edge(self) -> rf_win::dock::layout::DockEdge {
+        match self {
+            Self::Bottom => rf_win::dock::layout::DockEdge::Bottom,
+            Self::Right => rf_win::dock::layout::DockEdge::Right,
+        }
+    }
+}
+
 /// Settings -> Dock: which dock shows which running app when there is a dock on every monitor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
@@ -311,6 +329,89 @@ pub enum ClickPref {
     Always,
 }
 
+/// Settings › Files & folders › "Windows' icons while pictures load": which items show Windows' icon for their type (a folder's, a
+/// file type's, a custom one) until their own picture comes, and in the preview pane when they have none (issue 695).
+///
+/// Backwards-compatible with the original boolean setting: `false` loads as [`Self::Off`] and `true` loads as [`Self::All`], and those
+/// two save back as booleans so older builds keep reading the file unchanged.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum PlaceholderIconsPref {
+    #[default]
+    Off,
+    Folders,
+    Files,
+    All,
+}
+
+impl PlaceholderIconsPref {
+    /// Whether an item (`is_dir`: folder vs file/image) uses Windows' icon while its own picture loads.
+    pub fn applies(self, is_dir: bool) -> bool {
+        match self {
+            Self::Off => false,
+            Self::Folders => is_dir,
+            Self::Files => !is_dir,
+            Self::All => true,
+        }
+    }
+
+    pub fn as_u8(self) -> u8 {
+        match self {
+            Self::Off => 0,
+            Self::Folders => 1,
+            Self::Files => 2,
+            Self::All => 3,
+        }
+    }
+
+    pub fn from_u8(v: u8) -> Self {
+        match v {
+            1 => Self::Folders,
+            2 => Self::Files,
+            3 => Self::All,
+            _ => Self::Off,
+        }
+    }
+}
+
+impl Serialize for PlaceholderIconsPref {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::Off => serializer.serialize_bool(false),
+            Self::Folders => serializer.serialize_str("folders"),
+            Self::Files => serializer.serialize_str("files"),
+            Self::All => serializer.serialize_bool(true),
+        }
+    }
+}
+
+impl<'de> Deserialize<'de> for PlaceholderIconsPref {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct Visitor;
+        impl serde::de::Visitor<'_> for Visitor {
+            type Value = PlaceholderIconsPref;
+
+            fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+                f.write_str("a boolean or one of \"off\", \"folders\", \"files\", \"all\"")
+            }
+
+            fn visit_bool<E: serde::de::Error>(self, v: bool) -> Result<Self::Value, E> {
+                Ok(if v { PlaceholderIconsPref::All } else { PlaceholderIconsPref::Off })
+            }
+
+            fn visit_str<E: serde::de::Error>(self, v: &str) -> Result<Self::Value, E> {
+                match v.trim().to_ascii_lowercase().as_str() {
+                    "off" | "none" | "never" | "false" => Ok(PlaceholderIconsPref::Off),
+                    "folders" | "folder" => Ok(PlaceholderIconsPref::Folders),
+                    "files" | "file" => Ok(PlaceholderIconsPref::Files),
+                    "all" | "both" | "always" | "true" => Ok(PlaceholderIconsPref::All),
+                    _ => Err(E::invalid_value(serde::de::Unexpected::Str(v), &self)),
+                }
+            }
+        }
+        deserializer.deserialize_any(Visitor)
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum IdePref {
@@ -406,6 +507,9 @@ pub struct MenuPrefs {
     pub always_classic: bool,
     /// A right click on Home's recent items opens rustyfiles' own menu, as on any file, instead of Windows' (issue 594).
     pub home_recent_own_menu: bool,
+    /// An item's menu is built in the background once the pointer rests on it, so that a right click on it opens at once (the
+    /// shell's handlers then run for items never right-clicked too).
+    pub prepare_on_hover: bool,
     /// Show the "Open" item in the context menu.
     pub open: bool,
     /// Show the "Properties" item in the context menu.
@@ -435,6 +539,7 @@ impl Default for MenuPrefs {
             prefer_classic_commands: false,
             always_classic: false,
             home_recent_own_menu: false,
+            prepare_on_hover: false,
             open: true,
             properties: true,
             refresh: true,
@@ -562,6 +667,10 @@ pub struct Settings {
     /// UI language (`system` follows the Windows UI language).
     pub language: Lang,
     pub default_view: DefaultView,
+    /// The size a folder without a layout of its own opens at (Discussion 730): the row size of Details and List, and the tile size
+    /// of the grid, as indexes of their size steps (0 the smallest, 4 the largest).
+    pub default_row_size: u8,
+    pub default_grid_size: u8,
     pub show_hidden: bool,
     pub preview_open: bool,
     /// The preview pane of the Open/Save dialogs, kept apart from the main windows' (shown until it is closed once: issue 87).
@@ -586,6 +695,13 @@ pub struct Settings {
     pub explorer_sidebar_width: Option<f32>,
     /// Sidebar sections the user turned off ("drives", "cloud", "libraries", "network", "tags").
     pub sidebar_hidden: Vec<String>,
+    /// The sidebar's text size, percent of the usual like `text_percent` (87, 93, 100 or 112); 0 = the same as the window's
+    /// (issue 266: the sidebar denser without the rest of the window changing).
+    #[serde(skip_serializing_if = "is_zero_u16")]
+    pub sidebar_text_percent: u16,
+    /// Thinner sidebar rows (32 → 24, 36 → 28 in the Windows File Explorer look), for more places without scrolling (issue 266).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub sidebar_compact: bool,
     /// Folders of the user's own listed in the sidebar's Drives section after the drives (issue 408: a folder a phone is synced to,
     /// a share used every day).
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -729,6 +845,10 @@ pub struct Settings {
     pub last_tab_close: LastTabClose,
     /// The x on the tabs (a discussion of 2026-11-30: off, the room goes to the title; a middle click or Ctrl+W still closes a tab).
     pub tab_close_buttons: bool,
+    /// With the window maximized, the room above the tabs belongs to them: the pointer thrown to the top of the screen lands on a tab
+    /// (Discord, 2026-12-01: "toss the mouse up ... and hover over tabs", as browsers do). Off: that strip stays the title bar, to grab
+    /// the window by.
+    pub tabs_reach_top: bool,
     /// A variant of a menu command (as administrator, in a new tab, to the left, move instead of copy) is a small button at the side
     /// of its row (on, the user's choice of 2026-11-30); off, it is a row of its own as before.
     pub menu_side_buttons: bool,
@@ -754,6 +874,9 @@ pub struct Settings {
     pub dual_pane_new_tabs: bool,
     /// Dual pane side by side (true) or stacked (false).
     pub dual_pane_vertical: bool,
+    /// In dual pane, each pane shows its own folder's path above it (on): the address bar shows only the active pane's, and to see
+    /// where the other one is one had to switch to it (Discussion 732).
+    pub dual_pane_paths: bool,
     /// The share of the tab the first pane takes (the left one, or the upper one when stacked): the divider between the two panes is
     /// dragged (issue 284: "I kept trying to drag the middle divider, but I cannot"). 0.5 is the middle.
     pub dual_pane_split: f32,
@@ -778,6 +901,18 @@ pub struct Settings {
     /// corners at its right and bottom; icons and text keep their size (a Discord request, 2026-11-22: room on small laptop screens).
     #[serde(default)]
     pub compact_window: bool,
+    /// With the Windows File Explorer look, File Explorer's own measures (issue 693): Segoe UI at 12 px (9 pt) in the list and the
+    /// sidebar, black in the light theme, Details rows 28 px apart at the default size, the sidebar's rows 32.
+    pub explorer_metrics: bool,
+    /// With the Windows File Explorer look, menus at the size of Windows' own: rows 24 px apart (Windows' classic menu: 22), 12 px
+    /// text, narrower (issue 693).
+    pub compact_menus: bool,
+    /// With the Windows File Explorer look, the command bar stands over the list only, as without that look, instead of across the
+    /// window over the sidebar too (issue 693).
+    pub commandbar_over_list: bool,
+    /// The command bar's height in pixels: 0 the look's own (58 with the Windows look, 44 without, 38 in a compact window), or 48,
+    /// 44 or 36 (its buttons 28 high then) (issue 693).
+    pub command_bar_height: u8,
     /// "Compact items", Explorer's "Compact view": every folder's Details rows are thinner (30 → 22 at the default size) and the grid's
     /// tiles closer, the name nearer its picture (a Discord request, 2026-11-23).
     #[serde(default)]
@@ -834,9 +969,20 @@ pub struct Settings {
     /// Names starting with "." count as hidden when off.
     pub show_dot_files: bool,
     pub show_thumbnails: bool,
-    /// Until an item's own picture comes, and in the preview pane for what has none, Windows' icon for its type (a folder's, a file
-    /// type's, a custom one) instead of ours; while Windows' icon is on its way, nothing (issue 695).
-    pub windows_placeholder_icons: bool,
+    /// Until an item's own picture comes, Windows' icon for its type (a folder's, a file type's, a custom one) instead of ours;
+    /// while Windows' icon is on its way, nothing (issue 695).
+    pub windows_placeholder_icons: PlaceholderIconsPref,
+    /// Independent override for Windows' icons in the preview pane (items without a thumbnail). `None` follows
+    /// [`Self::windows_placeholder_icons`] so existing configurations keep their behaviour unchanged.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub windows_preview_icons: Option<PlaceholderIconsPref>,
+    /// The bookmarks bar under the address bar (`bookmarks`, issue 694).
+    pub bookmarks_bar: bool,
+    /// A bookmark dragged along the bar takes its new place while it is dragged, the others making room, as tabs do in a browser,
+    /// instead of a line where it will go.
+    pub bookmarks_live_drag: bool,
+    /// The bookmarks bar as high as the tab row, its buttons as the tabs; off, as high as its text needs.
+    pub bookmarks_bar_tab_height: bool,
     /// The marks sync and version-control programs put on icons in Explorer (Google Drive, OneDrive, TortoiseGit, Dropbox), drawn
     /// over ours. A user on Discord, 2026-11-20.
     pub show_overlays: bool,
@@ -894,12 +1040,20 @@ pub struct Settings {
     /// Folder sizes also on network drives and shares (a discussion of 2026-11-30: off keeps the network quiet while local folders
     /// are measured). Only counts while `calculate_folder_sizes` is on.
     pub folder_sizes_on_network: bool,
+    /// Folder sizes from Everything's index (voidtools), when it is running and indexes folder sizes: every folder of a listing at
+    /// once, in a few milliseconds, without walking the disk (`rf_win::everything`). A folder it does not know is walked only with
+    /// `calculate_folder_sizes` on, or when its size is asked for by hand.
+    pub folder_sizes_everything: bool,
     /// Folders show their size on disk (files rounded up to whole clusters) instead of the sum
     /// of their file sizes.
     pub folder_size_on_disk: bool,
     /// Our own parallel engine for copies, moves to other drives and permanent deletes
     /// (off: Windows' engine for everything, like Explorer).
     pub fast_file_ops: bool,
+    /// Disk kinds chosen by hand for the copy engine, by drive ("E:"): they win over what Windows reports (Settings › Advanced ›
+    /// Disk kinds for copying). A drive not named here is detected.
+    #[serde(default)]
+    pub copy_disk_kinds: std::collections::BTreeMap<String, rf_win::drives::DiskKind>,
     /// To the Recycle Bin by renaming each item into it on NTFS drives (`rf_win::fastrecycle`), instead of Windows' engine, which
     /// takes ~47 s for 20,000 files. Its own switch, so it can be turned off by itself if it ever misbehaves on a PC.
     pub fast_recycle: bool,
@@ -968,6 +1122,9 @@ pub struct Settings {
     pub text_editor_path: String,
     /// The program every Git command runs (another Git, or `wslgit.exe`); empty: `git` from the PATH.
     pub git_path: String,
+    /// Git status in the list (the column, the mark after a name, the commit columns) inside repositories (on). Off: no Git command
+    /// is run for the list at all (Discussion 734: a Downloads folder inside a repository showed marks its owner never wanted).
+    pub git_integration: bool,
 
     // ---- Advanced
     pub show_flatten: bool,
@@ -998,6 +1155,8 @@ pub struct Settings {
     pub dock_enabled: bool,
     /// The dock keeps other windows from going under it (it registers as an application desktop toolbar).
     pub dock_reserve: bool,
+    /// Place the dock on the bottom or right edge.
+    pub dock_position: DockPosition,
     /// The city the dock's weather is for. Empty: no weather and no network request.
     pub dock_weather_city: String,
     /// The dock's weather is for the PC's approximate position from Windows' location service (off by default). The order: the position
@@ -1054,7 +1213,7 @@ pub struct Settings {
     /// A line between the pinned apps and the running ones that are not pinned (off; the same request).
     pub dock_running_divider: bool,
     /// The dock's springs swing a little past their target and back (off): the icons' growth as the pointer comes in, an icon's
-    /// slide into its new place (the user, 2026-11-28, about the dock's spring: "bi deneyelim").
+    /// slide into its new place.
     pub dock_lively: bool,
     /// The dock's icons stay where they are: a drag does not move them (off; a Discord request, 2026-11-28: "fixing the icon
     /// position").
@@ -1093,7 +1252,7 @@ pub struct Settings {
     pub dock_start_grow: bool,
     /// How big the whole dock is (small / medium / large / extra large; medium is the dock as it always was).
     pub dock_size: crate::dock::size_pref::DockSizePref,
-    /// A dock on every monitor, not only the primary one (on by default: the user asked for it; the dock itself is opt-in). The other
+    /// A dock on every monitor, not only the primary one (on by default; the dock itself is opt-in). The other
     /// monitors' docks hold the Start logo and search, the apps, and the clock and bell. Off, or with one monitor: the single dock of before.
     pub dock_all_monitors: bool,
     /// With a dock on every monitor: whether every dock shows every running app, or an app only where its window is.
@@ -1142,7 +1301,7 @@ pub struct Settings {
     pub desktop_show_icons: rf_core::desktop::virtuals::IconChoice,
     /// The desktop's wallpaper is drawn with rounded corners of this radius (logical px; 0, the default: square, as it always was).
     /// All four corners of every monitor, black behind them (`rf_core::desktop::corners` for the bottom pixel row). An experiment
-    /// the user asked for, to go with the dock's round islands.
+    /// to go with the dock's round islands.
     pub desktop_corner_radius: u8,
 
     // ---- Ferry (sending files to rustyfiles on the network's other devices; Settings -> "Ferry"; crates/rf-nearby and ferry.rs)
@@ -1199,6 +1358,8 @@ impl Default for Settings {
             theme: ThemePref::System,
             language: Lang::System,
             default_view: DefaultView::Adaptive,
+            default_row_size: 1,
+            default_grid_size: 2,
             show_hidden: false,
             preview_open: true,
             picker_preview_open: true,
@@ -1208,6 +1369,8 @@ impl Default for Settings {
             sidebar_open: true,
             sidebar_rail: false,
             sidebar_width: DEFAULT_SIDEBAR_WIDTH,
+            sidebar_text_percent: 0,
+            sidebar_compact: false,
             explorer_sidebar_width: None,
             sidebar_hidden: Vec::new(),
             drive_places: Vec::new(),
@@ -1266,6 +1429,7 @@ impl Default for Settings {
             new_tab_folder: String::new(),
             last_tab_close: LastTabClose::Window,
             tab_close_buttons: true,
+            tabs_reach_top: true,
             menu_side_buttons: true,
             menu_show_all: false,
             new_tab_address: false,
@@ -1277,6 +1441,7 @@ impl Default for Settings {
             sessions_in_this_window: false,
             dual_pane_new_tabs: false,
             dual_pane_vertical: true,
+            dual_pane_paths: true,
             dual_pane_split: 0.5,
             menu: MenuPrefs::default(),
             smooth_scroll: true,
@@ -1288,6 +1453,10 @@ impl Default for Settings {
             windows_file_explorer_theme: false,
             menu_material: MenuMaterial::default(),
             compact_window: false,
+            explorer_metrics: false,
+            compact_menus: false,
+            commandbar_over_list: false,
+            command_bar_height: 0,
             compact_items: false,
             alternating_rows: false,
             tile_name_lines: 2,
@@ -1319,7 +1488,11 @@ impl Default for Settings {
             show_system_files: false,
             show_dot_files: true,
             show_thumbnails: true,
-            windows_placeholder_icons: false,
+            windows_placeholder_icons: PlaceholderIconsPref::Off,
+            windows_preview_icons: None,
+            bookmarks_bar: false,
+            bookmarks_live_drag: true,
+            bookmarks_bar_tab_height: false,
             show_overlays: true,
             show_checkboxes: false,
             state_api: false,
@@ -1349,8 +1522,10 @@ impl Default for Settings {
             binary_prefixes: false,
             calculate_folder_sizes: false,
             folder_sizes_on_network: true,
+            folder_sizes_everything: false,
             folder_size_on_disk: false,
             fast_file_ops: true,
+            copy_disk_kinds: Default::default(),
             fast_recycle: true,
             copy_verify: CopyVerify::Off,
             wsl_drop_zone: false,
@@ -1380,6 +1555,7 @@ impl Default for Settings {
             terminal_path: String::new(),
             text_editor_path: String::new(),
             git_path: String::new(),
+            git_integration: true,
             show_flatten: false,
             space_quicklook: false,
             directlook_enabled: true,
@@ -1391,6 +1567,7 @@ impl Default for Settings {
             palette_folder_history: true,
             dock_enabled: false,
             dock_reserve: true,
+            dock_position: DockPosition::Bottom,
             dock_weather_city: String::new(),
             dock_weather_location: false,
             dock_own_start: true,
@@ -1427,7 +1604,7 @@ impl Default for Settings {
             dock_app_menu: true,
             dock_thin_when_maximized: true,
             dock_start_recommended: true,
-            // on: the user asked for the Start panel to grow out of the island; the switch on the Dock page turns it off
+            // on: the Start panel grows out of the island; the switch on the Dock page turns it off
             dock_start_grow: true,
             dock_size: Default::default(),
             dock_all_monitors: true,
@@ -1475,8 +1652,11 @@ static ICON_PACK: std::sync::OnceLock<parking_lot::RwLock<String>> = std::sync::
 static HG_SURFACE: AtomicU8 = AtomicU8::new(HG_DEFAULT[4]);
 static SOLID: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static HOME_RECENT_OWN_MENU: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-static WINDOWS_PLACEHOLDER_ICONS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static WINDOWS_PLACEHOLDER_ICONS: AtomicU8 = AtomicU8::new(0);
 static SOLID_CLEARTYPE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static EXPLORER_METRICS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static COMPACT_MENUS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static COMMAND_BAR_HEIGHT: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
 /// The chosen material is one a Windows without materials can still give the MAIN window (Acrylic, HyperGlass): see
 /// [`main_window_only`].
 static MAIN_ONLY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
@@ -1504,14 +1684,19 @@ pub fn home_recent_own_menu() -> bool {
 }
 
 /// Settings › "Windows' icons while pictures load", read where there is no `App` at hand.
-pub fn windows_placeholder_icons() -> bool {
-    WINDOWS_PLACEHOLDER_ICONS.load(Ordering::Relaxed)
+pub fn windows_placeholder_icons() -> PlaceholderIconsPref {
+    PlaceholderIconsPref::from_u8(WINDOWS_PLACEHOLDER_ICONS.load(Ordering::Relaxed))
 }
 
-/// The picture of an item whose own (Windows') icon has not come yet: ours, or with `windows_placeholder_icons` an empty box of its
-/// size, so that nothing of ours shows for a moment before Windows' icon.
-pub fn loading_icon(icon: gpui_kit::assets::IconName, size: Pixels, color: Hsla) -> AnyElement {
-    if windows_placeholder_icons() {
+/// Whether Windows' placeholder icons are enabled for an item of this kind (`is_dir`: folder vs file/image).
+pub fn windows_placeholder_icons_for(is_dir: bool) -> bool {
+    windows_placeholder_icons().applies(is_dir)
+}
+
+/// The picture of an item whose own (Windows') icon has not come yet: ours, or when `windows_placeholder_icons` applies to this item
+/// kind an empty box of its size, so that nothing of ours shows for a moment before Windows' icon.
+pub fn loading_icon(icon: gpui_kit::assets::IconName, size: Pixels, color: Hsla, is_dir: bool) -> AnyElement {
+    if windows_placeholder_icons_for(is_dir) {
         div().size(size).flex_shrink_0().into_any_element()
     } else {
         gpui_kit::component::Icon::new(icon).size(size).flex_shrink_0().text_color(color).into_any_element()
@@ -1521,6 +1706,26 @@ pub fn loading_icon(icon: gpui_kit::assets::IconName, size: Pixels, color: Hsla)
 /// Settings › Appearance › "ClearType text" (shown with the Solid material), read where there is no `App` at hand.
 pub fn solid_cleartype() -> bool {
     SOLID_CLEARTYPE.load(Ordering::Relaxed)
+}
+
+/// Settings › "File Explorer's measures", with the Windows look on, read where there is no `App` at hand.
+pub fn explorer_metrics() -> bool {
+    EXPLORER_METRICS.load(Ordering::Relaxed)
+}
+
+/// The size of the list's text: Explorer's 12 px with its measures, else `text_sm`.
+pub fn list_text_px(window: &Window) -> Pixels {
+    if explorer_metrics() { px(12.) } else { px(f32::from(window.rem_size()) * 0.875) }
+}
+
+/// Settings › "Compact menus", with the Windows look on: read by the menus' measures, where there is no `App` at hand.
+pub fn compact_menus() -> bool {
+    COMPACT_MENUS.load(Ordering::Relaxed)
+}
+
+/// Settings › "Command bar height" (0: the look's own), read by the bar's measures.
+pub fn command_bar_height() -> u8 {
+    COMMAND_BAR_HEIGHT.load(Ordering::Relaxed)
 }
 
 pub fn solid_backdrop() -> bool {
@@ -1809,6 +2014,11 @@ impl Settings {
         [self.hg_frost, self.hg_tint, self.hg_refraction, self.hg_saturation, self.hg_surface] = HG_DEFAULT;
     }
 
+    /// Which items use Windows' icons in the preview pane: the independent override when set, otherwise [`Self::windows_placeholder_icons`].
+    pub fn effective_windows_preview_icons(&self) -> PlaceholderIconsPref {
+        self.windows_preview_icons.unwrap_or(self.windows_placeholder_icons)
+    }
+
     /// For "Import settings".
     pub fn parse_lenient_pub(text: &str) -> Result<Settings, toml::de::Error> {
         Self::parse_lenient(text)
@@ -1842,8 +2052,11 @@ impl Settings {
         rf_core::format::set_binary_prefixes(self.binary_prefixes);
         SOLID.store(self.backdrop == BackdropPref::Solid, Ordering::Relaxed);
         HOME_RECENT_OWN_MENU.store(self.menu.home_recent_own_menu, Ordering::Relaxed);
-        WINDOWS_PLACEHOLDER_ICONS.store(self.windows_placeholder_icons, Ordering::Relaxed);
+        WINDOWS_PLACEHOLDER_ICONS.store(self.windows_placeholder_icons.as_u8(), Ordering::Relaxed);
         SOLID_CLEARTYPE.store(self.solid_cleartype, Ordering::Relaxed);
+        EXPLORER_METRICS.store(self.windows_file_explorer_theme && self.explorer_metrics, Ordering::Relaxed);
+        COMPACT_MENUS.store(self.windows_file_explorer_theme && self.compact_menus, Ordering::Relaxed);
+        COMMAND_BAR_HEIGHT.store(self.command_bar_height, Ordering::Relaxed);
         MAIN_ONLY.store(main_window_only(self.backdrop), Ordering::Relaxed);
         // (the Dock's performance mode: no motion in the Dock's process, whatever the app's own setting)
         let dock_still = self.dock_performance && crate::background::DOCK_PROCESS.load(Ordering::Relaxed);
@@ -1926,9 +2139,24 @@ pub fn apply_component_theme(cx: &mut App) {
     // The component root paints the theme background under every window; keep it clear so
     // the Mica backdrop shows through (our own surfaces bring their own fills).
     Theme::update(cx, |t| t.background = gpui_kit::transparent_black());
+    // Selected text in the inputs (the address bar, rename, search) in the accent: the toolkit's own light selection was all but
+    // invisible on our light surfaces (issue 726).
+    Theme::update(cx, |t| {
+        let dark = t.mode.is_dark();
+        let p = if dark { crate::theme::Palette::dark() } else { crate::theme::Palette::light() };
+        t.selection = p.accent.opacity(if dark { 0.45 } else { 0.32 });
+    });
     // the chosen font, else Windows 11's own typeface (optical sizes) when present
+    let explorer_font = {
+        let s = cx.global::<Settings>();
+        s.windows_file_explorer_theme && s.explorer_metrics
+    };
     if let Some(f) = cx.global::<Settings>().font.clone() {
         Theme::update(cx, |t| t.font_family = f.into());
+    } else if explorer_font {
+        // with Explorer's measures, its typeface too: the classic File Explorer writes in Segoe UI, not in Windows 11's Segoe UI
+        // Variable (other shapes, side by side)
+        Theme::update(cx, |t| t.font_family = "Segoe UI".into());
     } else if std::path::Path::new(r"C:\Windows\Fonts\SegUIVar.ttf").exists() {
         Theme::update(cx, |t| t.font_family = "Segoe UI Variable Text".into());
     }
@@ -2320,6 +2548,52 @@ theme = \"dark\"
         assert!(s.show_hidden);
         assert_eq!(s.theme, super::ThemePref::Dark);
     }
+
+    #[test]
+    fn placeholder_icons_applies_by_item_kind() {
+        use super::PlaceholderIconsPref as P;
+        assert!(!P::Off.applies(true) && !P::Off.applies(false));
+        assert!(P::Folders.applies(true) && !P::Folders.applies(false));
+        assert!(!P::Files.applies(true) && P::Files.applies(false));
+        assert!(P::All.applies(true) && P::All.applies(false));
+        for pref in [P::Off, P::Folders, P::Files, P::All] {
+            assert_eq!(P::from_u8(pref.as_u8()), pref);
+        }
+        assert_eq!(P::from_u8(99), P::Off);
+    }
+
+    #[test]
+    fn placeholder_icons_round_trip_and_legacy_booleans() {
+        use super::PlaceholderIconsPref as P;
+        // legacy booleans still load and save as booleans
+        assert_eq!(Settings::parse_lenient("windows_placeholder_icons = false\n").unwrap().windows_placeholder_icons, P::Off);
+        assert_eq!(Settings::parse_lenient("windows_placeholder_icons = true\n").unwrap().windows_placeholder_icons, P::All);
+        assert!(toml::to_string_pretty(&Settings { windows_placeholder_icons: P::Off, ..Default::default() }).unwrap().contains("windows_placeholder_icons = false"));
+        assert!(toml::to_string_pretty(&Settings { windows_placeholder_icons: P::All, ..Default::default() }).unwrap().contains("windows_placeholder_icons = true"));
+        // string modes round-trip cleanly
+        for (pref, expected) in [(P::Folders, "windows_placeholder_icons = \"folders\""), (P::Files, "windows_placeholder_icons = \"files\"")] {
+            let text = toml::to_string_pretty(&Settings { windows_placeholder_icons: pref, ..Default::default() }).unwrap();
+            assert!(text.contains(expected), "{text}");
+            assert_eq!(Settings::parse_lenient(&text).unwrap().windows_placeholder_icons, pref);
+        }
+        assert_eq!(Settings::parse_lenient("windows_placeholder_icons = \"off\"\n").unwrap().windows_placeholder_icons, P::Off);
+        assert_eq!(Settings::parse_lenient("windows_placeholder_icons = \"all\"\n").unwrap().windows_placeholder_icons, P::All);
+        // unknown value falls back to Off without losing neighbouring fields
+        let bad = Settings::parse_lenient("windows_placeholder_icons = \"bogus\"\nshow_hidden = true\n").unwrap();
+        assert_eq!(bad.windows_placeholder_icons, P::Off);
+        assert!(bad.show_hidden);
+        // preview pane override defaults to following windows_placeholder_icons and leaves no key until set
+        let legacy_on = Settings::parse_lenient("windows_placeholder_icons = true\n").unwrap();
+        assert_eq!(legacy_on.windows_preview_icons, None);
+        assert_eq!(legacy_on.effective_windows_preview_icons(), P::All);
+        assert!(!toml::to_string_pretty(&legacy_on).unwrap().contains("windows_preview_icons"));
+        let split = Settings { windows_placeholder_icons: P::Folders, windows_preview_icons: Some(P::Off), ..Default::default() };
+        assert_eq!(split.effective_windows_preview_icons(), P::Off);
+        let split_text = toml::to_string_pretty(&split).unwrap();
+        assert!(split_text.contains("windows_preview_icons = false"), "{split_text}");
+        let split_back = Settings::parse_lenient(&split_text).unwrap();
+        assert_eq!((split_back.windows_placeholder_icons, split_back.windows_preview_icons), (P::Folders, Some(P::Off)));
+    }
 }
 
 /// Starts or stops the name index when the setting changes. The first start waits a few seconds
@@ -2460,12 +2734,16 @@ dock_own_notifications = 3
 
     #[test]
     fn the_dock_settings_round_trip() {
-        let s = Settings { dock_enabled: true, dock_reserve: false, dock_weather_city: "Erzincan".into(), ..Default::default() };
+        use super::DockPosition;
+        assert_eq!(Settings::default().dock_position, DockPosition::Bottom);
+        let s = Settings { dock_enabled: true, dock_reserve: false, dock_position: DockPosition::Right, dock_weather_city: "Erzincan".into(), ..Default::default() };
         let text = toml::to_string_pretty(&s).unwrap();
         let back = Settings::parse_lenient(&text).unwrap();
         assert!(back.dock_enabled);
         assert!(!back.dock_reserve);
         assert_eq!(back.dock_weather_city, "Erzincan");
+        assert_eq!(back.dock_position, DockPosition::Right);
+        assert_eq!(back.dock_position.edge(), rf_win::dock::layout::DockEdge::Right);
     }
 
     #[test]

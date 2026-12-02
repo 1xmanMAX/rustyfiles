@@ -33,6 +33,7 @@ use crate::settings::Settings;
 
 /// The dock's band as the dock last said it (`None` inside: it reserves none). `None` outside: the dock has not said yet.
 static BAND: Mutex<Option<Option<i32>>> = Mutex::new(None);
+static EDGE: Mutex<rf_win::dock::layout::DockEdge> = Mutex::new(rf_win::dock::layout::DockEdge::Bottom);
 
 /// Remembers the dock's band; true when it is not what was remembered before.
 fn note_band(band: Option<i32>) -> bool {
@@ -57,10 +58,15 @@ pub(super) fn other_bands() -> Vec<(String, i32)> {
 /// The dock reserves `band` px at the bottom of the primary monitor (device px), or none (`None`: `dock_reserve` is off). Costs a lock
 /// and a comparison when nothing changed and nothing is running; with the hide in force the work area follows.
 pub fn band_changed(band: Option<i32>, cx: &App) {
-    if note_band(band)
-        && let Some(h) = cx.try_global::<Hiding>()
-    {
-        h.hider.set_band(band);
+    let edge = crate::dock::dock_edge(cx);
+    let changed = {
+        let mut last = EDGE.lock().unwrap_or_else(|p| p.into_inner());
+        let changed = *last != edge;
+        *last = edge;
+        changed
+    };
+    if (note_band(band) || changed) && let Some(h) = cx.try_global::<Hiding>() {
+        h.hider.set_band_on(band, edge);
     }
 }
 
@@ -147,6 +153,9 @@ fn state_dir() -> Option<std::path::PathBuf> {
 fn stale_check() {
     let Some(dir) = state_dir() else { return };
     let spawned = std::thread::Builder::new().name("taskbar-stale-check".into()).spawn(move || {
+        // Explorer's auto-hide, turned on while the hide was wanted, goes back to the user's value (the hide was turned off while
+        // rustyfiles was not running)
+        rf_win::taskbar_autohide::release(&dir);
         if !taskbar_hide::stale_record_present(&dir) {
             return;
         }
@@ -171,8 +180,12 @@ fn start(cx: &mut App) {
     // The bottom edge waits for the dock's word: a hider that starts before the dock has said what its band is would give the whole
     // monitor to maximised windows over the dock and set the work area a second time when the band arrives.
     let band = current_band();
+    // Explorer's own auto-hide too, so that at the next sign-in its taskbar is out of sight before rustyfiles has started
+    // (`rf_win::taskbar_autohide`; a message to Explorer, so off the interface thread)
+    let dir = state_dir.clone();
+    let _ = std::thread::Builder::new().name("taskbar-autohide".into()).spawn(move || rf_win::taskbar_autohide::engage(&dir));
     let cfg = Config { state_dir, guard_exe: taskbar_hide::guard_next_to_exe(), band_px: band.flatten(), band_known: band.is_some() };
-    match TaskbarHider::start(cfg) {
+    match TaskbarHider::start_on(cfg, crate::dock::dock_edge(cx)) {
         Ok(hider) => {
             hider.set_wanted(true);
             let others = OTHER_BANDS.lock().unwrap_or_else(|p| p.into_inner()).clone();
@@ -212,7 +225,14 @@ fn turn_off(cx: &mut App) {
     crate::dock::parts_status::note(Part::Taskbar, None);
     let Hiding { hider } = cx.remove_global::<Hiding>();
     hider.set_wanted(false);
-    std::thread::spawn(move || hider.stop(Duration::from_secs(5)));
+    let dir = state_dir();
+    std::thread::spawn(move || {
+        hider.stop(Duration::from_secs(5));
+        // and Explorer's auto-hide goes back to the user's own value
+        if let Some(dir) = dir {
+            rf_win::taskbar_autohide::release(&dir);
+        }
+    });
 }
 
 /// The host is shutting down: the taskbar is shown again before anything else is torn down. Waits for the thread for three seconds

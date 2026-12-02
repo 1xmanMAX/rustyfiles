@@ -15,7 +15,7 @@ use crate::fluent_menu::{self, Item, Menu, MenuIcon};
 use crate::select_box::{Choice, select_box};
 use crate::i18n::Lang;
 use crate::settings::{
-    self, AnimPref, BackdropPref, ClickPref, DatePref, DefaultView, DeletePref, IconThemePref, IdePref, RendererPref, Settings, StartupPref,
+    self, AnimPref, BackdropPref, ClickPref, DatePref, DefaultView, DeletePref, IconThemePref, IdePref, PlaceholderIconsPref, RendererPref, Settings, StartupPref,
     ThemePref,
 };
 use crate::t;
@@ -66,7 +66,8 @@ const PAGES: [(Page, L, &str); 17] = [
 /// The pages that are experimental: marked with a small "Deneysel" pill in the page list and "(deneysel)" in their title. The mark is
 /// NOT part of the page name in [`PAGES`], so the search and the translations still know the pages as "Dock" and "Masaüstü".
 fn experimental(page: Page) -> bool {
-    matches!(page, Page::Dock | Page::Desktop | Page::Ferry)
+    // (the Dock and the desktop are no longer experimental since 1.0.7)
+    matches!(page, Page::Ferry)
 }
 
 /// The heading of a page: its name, and "(deneysel)" after it for an experimental page.
@@ -297,6 +298,20 @@ pub(crate) fn sw(id: &'static str, p: &Palette, on: bool, set: fn(&mut Settings,
 }
 
 /// A button showing the current value; clicking opens the choices in our menu.
+/// The five size steps of the list's rows or of the grid's tiles, by their height in pixels (names like "Medium" read as other
+/// things in some languages: "Orta" had become "Fair"); the default step is marked.
+fn size_steps(px: [f32; 5], default: u8) -> Vec<(u8, String)> {
+    (0..5u8)
+        .map(|i| {
+            let mut label = format!("{} px", px[i as usize] as u32);
+            if i == default {
+                label = format!("{label} ({})", t!("varsayılan"));
+            }
+            (i, label)
+        })
+        .collect()
+}
+
 pub(crate) fn dropdown<T: Copy + PartialEq + 'static>(id: &'static str, p: &Palette, current: T, options: Vec<(T, String)>, set: fn(&mut Settings, T)) -> AnyElement {
     let label = options.iter().find(|(v, _)| *v == current).map(|(_, l)| l.clone()).unwrap_or_default();
     select_box(id, p, label, move |_| {
@@ -438,8 +453,7 @@ fn icon_button(id: impl Into<ElementId>, p: &Palette, icon: L, tip: impl Into<Sh
 
 /// The narrowest a setting's words (its title and the line under it) are drawn, logical px.
 ///
-/// WHY (the user, with two pictures of the General page in a narrow window: "uygulamada çok yerde responsive problemi var", "şuraya
-/// bak. böyle olur mu hiç?"). A setting's row was: picture, words, control, side by side, and the words were what gave way: the
+/// WHY (the General page in a narrow window looked broken). A setting's row was: picture, words, control, side by side, and the words were what gave way: the
 /// control kept its width (a list is never narrower than 180 px), so in a narrow window the words were pressed into a column one
 /// letter wide and a title stood letter under letter. Now the words never go under this width. When the row has no room for the words
 /// and the control side by side, the CONTROL goes to a line of its own under them ([`beside`]), as a form does on a narrow page.
@@ -492,6 +506,114 @@ pub(crate) fn card(p: &Palette, icon: L, title: &str, desc: Option<&str>, contro
     shell(p)
         .child(card_body(p, icon, title.to_string().into(), desc.map(|d| d.to_string().into()), Some(control)))
         .into_any_element()
+}
+
+/// A disk kind's name, as Settings shows it.
+fn disk_kind_name(kind: rf_win::drives::DiskKind) -> &'static str {
+    use rf_win::drives::DiskKind::*;
+    match kind {
+        Hdd => t!("Sabit disk (HDD)"),
+        SataSsd => t!("SATA SSD"),
+        NvmeSsd => t!("NVMe SSD"),
+        DramlessSsd => t!("DRAM'siz NVMe SSD"),
+        UsbStick => t!("USB bellek, hafıza kartı"),
+        Network => t!("Ağ"),
+        Unknown => t!("Bilinmiyor"),
+    }
+}
+
+/// What to say when the kind chosen by hand is not the one Windows reports: what the choice costs.
+fn disk_kind_warning(detected: rf_win::drives::DiskKind, chosen: rf_win::drives::DiskKind) -> Option<&'static str> {
+    use rf_win::drives::DiskKind::*;
+    if detected == chosen || detected == Unknown {
+        return None;
+    }
+    Some(match (detected, chosen) {
+        (Hdd, _) => t!("Windows bunu dönen bir disk olarak bildiriyor: aynı anda birden çok dosya kopyalamak kafayı dosyalar arasında gezdirir ve kopyaları çok yavaşlatabilir."),
+        (DramlessSsd, NvmeSsd) => t!("Windows bunu DRAM'siz bir SSD olarak bildiriyor: büyük kopyalarda diskin önbelleği dolunca hız düşebilir."),
+        (_, Hdd) => t!("Windows bunu dönen bir disk olarak bildirmiyor: dosyalar tek tek kopyalanır, kopyalar gereğinden yavaş olur."),
+        _ => t!("Windows bu sürücüyü başka bir tür olarak bildiriyor; kopyalama hızı seçtiğiniz türe göre ayarlanır."),
+    })
+}
+
+/// The drives the copy engine sizes its work for, each with what Windows reports (read once a minute at most: a query per drive is
+/// a few device calls, not something to do on every frame).
+fn detected_disks() -> Vec<(String, String, rf_win::drives::DiskKind)> {
+    use std::sync::Mutex;
+    use std::time::{Duration, Instant};
+    static SEEN: Mutex<Option<(Instant, Vec<(String, String, rf_win::drives::DiskKind)>)>> = Mutex::new(None);
+    let mut seen = SEEN.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some((when, list)) = seen.as_ref()
+        && when.elapsed() < Duration::from_secs(60)
+    {
+        return list.clone();
+    }
+    let list: Vec<(String, String, rf_win::drives::DiskKind)> = rf_win::drives::list_drives()
+        .into_iter()
+        .filter(|d| matches!(d.kind, rf_win::drives::DriveKind::Fixed | rf_win::drives::DriveKind::Removable))
+        .map(|d| {
+            let info = rf_win::drives::disk_info(&d.root);
+            let name = info.model.clone().unwrap_or_else(|| d.label.clone());
+            (format!("{}:", d.letter.to_ascii_uppercase()), name, rf_win::drives::kind_from(&info))
+        })
+        .collect();
+    *seen = Some((Instant::now(), list.clone()));
+    list
+}
+
+/// Settings › Advanced › Disk kinds for copying: each drive, what Windows reports, and the kind the copy engine uses (Automatic, or
+/// one chosen by hand, with a warning when it is not what Windows reports).
+fn disk_kinds(p: &Palette, s: &Settings, cx: &mut App) -> AnyElement {
+    let chosen = s.copy_disk_kinds.clone();
+    let pp = *p;
+    expander(
+        "disk-kinds",
+        p,
+        L::HardDrive,
+        t!("Kopyalamada disk türleri"),
+        Some(t!("Kopyalama motoru her sürücüde aynı anda kaç dosya kopyalayacağını diskin türüne göre seçer: dönen diskte tek tek, SSD'de birçoğunu birden. Otomatik, Windows'un bildirdiğini kullanır.")),
+        None,
+        move || {
+            detected_disks()
+                .into_iter()
+                .map(|(drive, model, detected)| {
+                    let current = chosen.get(&drive).copied();
+                    let label: SharedString = match current {
+                        None => format!("{} ({})", t!("Otomatik"), disk_kind_name(detected)).into(),
+                        Some(k) => disk_kind_name(k).into(),
+                    };
+                    let key = drive.clone();
+                    let picker = select_box(SharedString::from(format!("disk-kind-{drive}")), &pp, label, move |_| {
+                        let mut out = vec![{
+                            let key = key.clone();
+                            Choice::new(format!("{} ({})", t!("Otomatik"), disk_kind_name(detected)), current.is_none(), move |_, cx| {
+                                let key = key.clone();
+                                settings::update(cx, move |s| {
+                                    s.copy_disk_kinds.remove(&key);
+                                })
+                            })
+                        }];
+                        for kind in rf_win::drives::DiskKind::CHOICES {
+                            let key = key.clone();
+                            out.push(Choice::new(disk_kind_name(kind).to_string(), current == Some(kind), move |_, cx| {
+                                let key = key.clone();
+                                settings::update(cx, move |s| {
+                                    s.copy_disk_kinds.insert(key, kind);
+                                })
+                            }));
+                        }
+                        out
+                    });
+                    let mut desc = format!("{model} · {}: {}", t!("Windows'un bildirdiği"), disk_kind_name(detected));
+                    if let Some(w) = current.and_then(|c| disk_kind_warning(detected, c)) {
+                        desc = format!("{desc}\n⚠ {w}");
+                    }
+                    card(&pp, L::HardDrive, &drive, Some(&desc), picker)
+                })
+                .collect()
+        },
+        cx,
+    )
 }
 
 /// A card that opens to show `children` (state kept per `key`).
@@ -1089,6 +1211,13 @@ fn general(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     ));
     v.push(card(
         p,
+        L::ArrowUpToLine,
+        t!("Pencere büyükken sekmeler ekranın üst kenarına kadar"),
+        Some(t!("İmleci ekranın en üstüne atıp sekmeye tıklayabilirsiniz. Kapalıyken sekmelerin üstündeki şerit pencereyi tutup çekmek için kalır.")),
+        sw("tabs-reach-top", p, s.tabs_reach_top, |s, v| s.tabs_reach_top = v),
+    ));
+    v.push(card(
+        p,
         L::TextCursorInput,
         t!("Yeni sekmede adres çubuğuna yaz"),
         Some(t!("Ctrl+T ve + düğmesi: bir yolu hemen yazabilir ya da yapıştırabilirsiniz")),
@@ -1134,6 +1263,13 @@ fn general(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
 
     v.push(section(p, t!("Çift bölme")));
     v.push(card(p, L::Columns2, t!("Yeni sekmeleri çift bölmeyle aç"), None, sw("dual-new", p, s.dual_pane_new_tabs, |s, v| s.dual_pane_new_tabs = v)));
+    v.push(card(
+        p,
+        L::FolderOpen,
+        t!("Çift bölmede her bölmenin yolu"),
+        Some(t!("Her bölmenin üstünde kendi klasörünün yolu durur; adres çubuğu yalnızca etkin bölmeninkini gösterir")),
+        sw("dual-paths", p, s.dual_pane_paths, |s, v| s.dual_pane_paths = v),
+    ));
     v.push(card(
         p,
         L::SquareSplitHorizontal,
@@ -1222,6 +1358,13 @@ fn general(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         t!("Son kullanılanlarda rustyfiles menüsü"),
         Some(t!("Giriş sayfasındaki son kullanılan öğelere sağ tıklayınca Windows'un menüsü yerine rustyfiles'ın menüsü açılır")),
         sw("home-recent-menu", p, s.menu.home_recent_own_menu, |s, v| s.menu.home_recent_own_menu = v),
+    ));
+    v.push(card(
+        p,
+        L::Zap,
+        t!("Menüyü önceden hazırla"),
+        Some(t!("İşaretçi bir öğenin üzerinde durunca menüsü arka planda hazırlanır; sağ tık onu hemen açar. Windows'un kabuk uzantıları sağ tıklanmayan öğeler için de çalışır.")),
+        sw("prepare-menu", p, s.menu.prepare_on_hover, |s, v| s.menu.prepare_on_hover = v),
     ));
 
     v.push(section(p, t!("Kaydırma")));
@@ -1376,9 +1519,12 @@ fn accent_card(p: &Palette, s: &Settings) -> AnyElement {
             .child(label)
     };
     let mut row = h_flex().flex_wrap().gap_2().items_center().justify_end().child(chip("accent-windows", t!("Windows'un rengi"), current.is_none(), p).on_click(|_, _, cx| settings::update(cx, |s| s.accent_color.clear())));
+    // the swatches as one block: on a narrow window they go down a line together, not one by one (Discord, 2026-12-01: "the accent
+    // colour row wraps too much")
+    let mut swatches = h_flex().flex_shrink_0().gap_2().items_center();
     for (i, c) in ACCENT_CHOICES.into_iter().enumerate() {
         let on = current == Some(c);
-        row = row.child(
+        swatches = swatches.child(
             div()
                 .id(("accent-choice", i))
                 .size(px(24.))
@@ -1390,6 +1536,7 @@ fn accent_card(p: &Palette, s: &Settings) -> AnyElement {
                 .on_click(move |_, _, cx| settings::update(cx, move |s| s.accent_color = rf_win::accent::to_hex(c))),
         );
     }
+    row = row.child(swatches);
     let custom = current.is_some_and(|c| !ACCENT_CHOICES.contains(&c));
     let shown = s.accent_color.clone();
     row = row.child(chip("accent-own", t!("Kendi rengim…"), custom, p).on_click(move |_, window, cx| {
@@ -1428,14 +1575,14 @@ fn backdrop_card(p: &Palette, s: &Settings) -> AnyElement {
             (BackdropPref::Acrylic, t!("Akrilik").into()),
             (BackdropPref::Solid, t!("Düz").into()),
             // a product name: only the "(experimental)" is translated
-            (BackdropPref::Glass, t!("HyperGlass (deneysel)").into()),
+            (BackdropPref::Glass, "HyperGlass".into()),
         ]
     } else {
         // Windows 10: Acrylic and HyperGlass for the main window only (issue 78); Mica left the window see-through there
         vec![
             (BackdropPref::Solid, t!("Düz").into()),
             (BackdropPref::Acrylic, t!("Akrilik").into()),
-            (BackdropPref::Glass, t!("HyperGlass (deneysel)").into()),
+            (BackdropPref::Glass, "HyperGlass".into()),
         ]
     };
     let control = dropdown("backdrop", p, s.backdrop_in_use(), choices, |s, v| s.backdrop = v);
@@ -1816,8 +1963,8 @@ fn hyperglass_card(p: &Palette, s: &Settings, cx: &mut App) -> AnyElement {
 }
 
 fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
-    let mut v = vec![
-        card(
+    let mut v: Vec<(AppearanceGroup, AnyElement)> = vec![
+        (AppearanceGroup::Theme, card(
             p,
             L::SunMoon,
             t!("Tema"),
@@ -1829,8 +1976,8 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                 vec![(ThemePref::System, t!("Sistem ayarını kullan").into()), (ThemePref::Light, crate::i18n::tx("Açık", "Light").into()), (ThemePref::Dark, t!("Koyu").into()), (ThemePref::Black, t!("Siyah (OLED)").into())],
                 |s, v| s.theme = v,
             ),
-        ),
-        card(
+        )),
+        (AppearanceGroup::Theme, card(
             p,
             L::Image,
             t!("İkon teması").into(),
@@ -1847,9 +1994,9 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                 )
                 .children(icon_variant_dropdown(p))
                 .into_any_element(),
-        ),
-        backdrop_card(p, s),
-        card(
+        )),
+        (AppearanceGroup::Theme, backdrop_card(p, s)),
+        (AppearanceGroup::Theme, card(
             p,
             L::Layers,
             t!("Açılır menü malzemesi"),
@@ -1864,34 +2011,48 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                     (settings::MenuMaterial::MicaAlt, "Mica Alt".into()),
                     (settings::MenuMaterial::Acrylic, t!("Akrilik").into()),
                     (settings::MenuMaterial::Solid, t!("Düz").into()),
-                    (settings::MenuMaterial::Glass, t!("HyperGlass (deneysel)").into()),
+                    (settings::MenuMaterial::Glass, "HyperGlass".into()),
                 ],
                 |s, v| s.menu_material = v,
             ),
-        ),
-        accent_card(p, s),
-        card(
+        )),
+        (AppearanceGroup::Theme, accent_card(p, s)),
+        (AppearanceGroup::Tabs, card(
             p,
             L::AppWindow,
             t!("Sekmeler adları kadar geniş"),
             Some(t!("Kapalıyken bütün sekmeler eşit genişlikte. Açıkken her sekme adına göre genişler, en az 72 ve en çok 220 piksel.")),
             sw("tabs-fit", p, s.tabs_fit_names, |s, v| s.tabs_fit_names = v),
-        ),
-        card(
+        )),
+        (AppearanceGroup::Tabs, card(
             p,
             L::FolderOpen,
             t!("Sekmede klasörün yolu"),
             Some(t!("Sekme, klasörün adı yerine tam yolunu küçük yazıyla gösterir; sığmayan kısım sondan kesilir.")),
             sw("tab-path", p, s.tab_shows_path, |s, v| s.tab_shows_path = v),
-        ),
-        card(
+        )),
+        (AppearanceGroup::Toolbar, card(
+            p,
+            L::Bookmark,
+            t!("Yer imleri çubuğu"),
+            Some(t!("Adres çubuğunun altında, tarayıcılardaki gibi; tarayıcıların yer imi dosyalarını (HTML) içe ve dışa aktarır")),
+            sw("bookmarks-bar", p, s.bookmarks_bar, |s, v| s.bookmarks_bar = v),
+        )),
+        (AppearanceGroup::Toolbar, card(
+            p,
+            L::Bookmark,
+            t!("Sürüklenen yer imine yer açılsın"),
+            Some(t!("Sürüklenen yer imi yeni yerini hemen alır, diğerleri kayar (tarayıcı sekmeleri gibi)")),
+            sw("bookmarks-live", p, s.bookmarks_live_drag, |s, v| s.bookmarks_live_drag = v),
+        )),
+        (AppearanceGroup::Tabs, card(
             p,
             L::SquareTerminal,
             t!("Sekmelerde terminal düğmesi"),
             Some(t!("Her klasör sekmesinde, o klasörde bir terminal açan düğme.")),
             sw("tab-terminal", p, s.tab_terminal_button, |s, v| s.tab_terminal_button = v),
-        ),
-        card(
+        )),
+        (AppearanceGroup::Window, card(
             p,
             L::Activity,
             t!("Animasyonlar"),
@@ -1907,50 +2068,115 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                 ],
                 |s, v| s.animations = v,
             ),
-        ),
-        card(
+        )),
+        (AppearanceGroup::Window, card(
             p,
             L::Folder,
             t!("Windows Dosya Gezgini görünümü"),
             None,
             sw("windows-file-explorer-theme", p, s.windows_file_explorer_theme, |s, v| s.windows_file_explorer_theme = v),
-        ),
-        card(
+        )),
+        (AppearanceGroup::Window, card(
+            p,
+            L::Ruler,
+            t!("Dosya Gezgini'nin ölçüleri"),
+            Some(t!("Windows Dosya Gezgini görünümünde onun ölçüleri: listede ve kenar çubuğunda 12 piksel Segoe UI (açık temada siyah), Ayrıntılar satırları 28, kenar çubuğu satırları 32 piksel")),
+            sw("explorer-metrics", p, s.explorer_metrics, |s, v| s.explorer_metrics = v),
+        )),
+        (AppearanceGroup::Window, card(
+            p,
+            L::Menu,
+            t!("Kompakt menüler"),
+            Some(t!("Windows Dosya Gezgini görünümünde menüler Windows'un kendi menüsü boyutunda olur: daha sık satırlar ve 12 piksel yazı")),
+            sw("compact-menus", p, s.compact_menus, |s, v| s.compact_menus = v),
+        )),
+        (AppearanceGroup::Toolbar, card(
+            p,
+            L::PanelTop,
+            t!("Komut çubuğu yalnızca listenin üstünde"),
+            Some(t!("Windows Dosya Gezgini görünümünde komut çubuğu kenar çubuğunun üstüne uzanmaz, bu görünüm kapalıyken olduğu gibi yalnızca listenin üstünde durur")),
+            sw("commandbar-over-list", p, s.commandbar_over_list, |s, v| s.commandbar_over_list = v),
+        )),
+        (AppearanceGroup::Toolbar, card(
+            p,
+            L::PanelTop,
+            t!("Komut çubuğunun yüksekliği"),
+            None,
+            dropdown(
+                "command-bar-height",
+                p,
+                s.command_bar_height,
+                vec![
+                    (0u8, t!("Görünümün kendi yüksekliği").to_string()),
+                    (48, "48 px".to_string()),
+                    (44, "44 px".to_string()),
+                    (36, "36 px".to_string()),
+                ],
+                |s, v| s.command_bar_height = v,
+            ),
+        )),
+        (AppearanceGroup::Window, card(
             p,
             L::Minimize2,
             t!("Kompakt pencere"),
             Some(t!("Sekmeler, adres çubuğu ve komut çubuğu daha ince olur, içerik pencerenin sağına ve altına kadar uzanır. Simgeler ve yazılar aynı boyda kalır.")),
             sw("compact-window", p, s.compact_window, |s, v| s.compact_window = v),
-        ),
-        card(
+        )),
+        (AppearanceGroup::Files, card(
             p,
             L::Rows3,
             t!("Sıkışık öğeler"),
             Some(t!("Explorer'ın sıkışık görünümü gibi: ayrıntılar görünümünde satırlar incelir, ızgarada öğeler birbirine ve adlar simgelerine yaklaşır. Her klasörde geçerlidir.")),
             sw("compact-items", p, s.compact_items, |s, v| s.compact_items = v),
-        ),
-        card(
+        )),
+        (AppearanceGroup::Sidebar, card(
+            p,
+            L::PanelLeft,
+            t!("Kenar çubuğunda yazı boyutu"),
+            Some(t!("Yalnızca kenar çubuğundaki yazıların boyutu; pencerenin geri kalanı değişmez")),
+            dropdown(
+                "sidebar-text-size",
+                p,
+                u32::from(s.sidebar_text_percent),
+                vec![
+                    (0, t!("Pencereyle aynı").into()),
+                    (87, t!("Çok küçük").into()),
+                    (93, t!("Küçük").into()),
+                    (100, t!("Normal").into()),
+                    (112, t!("Büyük").into()),
+                ],
+                |s, v| s.sidebar_text_percent = v as u16,
+            ),
+        )),
+        (AppearanceGroup::Sidebar, card(
+            p,
+            L::Rows3,
+            t!("Sıkışık kenar çubuğu"),
+            Some(t!("Kenar çubuğunun satırları incelir, kaydırmadan daha çok yer görünür")),
+            sw("sidebar-compact", p, s.sidebar_compact, |s, v| s.sidebar_compact = v),
+        )),
+        (AppearanceGroup::Files, card(
             p,
             L::Rows2,
             t!("Dönüşümlü satır renkleri"),
             Some(t!("Ayrıntılar, Liste ve Sütunlar görünümlerinde satırların biri açık biri koyu olur, yan yana satırlar daha kolay ayırt edilir.")),
             sw("alternating-rows", p, s.alternating_rows, |s, v| s.alternating_rows = v),
-        ),
-        card(
+        )),
+        (AppearanceGroup::Files, card(
             p,
             L::LayoutGrid,
             t!("Izgarada ad satırları"),
             Some(t!("Uzun adlar simgenin altında en çok bu kadar satıra yayılır")),
             dropdown("tile-name-lines", p, s.tile_name_lines.clamp(2, 4), vec![(2u8, "2".to_string()), (3, "3".to_string()), (4, "4".to_string())], |s, v| s.tile_name_lines = v),
-        ),
-        card(
+        )),
+        (AppearanceGroup::Files, card(
             p,
             L::Play,
             t!("Videolarda oynat işareti"),
             Some(t!("Izgarada videoların küçük resminin köşesinde, resimlerden ayırt edilsin diye")),
             sw("video-badge", p, s.video_badge, |s, v| s.video_badge = v),
-        ),
-        card(
+        )),
+        (AppearanceGroup::Window, card(
             p,
             L::Image,
             t!("Uygulama simgesi"),
@@ -1960,28 +2186,28 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                 .child(button("app-icon-pick", p, t!("Seç…"), |window, cx| crate::app_icon::pick(window, cx)))
                 .when(s.app_icon.is_some(), |d| d.child(button("app-icon-default", p, t!("Varsayılan"), |_, cx| crate::app_icon::set(None, cx))))
                 .into_any_element(),
-        ),
-        card(
+        )),
+        (AppearanceGroup::Window, card(
             p,
             L::PanelRight,
             t!("Kaydırma çubuğunu göster"),
             Some(t!("Ayrıntılar ve Izgara listelerinin sağında; sürükleyin ya da bir yere tıklayıp oraya atlayın.")),
             sw("scrollbar", p, s.show_scrollbar, |s, v| s.show_scrollbar = v),
-        ),
+        )),
     ];
     if s.show_scrollbar {
         // (right under the scrollbar's own card)
-        v.push(card(
+        v.push((AppearanceGroup::Window, card(
             p,
             L::PanelRight,
             t!("Kaydırma çubuğu hep görünsün"),
             Some(t!("Kapalıyken yalnızca kaydırırken görünür (Windows'ta kaydırma çubuklarını her zaman göster açıksa yine hep görünür).")),
             sw("scrollbar-always", p, s.scrollbar_always, |s, v| s.scrollbar_always = v),
-        ));
+        )));
     }
     // HyperGlass look, right under the backdrop card (index 3) while Glass is the material
     if s.backdrop_in_use() == BackdropPref::Glass || crate::glass::forced() {
-        v.insert(3, hyperglass_card(p, s, cx));
+        v.insert(3, (AppearanceGroup::Theme, hyperglass_card(p, s, cx)));
     }
     // tint swatches
     let tint = s.tint;
@@ -1990,7 +2216,7 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         Some(c) => div().size(px(20.)).rounded(px(4.)).bg(rgb(c)).border_1().border_color(p.border).into_any_element(),
         None => div().text_sm().text_color(p.text_secondary).child(t!("Varsayılan")).into_any_element(),
     };
-    v.push(expander(
+    v.push((AppearanceGroup::Theme, expander(
         "tint",
         p,
         L::Paintbrush,
@@ -2030,13 +2256,13 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             vec![grid.into_any_element()]
         },
         cx,
-    ));
+    )));
     // background image
     let img = s.background_image.clone();
     let opacity = s.background_opacity;
     let pp = *p;
     let img_desc = img.as_ref().map(|i| i.display().to_string());
-    v.push(expander(
+    v.push((AppearanceGroup::Theme, expander(
         "bgimg",
         p,
         L::Image,
@@ -2061,13 +2287,13 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             ]
         },
         cx,
-    ));
+    )));
     // the theme folder: colours and icons of the user's own (issues 93 and 94)
     let themes = crate::themes::list();
     let cur_theme = s.theme_folder.clone();
     let none = t!("Yok").to_string();
     let shown_theme = if cur_theme.is_empty() { none.clone() } else { cur_theme.clone() };
-    v.push(card(
+    v.push((AppearanceGroup::Theme, card(
         p,
         L::Palette,
         t!("Tema klasörü"),
@@ -2084,19 +2310,19 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                 })
                 .collect()
         }),
-    ));
-    v.push(link_row(p, "open-themes", L::FolderOpen, t!("Tema klasörlerini aç"), None, |_, _| {
+    )));
+    v.push((AppearanceGroup::Theme, link_row(p, "open-themes", L::FolderOpen, t!("Tema klasörlerini aç"), None, |_, _| {
         if let Some(d) = crate::themes::dir() {
             let _ = std::fs::create_dir_all(&d);
             std::thread::spawn(move || {
                 let _ = rf_win::shell::open(&d);
             });
         }
-    }));
+    })));
     // font (issue 45: any font installed on this PC, like macOS SettingsAppearance)
     let current_font = s.font.clone().unwrap_or_default();
     let font_label = if current_font.is_empty() { t!("Varsayılan").to_string() } else { current_font.clone() };
-    v.push(card(
+    v.push((AppearanceGroup::Text, card(
         p,
         L::Type,
         t!("Yazı tipi"),
@@ -2114,9 +2340,9 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                 })
                 .collect()
         }),
-    ));
+    )));
     // the text size (issue 89): smaller for a low-resolution screen, larger to read more easily
-    v.push(card(
+    v.push((AppearanceGroup::Text, card(
         p,
         L::CaseSensitive,
         t!("Yazı boyutu"),
@@ -2130,10 +2356,10 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             vec![(87, t!("Çok küçük").into()), (93, t!("Küçük").into()), (100, t!("Normal").into()), (112, t!("Büyük").into())],
             |s, v| s.text_percent = v as u16,
         ),
-    ));
-    v.push(card(p, L::PanelBottom, t!("Durum çubuğunu göster"), None, sw("statusbar", p, s.show_statusbar, |s, v| s.show_statusbar = v)));
-    v.push(card(p, L::PanelRight, t!("Önizleme paneli"), Some("Alt+P"), sw("preview", p, s.preview_open, |s, v| s.preview_open = v)));
-    v.push(card(
+    )));
+    v.push((AppearanceGroup::Window, card(p, L::PanelBottom, t!("Durum çubuğunu göster"), None, sw("statusbar", p, s.show_statusbar, |s, v| s.show_statusbar = v))));
+    v.push((AppearanceGroup::Preview, card(p, L::PanelRight, t!("Önizleme paneli"), Some("Alt+P"), sw("preview", p, s.preview_open, |s, v| s.preview_open = v))));
+    v.push((AppearanceGroup::Preview, card(
         p,
         L::PanelBottom,
         t!("Önizleme paneli yeri"),
@@ -2145,20 +2371,20 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             vec![(rf_core::previewpane::PreviewPos::Right, t!("Sağda").into()), (rf_core::previewpane::PreviewPos::Bottom, t!("Altta").into())],
             |s, v| s.preview_position = v,
         ),
-    ));
-    v.push(card(
+    )));
+    v.push((AppearanceGroup::Preview, card(
         p,
         L::Info,
         t!("Önizlemede dosya bilgileri"),
         Some(t!("Önizlemenin altında türü, boyutu, tarihleri ve konumu gösterir")),
         sw("preview-details", p, s.preview_details, |s, v| s.preview_details = v),
-    ));
+    )));
     let hidden = s.sidebar_hidden.clone();
     let libs = s.show_libraries;
     let space = s.sidebar_drive_space;
     let (tree_on, tree_follow) = (s.sidebar_tree, s.sidebar_tree_follow);
     let pp = *p;
-    v.push(expander(
+    v.push((AppearanceGroup::Sidebar, expander(
         "sidebar",
         p,
         L::PanelLeft,
@@ -2205,7 +2431,7 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             ]
         },
         cx,
-    ));
+    )));
     let (bar_hidden, bar_extra) = (s.toolbar_hidden.clone(), s.toolbar_extra.clone());
     let commands = s.toolbar_commands.clone();
     let explorer = s.windows_file_explorer_theme;
@@ -2214,8 +2440,8 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     let icon_size = s.toolbar_icon_size;
     let windows_icons = s.toolbar_windows_icons;
     // the switch and the buttons it shows stand together (issue 111)
-    v.push(card(p, L::PanelTop, t!("Araç çubuğunu göster"), Some("Ctrl+Shift+B"), sw("toolbar", p, s.show_toolbar, |s, v| s.show_toolbar = v)));
-    v.push(expander(
+    v.push((AppearanceGroup::Toolbar, card(p, L::PanelTop, t!("Araç çubuğunu göster"), Some("Ctrl+Shift+B"), sw("toolbar", p, s.show_toolbar, |s, v| s.show_toolbar = v))));
+    v.push((AppearanceGroup::Toolbar, expander(
         "toolbar-buttons",
         p,
         L::PanelTop,
@@ -2415,7 +2641,7 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             rows
         },
         cx,
-    ));
+    )));
     // the buttons beside the address bar (issue 438: the Settings button's switch was among the toolbar's, but it stands there)
     let in_toolbar = |key: &str| {
         crate::toolbar_layout::order(&s.toolbar_order, explorer).iter().any(|o| o == key)
@@ -2424,7 +2650,7 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     if !in_toolbar("settings") {
         let settings_shown = s.toolbar_extra.iter().any(|k| k == "settings");
         let pp = p.clone();
-        v.push(expander(
+        v.push((AppearanceGroup::Toolbar, expander(
             "address-buttons",
             p,
             L::TextCursorInput,
@@ -2447,11 +2673,11 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                 )]
             },
             cx,
-        ));
+        )));
     }
     let home_hidden = s.home_hidden.clone();
     let recent_arrivals = s.recent_arrivals;
-    v.push(expander(
+    v.push((AppearanceGroup::Home, expander(
         "home-sections",
         p,
         L::House,
@@ -2484,8 +2710,50 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             rows
         },
         cx,
-    ));
-    v
+    )));
+    // under headings, each group's settings in the order they were added above
+    let mut out = Vec::with_capacity(v.len() + AppearanceGroup::ALL.len());
+    for group in AppearanceGroup::ALL {
+        let (mine, rest): (Vec<_>, Vec<_>) = v.into_iter().partition(|(g, _)| *g == group);
+        v = rest;
+        if !mine.is_empty() {
+            out.push(section(p, group.title()));
+            out.extend(mine.into_iter().map(|(_, e)| e));
+        }
+    }
+    out
+}
+
+/// The headings of the Appearance page, in the page's order.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum AppearanceGroup {
+    Theme,
+    Text,
+    Window,
+    Tabs,
+    Toolbar,
+    Sidebar,
+    Files,
+    Preview,
+    Home,
+}
+
+impl AppearanceGroup {
+    const ALL: [AppearanceGroup; 9] = [Self::Theme, Self::Text, Self::Window, Self::Tabs, Self::Toolbar, Self::Sidebar, Self::Files, Self::Preview, Self::Home];
+
+    fn title(self) -> &'static str {
+        match self {
+            Self::Theme => t!("Tema"),
+            Self::Text => t!("Yazı"),
+            Self::Window => t!("Pencere"),
+            Self::Tabs => t!("Sekmeler"),
+            Self::Toolbar => t!("Araç çubuğu"),
+            Self::Sidebar => t!("Kenar çubuğu"),
+            Self::Files => t!("Dosya listesi"),
+            Self::Preview => t!("Önizleme paneli"),
+            Self::Home => t!("Ana sayfa"),
+        }
+    }
 }
 
 fn hsla_alpha(c: u32, a: f32) -> Hsla {
@@ -2548,6 +2816,21 @@ fn layout(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                 ],
                 |s, v| s.default_view = v,
             ),
+        ),
+        // (Discussion 730: Downloads small in one pane, a new archive opened big in the other)
+        card(
+            p,
+            L::Rows3,
+            t!("Varsayılan satır boyutu"),
+            Some(t!("Kendi düzeni olmayan klasörler Ayrıntılar ve Liste'de bu boyutta açılır")),
+            dropdown("default-row-size", p, s.default_row_size, size_steps(crate::folder_view::ROW_SIZES, 1), |s, v| s.default_row_size = v),
+        ),
+        card(
+            p,
+            L::LayoutGrid,
+            t!("Varsayılan simge boyutu"),
+            Some(t!("Kendi düzeni olmayan klasörler ızgarada bu boyutta açılır")),
+            dropdown("default-grid-size", p, s.default_grid_size, size_steps(crate::folder_view::GRID_SIZES.map(|g| g.0), 2), |s, v| s.default_grid_size = v),
         ),
         section(p, t!("Sıralama ve gruplama")),
         card(
@@ -2667,12 +2950,43 @@ fn files(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     ));
     v.push(card(p, L::FileType, t!("Dosya uzantılarını göster"), None, sw("ext", p, s.show_extensions, |s, v| s.show_extensions = v)));
     v.push(card(p, L::Image, t!("Küçük resimleri göster"), None, sw("thumbs", p, s.show_thumbnails, |s, v| s.show_thumbnails = v)));
-    v.push(card(
+    let placeholder_choices = || {
+        vec![
+            (PlaceholderIconsPref::Off, t!("Kapalı").into()),
+            (PlaceholderIconsPref::Folders, t!("Yalnızca klasörler").into()),
+            (PlaceholderIconsPref::Files, t!("Yalnızca dosyalar").into()),
+            (PlaceholderIconsPref::All, t!("Dosyalar ve klasörler").into()),
+        ]
+    };
+    let preview_placeholder = s.windows_preview_icons;
+    v.push(expander(
+        "win-icons",
         p,
         L::Image,
         t!("Yüklenirken Windows simgeleri"),
         Some(t!("Bir öğenin kendi resmi gelene kadar ve önizleme bölmesinde, rustyfiles'ın simgeleri yerine Windows'un o türün simgesi gösterilir (klasörün, dosya türünün, kişiselleştirilmiş simgenin)")),
-        sw("win-icons", p, s.windows_placeholder_icons, |s, v| s.windows_placeholder_icons = v),
+        Some(dropdown("win-icons", p, s.windows_placeholder_icons, placeholder_choices(), |s, v| s.windows_placeholder_icons = v)),
+        move || {
+            vec![sub(
+                &pp,
+                t!("Önizleme paneli"),
+                Some(t!("Önizleme panelinde küçük resmi olmayan öğeler için Windows simgeleri")),
+                dropdown(
+                    "win-preview-icons",
+                    &pp,
+                    preview_placeholder,
+                    vec![
+                        (None, t!("Yukarıdakiyle aynı").into()),
+                        (Some(PlaceholderIconsPref::Off), t!("Kapalı").into()),
+                        (Some(PlaceholderIconsPref::Folders), t!("Yalnızca klasörler").into()),
+                        (Some(PlaceholderIconsPref::Files), t!("Yalnızca dosyalar").into()),
+                        (Some(PlaceholderIconsPref::All), t!("Dosyalar ve klasörler").into()),
+                    ],
+                    |s, v| s.windows_preview_icons = v,
+                ),
+            )]
+        },
+        cx,
     ));
     v.push(card(
         p,
@@ -2957,6 +3271,13 @@ fn files(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         Some(t!("Boyut sütunu klasörler için dosya boyutlarının toplamı yerine kümelere yuvarlanmış boyutu gösterir; sıralama da buna göre yapılır")),
         sw("folder-on-disk", p, s.folder_size_on_disk, |s, v| s.folder_size_on_disk = v),
     ));
+    v.push(card(
+        p,
+        L::Search,
+        t!("Klasör boyutlarını Everything'den al"),
+        Some(t!("Everything açıksa ve klasör boyutlarını dizinliyorsa (Seçenekler › Dizinler › Klasör boyutunu dizinle), klasör boyutları diski taramadan onun dizininden gelir. Everything'in bilmediği klasörler yalnızca «Klasör boyutlarını hesapla» açıkken ya da elle istendiğinde ölçülür.")),
+        sw("sizes-everything", p, s.folder_sizes_everything, |s, v| s.folder_sizes_everything = v),
+    ));
 
     // Files' folder aliases: "@name" in the address box
     v.push(section(p, t!("Sürücüler")));
@@ -2972,7 +3293,7 @@ fn files(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         p,
         L::AtSign,
         t!("Takma adlar"),
-        Some(t!("Adres çubuğuna @ad yazarak klasöre gidin. Eklemek için bir klasöre sağ tıklayıp \"Takma ad ver…\" seçin.")),
+        Some(t!("Adres çubuğuna @ad yazarak klasöre gidin. Eklemek için bir klasöre Shift basılıyken sağ tıklayıp \"Takma ad ver…\" seçin (ya da Ayarlar › Genel › Sağ tık menüsünde her zaman tüm komutlar).")),
         Some(div().text_sm().text_color(p.text_secondary).child(count.to_string()).into_any_element()),
         move || {
             if aliases.is_empty() {
@@ -3290,6 +3611,13 @@ fn dev(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         ),
         terminal_card(p, s),
         text_editor_card(p, s, &editors),
+        card(
+            p,
+            L::GitCompare,
+            t!("Git durumunu göster"),
+            Some(t!("Depoların içinde dosyaların Git durumu, adın yanındaki işaret ve commit sütunları; kapalıyken liste için Git hiç çalıştırılmaz")),
+            sw("git-integration", p, s.git_integration, |s, v| s.git_integration = v),
+        ),
         git_card(p, s, cx),
     ]
 }
@@ -3766,6 +4094,7 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             Some(t!("Kopyalama, başka sürücüye taşıma ve kalıcı silme kendi paralel motorumuzla. Kapalıyken her şey Windows'un motoruyla yapılır.")),
             sw("fast-ops", p, s.fast_file_ops, |s, v| s.fast_file_ops = v),
         ),
+        disk_kinds(p, s, cx),
         card(
             p,
             L::Trash,
@@ -4205,12 +4534,37 @@ const DISCORD_URL: &str = "https://discord.gg/K2banZ36zJ";
 const ISSUES_URL: &str = "https://github.com/gelenmedya/rustyfiles/issues/new";
 const RELEASES_URL: &str = "https://github.com/gelenmedya/rustyfiles/releases";
 
+/// The About page's top: the logo beside the name (the brand wordmark, as on rustyfiles.com and the speed test card), drawn once per
+/// theme at twice its size so it stays sharp up to 200 % scaling.
+fn about_wordmark(p: &Palette) -> AnyElement {
+    use std::sync::{Arc, Mutex};
+    static DRAWN: Mutex<[Option<Arc<gpui_kit::RenderImage>>; 2]> = Mutex::new([None, None]);
+    const HEIGHT: f32 = 44.0;
+    let ink = if p.dark { crate::brand::WORDMARK_INK } else { "#1b1a1f" };
+    let image = {
+        let mut drawn = DRAWN.lock().unwrap_or_else(|e| e.into_inner());
+        let slot = &mut drawn[p.dark as usize];
+        if slot.is_none() {
+            *slot = crate::brand::wordmark_image((HEIGHT * 2.0) as u32, ink);
+        }
+        slot.clone()
+    };
+    let Some(image) = image else { return div().into_any_element() };
+    div()
+        .px_1()
+        .pt_2()
+        .pb_3()
+        .child(gpui_kit::img(image).h(px(HEIGHT)).w(px(HEIGHT * crate::brand::wordmark_aspect())))
+        .into_any_element()
+}
+
 fn about(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
     let ver = crate::installer::version_full();
     let version = format!("{} {ver}", t!("Sürüm:"));
     let pp = *p;
     let s = cx.global::<Settings>().clone();
     vec![
+        about_wordmark(p),
         card(
             p,
             L::FolderOpen,
@@ -4745,7 +5099,7 @@ mod desktop_page_tests {
     fn the_experimental_pages_are_marked_and_the_mark_is_not_part_of_their_names() {
         crate::dock_page::while_turkish(|| {
             let exp: Vec<Page> = PAGES.iter().map(|x| x.0).filter(|p| experimental(*p)).collect();
-            assert_eq!(exp, [Page::Dock, Page::Desktop, Page::Ferry], "exactly these");
+            assert_eq!(exp, [Page::Ferry], "exactly these (the Dock and the desktop are no longer experimental)");
             for (page, _, name) in PAGES {
                 let title = page_title(page, name);
                 if experimental(page) {

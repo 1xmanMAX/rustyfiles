@@ -30,7 +30,6 @@ pub struct Preview {
     target: Option<(PathBuf, Entry)>,
     text: Option<(PathBuf, SharedString)>,
     folder_size: Option<(PathBuf, Option<rf_win::foldersize::FolderSize>)>,
-    hash: Option<Entity<crate::hash_panel::HashPanel>>,
     /// Media/document properties (duration, resolution, …) for the current target.
     media: Option<(PathBuf, Vec<(&'static str, String)>)>,
     _media_task: Option<Task<()>>,
@@ -145,7 +144,6 @@ impl Preview {
             target: None,
             text: None,
             folder_size: None,
-            hash: None,
             media: None,
             _media_task: None,
             size_cancel: Default::default(),
@@ -855,12 +853,6 @@ impl Preview {
                 }));
             }
         }
-        // Hash panel follows the selection while open (only for files).
-        match (&self.target, self.hash.clone()) {
-            (Some((p, e)), Some(h)) if !e.is_dir() => h.update(cx, |hp, cx| hp.set_path(p.clone(), cx)),
-            (_, Some(_)) => self.hash = None,
-            _ => {}
-        }
         self.size_cancel.store(true, std::sync::atomic::Ordering::Relaxed);
         self.folder_size = None;
         if let Some((path, e)) = &self.target {
@@ -1116,9 +1108,10 @@ impl Render for Preview {
         } else {
             self.hide_host();
             let thumb = self.thumb_or_hold(&dir, &e, PREVIEW_PX, cx);
-            // Settings › "Windows' icons while pictures load": what has no picture shows Windows' own big icon for its type (a
-            // folder's, a program's own), as Explorer's preview pane does, instead of ours
-            let windows_icon = if thumb.is_none() && cx.global::<crate::settings::Settings>().windows_placeholder_icons {
+            // Settings › "Windows' icons while pictures load" › "Preview pane": what has no picture shows Windows' own big icon for its
+            // type (a folder's, a program's own), as Explorer's preview pane does, instead of ours
+            let preview_win_icons = cx.global::<crate::settings::Settings>().effective_windows_preview_icons().applies(e.is_dir());
+            let windows_icon = if thumb.is_none() && preview_win_icons {
                 self.images.update(cx, |c, cx| c.windows_icon(&dir, &e, 256, cx))
             } else {
                 None
@@ -1126,7 +1119,8 @@ impl Render for Preview {
             let visual: AnyElement = match (thumb, windows_icon) {
                 (Some(im), _) => img(im).w_full().map(|i| if fill { i.h_full() } else { i.h(px(220.)) }).object_fit(ObjectFit::Contain).into_any_element(),
                 (None, Some(icon)) => img(icon).size(px(128.)).object_fit(ObjectFit::Contain).into_any_element(),
-                (None, None) => crate::settings::loading_icon(icons::icon_for(cat), px(96.), theme::kind_color(cat, p.dark)),
+                (None, None) if preview_win_icons => div().size(px(96.)).flex_shrink_0().into_any_element(),
+                (None, None) => Icon::new(icons::icon_for(cat)).size(px(96.)).flex_shrink_0().text_color(theme::kind_color(cat, p.dark)).into_any_element(),
             };
             div()
                 .w_full()
@@ -1181,8 +1175,6 @@ impl Render for Preview {
         }
         let hash_section: Option<AnyElement> = if e.is_dir() {
             None
-        } else if let Some(h) = self.hash.clone() {
-            Some(div().w_full().child(h).into_any_element())
         } else {
             let path2 = path.clone();
             Some(
@@ -1196,11 +1188,8 @@ impl Render for Preview {
                     .cursor_pointer()
                     .text_sm()
                     .child(t!("Hash hesapla (MD5, SHA…)"))
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        let pth = path2.clone();
-                        this.hash = Some(cx.new(|cx| crate::hash_panel::HashPanel::new(pth, cx)));
-                        cx.notify();
-                    }))
+                    // (the hashes open in Properties, on their own page: in the pane they squeezed the preview)
+                    .on_click(cx.listener(move |this, _, _, cx| crate::properties_view::open_hashes(path2.clone(), this.images.clone(), cx)))
                     .into_any_element(),
             )
         };
