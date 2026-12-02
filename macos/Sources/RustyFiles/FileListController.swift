@@ -2637,16 +2637,19 @@ extension FileListController {
     }
 
     /// Sorts the folder; a grouping sorts by what it groups by (folders stay first only where
-    /// that keeps the groups whole).
+    /// that keeps the groups whole), and inside each group by the column the user picked.
     func arrange(_ folder: Folder) {
         let column = groupBy.column?.sort ?? sortKey.sort
         let first = [.date, .name].contains(groupBy) ? false : foldersFirst
         let asc = groupBy == .date ? false : (groupBy == .none ? ascending : (groupBy.column == sortKey ? ascending : groupBy.column?.startsAscending ?? true))
-        folder.arrange(column: column, ascending: asc, foldersFirst: first, showHidden: showHidden, filter: filter)
+        // a grouped list sorts each group's items by the column picked, when it is another one
+        let within = groupBy.column.flatMap { $0 == sortKey ? nil : sortKey.sort }
+        folder.arrange(column: column, ascending: asc, foldersFirst: first, showHidden: showHidden, filter: filter,
+            thenColumn: within, thenAscending: ascending)
         foldGroups(folder)
-        // the header marks the column the list is really sorted by
-        header.sortKey = groupBy.column ?? sortKey
-        header.ascending = asc
+        // the header marks the column picked (the one sorting inside the groups, when grouped)
+        header.sortKey = within == nil ? (groupBy.column ?? sortKey) : sortKey
+        header.ascending = within == nil ? asc : ascending
     }
 
     func computeGroups() {
