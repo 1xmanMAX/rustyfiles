@@ -2480,5 +2480,21 @@
  "4be1d184": "Liste de fichiers",
  "c70d2cd3": "Lignes de la barre latérale plus fines : davantage d'emplacements visibles sans défilement",
  "d2dad715": "Les onglets atteignent le haut de l'écran lorsque la fenêtre est agrandie",
- "ccc1f993": "Placez le pointeur tout en haut de l'écran et cliquez sur un onglet. Désactivé, la bande au-dessus des onglets reste disponible pour déplacer la fenêtre."
+ "ccc1f993": "Placez le pointeur tout en haut de l'écran et cliquez sur un onglet. Désactivé, la bande au-dessus des onglets reste disponible pour déplacer la fenêtre.",
+ "8346535e": "Trier par nom, de A à Z",
+ "91f2d40a": "Trier par nom, de Z à A",
+ "2d11f303": "Trier par date de modification, du plus récent au plus ancien",
+ "4f35e99c": "Trier par date de modification, du plus ancien au plus récent",
+ "acb447fe": "Trier par date de création, du plus récent au plus ancien",
+ "0a30972d": "Trier par date de création, du plus ancien au plus récent",
+ "6ce78400": "Trier par type, de A à Z",
+ "900b674c": "Trier par type, de Z à A",
+ "0f20b5c8": "Trier par taille, du plus grand au plus petit",
+ "fbc0074e": "Trier par taille, du plus petit au plus grand",
+ "bd057a64": "Connecté · voix, musique",
+ "a9b57a82": "Connecté · voix",
+ "4bfdd9d3": "Connecté · musique",
+ "9c595d54": "Se connecter automatiquement",
+ "19e2c99d": "Dock sur le bord droit",
+ "a71428b1": "Déplacer le dock vers le bord droit. Désactivé, il reste en bas."
 }

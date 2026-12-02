@@ -2480,5 +2480,21 @@
  "4be1d184": "Lista de archivos",
  "c70d2cd3": "Filas más finas en la barra lateral: caben más ubicaciones sin desplazarse",
  "d2dad715": "Las pestañas llegan al borde superior de la pantalla cuando la ventana está maximizada",
- "ccc1f993": "Lleva el puntero al borde superior de la pantalla y haz clic en una pestaña. Si está desactivado, la franja situada encima de las pestañas sirve para arrastrar la ventana."
+ "ccc1f993": "Lleva el puntero al borde superior de la pantalla y haz clic en una pestaña. Si está desactivado, la franja situada encima de las pestañas sirve para arrastrar la ventana.",
+ "8346535e": "Ordenar por nombre, de la A a la Z",
+ "91f2d40a": "Ordenar por nombre, de la Z a la A",
+ "2d11f303": "Ordenar por fecha de modificación, más reciente primero",
+ "4f35e99c": "Ordenar por fecha de modificación, más antigua primero",
+ "acb447fe": "Ordenar por fecha de creación, más reciente primero",
+ "0a30972d": "Ordenar por fecha de creación, más antigua primero",
+ "6ce78400": "Ordenar por tipo, de la A a la Z",
+ "900b674c": "Ordenar por tipo, de la Z a la A",
+ "0f20b5c8": "Ordenar por tamaño, de mayor a menor",
+ "fbc0074e": "Ordenar por tamaño, de menor a mayor",
+ "bd057a64": "Conectado · voz, música",
+ "a9b57a82": "Conectado · voz",
+ "4bfdd9d3": "Conectado · música",
+ "9c595d54": "Conectar automáticamente",
+ "19e2c99d": "Dock en el borde derecho",
+ "a71428b1": "Mueve el Dock al borde derecho. Si está desactivado, permanece abajo."
 }

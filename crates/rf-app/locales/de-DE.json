@@ -2480,5 +2480,21 @@
  "4be1d184": "Dateiliste",
  "c70d2cd3": "Schmalere Zeilen in der Seitenleiste: Ohne Scrollen werden mehr Orte angezeigt",
  "d2dad715": "Tabs reichen bei maximiertem Fenster bis zum oberen Bildschirmrand",
- "ccc1f993": "Den Zeiger ganz nach oben an den Bildschirmrand schieben und auf einen Tab klicken. Ist die Option aus, bleibt die Leiste über den Tabs zum Verschieben des Fensters erhalten."
+ "ccc1f993": "Den Zeiger ganz nach oben an den Bildschirmrand schieben und auf einen Tab klicken. Ist die Option aus, bleibt die Leiste über den Tabs zum Verschieben des Fensters erhalten.",
+ "8346535e": "Nach Name sortieren, A bis Z",
+ "91f2d40a": "Nach Name sortieren, Z bis A",
+ "2d11f303": "Nach Änderungsdatum sortieren, neueste zuerst",
+ "4f35e99c": "Nach Änderungsdatum sortieren, älteste zuerst",
+ "acb447fe": "Nach Erstellungsdatum sortieren, neueste zuerst",
+ "0a30972d": "Nach Erstellungsdatum sortieren, älteste zuerst",
+ "6ce78400": "Nach Typ sortieren, A bis Z",
+ "900b674c": "Nach Typ sortieren, Z bis A",
+ "0f20b5c8": "Nach Größe sortieren, größte zuerst",
+ "fbc0074e": "Nach Größe sortieren, kleinste zuerst",
+ "bd057a64": "Verbunden · Sprache, Musik",
+ "a9b57a82": "Verbunden · Sprache",
+ "4bfdd9d3": "Verbunden · Musik",
+ "9c595d54": "Automatisch verbinden",
+ "19e2c99d": "Dock am rechten Rand",
+ "a71428b1": "Das Dock an den rechten Rand verschieben. Ist die Option aus, bleibt es unten."
 }

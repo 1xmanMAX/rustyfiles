@@ -2480,5 +2480,21 @@
  "4be1d184": "Popis datoteka",
  "c70d2cd3": "Tanji redovi bočne trake: više mjesta prikazuje bez pomicanja",
  "d2dad715": "Kartice dosežu vrh zaslona kad je prozor maksimiziran",
- "ccc1f993": "Pomaknite pokazivač na sam vrh zaslona i kliknite karticu. Kad je isključeno, traka iznad kartica ostaje za hvatanje prozora."
+ "ccc1f993": "Pomaknite pokazivač na sam vrh zaslona i kliknite karticu. Kad je isključeno, traka iznad kartica ostaje za hvatanje prozora.",
+ "8346535e": "Razvrstaj po nazivu, od A do Z",
+ "91f2d40a": "Razvrstaj po nazivu, od Z do A",
+ "2d11f303": "Razvrstaj po datumu izmjene, najnovije prvo",
+ "4f35e99c": "Razvrstaj po datumu izmjene, najstarije prvo",
+ "acb447fe": "Razvrstaj po datumu izrade, najnovije prvo",
+ "0a30972d": "Razvrstaj po datumu izrade, najstarije prvo",
+ "6ce78400": "Razvrstaj po vrsti, od A do Z",
+ "900b674c": "Razvrstaj po vrsti, od Z do A",
+ "0f20b5c8": "Razvrstaj po veličini, najveće prvo",
+ "fbc0074e": "Razvrstaj po veličini, najmanje prvo",
+ "bd057a64": "Povezano · glas, glazba",
+ "a9b57a82": "Povezano · glas",
+ "4bfdd9d3": "Povezano · glazba",
+ "9c595d54": "Poveži automatski",
+ "19e2c99d": "Dock uz desni rub",
+ "a71428b1": "Pomakni dock na desni rub. Kad je isključeno, ostaje na dnu."
 }

@@ -181,8 +181,8 @@ pub(crate) fn entries() -> Vec<Entry> {
             General,
             dock,
             L::PanelRight,
-            t!("Dock sag kenarda"),
-            Some(t!("Dock'u ekranin sag kenarina tasi. Kapaliyken alt kenarda kalir.")),
+            t!("Dock sağ kenarda"),
+            Some(t!("Dock'u ekranın sağ kenarına taşı. Kapalıyken alt kenarda kalır.")),
             Control::Switch(|s| s.dock_position == crate::settings::DockPosition::Right, |s, v| s.dock_position = if v { crate::settings::DockPosition::Right } else { crate::settings::DockPosition::Bottom }),
         ),
         e(

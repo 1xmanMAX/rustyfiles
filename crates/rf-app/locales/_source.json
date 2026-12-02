@@ -15001,18 +15001,6 @@
   "en": "Throw the pointer to the very top of the screen and click a tab. Off, the strip above the tabs stays for grabbing the window."
  },
  {
-  "id": "cd401ec5",
-  "key": "Dock sag kenarda",
-  "tr": "Dock sag kenarda",
-  "en": "Dock on the right edge"
- },
- {
-  "id": "7ddaefd0",
-  "key": "Dock'u ekranin sag kenarina tasi. Kapaliyken alt kenarda kalir.",
-  "tr": "Dock'u ekranin sag kenarina tasi. Kapaliyken alt kenarda kalir.",
-  "en": "Move the dock to the right edge. When off, it stays at the bottom."
- },
- {
   "id": "8346535e",
   "key": "Ada göre sırala, A'dan Z'ye",
   "tr": "Ada göre sırala, A'dan Z'ye",
@@ -15076,24 +15064,40 @@
   "id": "bd057a64",
   "key": "Bağlı · ses, müzik",
   "tr": "Bağlı · ses, müzik",
-  "en": "Connected · voice, music"
+  "en": "Connected · voice, music",
+  "note": "Bluetooth headset status in the Control Centre: connected for calls (hands-free voice) and for media audio"
  },
  {
   "id": "a9b57a82",
   "key": "Bağlı · ses",
   "tr": "Bağlı · ses",
-  "en": "Connected · voice"
+  "en": "Connected · voice",
+  "note": "Bluetooth headset status: connected for calls only (hands-free voice audio)"
  },
  {
   "id": "4bfdd9d3",
   "key": "Bağlı · müzik",
   "tr": "Bağlı · müzik",
-  "en": "Connected · music"
+  "en": "Connected · music",
+  "note": "Bluetooth headset status: connected for media audio only (music, video sound)"
  },
  {
   "id": "9c595d54",
   "key": "Otomatik bağlan",
   "tr": "Otomatik bağlan",
-  "en": "Connect automatically"
+  "en": "Connect automatically",
+  "note": "a checkbox under the Wi-Fi password box: join this network by itself in future"
+ },
+ {
+  "id": "19e2c99d",
+  "key": "Dock sağ kenarda",
+  "tr": "Dock sağ kenarda",
+  "en": "Dock on the right edge"
+ },
+ {
+  "id": "a71428b1",
+  "key": "Dock'u ekranın sağ kenarına taşı. Kapalıyken alt kenarda kalır.",
+  "tr": "Dock'u ekranın sağ kenarına taşı. Kapalıyken alt kenarda kalır.",
+  "en": "Move the dock to the right edge. When off, it stays at the bottom."
  }
 ]

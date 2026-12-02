@@ -2480,5 +2480,21 @@
  "4be1d184": "File list",
  "c70d2cd3": "Thinner sidebar rows: more places show without scrolling",
  "d2dad715": "Tabs reach the top of the screen when the window is maximised",
- "ccc1f993": "Flick the pointer to the very top of the screen and click a tab. Off, the strip above the tabs stays for grabbing the window."
+ "ccc1f993": "Flick the pointer to the very top of the screen and click a tab. Off, the strip above the tabs stays for grabbing the window.",
+ "8346535e": "Sort by name, A to Z",
+ "91f2d40a": "Sort by name, Z to A",
+ "2d11f303": "Sort by date modified, newest first",
+ "4f35e99c": "Sort by date modified, oldest first",
+ "acb447fe": "Sort by date created, newest first",
+ "0a30972d": "Sort by date created, oldest first",
+ "6ce78400": "Sort by type, A to Z",
+ "900b674c": "Sort by type, Z to A",
+ "0f20b5c8": "Sort by size, largest first",
+ "fbc0074e": "Sort by size, smallest first",
+ "bd057a64": "Connected · voice, music",
+ "a9b57a82": "Connected · voice",
+ "4bfdd9d3": "Connected · music",
+ "9c595d54": "Connect automatically",
+ "19e2c99d": "Dock on the right edge",
+ "a71428b1": "Move the dock to the right edge. When off, it stays at the bottom."
 }

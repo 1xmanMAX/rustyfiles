@@ -2480,5 +2480,21 @@
  "4be1d184": "Filliste",
  "c70d2cd3": "Tynnere rader i sidepanelet: flere steder vises uten rulling",
  "d2dad715": "Faner når helt til toppen av skjermen når vinduet er maksimert",
- "ccc1f993": "Flytt pekeren helt til toppen av skjermen og klikk på en fane. Når av, beholdes stripen over fanene for å dra i vinduet."
+ "ccc1f993": "Flytt pekeren helt til toppen av skjermen og klikk på en fane. Når av, beholdes stripen over fanene for å dra i vinduet.",
+ "8346535e": "Sorter etter navn, A til Å",
+ "91f2d40a": "Sorter etter navn, Å til A",
+ "2d11f303": "Sorter etter endringsdato, nyeste først",
+ "4f35e99c": "Sorter etter endringsdato, eldste først",
+ "acb447fe": "Sorter etter opprettelsesdato, nyeste først",
+ "0a30972d": "Sorter etter opprettelsesdato, eldste først",
+ "6ce78400": "Sorter etter type, A til Å",
+ "900b674c": "Sorter etter type, Å til A",
+ "0f20b5c8": "Sorter etter størrelse, størst først",
+ "fbc0074e": "Sorter etter størrelse, minst først",
+ "bd057a64": "Tilkoblet · tale, musikk",
+ "a9b57a82": "Tilkoblet · tale",
+ "4bfdd9d3": "Tilkoblet · musikk",
+ "9c595d54": "Koble til automatisk",
+ "19e2c99d": "Dock på høyre kant",
+ "a71428b1": "Flytt Dock til høyre kant. Når den er av, blir den værende nederst."
 }

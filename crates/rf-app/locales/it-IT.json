@@ -2480,5 +2480,21 @@
  "4be1d184": "Elenco file",
  "c70d2cd3": "Righe più sottili nella barra laterale: più posizioni visibili senza scorrere",
  "d2dad715": "Le schede raggiungono la parte superiore dello schermo quando la finestra è massimizzata",
- "ccc1f993": "Porta il puntatore nella parte più alta dello schermo e fai clic su una scheda. Disattivato, la striscia sopra le schede resta disponibile per trascinare la finestra."
+ "ccc1f993": "Porta il puntatore nella parte più alta dello schermo e fai clic su una scheda. Disattivato, la striscia sopra le schede resta disponibile per trascinare la finestra.",
+ "8346535e": "Ordina per nome, dalla A alla Z",
+ "91f2d40a": "Ordina per nome, dalla Z alla A",
+ "2d11f303": "Ordina per data di modifica, dalla più recente",
+ "4f35e99c": "Ordina per data di modifica, dalla meno recente",
+ "acb447fe": "Ordina per data di creazione, dalla più recente",
+ "0a30972d": "Ordina per data di creazione, dalla meno recente",
+ "6ce78400": "Ordina per tipo, dalla A alla Z",
+ "900b674c": "Ordina per tipo, dalla Z alla A",
+ "0f20b5c8": "Ordina per dimensione, dal più grande",
+ "fbc0074e": "Ordina per dimensione, dal più piccolo",
+ "bd057a64": "Connesso · voce, musica",
+ "a9b57a82": "Connesso · voce",
+ "4bfdd9d3": "Connesso · musica",
+ "9c595d54": "Connetti automaticamente",
+ "19e2c99d": "Dock sul bordo destro",
+ "a71428b1": "Sposta il dock sul bordo destro. Se disattivato, resta in basso."
 }

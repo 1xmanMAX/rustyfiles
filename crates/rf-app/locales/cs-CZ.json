@@ -2480,5 +2480,21 @@
  "4be1d184": "Seznam souborů",
  "c70d2cd3": "Užší řádky postranního panelu: více míst se zobrazí bez posouvání",
  "d2dad715": "Karty sahají až k hornímu okraji obrazovky, když je okno maximalizované",
- "ccc1f993": "Přesuňte ukazatel na úplný horní okraj obrazovky a klikněte na kartu. Je-li vypnuto, pruh nad kartami zůstane k uchopení okna."
+ "ccc1f993": "Přesuňte ukazatel na úplný horní okraj obrazovky a klikněte na kartu. Je-li vypnuto, pruh nad kartami zůstane k uchopení okna.",
+ "8346535e": "Řadit podle názvu, od A do Z",
+ "91f2d40a": "Řadit podle názvu, od Z do A",
+ "2d11f303": "Řadit podle data změny, od nejnovějšího",
+ "4f35e99c": "Řadit podle data změny, od nejstaršího",
+ "acb447fe": "Řadit podle data vytvoření, od nejnovějšího",
+ "0a30972d": "Řadit podle data vytvoření, od nejstaršího",
+ "6ce78400": "Řadit podle typu, od A do Z",
+ "900b674c": "Řadit podle typu, od Z do A",
+ "0f20b5c8": "Řadit podle velikosti, od největšího",
+ "fbc0074e": "Řadit podle velikosti, od nejmenšího",
+ "bd057a64": "Připojeno · hlas, hudba",
+ "a9b57a82": "Připojeno · hlas",
+ "4bfdd9d3": "Připojeno · hudba",
+ "9c595d54": "Připojit automaticky",
+ "19e2c99d": "Dok na pravém okraji",
+ "a71428b1": "Přesunout dok na pravý okraj. Když je vypnuto, zůstane dole."
 }

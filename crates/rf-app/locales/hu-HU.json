@@ -2480,5 +2480,21 @@
  "4be1d184": "Fájllista",
  "c70d2cd3": "Vékonyabb sorok az oldalsávon: több hely látszik görgetés nélkül",
  "d2dad715": "Teljes képernyős ablaknál a lapok a képernyő tetejéig érnek",
- "ccc1f993": "Vigye az egérmutatót a képernyő legtetejére, és kattintson egy lapra. Kikapcsolva a lapok feletti sáv marad az ablak húzásához."
+ "ccc1f993": "Vigye az egérmutatót a képernyő legtetejére, és kattintson egy lapra. Kikapcsolva a lapok feletti sáv marad az ablak húzásához.",
+ "8346535e": "Rendezés név szerint, A-tól Z-ig",
+ "91f2d40a": "Rendezés név szerint, Z-től A-ig",
+ "2d11f303": "Rendezés módosítás dátuma szerint, legújabb elöl",
+ "4f35e99c": "Rendezés módosítás dátuma szerint, legrégebbi elöl",
+ "acb447fe": "Rendezés létrehozás dátuma szerint, legújabb elöl",
+ "0a30972d": "Rendezés létrehozás dátuma szerint, legrégebbi elöl",
+ "6ce78400": "Rendezés típus szerint, A-tól Z-ig",
+ "900b674c": "Rendezés típus szerint, Z-től A-ig",
+ "0f20b5c8": "Rendezés méret szerint, legnagyobb elöl",
+ "fbc0074e": "Rendezés méret szerint, legkisebb elöl",
+ "bd057a64": "Csatlakoztatva · hang, zene",
+ "a9b57a82": "Csatlakoztatva · hang",
+ "4bfdd9d3": "Csatlakoztatva · zene",
+ "9c595d54": "Automatikus csatlakozás",
+ "19e2c99d": "Dock a jobb szélen",
+ "a71428b1": "A Dock áthelyezése a jobb szélre. Kikapcsolva alul marad."
 }

@@ -2480,5 +2480,21 @@
  "4be1d184": "Filliste",
  "c70d2cd3": "Tyndere rækker i sidepanelet: flere steder vises uden at rulle",
  "d2dad715": "Faner når til toppen af skærmen, når vinduet er maksimeret",
- "ccc1f993": "Flyt musemarkøren helt op til toppen af skærmen, og klik på en fane. Slået fra bliver båndet over fanerne, så du kan tage fat i vinduet."
+ "ccc1f993": "Flyt musemarkøren helt op til toppen af skærmen, og klik på en fane. Slået fra bliver båndet over fanerne, så du kan tage fat i vinduet.",
+ "8346535e": "Sortér efter navn, A til Å",
+ "91f2d40a": "Sortér efter navn, Å til A",
+ "2d11f303": "Sortér efter ændringsdato, nyeste først",
+ "4f35e99c": "Sortér efter ændringsdato, ældste først",
+ "acb447fe": "Sortér efter oprettelsesdato, nyeste først",
+ "0a30972d": "Sortér efter oprettelsesdato, ældste først",
+ "6ce78400": "Sortér efter type, A til Å",
+ "900b674c": "Sortér efter type, Å til A",
+ "0f20b5c8": "Sortér efter størrelse, største først",
+ "fbc0074e": "Sortér efter størrelse, mindste først",
+ "bd057a64": "Forbundet · tale, musik",
+ "a9b57a82": "Forbundet · tale",
+ "4bfdd9d3": "Forbundet · musik",
+ "9c595d54": "Forbind automatisk",
+ "19e2c99d": "Dock på højre kant",
+ "a71428b1": "Flyt docken til højre kant. Når den er slået fra, bliver den nederst."
 }
