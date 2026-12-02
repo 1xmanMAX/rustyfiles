@@ -1460,6 +1460,8 @@ impl Workspace {
                 this.open_tab(loc.clone(), window, cx);
                 this.activate(keep, window, cx);
             }
+            // (and for the front: the new tab is the one shown)
+            FolderEvent::OpenInFrontTab(loc) => this.open_tab(loc.clone(), window, cx),
             FolderEvent::OpenInNewWindow(loc) => {
                 let loc = loc.clone();
                 let mut b = window.bounds();
