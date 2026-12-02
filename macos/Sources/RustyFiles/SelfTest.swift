@@ -370,7 +370,27 @@ enum SelfTest {
             let pasted = (try? FileOps.paste([toBox], into: sub, move: false))?.first
             check(pasted.flatMap { try? fm.destinationOfSymbolicLink(atPath: $0.path) } != nil,
                   "a link to a folder pastes into that folder as a link")
-            done()
+            // the same two ways in on exFAT, a disk without APFS's file identities of its own
+            let image = root.appendingPathComponent("inside.dmg"), volume = root.appendingPathComponent("inside")
+            guard hdiutil(["create", "-size", "8m", "-fs", "ExFAT", "-volname", "RFTEST3", image.path]),
+                  hdiutil(["attach", "-nobrowse", "-mountpoint", volume.path, image.path]) else {
+                check(false, "a test exFAT image mounts")
+                return done()
+            }
+            let xbox = volume.appendingPathComponent("Box"), xsub = xbox.appendingPathComponent("sub")
+            let xlink = volume.appendingPathComponent("to-sub")
+            try? fm.createDirectory(at: xsub, withIntermediateDirectories: true)
+            fm.createFile(atPath: xbox.appendingPathComponent("f.txt").path, contents: Data("f".utf8))
+            try? fm.createSymbolicLink(at: xlink, withDestinationURL: xsub)
+            var xdone1 = false, xdone2 = false
+            Transfer(.copy, [xbox], into: xlink).start(window: nil) { _ in xdone1 = true }
+            Transfer(.copy, [xbox], into: volume.appendingPathComponent("box/sub")).start(window: nil) { _ in xdone2 = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                check(!xdone1 && !xdone2 && !fm.fileExists(atPath: xsub.appendingPathComponent("Box").path),
+                      "on exFAT a copy into its own subfolder by a link or other letter case is refused")
+                _ = hdiutil(["detach", volume.path])
+                done()
+            }
         }
     }
 }

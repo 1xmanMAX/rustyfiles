@@ -29,17 +29,22 @@ enum FileOps {
         return url
     }
 
-    /// Whether `dir` is `src` or lies inside it. The paths are compared first, then the folders
-    /// up from `dir` by file identity, so a link or other letter case on a disk that ignores
-    /// case can't hide `src` (issue 759). A link as `src` is
-    /// copied as a link, so it is compared by its own path only.
+    /// Whether `dir` is `src` or lies inside it. The folders up from `dir` (links resolved) are
+    /// compared with `src` by file identity, so a link or other letter case on a disk that
+    /// ignores case can't hide `src` (issue 759). Where the disk gives no identity, the resolved
+    /// paths are compared, without case when the disk ignores it. A link as `src` is copied as
+    /// a link, so it is compared by its own path only.
     static func isInside(_ dir: URL, _ src: URL) -> Bool {
-        let s = src.standardizedFileURL.path, d = dir.standardizedFileURL.path
-        if d == s || d.hasPrefix(s + "/") { return true }
-        let keys: Set<URLResourceKey> = [.fileResourceIdentifierKey, .isSymbolicLinkKey]
-        guard let values = try? src.resourceValues(forKeys: keys), values.isSymbolicLink != true,
-              let id = values.fileResourceIdentifier else { return false }
-        var u = dir.resolvingSymlinksInPath()
+        func within(_ d: String, _ s: String) -> Bool { d == s || d.hasPrefix(s + "/") }
+        if within(dir.standardizedFileURL.path, src.standardizedFileURL.path) { return true }
+        let keys: Set<URLResourceKey> = [.fileResourceIdentifierKey, .isSymbolicLinkKey, .volumeSupportsCaseSensitiveNamesKey]
+        guard let values = try? src.resourceValues(forKeys: keys), values.isSymbolicLink != true else { return false }
+        let to = dir.resolvingSymlinksInPath()
+        guard let id = values.fileResourceIdentifier else {
+            let s = src.resolvingSymlinksInPath().path, d = to.path
+            return values.volumeSupportsCaseSensitiveNames == false ? within(d.lowercased(), s.lowercased()) : within(d, s)
+        }
+        var u = to
         while true {
             if let other = try? u.resourceValues(forKeys: [.fileResourceIdentifierKey]).fileResourceIdentifier,
                other.isEqual(id) { return true }
