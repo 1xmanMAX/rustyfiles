@@ -2058,6 +2058,14 @@ pub fn run(messages: Option<UnboundedReceiver<String>>, cx: &mut App) {
     super::parts_status::start(cx);
     // the parts that depend on who owns the shell window (see shell::live)
     crate::shell::live::start(cx);
+    // The guard that started this host as the Windows shell waits for word that the desktop is usable (issue 757: the word never
+    // came, so every sign-in ended in the guard's fall-back to Explorer). Queued after the windows' setup job above, so it comes once
+    // they exist. Nothing happens in a dock the file manager started (the guard's variable is not there).
+    on_message_loop(cx, || match rf_win::shellhost::ready::signal_if_asked() {
+        Ok(true) => log::info!("shell: the guard was told the desktop is ready"),
+        Ok(false) => {}
+        Err(e) => log::warn!("shell: the guard could not be told the desktop is ready: {e}"),
+    });
     // the other monitors' docks (nothing at all with the switch off and no secondary dock: no list of monitors is even read)
     sync_docks(cx);
 
