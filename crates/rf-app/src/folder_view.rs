@@ -7098,7 +7098,20 @@ impl FolderView {
                                     .flex_1()
                                     .min_w_0()
                                     .gap_1()
-                                    .child(div().text_sm().min_w_0().overflow_hidden().text_ellipsis().whitespace_nowrap().child(crate::places::drive_name(&d)))
+                                    .child({
+                                        // the whole name on hover, as it is cut short when it does not fit (Discord, 2026-12-02)
+                                        let full: SharedString = crate::places::drive_name(&d).into();
+                                        let tip = full.clone();
+                                        div()
+                                            .id(("drive-name", i))
+                                            .text_sm()
+                                            .min_w_0()
+                                            .overflow_hidden()
+                                            .text_ellipsis()
+                                            .whitespace_nowrap()
+                                            .tooltip(move |w, cx| gpui_kit::component::tooltip::Tooltip::new(tip.clone()).build(w, cx))
+                                            .child(full)
+                                    })
                                     .child(
                                         div()
                                             .h(px(6.))
