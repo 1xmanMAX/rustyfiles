@@ -518,8 +518,8 @@ impl FolderView {
         if !items.is_empty() && items.iter().all(|p| rf_win::rotate::can_rotate(p) && crate::archive_view::split(p).is_none()) {
             // one row, two halves: left and right
             v.push(Item::Pair {
-                left: crate::fluent_menu::Half::new(t!("Sola döndür"), L::RotateCcw, act(me, |v, w, cx| v.rotate_selection(false, w, cx))),
-                right: crate::fluent_menu::Half::new(t!("Sağa döndür"), L::RotateCw, act(me, |v, w, cx| v.rotate_selection(true, w, cx))),
+                left: crate::fluent_menu::Half::new(t!("Sola döndür"), L::RotateCcwSquare, act(me, |v, w, cx| v.rotate_selection(false, w, cx))),
+                right: crate::fluent_menu::Half::new(t!("Sağa döndür"), L::RotateCwSquare, act(me, |v, w, cx| v.rotate_selection(true, w, cx))),
             });
         }
         if items.len() == 1 {
