@@ -5584,7 +5584,9 @@ fn pins_with_inserted(pins: &[PathBuf], dirs: &[PathBuf], at: &Path, after: bool
 
 #[cfg(test)]
 mod pin_insert_tests {
-    use super::*;
+    // (not `use super::*`: that brings gpui's `test` attribute into scope and #[test] expands into itself)
+    use super::{pin_insert_zone, pins_with_inserted};
+    use std::path::PathBuf;
 
     fn p(s: &str) -> PathBuf {
         PathBuf::from(s)
