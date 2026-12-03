@@ -538,6 +538,7 @@ final class FileTableView: NSTableView, NSServicesMenuRequestor {
     }
 
     override func mouseMoved(with event: NSEvent) {
+        guard canTrackHover else { setHovered(-1); return }
         setHovered(row(at: convert(event.locationInWindow, from: nil)))
     }
 
@@ -545,17 +546,30 @@ final class FileTableView: NSTableView, NSServicesMenuRequestor {
 
     private var hoverTimer: Timer?
 
-    private func setHovered(_ r: Int) {
+    private var canTrackHover: Bool {
+        guard let window, window.isKeyWindow, window.attachedSheet == nil, !isHiddenOrHasHiddenAncestor else { return false }
+        return NSApp.modalWindow == nil || NSApp.modalWindow === window
+    }
+
+    private func isValidHoverRow(_ row: Int) -> Bool { row >= 0 && row < numberOfRows }
+
+    private func setHovered(_ row: Int) {
+        let r = isValidHoverRow(row) ? row : -1
         guard r != hoveredRow else { return }
-        (rowView(atRow: hoveredRow, makeIfNecessary: false) as? FileRowView)?.hovered = false
+        if isValidHoverRow(hoveredRow) {
+            (rowView(atRow: hoveredRow, makeIfNecessary: false) as? FileRowView)?.hovered = false
+        }
         hoveredRow = r
-        (rowView(atRow: r, makeIfNecessary: false) as? FileRowView)?.hovered = true
+        if r >= 0 {
+            (rowView(atRow: r, makeIfNecessary: false) as? FileRowView)?.hovered = true
+        }
         // Files › Select on hover: resting on a row for half a second selects it
         hoverTimer?.invalidate()
         guard AppSettings.selectOnHover, r >= 0 else { return }
         hoverTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: false) { [weak self] _ in
             MainActor.assumeIsolated {
-                guard let self, self.hoveredRow == r, NSEvent.pressedMouseButtons == 0 else { return }
+                guard let self, self.canTrackHover, self.hoveredRow == r,
+                      self.isValidHoverRow(r), NSEvent.pressedMouseButtons == 0 else { return }
                 self.list?.hoverSelect(r)
             }
         }
