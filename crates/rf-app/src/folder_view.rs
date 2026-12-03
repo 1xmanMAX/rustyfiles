@@ -1025,7 +1025,17 @@ impl FolderView {
             cx.notify();
         })
         .detach();
-        cx.observe_global::<crate::settings::Settings>(|this, cx| {
+        // the default sizes as this view last saw them: a change in Settings reaches the folder already open (issue 878)
+        let mut default_sizes = {
+            let s = cx.global::<crate::settings::Settings>();
+            (s.default_row_size, s.default_grid_size)
+        };
+        cx.observe_global::<crate::settings::Settings>(move |this, cx| {
+            let s = cx.global::<crate::settings::Settings>();
+            let sizes = (s.default_row_size, s.default_grid_size);
+            if sizes != std::mem::replace(&mut default_sizes, sizes) {
+                this.default_sizes_changed(sizes, cx);
+            }
             let s = cx.global::<crate::settings::Settings>();
             let (hidden, system, dot) = (s.show_hidden, s.show_system_files, !s.show_dot_files);
             if (this.filter.show_hidden, this.filter.show_system, this.filter.dot_hidden) != (hidden, system, dot) {
@@ -3114,6 +3124,20 @@ impl FolderView {
             s.files_first = l.files_first;
             s.default_group = group;
         });
+    }
+
+    /// Settings › the default row or icon size changed: a folder shown with the defaults (no layout of its own, the layouts not
+    /// shared) takes the new size now, not only when it is opened again (issue 878: "no visible effect").
+    fn default_sizes_changed(&mut self, (row, grid): (u8, u8), cx: &mut Context<Self>) {
+        if cx.global::<crate::settings::Settings>().sync_layout {
+            return;
+        }
+        let Location::Path(p) = self.location().clone() else { return };
+        if crate::layouts::get(&p, cx).is_some() {
+            return;
+        }
+        self.row_size = row.min(ROW_SIZES.len() as u8 - 1);
+        self.grid_size = grid.min(GRID_SIZES.len() as u8 - 1);
     }
 
     /// Per-folder memory: the user changed the view, sort or grouping of this folder.
