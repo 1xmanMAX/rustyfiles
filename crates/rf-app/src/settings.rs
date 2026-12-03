@@ -2124,12 +2124,16 @@ impl Settings {
             PlainDrag::Move => 1,
             PlainDrag::Copy => 2,
         });
-        // (Windows' own menus shown by this process: the classic context menu, issue 211)
-        rf_win::menu_theme::set_wanted(match self.theme {
+        let wanted_dark = match self.theme {
             ThemePref::System => None,
             ThemePref::Light => Some(false),
             ThemePref::Dark | ThemePref::Black => Some(true),
-        });
+        };
+        // (Windows' own menus shown by this process: the classic context menu, issue 211)
+        rf_win::menu_theme::set_wanted(wanted_dark);
+        // every GPUI window's frame and material from its first frame: a light app on a dark Windows opened its menus black and kept
+        // them dark-tinted
+        gpui_windows::set_frame_dark(wanted_dark);
         THEME.store(
             match self.theme {
                 ThemePref::System => 0,

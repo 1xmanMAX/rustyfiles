@@ -321,7 +321,16 @@ pub fn popup_fill(p: &Palette) -> Option<Hsla> {
     if black_popups() {
         return Some(p.window_bg);
     }
-    (!crate::settings::materials_available()).then(|| if p.dark { hex(0x2C2C2C) } else { hex(0xF9F9F9) })
+    if !crate::settings::materials_available() {
+        return Some(if p.dark { hex(0x2C2C2C) } else { hex(0xF9F9F9) });
+    }
+    // Light: Windows' own light menus put a dense near-white layer over their Acrylic (luminosity ~0.85). The bare system Acrylic is
+    // thin in light, so a menu over dark windows or a dark wallpaper came out grey and darker than the app (user, 2026-12-03).
+    (!p.dark).then(|| {
+        let mut c = hex(0xF9F9F9);
+        c.a = 0.8;
+        c
+    })
 }
 
 /// The alpha of `window_bg` and `content_bg` over a window that shows glass, for the surface value (0..=100) of the HyperGlass
