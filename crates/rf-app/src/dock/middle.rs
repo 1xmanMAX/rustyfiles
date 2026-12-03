@@ -290,6 +290,13 @@ impl MiddleIsland {
             }
         })
         .detach();
+        // the Recycle Bin filled or emptied (issue 887): only the bin's icon is asked for again, and its old picture stays until then
+        cx.observe_global::<super::bin_feed::BinState>(|me: &mut Self, cx| {
+            if me.icons.mark_stale_key(&super::bin_feed::icon_key()) {
+                me.load_icons(cx);
+            }
+        })
+        .detach();
         // until the first refresh is done the dock shows what it always has: the two places
         me.items = model::merge(&[], Vec::new(), 0);
         me.feel_keys = feel_keys(&me.items);
