@@ -2512,5 +2512,7 @@
  "c37c3a51": "Keresés mindenhol",
  "3aae437a": "A jobb sziget értesítési területének ikonjai megtartják szokásos méretüket, és két sorban állnak: ugyanakkora szélességben kétszer annyi fér el. Csak a szigeten megjelenő programikonokra vonatkozik, a ^ panelben lévőkre és a Windows saját jelzőire (hálózat, hang, biztonság) nem.",
  "2e8c7ea1": "A jobb oldali sziget értesítésiterület-ikonjai közelebb kerülnek egymáshoz; ugyanazon a helyen több ikon fér el. Csak a szigeten megjelenő programikonokra vonatkozik, a ^ panelben lévőkre és a Windows saját jelzőire (hálózat, hang, biztonság) nem.",
+ "8b74d71b": "Felhőmappák",
+ "2716175c": "Az olyan felhőmappák, mint a OneDrive, itt választhatók ki: a kiválasztott mappa saját indexet kap, a ki nem választottat pedig kihagyja a meghajtó bejárása.",
  "89ba9e89": "Miniatűrök megjelenítése a Lista elrendezésben is"
 }

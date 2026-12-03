@@ -2512,5 +2512,7 @@
  "c37c3a51": "Cerca a tot arreu",
  "3aae437a": "Les icones de la safata de l'illa dreta mantenen la mida habitual i es disposen en dues files: hi caben el doble d'icones en la mateixa amplada. Només s'aplica a les icones de programes que es mostren a l'illa, no a les del tauler ^ ni als indicadors propis de Windows (xarxa, so, seguretat).",
  "2e8c7ea1": "Les icones de la safata de l'illa dreta queden més juntes; hi caben més icones en el mateix espai. Només s'aplica a les icones de programes que es mostren a l'illa, no a les del tauler ^ ni als indicadors propis de Windows (xarxa, so, seguretat).",
+ "8b74d71b": "Carpetes al núvol",
+ "2716175c": "Les carpetes al núvol com OneDrive es trien aquí: una carpeta triada té el seu propi índex i una que no s'ha triat queda fora del recorregut de la seva unitat.",
  "89ba9e89": "Mostra les miniatures també a la disposició Llista"
 }

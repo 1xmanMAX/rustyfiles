@@ -2512,5 +2512,7 @@
  "c37c3a51": "Szukaj wszędzie",
  "3aae437a": "Ikony zasobnika na prawej wyspie zachowują zwykły rozmiar i stoją w dwóch rzędach: w tej samej szerokości mieści się ich dwa razy więcej. Dotyczy tylko ikon programów widocznych na wyspie, nie tych w panelu ^ ani wskaźników samego systemu Windows (sieć, dźwięk, zabezpieczenia).",
  "2e8c7ea1": "Ikony obszaru powiadomień prawej wyspy są ułożone bliżej siebie; w tym samym miejscu mieści się więcej ikon. Dotyczy tylko ikon programów widocznych na wyspie, nie tych w panelu ^ ani wskaźników samego systemu Windows (sieć, dźwięk, zabezpieczenia).",
+ "8b74d71b": "Foldery w chmurze",
+ "2716175c": "Foldery w chmurze, takie jak OneDrive, wybiera się tutaj: wybrany folder dostaje własny indeks, a niewybrany jest pomijany podczas przeglądania jego dysku.",
  "89ba9e89": "Pokaż miniatury także w układzie Lista"
 }

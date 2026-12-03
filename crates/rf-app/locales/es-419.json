@@ -2512,5 +2512,7 @@
  "c37c3a51": "Buscar en todas partes",
  "3aae437a": "Los íconos de la bandeja de la isla derecha conservan su tamaño habitual y se colocan en dos filas: caben el doble en el mismo ancho. Solo se aplica a los íconos de programas que se muestran en la isla, no a los del panel ^ ni a los indicadores propios de Windows (red, sonido, seguridad).",
  "2e8c7ea1": "Los íconos de la bandeja de la isla derecha quedan más juntos; caben más íconos en el mismo espacio. Solo se aplica a los íconos de programas que se muestran en la isla, no a los del panel ^ ni a los indicadores propios de Windows (red, sonido, seguridad).",
+ "8b74d71b": "Carpetas en la nube",
+ "2716175c": "Las carpetas en la nube como OneDrive se eligen aquí: una carpeta elegida tiene su propio índice y una no elegida se omite al recorrer su unidad.",
  "89ba9e89": "Mostrar miniaturas también en el diseño Lista"
 }

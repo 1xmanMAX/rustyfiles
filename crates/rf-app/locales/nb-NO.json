@@ -2512,5 +2512,7 @@
  "c37c3a51": "Søk overalt",
  "3aae437a": "Ikonene i systemstatusfeltet på høyre øy beholder vanlig størrelse og står i to rader: dobbelt så mange får plass i samme bredde. Gjelder bare programikonene som vises på øya, ikke de i ^-panelet eller Windows' egne indikatorer (nettverk, lyd, sikkerhet).",
  "2e8c7ea1": "Ikonene i varslingsområdet på den høyre øya står tettere sammen; flere ikoner får plass på samme område. Gjelder bare programikonene som vises på øya, ikke de i ^-panelet eller Windows' egne indikatorer (nettverk, lyd, sikkerhet).",
+ "8b74d71b": "Skymapper",
+ "2716175c": "Skymapper som OneDrive velges her: en valgt mappe får sin egen indeks, og en som ikke er valgt, hoppes over når stasjonen gjennomgås.",
  "89ba9e89": "Vis miniatyrbilder også i oppsettet Liste"
 }

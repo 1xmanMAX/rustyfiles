@@ -2512,5 +2512,7 @@
  "c37c3a51": "Pretraži svugdje",
  "3aae437a": "Ikone programske trake na desnom otoku zadržavaju uobičajenu veličinu i stoje u dva reda: u istu širinu stane dvostruko više ikona. Vrijedi samo za ikone programa prikazane na otoku, ne i za one u ploči ^ ni za vlastite pokazatelje sustava Windows (mreža, zvuk, sigurnost).",
  "2e8c7ea1": "Ikone područja obavijesti na desnom otoku postavljene su bliže jedna drugoj; na istom prostoru stane više ikona. Vrijedi samo za ikone programa prikazane na otoku, ne i za one u ploči ^ ni za vlastite pokazatelje sustava Windows (mreža, zvuk, sigurnost).",
+ "8b74d71b": "Mape u oblaku",
+ "2716175c": "Mape u oblaku poput OneDrivea biraju se ovdje: odabrana mapa dobiva vlastiti indeks, a neodabrana se preskače pri prolasku kroz njezin pogon.",
  "89ba9e89": "Prikaži minijature i u rasporedu Popis"
 }

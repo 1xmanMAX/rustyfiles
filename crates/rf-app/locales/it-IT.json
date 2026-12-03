@@ -2512,5 +2512,7 @@
  "c37c3a51": "Cerca ovunque",
  "3aae437a": "Le icone dell’area di notifica nell’isola destra mantengono la loro dimensione abituale e si dispongono su due righe: nella stessa larghezza ne entrano il doppio. Vale solo per le icone dei programmi mostrate sull'isola, non per quelle nel pannello ^ né per gli indicatori di Windows (rete, audio, sicurezza).",
  "2e8c7ea1": "Le icone dell'area di notifica dell'isola di destra sono più ravvicinate; nello stesso spazio entrano più icone. Vale solo per le icone dei programmi mostrate sull'isola, non per quelle nel pannello ^ né per gli indicatori di Windows (rete, audio, sicurezza).",
+ "8b74d71b": "Cartelle cloud",
+ "2716175c": "Le cartelle cloud come OneDrive si scelgono qui: una cartella scelta ha un proprio indice, una non scelta viene esclusa dalla scansione della sua unità.",
  "89ba9e89": "Mostra anteprime anche nel layout Elenco"
 }

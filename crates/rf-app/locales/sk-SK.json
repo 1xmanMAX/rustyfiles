@@ -2512,5 +2512,7 @@
  "c37c3a51": "Hľadať všade",
  "3aae437a": "Ikony oblasti oznámení v pravom ostrove si zachovajú obvyklú veľkosť a stoja v dvoch riadkoch: do rovnakej šírky sa zmestí dvakrát viac. Platí len pre ikony programov zobrazené na ostrove, nie pre tie na paneli ^ ani pre vlastné indikátory Windows (sieť, zvuk, zabezpečenie).",
  "2e8c7ea1": "Ikony oblasti oznámení na pravom ostrove sú bližšie k sebe; na rovnaké miesto sa zmestí viac ikon. Platí len pre ikony programov zobrazené na ostrove, nie pre tie na paneli ^ ani pre vlastné indikátory Windows (sieť, zvuk, zabezpečenie).",
+ "8b74d71b": "Cloudové priečinky",
+ "2716175c": "Cloudové priečinky, ako je OneDrive, sa vyberajú tu: vybraný priečinok dostane vlastný index a nevybraný sa pri prechádzaní jeho disku vynechá.",
  "89ba9e89": "Zobraziť miniatúry aj v rozložení Zoznam"
 }

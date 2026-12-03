@@ -2512,5 +2512,7 @@
  "c37c3a51": "Search everywhere",
  "3aae437a": "The tray icons in the right island keep their usual size and stand in two rows: twice as many fit the same width. Applies only to the program icons shown on the island, not to those in the ^ panel or Windows' own indicators (network, sound, security).",
  "2e8c7ea1": "The tray icons of the right island stand closer together; more icons fit in the same room. Applies only to the program icons shown on the island, not to those in the ^ panel or Windows' own indicators (network, sound, security).",
+ "8b74d71b": "Cloud folders",
+ "2716175c": "Cloud folders such as OneDrive are picked here: a picked folder gets an index of its own, and an unpicked one is left out of its drive's walk.",
  "89ba9e89": "Show thumbnails in the List layout too"
 }
