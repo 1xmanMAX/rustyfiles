@@ -8989,7 +8989,8 @@ impl FolderView {
 
 /// Use the rendered path, so a refresh during a drag cannot retarget it by shifting row indices.
 fn file_drop_target(row: Stateful<Div>, target: PathBuf, is_dir: bool, p: &Palette) -> Stateful<Div> {
-    if !is_dir && !crate::program_launch::accepts_program(&target) {
+    let program = !is_dir && crate::program_launch::accepts_program(&target);
+    if !is_dir && !program && !crate::program_launch::takes_drops(&target) {
         return row;
     }
     let (color, border) = (p.selection, p.accent);
@@ -9016,8 +9017,10 @@ fn file_drop_target(row: Stateful<Div>, target: PathBuf, is_dir: bool, p: &Palet
         }
         if is_dir {
             crate::workspace::drop_files(paths, target.clone(), cx);
-        } else {
+        } else if program {
             crate::ops::drop_on_program(target.clone(), paths.paths().to_vec(), window, cx);
+        } else {
+            crate::ops::drop_on_handler(target.clone(), paths.paths().to_vec(), window, cx);
         }
     })
 }
