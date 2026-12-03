@@ -1564,6 +1564,17 @@ impl Workspace {
         if self.tabs.get(self.active).is_some_and(shows) { Some(self.active) } else { self.tabs.iter().position(shows) }
     }
 
+    /// A folder opened in a new tab from outside the file list (the sidebar, the folder tree, the address bar, a bookmark), by a
+    /// middle click or Ctrl+click: in front or behind as Settings › General › "Always switch to a newly opened tab" says, the
+    /// same as from the list; `shift` turns it round for this one click, as in browsers.
+    pub(crate) fn open_tab_as_set(&mut self, loc: Location, shift: bool, window: &mut Window, cx: &mut Context<Self>) {
+        let keep = self.active;
+        self.open_tab(loc, window, cx);
+        if cx.global::<crate::settings::Settings>().focus_new_tab == shift {
+            self.activate(keep, window, cx);
+        }
+    }
+
     pub fn open_tab(&mut self, loc: Location, window: &mut Window, cx: &mut Context<Self>) {
         // Settings and the Recycle Bin are one tab per window: a second request goes to the tab that is there (issues 281, 300).
         // Home is not in this rule: a new tab IS a Home tab.
@@ -4523,11 +4534,9 @@ impl Workspace {
                     })
                     .on_mouse_down(MouseButton::Middle, {
                         let target = target.clone();
-                        cx.listener(move |this, _: &MouseDownEvent, window, cx| {
+                        cx.listener(move |this, ev: &MouseDownEvent, window, cx| {
                             cx.stop_propagation();
-                            let keep = this.active;
-                            this.open_tab(target.clone(), window, cx);
-                            this.activate(keep, window, cx);
+                            this.open_tab_as_set(target.clone(), ev.modifiers.shift, window, cx);
                         })
                     })
                     .on_click(cx.listener(move |this, _, window, cx| {
@@ -4859,7 +4868,7 @@ impl Workspace {
             })
             .on_mouse_down(
                 MouseButton::Middle,
-                cx.listener(move |this, _: &MouseDownEvent, window, cx| {
+                cx.listener(move |this, ev: &MouseDownEvent, window, cx| {
                     // Home and the Recycle Bin that are open already: their tab comes forward, no second one (issue 300)
                     if matches!(target2, Location::Home | Location::RecycleBin)
                         && let Some(ix) = this.tab_showing(&target2, cx)
@@ -4867,9 +4876,7 @@ impl Workspace {
                         this.activate(ix, window, cx);
                         return;
                     }
-                    let keep = this.active;
-                    this.open_tab(target2.clone(), window, cx);
-                    this.activate(keep, window, cx);
+                    this.open_tab_as_set(target2.clone(), ev.modifiers.shift, window, cx);
                 }),
             )
             .when_some(drop_dir, |d, dir| {
