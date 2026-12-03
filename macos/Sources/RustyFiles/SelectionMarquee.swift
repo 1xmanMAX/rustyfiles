@@ -18,8 +18,10 @@ final class SelectionMarquee: NSView {
     static func track(from event: NSEvent, in view: NSView, update: (NSRect) -> Void) -> Bool {
         guard let window = view.window else { return false }
         let origin = view.convert(event.locationInWindow, from: nil)
-        let overlay = SelectionMarquee(frame: view.bounds)
-        overlay.autoresizingMask = [.width, .height]
+        // The visible clip can extend past the document, including the empty area
+        // where a drag starts. Draw across the viewport, not just over the items.
+        let host = view.enclosingScrollView?.contentView ?? view
+        let overlay = SelectionMarquee(frame: .zero)
         var lastDrag: NSEvent?
         var lastRect: NSRect?
         defer { overlay.removeFromSuperview() }
@@ -32,19 +34,24 @@ final class SelectionMarquee: NSView {
             if lastDrag == nil {
                 guard hypot(point.x - origin.x, point.y - origin.y) >= 3 else { continue }
                 window.makeFirstResponder(view)
-                view.addSubview(overlay, positioned: .above, relativeTo: nil)
+                overlay.frame = host.bounds
+                host.addSubview(overlay, positioned: .above, relativeTo: nil)
             }
             if next.type == .leftMouseDragged { _ = view.autoscroll(with: next) }
             let end = view.convert(next.locationInWindow, from: nil)
             let rect = NSRect(x: min(origin.x, end.x), y: min(origin.y, end.y),
                               width: max(abs(end.x - origin.x), 1), height: max(abs(end.y - origin.y), 1))
+            overlay.frame = host.bounds
+            let box = overlay.convert(rect, from: view)
+            if overlay.box != box {
+                overlay.box = box
+                overlay.needsDisplay = true
+            }
             if lastRect != rect {
                 lastRect = rect
-                overlay.box = overlay.convert(rect, from: view)
-                overlay.needsDisplay = true
                 update(rect)
-                window.displayIfNeeded()
             }
+            window.displayIfNeeded()
             if next.type == .leftMouseUp || NSEvent.pressedMouseButtons & 1 == 0 { return true }
             lastDrag = next
         }

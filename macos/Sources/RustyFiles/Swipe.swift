@@ -62,6 +62,19 @@ final class SwipeScrollView: NSScrollView {
         onSwipe?(back)
     }
 
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        let hit = super.hitTest(point)
+        // Insets and unused space beyond the collection's frame belong to the clip view.
+        // Route only a left press there to the collection's background selection handler.
+        if hit === contentView || hit === self,
+           contentView.frame.contains(convert(point, from: superview)),
+           NSApp.currentEvent?.type == .leftMouseDown,
+           let tiles = documentView as? TileCollectionView {
+            return tiles
+        }
+        return hit
+    }
+
     override func menu(for event: NSEvent) -> NSMenu? {
         emptyMenu?() ?? super.menu(for: event)
     }
