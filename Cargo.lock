@@ -1626,7 +1626,7 @@ dependencies = [
  "libc",
  "option-ext",
  "redox_users 0.5.3",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -3288,7 +3288,7 @@ dependencies = [
 [[package]]
 name = "gpui-pre-windows"
 version = "0.3.11"
-source = "git+https://github.com/gelenmedya/gpui-pre-windows?rev=1e3946ea877dc2e5771ed658e0ba8ab8e18e980a#1e3946ea877dc2e5771ed658e0ba8ab8e18e980a"
+source = "git+https://github.com/gelenmedya/gpui-pre-windows?rev=1f11b7abb83158a67cc9b9a99053fd8896c979ea#1f11b7abb83158a67cc9b9a99053fd8896c979ea"
 dependencies = [
  "accesskit",
  "accesskit_windows",
@@ -3745,7 +3745,7 @@ dependencies = [
  "js-sys",
  "log",
  "wasm-bindgen",
- "windows-core 0.58.0",
+ "windows-core 0.62.2",
 ]
 
 [[package]]
@@ -9999,7 +9999,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7d6f32a0ff4a9f6f01231eb2059cc85479330739333e0e58cadf03b6af2cca10"
 dependencies = [
  "cfg-if",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

@@ -531,6 +531,16 @@ impl FolderSizeCache {
         self.mark_dirty();
     }
 
+    /// Forgets `dir`, every cached folder below it and each folder above it (only their own entries: a folder beside them keeps its
+    /// size). A change deep inside a folder does not move its last-write time, so its size would still answer from the cache.
+    pub fn invalidate_up(&self, dir: &Path) {
+        let k = key(dir);
+        let prefix = format!("{k}\\");
+        let above: Vec<String> = dir.ancestors().skip(1).map(key).collect();
+        self.map.lock().retain(|p, _| *p != k && !p.starts_with(&prefix) && !above.contains(p));
+        self.mark_dirty();
+    }
+
     pub fn clear(&self) {
         self.map.lock().clear();
         self.mark_dirty();
@@ -864,6 +874,24 @@ mod tests {
         }
         shared_cache().invalidate(&r);
         std::fs::remove_dir_all(&r).unwrap();
+    }
+
+    #[test]
+    fn a_change_deep_inside_forgets_the_folders_above_but_not_beside() {
+        let root = tree("cache-up");
+        let cache = FolderSizeCache::default();
+        for d in [root.clone(), root.join("a"), root.join("a/b")] {
+            cache.get_or_compute(&d, &|| false, &mut |_| {}).unwrap();
+        }
+        let beside = root.join("beside");
+        std::fs::create_dir_all(&beside).unwrap();
+        cache.get_or_compute(&beside, &|| false, &mut |_| {}).unwrap();
+        // a deletion in a/b: none of the folders above it sees its last-write time move
+        cache.invalidate_up(&root.join("a").join("b"));
+        assert!(cache.get(&root.join("a").join("b")).is_none(), "the folder itself");
+        assert!(cache.get(&root.join("a")).is_none(), "its parent");
+        assert!(cache.get(&root).is_none(), "further up");
+        assert!(cache.get(&beside).is_some(), "a folder beside them keeps its size");
     }
 
     #[test]
