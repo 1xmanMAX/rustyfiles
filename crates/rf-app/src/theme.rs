@@ -208,9 +208,9 @@ impl Palette {
             // At the strength made for Mica they hid two thirds of it in the dark theme (too black), so the default is half
             // of that; the HyperGlass "surface wash" setting moves it either way.
             (p.window_bg.a, p.content_bg.a) = glass_washes(p.dark, crate::settings::hg_surface());
+            p.sidebar_bg.a = 0.0;
             if explorer_look {
                 p.titlebar_bg.a = 0.0;
-                p.sidebar_bg.a = 0.0;
                 p.address_bg = Hsla { a: glass_bar_wash(crate::settings::hg_surface()), ..p.card_bg };
                 p.toolbar_bg = Hsla { a: glass_bar_wash(crate::settings::hg_surface()), ..p.card_bg };
             }
