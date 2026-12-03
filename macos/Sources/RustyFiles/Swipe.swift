@@ -64,13 +64,13 @@ final class SwipeScrollView: NSScrollView {
 
     override func hitTest(_ point: NSPoint) -> NSView? {
         let hit = super.hitTest(point)
-        // Insets and unused space beyond the collection's frame belong to the clip view.
-        // Route only a left press there to the collection's background selection handler.
+        // Blank viewport space outside the document still belongs to the file pane.
+        // Leave scrollers, controls, and ordinary item clicks on their native paths.
         if hit === contentView || hit === self,
            contentView.frame.contains(convert(point, from: superview)),
            NSApp.currentEvent?.type == .leftMouseDown,
-           let tiles = documentView as? TileCollectionView {
-            return tiles
+           let documentView, documentView is FileTableView || documentView is TileCollectionView {
+            return documentView
         }
         return hit
     }

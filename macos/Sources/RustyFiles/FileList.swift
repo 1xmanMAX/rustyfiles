@@ -579,6 +579,10 @@ final class FileTableView: NSTableView, NSServicesMenuRequestor {
             if selectedRowIndexes.contains(r) { deselectRow(r) } else { selectRowIndexes([r], byExtendingSelection: true) }
             return
         }
+        if r < 0, event.clickCount == 2, !event.modifierFlags.contains(.control) {
+            list?.emptySpaceDoubleClicked()
+            return
+        }
         if r < 0, event.clickCount == 1, allowsMultipleSelection,
            !event.modifierFlags.contains(.control) {
             let initial = selectedRowIndexes
