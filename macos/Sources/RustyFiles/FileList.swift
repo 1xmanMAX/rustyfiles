@@ -579,6 +579,23 @@ final class FileTableView: NSTableView, NSServicesMenuRequestor {
             if selectedRowIndexes.contains(r) { deselectRow(r) } else { selectRowIndexes([r], byExtendingSelection: true) }
             return
         }
+        if r < 0, event.clickCount == 1, allowsMultipleSelection,
+           !event.modifierFlags.contains(.control) {
+            let initial = selectedRowIndexes
+            let toggle = event.modifierFlags.contains(.command)
+            let extend = event.modifierFlags.contains(.shift)
+            let dragged = SelectionMarquee.track(from: event, in: self) { rect in
+                let rows = self.rows(in: rect)
+                let hits = rows.location == NSNotFound ? IndexSet() : IndexSet(integersIn: rows.location..<(rows.location + rows.length))
+                let selection = toggle ? initial.symmetricDifference(hits) : extend ? initial.union(hits) : hits
+                if selection != selectedRowIndexes { selectRowIndexes(selection, byExtendingSelection: false) }
+            }
+            if !dragged {
+                window?.makeFirstResponder(self)
+                if !toggle && !extend { deselectAll(nil) }
+            }
+            return
+        }
         super.mouseDown(with: event)
     }
 
