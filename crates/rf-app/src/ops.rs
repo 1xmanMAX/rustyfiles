@@ -1728,6 +1728,21 @@ pub(crate) fn drop_transfer(sources: &[std::path::PathBuf], dest: &std::path::Pa
     if kind == rf_win::fileops::Transfer::Move && dnd_hint::allowed() & dnd_hint::MOVE == 0 { rf_win::fileops::Transfer::Copy } else { kind }
 }
 
+/// Files dropped on a file whose type has a drop handler (`program_launch::takes_drops`): the shell's handler gets them, as Explorer
+/// hands them over (issue 865). On the shell thread, which owns COM; a refusal is told like a program that could not be started.
+pub(crate) fn drop_on_handler(target: PathBuf, files: Vec<PathBuf>, window: &mut Window, cx: &mut App) {
+    let window = window.window_handle();
+    let (tx, rx) = futures::channel::oneshot::channel();
+    rf_win::sta::run(move |owner| {
+        let _ = tx.send(rf_win::sendto::drop_on(owner, &target, &files));
+    });
+    cx.spawn(async move |cx| {
+        if let Ok(Err(err)) = rx.await {
+            let _ = window.update(cx, |_, window, cx| crate::program_launch::launch_error(err, window, cx));
+        }
+    }).detach();
+}
+
 pub(crate) fn drop_on_program(program: PathBuf, files: Vec<PathBuf>, window: &mut Window, cx: &mut App) {
     use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_CONTROL, VK_SHIFT};
     let ctrl = unsafe { GetAsyncKeyState(VK_CONTROL.0 as i32) < 0 } || gpui_windows::dnd_hint::allowed() & gpui_windows::dnd_hint::MOVE == 0;
