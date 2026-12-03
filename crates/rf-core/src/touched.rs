@@ -133,6 +133,17 @@ impl Touched {
 
     /// The folders with a changed list that are on a drive whose change notices can't be relied on, in every spelling they may be
     /// open under.
+    /// Every folder whose list or contents changed (the folders listed and the items' own paths), in every spelling they may be open
+    /// under. A size measured for any of them or for a folder above them is out of date (issue 965).
+    pub fn all_dirs(&self) -> Vec<PathBuf> {
+        let mut out = Vec::new();
+        for key in self.dirs.keys().chain(self.trees.keys()) {
+            out.push(PathBuf::from(key));
+            out.extend(self.mapped.on_letters(key).map(PathBuf::from));
+        }
+        out
+    }
+
     pub fn remote_dirs(&self) -> Vec<PathBuf> {
         let mut out = Vec::new();
         for (key, _) in self.dirs.iter().filter(|&(_, &remote)| remote) {

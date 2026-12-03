@@ -1832,9 +1832,12 @@ pub fn windows_file_explorer_theme() -> bool {
 
 /// Effective light/dark appearance without needing an `App`. Kept in an atomic: rows ask for it on every frame,
 /// and `ThemePref::System` would otherwise read the registry for every row. Icon packs use it to pick a matching variant.
+/// The light / dark the app shows now. One cell for [`effective_dark`] and [`set_effective_dark`]: each had a `static` of its own, so a
+/// change of Windows' appearance was written where nothing read it and the icon caches stayed on the start's.
+static EFFECTIVE_DARK: OnceLock<std::sync::atomic::AtomicBool> = OnceLock::new();
+
 pub fn effective_dark() -> bool {
-    static DARK: OnceLock<std::sync::atomic::AtomicBool> = OnceLock::new();
-    DARK.get_or_init(|| std::sync::atomic::AtomicBool::new(compute_effective_dark())).load(Ordering::Relaxed)
+    EFFECTIVE_DARK.get_or_init(|| std::sync::atomic::AtomicBool::new(compute_effective_dark())).load(Ordering::Relaxed)
 }
 
 fn compute_effective_dark() -> bool {
@@ -1853,8 +1856,7 @@ pub fn system_appearance_changed(dark: bool) {
 }
 
 fn set_effective_dark(dark: bool) {
-    static DARK: OnceLock<std::sync::atomic::AtomicBool> = OnceLock::new();
-    DARK.get_or_init(|| std::sync::atomic::AtomicBool::new(false)).store(dark, Ordering::Relaxed);
+    EFFECTIVE_DARK.get_or_init(|| std::sync::atomic::AtomicBool::new(dark)).store(dark, Ordering::Relaxed);
 }
 
 /// Read without a `Settings` global, for the shared icon cache.

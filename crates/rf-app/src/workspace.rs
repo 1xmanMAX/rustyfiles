@@ -438,6 +438,11 @@ pub(crate) fn reload_bins(cx: &mut App) {
 /// notices can't be relied on, and so does the folder tree.
 pub(crate) fn reread_touched(touched: &rf_core::touched::Touched, cx: &mut App) {
     let list = cx.try_global::<OpenWorkspaces>().map(|g| g.0.clone()).unwrap_or_default();
+    // the sizes remembered for the changed folders and every folder above them, also where no pane shows them now (issue 965: a
+    // deletion in a subfolder, then Back, showed the parent's old size)
+    for d in touched.all_dirs() {
+        rf_win::foldersize::shared_cache().invalidate_up(&d);
+    }
     let dirs = touched.remote_dirs();
     for (_, ws) in list {
         let Some(ws) = ws.upgrade() else { continue };
