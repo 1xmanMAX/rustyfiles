@@ -1062,7 +1062,7 @@ impl FolderView {
             view_mode: match prefs.default_view {
                 // Adaptive starts in details and switches once the listing shows a media folder
                 crate::settings::DefaultView::Details | crate::settings::DefaultView::Adaptive => ViewMode::Details,
-                crate::settings::DefaultView::Grid | crate::settings::DefaultView::List => ViewMode::Grid,
+                crate::settings::DefaultView::Grid | crate::settings::DefaultView::List | crate::settings::DefaultView::Cards => ViewMode::Grid,
                 crate::settings::DefaultView::Columns => ViewMode::Columns,
             },
             grid_cols: 1,
@@ -3098,7 +3098,8 @@ impl FolderView {
         let group = GroupBy::ALL[GroupBy::from_index(l.group).index() as usize].1.to_string();
         crate::settings::update(cx, move |s| {
             s.default_view = match l.view {
-                1 | 3 => DefaultView::Grid,
+                1 => DefaultView::Grid,
+                3 => DefaultView::Cards,
                 4 => DefaultView::List,
                 2 => DefaultView::Columns,
                 _ => DefaultView::Details,
@@ -3221,6 +3222,7 @@ impl FolderView {
                         crate::settings::DefaultView::Grid => 1,
                         crate::settings::DefaultView::Columns => 2,
                         crate::settings::DefaultView::List => 4,
+                        crate::settings::DefaultView::Cards => 3,
                         _ => 0,
                     },
                     sort: s.default_sort,

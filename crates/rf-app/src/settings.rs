@@ -42,6 +42,8 @@ pub enum DefaultView {
     Columns,
     /// The List view (names in columns, filled top to bottom; issue 465).
     List,
+    /// The Cards view (wide tiles with type and size beside the picture; issue 893).
+    Cards,
     /// Picks per folder, like Explorer's folder types: mostly pictures/videos → grid, Pictures
     /// and Videos → grid, Downloads → newest first in date groups, otherwise details.
     #[default]
