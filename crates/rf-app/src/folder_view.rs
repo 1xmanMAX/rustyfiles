@@ -1025,7 +1025,17 @@ impl FolderView {
             cx.notify();
         })
         .detach();
-        cx.observe_global::<crate::settings::Settings>(|this, cx| {
+        // the default sizes as this view last saw them: a change in Settings reaches the folder already open (issue 878)
+        let mut default_sizes = {
+            let s = cx.global::<crate::settings::Settings>();
+            (s.default_row_size, s.default_grid_size)
+        };
+        cx.observe_global::<crate::settings::Settings>(move |this, cx| {
+            let s = cx.global::<crate::settings::Settings>();
+            let sizes = (s.default_row_size, s.default_grid_size);
+            if sizes != std::mem::replace(&mut default_sizes, sizes) {
+                this.default_sizes_changed(sizes, cx);
+            }
             let s = cx.global::<crate::settings::Settings>();
             let (hidden, system, dot) = (s.show_hidden, s.show_system_files, !s.show_dot_files);
             if (this.filter.show_hidden, this.filter.show_system, this.filter.dot_hidden) != (hidden, system, dot) {
@@ -2251,17 +2261,17 @@ impl FolderView {
                 let mut ps: Vec<Arc<std::path::Path>> = Vec::new();
                 for p in paths {
                     let Ok(m) = std::fs::symlink_metadata(&p) else { continue };
-                    let name = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
                     let kind = if m.is_dir() { rf_core::EntryKind::Dir } else { rf_core::EntryKind::File };
-                    es.push(Entry::new(
-                        &name,
+                    let (entry, parent) = tagged_hit(
+                        &p,
                         kind,
                         m.file_size(),
                         format::filetime_to_unix_ms(m.last_write_time()),
                         format::filetime_to_unix_ms(m.creation_time()),
                         m.file_attributes(),
-                    ));
-                    ps.push(p.parent().unwrap_or(&p).into());
+                    );
+                    es.push(entry);
+                    ps.push(parent);
                 }
                 let n = es.len();
                 let _ = tx.unbounded_send(Msg::Hits(es, ps));
@@ -2360,9 +2370,9 @@ impl FolderView {
                                 t.ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_millis() as i64)
                             };
                             let kind = if m.is_dir() { rf_core::EntryKind::Dir } else { rf_core::EntryKind::File };
-                            let name = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-                            es.push(Entry::new(&name, kind, if m.is_dir() { 0 } else { m.len() }, ms(m.modified()), ms(m.created()), m.file_attributes()));
-                            ps.push(p.parent().unwrap_or(&p).into());
+                            let (entry, parent) = tagged_hit(&p, kind, if m.is_dir() { 0 } else { m.len() }, ms(m.modified()), ms(m.created()), m.file_attributes());
+                            es.push(entry);
+                            ps.push(parent);
                         }
                         let n = es.len();
                         let _ = tx.unbounded_send(Msg::Hits(es, ps));
@@ -3126,6 +3136,20 @@ impl FolderView {
             s.files_first = l.files_first;
             s.default_group = group;
         });
+    }
+
+    /// Settings › the default row or icon size changed: a folder shown with the defaults (no layout of its own, the layouts not
+    /// shared) takes the new size now, not only when it is opened again (issue 878: "no visible effect").
+    fn default_sizes_changed(&mut self, (row, grid): (u8, u8), cx: &mut Context<Self>) {
+        if cx.global::<crate::settings::Settings>().sync_layout {
+            return;
+        }
+        let Location::Path(p) = self.location().clone() else { return };
+        if crate::layouts::get(&p, cx).is_some() {
+            return;
+        }
+        self.row_size = row.min(ROW_SIZES.len() as u8 - 1);
+        self.grid_size = grid.min(GRID_SIZES.len() as u8 - 1);
     }
 
     /// Per-folder memory: the user changed the view, sort or grouping of this folder.
@@ -8242,6 +8266,16 @@ impl Render for FolderView {
                 }
                 ViewMode::Details => {}
             }))
+            .on_action(cx.listener(|this, _: &ExtendLeft, _, cx| {
+                if this.renaming.is_none() && this.view_mode == ViewMode::Grid {
+                    this.move_cursor(-this.side_step(), true, cx);
+                }
+            }))
+            .on_action(cx.listener(|this, _: &ExtendRight, _, cx| {
+                if this.renaming.is_none() && this.view_mode == ViewMode::Grid {
+                    this.move_cursor(this.side_step(), true, cx);
+                }
+            }))
             .on_action(cx.listener(|this, _: &PageDown, _, cx| this.move_cursor(PAGE_STEP, false, cx)))
             .on_action(cx.listener(|this, _: &PageUp, _, cx| this.move_cursor(-PAGE_STEP, false, cx)))
             .on_action(cx.listener(|this, _: &ExtendPageDown, _, cx| this.move_cursor(PAGE_STEP, true, cx)))
@@ -8855,6 +8889,65 @@ mod known_kind_tests {
     }
 }
 
+fn tagged_hit(
+    path: &Path,
+    kind: rf_core::EntryKind,
+    size: u64,
+    modified_ms: i64,
+    created_ms: i64,
+    attrs: u32,
+) -> (Entry, Arc<Path>) {
+    use std::path::{Component, Prefix};
+
+    let name = path.file_name().map(|n| n.to_string_lossy()).unwrap_or_default();
+    let parent = path.parent();
+    let mut entry = Entry::new(&name, kind, size, modified_ms, created_ms, attrs);
+    // A UNC root keeps the share name in its prefix. It's only a label: path_of
+    // joins the entry's real name to the stored path, which already includes the share.
+    if parent.is_none()
+        && name.is_empty()
+        && let Some(Component::Prefix(prefix)) = path.components().next()
+        && let Prefix::UNC(_, share) | Prefix::VerbatimUNC(_, share) = prefix.kind()
+        && !share.is_empty()
+    {
+        entry.label = Some(Arc::from(share.to_string_lossy().as_ref()));
+    }
+    (entry, parent.unwrap_or(path).into())
+}
+
+#[cfg(test)]
+mod tagged_hit_tests {
+    use super::{Path, tagged_hit};
+    use rf_core::EntryKind;
+
+    #[test]
+    fn unc_share_roots_show_the_share_without_adding_a_path_component() {
+        for path in [
+            r"\\server\share",
+            r"\\server\share\",
+            r"\\?\UNC\server\share",
+            r"\\?\UNC\server\share\",
+        ] {
+            let path = Path::new(path);
+            let (entry, parent) = tagged_hit(path, EntryKind::Dir, 0, 0, 0, 0);
+            assert_eq!(entry.shown(), "share", "{path:?}");
+            assert!(entry.name.is_empty(), "{path:?}");
+            assert_eq!(parent.as_os_str(), path.as_os_str());
+        }
+    }
+
+    #[test]
+    fn tagged_items_with_a_filename_keep_it() {
+        for (path, name) in [(r"\\server\share\reports", "reports"), (r"D:\reports", "reports")] {
+            let path = Path::new(path);
+            let (entry, parent) = tagged_hit(path, EntryKind::Dir, 0, 0, 0, 0);
+            assert_eq!(entry.shown(), name);
+            assert!(entry.label.is_none());
+            assert_eq!(parent.join(&*entry.name), path);
+        }
+    }
+}
+
 /// Name-index hits to rows: each path is looked up (size, dates, attributes) on 8 threads, 2 000
 /// at a time, and sent in order; paths gone since they were indexed are left out. Returns how
 /// many were sent.
@@ -9001,7 +9094,8 @@ impl FolderView {
 
 /// Use the rendered path, so a refresh during a drag cannot retarget it by shifting row indices.
 fn file_drop_target(row: Stateful<Div>, target: PathBuf, is_dir: bool, p: &Palette) -> Stateful<Div> {
-    if !is_dir && !crate::program_launch::accepts_program(&target) {
+    let program = !is_dir && crate::program_launch::accepts_program(&target);
+    if !is_dir && !program && !crate::program_launch::takes_drops(&target) {
         return row;
     }
     let (color, border) = (p.selection, p.accent);
@@ -9028,8 +9122,10 @@ fn file_drop_target(row: Stateful<Div>, target: PathBuf, is_dir: bool, p: &Palet
         }
         if is_dir {
             crate::workspace::drop_files(paths, target.clone(), cx);
-        } else {
+        } else if program {
             crate::ops::drop_on_program(target.clone(), paths.paths().to_vec(), window, cx);
+        } else {
+            crate::ops::drop_on_handler(target.clone(), paths.paths().to_vec(), window, cx);
         }
     })
 }
