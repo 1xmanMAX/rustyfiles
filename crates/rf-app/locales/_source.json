@@ -15191,6 +15191,18 @@
   "en": "The tray icons of the right island stand closer together; more icons fit in the same room. Applies only to the program icons shown on the island, not to those in the ^ panel or Windows' own indicators (network, sound, security)."
  },
  {
+  "id": "8b74d71b",
+  "key": "Bulut klasörleri",
+  "tr": "Bulut klasörleri",
+  "en": "Cloud folders"
+ },
+ {
+  "id": "2716175c",
+  "key": "OneDrive ve benzeri bulut klasörleri buradan seçilir: seçilen klasörün kendi dizini tutulur, seçilmeyen disk taranırken atlanır.",
+  "tr": "OneDrive ve benzeri bulut klasörleri buradan seçilir: seçilen klasörün kendi dizini tutulur, seçilmeyen disk taranırken atlanır.",
+  "en": "Cloud folders such as OneDrive are picked here: a picked folder gets an index of its own, and an unpicked one is left out of its drive's walk."
+ },
+ {
   "id": "89ba9e89",
   "key": "Liste düzeninde de küçük resim göster",
   "tr": "Liste düzeninde de küçük resim göster",

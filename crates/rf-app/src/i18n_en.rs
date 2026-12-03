@@ -579,6 +579,8 @@ pub const EN: &[(&str, &str)] = &[
     ("dizinlenemedi", "couldn't be indexed"),
     ("Dizine alınacak sürücüler", "Drives to index"),
     ("Ağ sürücüleri (SMB paylaşımları) buradan seçilirse dizine alınır: değişiklikler izlenir ve dizin arada bir yeniden taranır. Hiçbir sürücü seçilmemişse yerel diskler otomatik dizine alınır.", "Network drives (SMB shares) are indexed when picked here: changes are watched and the index is walked again now and then. With no drive picked, local drives are indexed automatically."),
+    ("Bulut klasörleri", "Cloud folders"),
+    ("OneDrive ve benzeri bulut klasörleri buradan seçilir: seçilen klasörün kendi dizini tutulur, seçilmeyen disk taranırken atlanır.", "Cloud folders such as OneDrive are picked here: a picked folder gets an index of its own, and an unpicked one is left out of its drive's walk."),
     ("Her yerde ara", "Search everywhere"),
     ("{root} {n} öğe, {mb} MB", "{root} {n} items, {mb} MB"),
     ("aynı hızda", "the same speed"),
