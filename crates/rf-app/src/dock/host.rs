@@ -1669,6 +1669,7 @@ fn apply_reloaded(fresh: Option<Settings>, stamp: Option<SystemTime>, cx: &mut A
     if was_on.is_some_and(|was_on| switch_stops(was_on, fresh.dock_enabled)) {
         log::info!("dock: the switch is off in the settings file; stopping");
         crate::shell::exits::log_exit(crate::shell::exits::Exit::SwitchOff, "");
+        crate::shell::taskbar_hide::release_autohide_now();
         shutdown(cx);
         return;
     }
@@ -2128,6 +2129,7 @@ pub fn run(messages: Option<UnboundedReceiver<String>>, cx: &mut App) {
                 match control::parse_command(&line) {
                     Command::Stop => {
                         crate::shell::exits::log_exit(crate::shell::exits::Exit::StopMessage, "");
+                        crate::shell::taskbar_hide::release_autohide_now();
                         cx.update(shutdown);
                         break;
                     }
