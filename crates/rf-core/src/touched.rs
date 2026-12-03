@@ -122,6 +122,15 @@ impl Touched {
         }
     }
 
+    /// Whether anything in or under `dir` may have changed: its own list, or a folder anywhere inside it. That is what a size measured
+    /// for `dir` covers (issue 965: a folder's size in its parent's list stayed as it was after files were deleted inside it, since
+    /// the parent's change notices say nothing of what happens inside a subfolder).
+    pub fn inside(&self, dir: &Path) -> bool {
+        let at = self.mapped.key(dir);
+        let below = format!("{}\\", at.trim_end_matches('\\'));
+        self.dirs.keys().chain(self.trees.keys()).any(|k| *k == at || k.starts_with(&below))
+    }
+
     /// The folders with a changed list that are on a drive whose change notices can't be relied on, in every spelling they may be
     /// open under.
     pub fn remote_dirs(&self) -> Vec<PathBuf> {
@@ -158,6 +167,20 @@ mod tests {
         assert_eq!(t.changed(Path::new(r"\\wsl.localhost\Ubuntu\home")), None);
         assert_eq!(t.changed(Path::new(r"\\wsl.localhost\Ubuntu\home\me\other")), None);
         assert_eq!(t.remote_dirs(), paths(&[r"\\wsl.localhost\ubuntu\home\me", r"\\wsl$\ubuntu\home\me"]));
+    }
+
+    #[test]
+    fn a_change_anywhere_inside_a_folder_is_inside_it_and_nowhere_else() {
+        let t = Touched::by_delete(&paths(&[r"C:\top\data\sub\g.bin"]), Mapped::default(), unc);
+        assert!(t.inside(Path::new(r"C:\top\data\sub")), "the folder the item was deleted from");
+        assert!(t.inside(Path::new(r"C:\top\data")), "a folder above it");
+        assert!(t.inside(Path::new(r"C:\")), "the drive");
+        assert!(t.inside(Path::new(r"c:\TOP\")), "case and a closing separator");
+        assert!(!t.inside(Path::new(r"C:\top\database")), "a name that only begins the same");
+        assert!(!t.inside(Path::new(r"C:\top\data\other")), "a folder beside it");
+        let m = Touched::by_transfer(false, &paths(&[r"D:\a.txt"]), Path::new(r"C:\top\in"), Mapped::default(), unc);
+        assert!(m.inside(Path::new(r"C:\top")), "a paste into a folder inside it");
+        assert!(!m.inside(Path::new(r"D:\")), "a copy changes nothing where it takes from");
     }
 
     #[test]
