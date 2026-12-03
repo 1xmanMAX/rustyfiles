@@ -36,7 +36,10 @@
   <br>
   <a href="https://rustyfiles.com"><img alt="Site" src="https://img.shields.io/badge/rustyfiles.com-232326?style=flat-square&logo=googlechrome&logoColor=white"></a>
   <a href="https://discord.gg/K2banZ36zJ"><img alt="Entre no Discord" src="https://img.shields.io/badge/Discord-5865F2?style=flat-square&logo=discord&logoColor=white"></a>
+  <a href="https://github.com/sponsors/gelenmedya"><img alt="Patrocinar no GitHub" src="https://img.shields.io/badge/Sponsor-EA4AAA?style=flat-square&logo=githubsponsors&logoColor=white"></a>
   <a href="https://www.buymeacoffee.com/ozerguzel"><img alt="Me pague um café" src="https://img.shields.io/badge/Buy_me_a_coffee-FFDD00?style=flat-square&logo=buymeacoffee&logoColor=black"></a>
+  <br>
+  <sub>Feito por uma só pessoa. Se o rustyfiles virar o seu gerenciador de arquivos do dia a dia, considere apoiá-lo.</sub>
 </p>
 
 <table>
