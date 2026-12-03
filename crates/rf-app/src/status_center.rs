@@ -1718,7 +1718,7 @@ pub fn render_flyout(ops: &Entity<Ops>, p: &Palette, top: Pixels, cx: &App) -> O
                     .bg(p.card_bg)
                     .border_1()
                     .border_color(p.border)
-                    .shadow_lg().occlude()
+                    .shadow_lg()
                     .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                     .child(
                         h_flex()
