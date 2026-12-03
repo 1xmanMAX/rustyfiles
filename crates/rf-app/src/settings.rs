@@ -2164,6 +2164,15 @@ impl Settings {
 /// What this process last knew the settings file to hold (see [`Settings::save`]); `None` before the first `load`.
 static BASELINE: crate::settings_merge::BaselineCell = parking_lot::Mutex::new(None);
 
+/// Windows switched between light and dark. With the system's theme the toolkit's widgets (the tooltips' card, menus, inputs) must
+/// follow as our palette does: their colours were set once, by [`apply_component_theme`] at start, and a hover tooltip kept the
+/// old background under the new text (issue 954).
+pub fn follow_system_appearance(cx: &mut App) {
+    if matches!(cx.global::<Settings>().theme, ThemePref::System) {
+        apply_component_theme(cx);
+    }
+}
+
 /// Keeps gpui-component widgets (inputs, menus) in the same light/dark mode as our palette.
 pub fn apply_component_theme(cx: &mut App) {
     use gpui_kit::component::theme::{Theme, ThemeMode};
