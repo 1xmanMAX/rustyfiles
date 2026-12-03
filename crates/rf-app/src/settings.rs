@@ -264,16 +264,16 @@ impl MenuMaterial {
     /// For the popups that are not menus (the View flyout, the Status Center: issue 380, they did not follow the setting): what a
     /// popup that would draw `auto_liquid` glass, and an opaque card in the Explorer look (`explorer`), gets with this material.
     /// Automatic keeps each one as it was (`None`); another choice gives (glass, backdrop, opaque card).
-    pub fn for_panel(self, auto_liquid: bool, explorer: bool, materials: bool) -> Option<(bool, WindowBackgroundAppearance, bool)> {
+    pub fn for_panel(self, auto_liquid: bool, explorer: bool, materials: bool, glass: bool) -> Option<(bool, WindowBackgroundAppearance, bool)> {
         if self == Self::Automatic {
             return None;
         }
-        let (liquid, bg) = self.resolve(auto_liquid, explorer, materials);
+        let (liquid, bg) = self.resolve(auto_liquid, explorer, materials, glass);
         Some((liquid, bg, bg == WindowBackgroundAppearance::Opaque))
     }
 
     /// Whether to draw HyperGlass and what backdrop the popup requests before OS fallback.
-    pub fn resolve(self, auto_liquid: bool, auto_opaque: bool, materials: bool) -> (bool, WindowBackgroundAppearance) {
+    pub fn resolve(self, auto_liquid: bool, auto_opaque: bool, materials: bool, glass: bool) -> (bool, WindowBackgroundAppearance) {
         use WindowBackgroundAppearance::{Blurred, MicaAltBackdrop, MicaBackdrop, Opaque, Transparent};
         match self {
             Self::Automatic if auto_opaque => (false, Opaque),
@@ -283,7 +283,7 @@ impl MenuMaterial {
             Self::Mica if materials => (false, MicaBackdrop),
             Self::MicaAlt if materials => (false, MicaAltBackdrop),
             Self::Acrylic if materials => (false, Blurred),
-            Self::Glass if materials => (true, Transparent),
+            Self::Glass if glass => (true, Transparent),
             _ => (false, Opaque),
         }
     }
@@ -1763,6 +1763,20 @@ pub fn materials_available() -> bool {
     *V.get_or_init(|| std::env::var_os("RUSTYFILES_NO_BACKDROP").is_none() && rf_win::osver::system_backdrops())
 }
 
+/// Whether rustyfiles's own HyperGlass (D3D11 + DirectComposition) may attach to the dock and glass popups.
+/// Unlike Windows's Mica and Acrylic (`materials_available`, Windows 11 22H2+), HyperGlass does not use
+/// `DWMWA_SYSTEMBACKDROP_TYPE` and runs on Windows 10 via Desktop Duplication (as the main window already
+/// does, issue 78). `RUSTYFILES_NO_BACKDROP=1` still turns it off for testing the plain fallback.
+pub fn glass_available() -> bool {
+    static V: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *V.get_or_init(|| glass_available_for(std::env::var_os("RUSTYFILES_NO_BACKDROP").is_some()))
+}
+
+/// Pure check behind [`glass_available`].
+fn glass_available_for(no_backdrop_env: bool) -> bool {
+    !no_backdrop_env
+}
+
 /// How strongly the app's own washes lie over the glass, 0..=100 (Settings > HyperGlass > Surface wash).
 pub fn hg_surface() -> u8 {
     HG_SURFACE.load(Ordering::Relaxed)
@@ -2431,15 +2445,17 @@ mod lenient_tests {
         use super::MenuMaterial::{Automatic, Glass, Mica, Solid};
         use super::WindowBackgroundAppearance::{Blurred, MicaBackdrop, Opaque, Transparent};
 
-        assert_eq!(Automatic.resolve(false, false, true), (false, Blurred));
-        assert_eq!(Automatic.resolve(true, false, true), (true, Transparent));
-        assert_eq!(Automatic.resolve(true, true, true), (false, Opaque));
-        assert_eq!(Automatic.resolve(false, true, false), (false, Opaque));
-        assert_eq!(Automatic.resolve(false, false, false), (false, Blurred));
-        assert_eq!(Mica.resolve(true, true, true), (false, MicaBackdrop));
-        assert_eq!(Solid.resolve(true, false, true), (false, Opaque));
-        assert_eq!(Glass.resolve(false, true, true), (true, Transparent));
-        assert_eq!(Glass.resolve(true, false, false), (false, Opaque));
+        assert_eq!(Automatic.resolve(false, false, true, true), (false, Blurred));
+        assert_eq!(Automatic.resolve(true, false, true, true), (true, Transparent));
+        assert_eq!(Automatic.resolve(true, true, true, true), (false, Opaque));
+        assert_eq!(Automatic.resolve(false, true, false, true), (false, Opaque));
+        assert_eq!(Automatic.resolve(false, false, false, true), (false, Blurred));
+        assert_eq!(Mica.resolve(true, true, true, true), (false, MicaBackdrop));
+        assert_eq!(Mica.resolve(true, true, false, true), (false, Opaque));
+        assert_eq!(Solid.resolve(true, false, true, true), (false, Opaque));
+        assert_eq!(Glass.resolve(false, true, true, true), (true, Transparent));
+        assert_eq!(Glass.resolve(false, true, false, true), (true, Transparent));
+        assert_eq!(Glass.resolve(true, false, false, false), (false, Opaque));
     }
 
     #[test]
@@ -2818,5 +2834,11 @@ dock_own_notifications = 3
         let parsed = Settings::parse_lenient(&text).unwrap();
         assert!(!parsed.ctrl_number_tabs);
         assert!(!parsed.ctrl_9_last_tab);
+    }
+
+    #[test]
+    fn glass_availability_only_depends_on_the_no_backdrop_override() {
+        assert!(super::glass_available_for(false));
+        assert!(!super::glass_available_for(true));
     }
 }
