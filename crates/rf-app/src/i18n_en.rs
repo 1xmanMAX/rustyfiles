@@ -2296,6 +2296,12 @@ pub const EN: &[(&str, &str)] = &[
     ("Geri Dönüşüm Kutusu ve İndirilenler'i gizle", "Hide the Recycle Bin and Downloads"),
     ("Orta adanın sonundaki Geri Dönüşüm Kutusu ve İndirilenler simgeleri gösterilmez.", "The Recycle Bin and Downloads icons at the end of the middle island are not shown."),
     ("Sabitlenenlerle çalışanlar arasında ayırıcı", "Divider between pinned and running apps"),
+    // (issue 705: the Turkish is the maintainer's to give; until then the key is the English)
+    ("Show the badges apps put on their taskbar buttons", "Show the badges apps put on their taskbar buttons"),
+    (
+        "A chat's unread count, for example, shows on its icon in the dock. Needs the tray icons; an app that was already running shows its badge after it is restarted.",
+        "A chat's unread count, for example, shows on its icon in the dock. Needs the tray icons; an app that was already running shows its badge after it is restarted.",
+    ),
     ("Sabitlenmiş uygulamalarla sabitlenmemiş çalışan uygulamalar arasına bir çizgi konur.", "A line goes between the pinned apps and the running apps that are not pinned."),
     ("Dock'ta gösterilmeyecek uygulamalar (örneğin chrome.exe, Spotify)", "Apps not shown in the dock (for example chrome.exe, Spotify)"),
     ("Pencere büyütüldüğünde dock'u incelt", "Make the dock thin when a window is maximized"),

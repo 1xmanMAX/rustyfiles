@@ -192,6 +192,8 @@ pub struct MiddleIsland {
     drag_watch: Option<gpui_kit::Task<()>>,
     /// The apps (keys) that have a window asking for attention: their icon carries a dot (`rf_win::dock::attention`).
     wanting: Vec<String>,
+    /// The apps (keys) with a badge on one of their windows (`rf_win::dock::badges`), the badge's generation and its picture.
+    badges: Vec<(String, u64, std::sync::Arc<RenderImage>)>,
     /// With the pinned apps that are not running in the left island (`Settings::dock_pins_left`): those apps, with their icon's key and
     /// sources. The home dock's island holds them and loads their pictures; the left island draws them (`left.rs`).
     left_pins: Vec<(rf_win::dock::DockApp, String, Vec<IconSource>)>,
@@ -279,6 +281,7 @@ impl MiddleIsland {
             last_slots: Vec::new(),
             drag_watch: None,
             wanting: Vec::new(),
+            badges: Vec::new(),
             left_pins: Vec::new(),
         };
         // (the app menu tells it when the dock's own pin list changed)
@@ -381,7 +384,8 @@ impl MiddleIsland {
         let wanting = wanting_attention(&items);
         let attention_changed = wanting != self.wanting;
         self.wanting = wanting;
-        if attention_changed && items == self.items {
+        let badges_changed = self.take_badges(&items, cx);
+        if (attention_changed || badges_changed) && items == self.items {
             cx.notify();
             return;
         }
@@ -670,6 +674,31 @@ impl MiddleIsland {
 
     /// The icon of item `ix` for a picture `logical_px` wide in a window at the monitor's scale (the preview and the menu draw it at
     /// their own sizes), if it has been loaded: the kept picture nearest above that size, so it is not reduced by much.
+    /// Reads the badges of the apps' windows and makes a picture of each new one; `true` when a badge came, changed or went. The
+    /// pictures no longer drawn go back to the toolkit after this update (as the tray strip's do).
+    fn take_badges(&mut self, items: &[DockItem], cx: &mut Context<Self>) -> bool {
+        let mut next = Vec::new();
+        for item in items {
+            let DockItem::App(a) = item else { continue };
+            let Some(b) = rf_win::dock::badges::of(&a.windows) else { continue };
+            let kept = self.badges.iter().find(|(k, g, _)| *k == a.key && *g == b.generation).map(|(_, _, img)| img.clone());
+            if let Some(img) = kept.or_else(|| badge_image(&b.picture)) {
+                next.push((a.key.clone(), b.generation, img));
+            }
+        }
+        let same = next.len() == self.badges.len() && next.iter().zip(&self.badges).all(|(n, o)| n.0 == o.0 && n.1 == o.1);
+        let old = std::mem::replace(&mut self.badges, next);
+        let retired: Vec<_> = old.into_iter().map(|(_, _, img)| img).filter(|img| !self.badges.iter().any(|(_, _, n)| std::sync::Arc::ptr_eq(img, n))).collect();
+        if !retired.is_empty() {
+            cx.defer(move |cx| {
+                for img in retired {
+                    cx.drop_image(img, None);
+                }
+            });
+        }
+        !same
+    }
+
     fn icon_for(&self, ix: usize, logical_px: f32, cx: &App) -> Option<std::sync::Arc<RenderImage>> {
         let (key, _) = self.icon_srcs.get(ix)?.as_ref()?;
         match self.levels.get(key) {
@@ -1440,6 +1469,11 @@ impl Render for MiddleIsland {
                     };
                     // an app whose window asks for attention (Discord on a message): a dot at the icon's top right, inside its box
                     let wants = matches!(item, DockItem::App(a) if self.wanting.contains(&a.key));
+                    // the badge the app put on its taskbar button (a chat's unread count), at the icon's bottom right as on the taskbar
+                    let badge = match item {
+                        DockItem::App(a) => self.badges.iter().find(|(k, _, _)| *k == a.key).map(|(_, _, img)| img.clone()),
+                        _ => None,
+                    };
                     // the app's sound level, while the wheel has just been turned over this icon
                     let hud = match (item, &self.vol_hud) {
                         (DockItem::App(a), Some(h)) if h.key == a.key => Some(vol_hud_look(h.level)),
@@ -1483,6 +1517,10 @@ impl Render for MiddleIsland {
                                     .child(div().text_size(u(w * 0.25)).line_height(u(w * 0.30)).font_weight(gpui::FontWeight::SEMIBOLD).text_color(ink).child(text))
                                     .child(div().mt(u(w * 0.03)).w(u(bar)).h(u(w * 0.05)).rounded_full().bg(track).child(div().h_full().w(u(bar * fill)).rounded_full().bg(ink))),
                             )
+                        })
+                        .when_some(badge, |d, img| {
+                            let b = w * 0.46;
+                            d.child(gpui_kit::img(img).absolute().bottom(u(0.0)).right(u(0.0)).size(u(b)))
                         })
                         .when(wants, |d| {
                             let r = (w * 0.26).clamp(7.0, 14.0);
@@ -1640,6 +1678,12 @@ impl Render for MiddleIsland {
 }
 
 /// The keys of the apps that have a window asking for attention.
+/// A badge's picture as the toolkit draws it (the tray host keeps it as straight BGRA, what `RenderImage` takes).
+fn badge_image(p: &rf_win::trayhost::IconBitmap) -> Option<std::sync::Arc<RenderImage>> {
+    let buf = image::RgbaImage::from_raw(p.width, p.height, p.bgra.clone())?;
+    Some(std::sync::Arc::new(RenderImage::new(vec![image::Frame::new(buf)])))
+}
+
 fn wanting_attention(items: &[DockItem]) -> Vec<String> {
     items
         .iter()
