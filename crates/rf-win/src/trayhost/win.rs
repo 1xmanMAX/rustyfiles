@@ -561,7 +561,14 @@ fn wndproc_inner(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
             }
             let (dw_data, cb, ptr) = unsafe { ((*cds).dwData, (*cds).cbData as usize, (*cds).lpData as *const u8) };
             let bytes: &[u8] = if cb == 0 || ptr.is_null() { &[] } else { unsafe { std::slice::from_raw_parts(ptr, cb) } };
-            LRESULT(core.on_copydata(dw_data, bytes, Raw { msg, wparam: wp.0, lparam: lp.0 }))
+            let answer = core.on_copydata(dw_data, bytes, Raw { msg, wparam: wp.0, lparam: lp.0 });
+            // Explorer had the request and raised its own window meanwhile: ours goes back in front BEFORE the sender gets its
+            // answer, or its next call finds Explorer's window first (see `Lifecycle::keep_first`). The tick alone came too late.
+            let raised = LIFE.with(|l| l.try_borrow_mut().ok().and_then(|mut g| g.as_mut().map(|life| life.keep_first()))).unwrap_or(false);
+            if raised {
+                bump(&core.shared.counters.raised);
+            }
+            LRESULT(answer)
         }
         WM_TIMER if wp.0 == TIMER_TICK => {
             tick();
