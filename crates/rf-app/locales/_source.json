@@ -15207,5 +15207,17 @@
   "key": "Liste düzeninde de küçük resim göster",
   "tr": "Liste düzeninde de küçük resim göster",
   "en": "Show thumbnails in the List layout too"
+ },
+ {
+  "id": "1c183f80",
+  "key": "Çift bölmede sekmede iki bölmenin klasörü",
+  "tr": "Çift bölmede sekmede iki bölmenin klasörü",
+  "en": "Dual pane: both panes' folders on the tab"
+ },
+ {
+  "id": "ba109e13",
+  "key": "Çift bölmeli sekme başlığında her iki bölmenin klasörünü gösterir (sol bölme önce); etkin bölmenin kısımı vurgulanır",
+  "tr": "Çift bölmeli sekme başlığında her iki bölmenin klasörünü gösterir (sol bölme önce); etkin bölmenin kısımı vurgulanır",
+  "en": "A dual-pane tab shows both panes' folders in its title, left pane first; the focused pane's part is highlighted"
  }
 ]
