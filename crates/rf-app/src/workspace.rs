@@ -1855,7 +1855,12 @@ impl Workspace {
         let me = cx.entity().downgrade();
         crate::prompt::show(
             t!("Oturumu kaydet"),
-            Some(t!("Bu penceredeki sekmeler bu adla kaydedilecek. Kaydedilen bir oturumu açmak için sekme menüsünden Oturum aç'ı seçin; yeni bir pencerede açılır.").to_string()),
+            // a window that holds a saved session updates it on Kaydet, and says so (issue 742: saving again replaced "Oturum 1" as if
+            // by accident)
+            Some(match &own {
+                Some(name) => t!("Bu pencere «{name}» oturumu: Kaydet onu bu penceredeki sekmelerle günceller. Yeni bir oturum için başka bir ad yazın.").replace("{name}", name),
+                None => t!("Bu penceredeki sekmeler bu adla kaydedilecek. Kaydedilen bir oturumu açmak için sekme menüsünden Oturum aç'ı seçin; yeni bir pencerede açılır.").to_string(),
+            }),
             Some((first, String::new())),
             vec![
                 crate::prompt::Button::new(t!("Kaydet"), crate::prompt::Kind::Primary, move |text, _, cx| {

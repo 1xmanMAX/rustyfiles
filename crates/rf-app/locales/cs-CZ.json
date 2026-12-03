@@ -2518,5 +2518,6 @@
  "1c183f80": "Dvojitý panel: složky obou panelů na kartě",
  "7cf1d9e4": "Zobrazovat odznaky, které aplikace dávají na svá tlačítka na hlavním panelu",
  "85389958": "Počet nepřečtených zpráv v chatu se například zobrazí na jeho ikoně v Docku. Vyžaduje ikony oznamovací oblasti; aplikace, která již běžela, zobrazí odznak po restartu.",
- "9abb8662": "Karta s dvojitým panelem zobrazuje v názvu složky obou panelů, nejprve levého; část aktivního panelu je zvýrazněna"
+ "9abb8662": "Karta s dvojitým panelem zobrazuje v názvu složky obou panelů, nejprve levého; část aktivního panelu je zvýrazněna",
+ "551b5dda": "Toto okno je sada karet „{name}“: Uložit ji aktualizuje kartami tohoto okna. Chcete-li uložit novou sadu, zadejte jiný název."
 }

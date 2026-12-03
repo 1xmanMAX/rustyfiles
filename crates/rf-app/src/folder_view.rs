@@ -5511,12 +5511,22 @@ impl FolderView {
     /// round for one click.
     fn middle_open(&mut self, vi: usize, shift: bool, cx: &mut Context<Self>) {
         let Some(&ei) = self.visible.get(vi) else { return };
+        let Some(p) = self.path_of(ei) else { return };
+        let front = cx.global::<crate::settings::Settings>().focus_new_tab != shift;
+        let tab = move |p: PathBuf| if front { FolderEvent::OpenInFrontTab(Location::Path(p)) } else { FolderEvent::OpenInBackgroundTab(Location::Path(p)) };
         if self.entries[ei as usize].is_dir() {
-            if let Some(p) = self.path_of(ei) {
-                cx.stop_propagation();
-                let front = cx.global::<crate::settings::Settings>().focus_new_tab != shift;
-                cx.emit(if front { FolderEvent::OpenInFrontTab(Location::Path(p)) } else { FolderEvent::OpenInBackgroundTab(Location::Path(p)) });
-            }
+            cx.stop_propagation();
+            cx.emit(tab(p));
+        } else if is_lnk(&p) {
+            // a shortcut to a folder opens that folder in a tab, as the folder itself would (issue 991); the link is read off the UI thread
+            cx.stop_propagation();
+            cx.spawn(async move |this, cx| {
+                let folder = cx.background_executor().spawn(async move { shortcut_folder(&p) }).await;
+                if let Some(dir) = folder {
+                    let _ = this.update(cx, |_, cx| cx.emit(tab(dir)));
+                }
+            })
+            .detach();
         }
     }
 

@@ -2518,5 +2518,6 @@
  "1c183f80": "Osztott panel: mindkét panel mappái a lapon",
  "7cf1d9e4": "Az alkalmazások által a tálcagombokra tett jelvények megjelenítése",
  "85389958": "Egy csevegés olvasatlan üzeneteinek száma például megjelenik az ikonján a Dockban. A tálcaikonok szükségesek hozzá; egy már futó alkalmazás az újraindítása után mutatja a jelvényét.",
- "9abb8662": "Az osztott paneles lap a címében mindkét panel mappáját mutatja, elöl a bal oldalit; az aktív panel része ki van emelve"
+ "9abb8662": "Az osztott paneles lap a címében mindkét panel mappáját mutatja, elöl a bal oldalit; az aktív panel része ki van emelve",
+ "551b5dda": "Ez az ablak a(z) „{name}” munkamenet: a Mentés frissíti az ablak lapjaival. Új munkamenet mentéséhez írjon be másik nevet."
 }

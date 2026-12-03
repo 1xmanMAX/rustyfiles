@@ -2518,5 +2518,6 @@
  "1c183f80": "Chế độ hai ngăn: thư mục của cả hai ngăn trên tab",
  "7cf1d9e4": "Hiện huy hiệu mà ứng dụng đặt trên nút thanh tác vụ của chúng",
  "85389958": "Ví dụ, số tin nhắn chưa đọc của một cuộc trò chuyện hiện trên biểu tượng của nó trong Dock. Cần biểu tượng khay; ứng dụng đã chạy từ trước sẽ hiện huy hiệu sau khi khởi động lại.",
- "9abb8662": "Tab hai ngăn hiển thị thư mục của cả hai ngăn trong tiêu đề, ngăn trái trước; phần của ngăn đang chọn được làm nổi bật"
+ "9abb8662": "Tab hai ngăn hiển thị thư mục của cả hai ngăn trong tiêu đề, ngăn trái trước; phần của ngăn đang chọn được làm nổi bật",
+ "551b5dda": "Cửa sổ này là phiên “{name}”: Lưu sẽ cập nhật phiên bằng các tab của cửa sổ này. Nhập tên khác để lưu một phiên mới."
 }

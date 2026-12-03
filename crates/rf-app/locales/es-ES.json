@@ -2518,5 +2518,6 @@
  "1c183f80": "Panel doble: carpetas de ambos paneles en la pestaña",
  "7cf1d9e4": "Mostrar las insignias que las aplicaciones ponen en sus botones de la barra de tareas",
  "85389958": "El número de mensajes sin leer de un chat, por ejemplo, aparece en su icono en el Dock. Necesita los iconos de la bandeja; una aplicación que ya estaba en ejecución muestra su insignia tras reiniciarla.",
- "9abb8662": "Una pestaña de panel doble muestra en su título las carpetas de ambos paneles, primero el izquierdo; la parte del panel activo se resalta"
+ "9abb8662": "Una pestaña de panel doble muestra en su título las carpetas de ambos paneles, primero el izquierdo; la parte del panel activo se resalta",
+ "551b5dda": "Esta ventana es la sesión «{name}»: Guardar la actualiza con las pestañas de esta ventana. Escribe otro nombre para guardar una sesión nueva."
 }

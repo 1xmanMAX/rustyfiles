@@ -1217,6 +1217,7 @@ pub const EN: &[(&str, &str)] = &[
     ("Oturum", "Session"),
     ("Oturumu kaydet", "Save session"),
     ("Oturumu kaydet…", "Save session…"),
+    ("Bu pencere «{name}» oturumu: Kaydet onu bu penceredeki sekmelerle günceller. Yeni bir oturum için başka bir ad yazın.", "This window is the session “{name}”: Save updates it with this window's tabs. Type another name to save a new session."),
     ("Bu penceredeki sekmeler bu adla kaydedilecek. Kaydedilen bir oturumu açmak için sekme menüsünden Oturum aç'ı seçin; yeni bir pencerede açılır.", "The tabs in this window will be saved under this name. To open a saved session, choose Open session in the tab menu; it opens in a new window."),
     ("Bu adla kaydedilmiş bir oturum var. Üzerine yazmak için yeniden Kaydet'e basın.", "A session with this name is already saved. Press Save again to replace it."),
     ("Bir ad yazın.", "Type a name."),
