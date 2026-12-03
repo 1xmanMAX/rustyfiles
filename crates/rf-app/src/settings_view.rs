@@ -298,10 +298,10 @@ pub(crate) fn sw(id: &'static str, p: &Palette, on: bool, set: fn(&mut Settings,
 }
 
 /// A button showing the current value; clicking opens the choices in our menu.
-/// The five size steps of the list's rows or of the grid's tiles, by their height in pixels (names like "Medium" read as other
+/// The size steps of the list's rows or of the grid's tiles, by their height in pixels (names like "Medium" read as other
 /// things in some languages: "Orta" had become "Fair"); the default step is marked.
-fn size_steps(px: [f32; 5], default: u8) -> Vec<(u8, String)> {
-    (0..5u8)
+fn size_steps<const N: usize>(px: [f32; N], default: u8) -> Vec<(u8, String)> {
+    (0..N as u8)
         .map(|i| {
             let mut label = format!("{} px", px[i as usize] as u32);
             if i == default {
