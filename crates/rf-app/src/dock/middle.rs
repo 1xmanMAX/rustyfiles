@@ -109,6 +109,8 @@ pub struct MiddleIsland {
     slots: Vec<Slot>,
     /// Per item: the key its icon is cached under and where the icon can come from, best first (worked out once per refresh, not per frame).
     icon_srcs: Vec<Option<(String, Vec<IconSource>)>>,
+    /// The Recycle Bin turned while its icon was loading: that load may bring the old state's picture, so it is asked again after.
+    bin_again: bool,
     icons: IconCache,
     /// The same icons at every size they are drawn at (the rest size, the peak and the steps between, see `icon_levels`): what is
     /// drawn comes from here, `icons` keeps the largest picture of each for the menus and the state of the loads.
@@ -237,6 +239,7 @@ impl MiddleIsland {
             items: Vec::new(),
             slots: Vec::new(),
             icon_srcs: Vec::new(),
+            bin_again: false,
             icons: IconCache::default(),
             levels: LevelStore::default(),
             // (the dock is not in the host's list yet while its islands are made: a secondary dock's unit is asked for at its first load)
@@ -294,6 +297,8 @@ impl MiddleIsland {
         cx.observe_global::<super::bin_feed::BinState>(|me: &mut Self, cx| {
             if me.icons.mark_stale_key(&super::bin_feed::icon_key()) {
                 me.load_icons(cx);
+            } else {
+                me.bin_again = true;
             }
         })
         .detach();
@@ -472,6 +477,15 @@ impl MiddleIsland {
         // (docks of several monitors ask for the same icons: with the same sizes they share one load, see `icons::load_levels_shared`)
         let shared = host::dock_count(cx) > 1;
         let mut wanted: Vec<(String, Vec<IconSource>)> = self.icon_srcs.iter().flatten().cloned().collect();
+        // (the Recycle Bin, its state known: the picture of that state first, the shell's after it, see `recycle_bin_icon`)
+        if let Some(full) = cx.try_global::<super::bin_feed::BinState>().and_then(|s| s.full) {
+            let bin = super::bin_feed::icon_key();
+            for (_, srcs) in wanted.iter_mut().filter(|(k, _)| *k == bin) {
+                if let Some(own) = rf_win::dock::model::recycle_bin_icon(full) {
+                    srcs.insert(0, own);
+                }
+            }
+        }
         // (and the pictures of the pinned apps the left island shows)
         wanted.extend(self.left_pins.iter().map(|(_, key, srcs)| (key.clone(), srcs.clone())));
         for (key, src) in wanted {
@@ -497,6 +511,12 @@ impl MiddleIsland {
                         icon_levels::retire(vec![old], cx);
                     }
                     let retry = me.icons.finish(&key, top, Instant::now());
+                    if me.bin_again && key == super::bin_feed::icon_key() {
+                        me.bin_again = false;
+                        if me.icons.mark_stale_key(&key) {
+                            me.load_icons(cx);
+                        }
+                    }
                     cx.notify();
                     // a picture for the left island's launchers: it draws again
                     if me.left_pins.iter().any(|(_, k, _)| *k == key)

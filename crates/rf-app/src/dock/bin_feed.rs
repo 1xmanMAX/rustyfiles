@@ -73,6 +73,7 @@ pub(super) fn start(cx: &mut App) {
             if let Some(full) = full {
                 cx.update(|cx| {
                     if cx.try_global::<BinState>().is_some_and(|s| s.full != Some(full)) {
+                        log::info!("dock: the recycle bin is {} now", if full { "full" } else { "empty" });
                         // a picture another dock made a moment ago is of the old state
                         super::icons::forget_shared(&icon_key());
                         cx.update_global::<BinState, _>(|s, _| s.full = Some(full));
