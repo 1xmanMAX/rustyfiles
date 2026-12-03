@@ -756,6 +756,19 @@ fn run_jobs(mut p: Plan, tracker: &Tracker, threads: usize, journal: Option<(&Jr
     Outcome { undo: p.undo, failed, whole: p.whole, copied, src_dirs: p.src_dirs, cancelled }
 }
 
+/// Tells the shell once about each folder a transfer changed: the sources' folders, then the destination. Once per folder, not per
+/// item: every call costs the shell a look at the folder, about 9 ms in one of 50,000 files, which made the notes of a 2,000-file move
+/// take 18 s.
+fn notify_folders<'a>(parents: impl Iterator<Item = &'a Path>, dest_dir: &Path) {
+    let mut seen: HashSet<&Path> = HashSet::new();
+    for p in parents {
+        if p != dest_dir && seen.insert(p) {
+            crate::shell::notify_updated(p);
+        }
+    }
+    crate::shell::notify_updated(dest_dir);
+}
+
 /// Copies `sources` into `dest_dir` in parallel (conflicts as `tracker.ask` says; without it
 /// both are kept). Returns the undo pairs and the leftovers for the shell.
 pub fn copy(sources: &[PathBuf], dest_dir: &Path, tracker: &Tracker, threads: usize) -> Outcome {
@@ -779,7 +792,9 @@ pub fn transfer(kind: Transfer, sources: &[PathBuf], dest_dir: &Path, tracker: A
     let (here, there): (Vec<PathBuf>, Vec<PathBuf>) = sources.iter().cloned().partition(|s| kind == Transfer::Move && same_volume(s, dest_dir));
     let mut ok = true;
     if !here.is_empty() {
-        let (out, jr) = execute(Transfer::Move, &here, dest_dir, &tracker, 4, true);
+        // one thread: renames into one folder from several threads at once wait on each other in NTFS (2,000 files from a folder
+        // of 50,000 into its subfolder: 42.7 s on 4 threads, 0.59 s on 1, where a plain loop of renames takes 0.61 s)
+        let (out, jr) = execute(Transfer::Move, &here, dest_dir, &tracker, 1, true);
         let r = finish(Transfer::Move, &here, dest_dir, &tracker, out);
         if let Some(j) = jr {
             j.close();
@@ -795,12 +810,7 @@ pub fn transfer(kind: Transfer, sources: &[PathBuf], dest_dir: &Path, tracker: A
         }
         ok &= r?;
     }
-    for s in sources {
-        if let Some(p) = s.parent() {
-            crate::shell::notify_updated(p);
-        }
-    }
-    crate::shell::notify_updated(dest_dir);
+    notify_folders(sources.iter().filter_map(|s| s.parent()), dest_dir);
     Ok(ok && !tracker.cancel.load(Ordering::Relaxed))
 }
 
@@ -1123,12 +1133,7 @@ pub fn resume(journal: &Path, tracker: Arc<Tracker>) -> anyhow::Result<bool> {
     let r = finish(kind, &l.info.sources, &l.info.dest, &tracker, out);
     // done, failed or cancelled by the user: either way nothing is left to resume
     jr.close();
-    for s in &l.info.sources {
-        if let Some(p) = s.parent() {
-            crate::shell::notify_updated(p);
-        }
-    }
-    crate::shell::notify_updated(&l.info.dest);
+    notify_folders(l.info.sources.iter().filter_map(|s| s.parent()), &l.info.dest);
     r
 }
 
