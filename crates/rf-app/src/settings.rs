@@ -882,6 +882,10 @@ pub struct Settings {
     /// In dual pane, each pane shows its own folder's path above it (on): the address bar shows only the active pane's, and to see
     /// where the other one is one had to switch to it (Discussion 732).
     pub dual_pane_paths: bool,
+    /// A dual-pane tab shows both panes' folders in its title, left pane first ("ebooks | Children of Time"), instead of only the
+    /// focused pane's (issue 915). Works together with `tab_shows_path`: then both panes' paths are shown, cut at the end.
+    /// The focused pane's part is highlighted, so the title still tells which pane is active.
+    pub dual_pane_tab_titles: bool,
     /// The share of the tab the first pane takes (the left one, or the upper one when stacked): the divider between the two panes is
     /// dragged (issue 284: "I kept trying to drag the middle divider, but I cannot"). 0.5 is the middle.
     pub dual_pane_split: f32,
@@ -1460,6 +1464,7 @@ impl Default for Settings {
             dual_pane_new_tabs: false,
             dual_pane_vertical: true,
             dual_pane_paths: true,
+            dual_pane_tab_titles: false,
             dual_pane_split: 0.5,
             menu: MenuPrefs::default(),
             smooth_scroll: true,
