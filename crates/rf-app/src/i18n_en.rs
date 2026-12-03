@@ -412,7 +412,6 @@ pub const EN: &[(&str, &str)] = &[
     ("Kısayol yapıştır", "Paste shortcut"),
     ("Kopyala  (Ctrl+C)", "Copy  (Ctrl+C)"),
     ("Öğe yolunu kopyala", "Copy item path"),
-    ("Yol olarak kopyala", "Copy as path"),
     ("Önce klasörler", "Folders first"),
     ("Önizleme bölmesi  (Alt+P)", "Preview pane  (Alt+P)"),
     ("Özellikler  (Alt+Enter)", "Properties  (Alt+Enter)"),
