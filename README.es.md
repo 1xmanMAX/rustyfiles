@@ -13,7 +13,7 @@
 
 <p align="center"><sub>Esta es una traducción; la referencia es el <a href="README.md">README</a> en inglés.</sub></p>
 
-<img alt="rustyfiles: un gestor de archivos para Windows y macOS que nunca se congela. Escrito en Rust. Dibujado como una ventana de rustyfiles sobre una carpeta de 100,000 archivos, abierta en 281 ms" src="docs/readme/cover.png" width="100%">
+<img alt="rustyfiles: un gestor de archivos para Windows y macOS que nunca se congela. Escrito en Rust. Dibujado como una ventana de rustyfiles sobre una carpeta de 100,000 archivos, abierta en 105 ms" src="docs/readme/cover.png" width="100%">
 
 <p align="center">
   <b>Un gestor de archivos que nunca espera al disco.</b><br>

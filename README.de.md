@@ -13,7 +13,7 @@
 
 <p align="center"><sub>Dies ist eine Übersetzung; maßgeblich ist die englische <a href="README.md">README</a>.</sub></p>
 
-<img alt="rustyfiles: ein Dateimanager für Windows und macOS, der nie einfriert. In Rust geschrieben. Dargestellt als rustyfiles-Fenster mit einem Ordner mit 100,000 Dateien, geöffnet in 281 ms" src="docs/readme/cover.png" width="100%">
+<img alt="rustyfiles: ein Dateimanager für Windows und macOS, der nie einfriert. In Rust geschrieben. Dargestellt als rustyfiles-Fenster mit einem Ordner mit 100,000 Dateien, geöffnet in 105 ms" src="docs/readme/cover.png" width="100%">
 
 <p align="center">
   <b>Ein Dateimanager, der nie auf die Festplatte wartet.</b><br>

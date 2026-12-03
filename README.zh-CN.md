@@ -13,7 +13,7 @@
 
 <p align="center"><sub>本文为译文，以英文版 <a href="README.md">README</a> 为准。</sub></p>
 
-<img alt="rustyfiles：一款永不卡在磁盘上的 Windows 和 macOS 文件管理器。使用 Rust 编写。图中为 rustyfiles 窗口显示一个含 100,000 个文件的文件夹，打开耗时 281 毫秒" src="docs/readme/cover.png" width="100%">
+<img alt="rustyfiles：一款永不卡在磁盘上的 Windows 和 macOS 文件管理器。使用 Rust 编写。图中为 rustyfiles 窗口显示一个含 100,000 个文件的文件夹，打开耗时 105 毫秒" src="docs/readme/cover.png" width="100%">
 
 <p align="center">
   <b>一款永不等待磁盘的文件管理器。</b><br>

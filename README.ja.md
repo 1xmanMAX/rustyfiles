@@ -13,7 +13,7 @@
 
 <p align="center"><sub>これは翻訳です。正確な内容は英語版の <a href="README.md">README</a> を参照してください。</sub></p>
 
-<img alt="rustyfiles: Windows と macOS のためのファイルマネージャー。フリーズしない。Rust で書かれている。10万ファイルのフォルダーを開いた rustyfiles のウィンドウを描いたもので、281 ms で開いた" src="docs/readme/cover.png" width="100%">
+<img alt="rustyfiles: Windows と macOS のためのファイルマネージャー。フリーズしない。Rust で書かれている。10万ファイルのフォルダーを開いた rustyfiles のウィンドウを描いたもので、105 ms で開いた" src="docs/readme/cover.png" width="100%">
 
 <p align="center">
   <b>ディスクを待つことのないファイルマネージャー。</b><br>

@@ -12,7 +12,7 @@
 </p>
 <p align="center"><sub>Bu bir çeviridir; esas alınan metin İngilizce <a href="README.md">README</a>'dir.</sub></p>
 
-<img alt="rustyfiles: Windows ve macOS için, asla donmayan bir dosya yöneticisi. Rust ile yazıldı. 100.000 dosyalık bir klasörde açılan bir rustyfiles penceresiyle çizildi, 281 ms'de açıldı" src="docs/readme/cover.png" width="100%">
+<img alt="rustyfiles: Windows ve macOS için, asla donmayan bir dosya yöneticisi. Rust ile yazıldı. 100.000 dosyalık bir klasörde açılan bir rustyfiles penceresiyle çizildi, 105 ms'de açıldı" src="docs/readme/cover.png" width="100%">
 
 <p align="center">
   <b>Diski asla beklemeyen bir dosya yöneticisi.</b><br>

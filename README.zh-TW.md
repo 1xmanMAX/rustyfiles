@@ -13,7 +13,7 @@
 
 <p align="center"><sub>本文為譯文，以英文版 <a href="README.md">README</a> 為準。</sub></p>
 
-<img alt="rustyfiles：適用於 Windows 與 macOS 的檔案管理員，永不凍結。以 Rust 撰寫。圖中是 rustyfiles 視窗顯示一個有 100,000 個檔案的資料夾，開啟時間為 281 毫秒" src="docs/readme/cover.png" width="100%">
+<img alt="rustyfiles：適用於 Windows 與 macOS 的檔案管理員，永不凍結。以 Rust 撰寫。圖中是 rustyfiles 視窗顯示一個有 100,000 個檔案的資料夾，開啟時間為 105 毫秒" src="docs/readme/cover.png" width="100%">
 
 <p align="center">
   <b>一個永不等待磁碟的檔案管理員。</b><br>

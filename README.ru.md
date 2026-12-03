@@ -13,7 +13,7 @@
 
 <p align="center"><sub>Это перевод; основным считается английский <a href="README.md">README</a>.</sub></p>
 
-<img alt="rustyfiles: файловый менеджер для Windows и macOS, который никогда не зависает. Написан на Rust. Нарисован как окно rustyfiles с папкой из 100,000 файлов, открыт за 281 мс" src="docs/readme/cover.png" width="100%">
+<img alt="rustyfiles: файловый менеджер для Windows и macOS, который никогда не зависает. Написан на Rust. Нарисован как окно rustyfiles с папкой из 100,000 файлов, открыт за 105 мс" src="docs/readme/cover.png" width="100%">
 
 <p align="center">
   <b>Файловый менеджер, который никогда не ждёт диска.</b><br>
