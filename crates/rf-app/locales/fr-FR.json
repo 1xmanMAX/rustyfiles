@@ -2519,5 +2519,6 @@
  "7cf1d9e4": "Afficher les badges que les applications placent sur leurs boutons de la barre des tâches",
  "85389958": "Le nombre de messages non lus d’une discussion, par exemple, s’affiche sur son icône dans le Dock. Nécessite les icônes de la zone de notification ; une application déjà ouverte affiche son badge après son redémarrage.",
  "9abb8662": "Un onglet à double panneau affiche dans son titre les dossiers des deux panneaux, celui de gauche en premier ; la partie du panneau actif est mise en évidence",
- "551b5dda": "Cette fenêtre est la session « {name} » : Enregistrer la met à jour avec les onglets de cette fenêtre. Saisissez un autre nom pour enregistrer une nouvelle session."
+ "551b5dda": "Cette fenêtre est la session « {name} » : Enregistrer la met à jour avec les onglets de cette fenêtre. Saisissez un autre nom pour enregistrer une nouvelle session.",
+ "d5934a4e": "Copier en tant que chemin d'accès"
 }

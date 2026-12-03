@@ -2519,5 +2519,6 @@
  "7cf1d9e4": "Visa de märken som appar sätter på sina knappar i aktivitetsfältet",
  "85389958": "Antalet olästa i en chatt visas till exempel på dess ikon i Dock. Kräver systemfältsikonerna; en app som redan körde visar sitt märke efter omstart.",
  "9abb8662": "En flik med dubbel panel visar båda panelernas mappar i titeln, vänster panel först; den aktiva panelens del markeras",
- "551b5dda": "Det här fönstret är sessionen ”{name}”: Spara uppdaterar den med fönstrets flikar. Skriv ett annat namn för att spara en ny session."
+ "551b5dda": "Det här fönstret är sessionen ”{name}”: Spara uppdaterar den med fönstrets flikar. Skriv ett annat namn för att spara en ny session.",
+ "d5934a4e": "Kopiera som sökväg"
 }

@@ -2519,5 +2519,6 @@
  "7cf1d9e4": "Mostra i badge che le app mettono sui pulsanti della barra delle applicazioni",
  "85389958": "Il numero di messaggi non letti di una chat, ad esempio, compare sulla sua icona nel Dock. Richiede le icone dell'area di notifica; un'app già in esecuzione mostra il badge dopo il riavvio.",
  "9abb8662": "Una scheda a doppio riquadro mostra nel titolo le cartelle di entrambi i riquadri, prima quella di sinistra; la parte del riquadro attivo è evidenziata",
- "551b5dda": "Questa finestra è la sessione “{name}”: Salva la aggiorna con le schede di questa finestra. Digita un altro nome per salvare una nuova sessione."
+ "551b5dda": "Questa finestra è la sessione “{name}”: Salva la aggiorna con le schede di questa finestra. Digita un altro nome per salvare una nuova sessione.",
+ "d5934a4e": "Copia come percorso"
 }

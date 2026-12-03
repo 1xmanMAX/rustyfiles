@@ -446,6 +446,8 @@ impl FolderView {
         v.push(Item::Separator);
         if mp.copy_path {
             v.push(Item::action(t!("Öğe yolunu kopyala"), icon(L::ClipboardCopy), act(me, |v, _, cx| v.copy_path(cx))).hint(crate::keymap_editor::menu_keys("Ctrl+Shift+C", cx)));
+            // Explorer's "Copy as path": the same, in double quotes
+            v.push(Item::action(t!("Yol olarak kopyala"), icon(L::ClipboardCopy), act(me, |v, _, cx| v.copy_path_with(true, cx))).hint(crate::keymap_editor::menu_keys("Ctrl+Alt+C", cx)));
         }
         // The commands seldom needed come with Shift held (Shift+right click, Shift+F10), as Explorer's extended commands do, or always
         // with Settings › General › "Always show every command" (the full menus are long).
