@@ -3,7 +3,19 @@ import AppKit
 /// One tab: its folder, its own back/forward history, and what to restore when it comes back.
 @MainActor
 final class BrowserTab {
-    var url: URL
+    var url: URL {
+        didSet { if url != oldValue { stopDiskScan() } }
+    }
+
+    func stopDiskScan() {
+        disk?.cancel()
+        disk = nil
+    }
+
+    func stopDiskScansInBothPanes() {
+        stopDiskScan()
+        right?.stopDiskScan()
+    }
     var back: [URL] = []
     var forward: [URL] = []
     var folder: Folder?
@@ -294,7 +306,10 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
     /// Edit › Undo and Redo, ⌘Z and ⇧⌘Z, work on file operations (text being edited keeps its own).
     func windowWillReturnUndoManager(_ window: NSWindow) -> UndoManager? { FileUndo.shared.manager }
 
-    func windowWillClose(_ notification: Notification) { onClose?(self) }
+    func windowWillClose(_ notification: Notification) {
+        tabs.forEach { $0.stopDiskScansInBothPanes() }
+        onClose?(self)
+    }
 
     /// A setting changed: the list takes what concerns it; colours redraw everywhere (and
     /// lenses find their places again, or go, when the material changed).
@@ -494,6 +509,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         if t.right != nil {
             saveTabState()
             t.right?.search?.cancel()
+            t.right?.stopDiskScan()
             t.right = nil
             rightActive = false
             leftList.card.isActivePane = false
@@ -628,6 +644,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
     func restore(_ addresses: [String], active a: Int) {
         let urls = addresses.compactMap(Sessions.url)
         guard !urls.isEmpty else { return }
+        tabs.forEach { $0.stopDiskScansInBothPanes() }
         tabs = urls.map { BrowserTab(url: $0) }
         active = min(max(a, 0), tabs.count - 1)
         load(tab)
@@ -687,6 +704,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         saveTabState()
         let current = tabs[active]
         closedTabs += indices.map { tabs[$0].url }
+        indices.forEach { tabs[$0].stopDiskScansInBothPanes() }
         tabs = keep.map { tabs[$0] }
         active = tabs.firstIndex { $0 === current } ?? min(keep.firstIndex { $0 > indices.min()! } ?? 0, tabs.count - 1)
         showTab()
@@ -806,6 +824,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         }
         if i == active { saveTabState() }
         closedTabs.append(tabs[i].url)
+        tabs[i].stopDiskScansInBothPanes()
         tabs.remove(at: i)
         if i < active || active >= tabs.count { active = max(active - 1, 0) }
         showTab()
