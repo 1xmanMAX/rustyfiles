@@ -927,6 +927,7 @@ pub const EN: &[(&str, &str)] = &[
     ("Nokta ile başlayan dosyaları göster", "Show files that start with a dot"),
     ("Kapalıyken .git, .config gibi öğeler gizli sayılır", "When off, items such as .git and .config are treated as hidden"),
     ("Küçük resimleri göster", "Show thumbnails"),
+    ("Liste düzeninde de küçük resim göster", "Show thumbnails in the List layout too"),
     ("Sürücülerin doluluğunu sayıyla göster", "Show drive space in numbers"),
     ("Her sürücünün çubuğunun altında kullanılan ve toplam alan", "Used and total space under each drive's bar"),
     ("Diğer programların simge işaretlerini göster", "Show other programs' icon overlays"),

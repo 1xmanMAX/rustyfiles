@@ -2511,5 +2511,6 @@
  "e0782fe3": "Netværksdrev (SMB-delinger) indekseres, når de vælges her: ændringer overvåges, og indekset gennemgås igen nu og da. Når intet drev er valgt, indekseres lokale drev automatisk.",
  "c37c3a51": "Søg overalt",
  "3aae437a": "Ikonerne i systembakken i højre ø beholder deres normale størrelse og står i to rækker: der er plads til dobbelt så mange i samme bredde. Gælder kun programikonerne, der vises på øen, ikke dem i ^-panelet eller Windows' egne indikatorer (netværk, lyd, sikkerhed).",
- "2e8c7ea1": "Ikonerne i meddelelsesområdet på den højre ø står tættere sammen; der er plads til flere ikoner på samme område. Gælder kun programikonerne, der vises på øen, ikke dem i ^-panelet eller Windows' egne indikatorer (netværk, lyd, sikkerhed)."
+ "2e8c7ea1": "Ikonerne i meddelelsesområdet på den højre ø står tættere sammen; der er plads til flere ikoner på samme område. Gælder kun programikonerne, der vises på øen, ikke dem i ^-panelet eller Windows' egne indikatorer (netværk, lyd, sikkerhed).",
+ "89ba9e89": "Vis miniaturer også i layoutet Liste"
 }

@@ -3972,8 +3972,12 @@ impl FolderView {
         let cat = icons::category(e);
         // (hidden, a cloud file not on this PC, or cut: issue 201)
         let dim = e.is_hidden() || e.is_cloud_placeholder() || (crate::cut_marks::any() && self.path_of(ei).is_some_and(|p| crate::cut_marks::is_cut(&p)));
-        // Settings → "Show thumbnails" off: the file type's icon instead of a preview
-        let thumbs_on = cx.global::<crate::settings::Settings>().show_thumbnails;
+        // Settings → "Show thumbnails" off (or, for the List layout alone, its "in the List layout too"): the file type's icon
+        // instead of a preview
+        let thumbs_on = {
+            let s = cx.global::<crate::settings::Settings>();
+            s.show_thumbnails && (style != GridStyle::List || s.list_thumbnails)
+        };
         // the pixels the picture's box has on this screen: a picture that comes bigger is made to fit them (issue 253)
         let box_px = (f32::from(visual_px) * window.scale_factor()).ceil() as u32;
         let thumb = self.parent_of(ei).map(|d| d.to_path_buf()).and_then(|d| {

@@ -2511,5 +2511,6 @@
  "e0782fe3": "Disqet e rrjetit (ndarjet SMB) indeksohen kur zgjidhen këtu: ndryshimet ndiqen dhe indeksi rilexohet herë pas here. Kur nuk zgjidhet asnjë disk, disqet lokale indeksohen automatikisht.",
  "c37c3a51": "Kërko kudo",
  "3aae437a": "Ikonat e tabakasë në ishullin e djathtë ruajnë madhësinë e zakonshme dhe vendosen në dy rreshta: në të njëjtën gjerësi hyjnë dyfish. Vlen vetëm për ikonat e programeve që shfaqen në ishull, jo për ato në panelin ^ apo treguesit e vetë Windows (rrjeti, zëri, siguria).",
- "2e8c7ea1": "Ikonat e zonës së njoftimeve në ishullin e djathtë qëndrojnë më afër njëra-tjetrës; në të njëjtën hapësirë futen më shumë ikona. Vlen vetëm për ikonat e programeve që shfaqen në ishull, jo për ato në panelin ^ apo treguesit e vetë Windows (rrjeti, zëri, siguria)."
+ "2e8c7ea1": "Ikonat e zonës së njoftimeve në ishullin e djathtë qëndrojnë më afër njëra-tjetrës; në të njëjtën hapësirë futen më shumë ikona. Vlen vetëm për ikonat e programeve që shfaqen në ishull, jo për ato në panelin ^ apo treguesit e vetë Windows (rrjeti, zëri, siguria).",
+ "89ba9e89": "Shfaq miniaturat edhe në pamjen Lista"
 }
