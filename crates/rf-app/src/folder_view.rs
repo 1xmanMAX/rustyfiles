@@ -3573,6 +3573,16 @@ impl FolderView {
         px(sizes[(self.row_size as usize).min(sizes.len() - 1)])
     }
 
+    /// How many stops the layout panel's size slider shows for the layout on screen: one per size it has
+    /// (Details' row heights, the Tiles grid's steps). Layouts without sizes keep the slider's old five.
+    pub(crate) fn size_stops(mode: ViewMode, style: GridStyle) -> usize {
+        match (mode, style) {
+            (ViewMode::Details, _) => ROW_SIZES.len(),
+            (ViewMode::Grid, GridStyle::Tiles) => GRID_SIZES.len(),
+            _ => 5,
+        }
+    }
+
     /// The "Size" slider's position for the current layout (`None`: it has no sizes).
     pub fn layout_size(&self) -> Option<u8> {
         match (self.view_mode, self.grid_style) {
@@ -7915,7 +7925,7 @@ const LIST_CELL_CHROME: f32 = 8. + 20. + 8. + 8. + 12.;
 const LIST_MEASURE_MOST: usize = 4000;
 /// Grid sizes (Ctrl+= / Ctrl+-): tile width, row height, thumbnail pixels. A row is high enough for the picture and two whole lines
 /// of the name (see `tile_name_room`).
-pub(crate) const GRID_SIZES: [(f32, f32, u32); 5] = [(76., 102., 64), (92., 114., 80), (124., 150., 128), (172., 204., 192), (236., 276., 272)];
+pub(crate) const GRID_SIZES: [(f32, f32, u32); 8] = [(76., 102., 64), (92., 114., 80), (124., 150., 128), (172., 204., 192), (236., 276., 272), (412., 456., 512), (604., 648., 768), (796., 848., 1024)];
 /// The height of one line of a tile's name. It is set on the label instead of left to the toolkit's default (1.618 of the text size,
 /// 19.4 px): two such lines were higher than the room under the picture, and the second one was cut in half at the tile's edge
 /// with "Compact items" on (a Discord report).
