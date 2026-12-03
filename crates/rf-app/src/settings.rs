@@ -1115,6 +1115,10 @@ pub struct Settings {
     /// [`Self::index_hard_drives`]); network drives are indexed only when picked here (issue 736:
     /// a share is walked, and not everyone wants that traffic).
     pub index_drives: Vec<String>,
+    /// The cloud sync folders (OneDrive, Proton Drive, …) the name index covers, as paths.
+    /// Empty: none — a cloud folder is walked only when picked here (issue 885), and an
+    /// unpicked one is left out of its drive's walk like a folder the user excluded.
+    pub index_clouds: Vec<String>,
 
     // ---- Developer tools
     pub ide_button: IdePref,
@@ -1560,6 +1564,7 @@ impl Default for Settings {
             index_excluded: Vec::new(),
             index_hard_drives: false,
             index_drives: Vec::new(),
+            index_clouds: Vec::new(),
             ide_button: IdePref::GitRepos,
             ide_path: String::new(),
             terminal_path: String::new(),
@@ -2038,7 +2043,7 @@ impl Settings {
     pub(crate) fn apply_side_effects(&self) {
         rf_win::dock::layout::set_radius(self.dock_corner_radius as f32);
         rf_win::dock::preview::set_size(self.dock_preview_size.max(1) as f32 / 100.0);
-        sync_name_index(self.name_index, &self.index_excluded, self.index_hard_drives, &self.index_drives);
+        sync_name_index(self.name_index, &self.index_excluded, self.index_hard_drives, &self.index_drives, &self.index_clouds);
         crate::i18n::set(self.language);
         crate::aliases::set(self.folder_aliases.clone());
         rf_win::openrules::set(self.open_rules.clone());
@@ -2609,7 +2614,7 @@ theme = \"dark\"
 
 /// Starts or stops the name index when the setting changes. The first start waits a few seconds
 /// so it never competes with opening the window.
-fn sync_name_index(on: bool, excluded: &[String], hard_drives: bool, drives: &[String]) {
+fn sync_name_index(on: bool, excluded: &[String], hard_drives: bool, drives: &[String], clouds: &[String]) {
     use std::sync::atomic::{AtomicU8, Ordering};
     // DirectLook reads these settings too: the index is rustyfiles' (a second indexer would walk
     // every drive again and write the same index files)
@@ -2621,15 +2626,34 @@ fn sync_name_index(on: bool, excluded: &[String], hard_drives: bool, drives: &[S
     static EXCLUDED: parking_lot::Mutex<Option<Vec<String>>> = parking_lot::Mutex::new(None);
     static HARD_DRIVES: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
     static DRIVES: parking_lot::Mutex<Option<Vec<String>>> = parking_lot::Mutex::new(None);
+    static CLOUDS: parking_lot::Mutex<Option<Vec<String>>> = parking_lot::Mutex::new(None);
     let list_changed = {
         let mut e = EXCLUDED.lock();
-        let changed = e.as_deref() != Some(excluded);
-        if changed {
+        let excluded_changed = e.as_deref() != Some(excluded);
+        let mut c = CLOUDS.lock();
+        let clouds_changed = c.as_deref() != Some(clouds);
+        if clouds_changed {
+            *c = Some(clouds.to_vec());
+        }
+        // the cloud folders not picked for the index are left out of their drive's walk like
+        // folders the user excluded (the walk does enter cloud folders, issue 885); the skip
+        // list is rebuilt only when one of its two sources changed
+        if excluded_changed || clouds_changed {
+            let picked: Vec<String> = clouds.iter().map(|s| s.trim_end_matches('\\').to_lowercase()).collect();
+            let mut skip: Vec<std::path::PathBuf> = excluded.iter().map(std::path::PathBuf::from).collect();
+            for r in rf_win::syncroots::list() {
+                let p = r.path.to_string_lossy().trim_end_matches('\\').to_lowercase();
+                if !picked.iter().any(|k| *k == p) {
+                    skip.push(r.path.clone());
+                }
+            }
+            rf_win::nameindex::set_excluded(&skip);
+        }
+        if excluded_changed {
             *e = Some(excluded.to_vec());
-            rf_win::nameindex::set_excluded(&excluded.iter().map(std::path::PathBuf::from).collect::<Vec<_>>());
         }
         // (hard drives in or out: another set of roots, started anew like a changed list)
-        let mut changed = HARD_DRIVES.swap(hard_drives, Ordering::Relaxed) != hard_drives || changed;
+        let mut changed = HARD_DRIVES.swap(hard_drives, Ordering::Relaxed) != hard_drives || excluded_changed || clouds_changed;
         let mut d = DRIVES.lock();
         if d.as_deref() != Some(drives) {
             *d = Some(drives.to_vec());
@@ -2650,6 +2674,7 @@ fn sync_name_index(on: bool, excluded: &[String], hard_drives: bool, drives: &[S
     }
     let delay = if was == 0 { 5 } else { 0 };
     let drives = drives.to_vec();
+    let clouds = clouds.to_vec();
     std::thread::spawn(move || {
         std::thread::sleep(std::time::Duration::from_secs(delay));
         // extra instances (tests, the speed test's) leave it to the main one
@@ -2667,9 +2692,13 @@ fn sync_name_index(on: bool, excluded: &[String], hard_drives: bool, drives: &[S
         let roots = match std::env::var("RUSTYFILES_INDEX_ROOTS") {
             Ok(v) => v.split(';').filter(|s| !s.is_empty()).map(std::path::PathBuf::from).collect(),
             // the drives picked one by one (empty: the automatic set — every local fixed
-            // NTFS/ReFS drive, plus hard drives per the setting; network drives only when picked)
-            Err(_) if drives.is_empty() => rf_win::indexer::local_roots(HARD_DRIVES.load(Ordering::Relaxed)),
-            Err(_) => rf_win::indexer::roots_for_letters(&drives),
+            // NTFS/ReFS drive, plus hard drives per the setting; network drives only when
+            // picked) and the cloud folders picked on top (issue 885)
+            Err(_) => {
+                let mut roots = if drives.is_empty() { rf_win::indexer::local_roots(HARD_DRIVES.load(Ordering::Relaxed)) } else { rf_win::indexer::roots_for_letters(&drives) };
+                roots.extend(clouds.iter().map(std::path::PathBuf::from));
+                roots
+            }
         };
         rf_win::indexer::start(roots, dir);
     });
