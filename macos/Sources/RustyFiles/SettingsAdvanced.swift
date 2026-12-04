@@ -13,6 +13,38 @@ extension AppSettings {
         NotificationCenter.default.post(name: .rfSettingsChanged, object: nil, userInfo: ["key": key])
     }
 
+    static let defaultPackageExtensions = ["app", "appex", "bundle", "framework", "plugin", "prefpane", "kext", "xcodeproj", "xcworkspace", "playground", "photoslibrary", "rtfd"]
+
+    static var packageExtensions: [String] {
+        d.stringArray(forKey: "packageExtensions") ?? defaultPackageExtensions
+    }
+
+    static func parsePackageExtensions(_ text: String) -> [String] {
+        var seen = Set<String>()
+        return text.split { $0.isWhitespace || $0 == "," || $0 == "，" || $0 == ";" }
+            .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: ".")).lowercased() }
+            .filter { $0.range(of: "^[a-z0-9][a-z0-9_+-]*$", options: .regularExpression) != nil && seen.insert($0).inserted }
+    }
+
+    static func editPackageExtensions() {
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Package Folder Extensions")
+        alert.informativeText = String(localized: "Separate extensions with commas or spaces. Leave the list empty to treat all folders as ordinary folders.")
+        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 360, height: 24))
+        field.stringValue = packageExtensions.joined(separator: ", ")
+        field.setAccessibilityLabel(alert.messageText)
+        alert.accessoryView = field
+        alert.window.initialFirstResponder = field
+        alert.addButton(withTitle: String(localized: "Save"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
+        alert.addButton(withTitle: String(localized: "Restore defaults"))
+        switch alert.runModal() {
+        case .alertFirstButtonReturn: store(parsePackageExtensions(field.stringValue), "packageExtensions")
+        case .alertThirdButtonReturn: store(nil, "packageExtensions")
+        default: break
+        }
+    }
+
     /// The code editor "Open in editor" uses: "" finds one (VS Code, Cursor, Zed, Sublime Text,
     /// Nova, BBEdit, Xcode), else an app's path.
     static var editorApp: String {
@@ -339,6 +371,11 @@ extension SettingsContent {
                 title: String(localized: "Open archives with rustyfiles"),
                 detail: String(localized: "ZIP, 7z and RAR files opened from Finder or other apps open here, like folders."), icon: "archive",
                 control: .buttons([(String(localized: "Make rustyfiles the default"), { ArchiveDefaults.claim() })])),
+            .card(
+                title: String(localized: "Package Folder Extensions"),
+                detail: String(localized: "Folders with these extensions open normally on double-click. To browse inside a package, choose Show Package Contents."),
+                icon: "folder-open",
+                control: .buttons([(String(localized: "Edit…"), { AppSettings.editPackageExtensions() })])),
             .section(String(localized: "Copying")),
             .card(
                 title: String(localized: "Show progress"), detail: nil, icon: "gauge",

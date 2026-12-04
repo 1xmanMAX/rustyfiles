@@ -29,11 +29,12 @@ final class ItemDisplay {
         return stem.isEmpty ? original : stem
     }
 
+    static func isPackageDirectory(named name: String) -> Bool {
+        AppSettings.packageExtensions.contains((name as NSString).pathExtension.lowercased())
+    }
+
     func isPackage(_ item: FileItem) -> Bool {
-        guard item.isDir else { return false }
-        let e = ext(item)
-        guard !e.isEmpty, let type = UTType(filenameExtension: e) else { return false }
-        return type.conforms(to: .package) || type.conforms(to: .application) || type.conforms(to: .bundle)
+        item.isDir && Self.isPackageDirectory(named: item.name)
     }
 
     func icon(_ item: FileItem, path: String) -> NSImage {

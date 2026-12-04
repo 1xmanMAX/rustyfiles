@@ -27,6 +27,12 @@ enum SelfTest {
         try? "hello".write(to: a.appendingPathComponent("folder/inner/note.txt"), atomically: true, encoding: .utf8)
         let um = FileUndo.shared.manager
 
+        check(AppSettings.parsePackageExtensions(".APP，framework; app\n.xcodeproj bad/path ..") == ["app", "framework", "xcodeproj"],
+              "package extensions normalize case, accept separators, and discard invalid or duplicate entries")
+        check(AppSettings.parsePackageExtensions(" ").isEmpty, "an empty package extension list is valid")
+        check(Set(["app", "framework", "xcodeproj"]).isSubset(of: Set(AppSettings.defaultPackageExtensions)),
+              "default package extensions cover apps, frameworks and Xcode projects")
+
         let tileItem = TileItem()
         tileItem.tile.hoverPoint = NSPoint(x: 10, y: 10)
         tileItem.tile.hovered = true
