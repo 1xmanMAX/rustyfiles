@@ -66,8 +66,7 @@ cargo run -p rf-app --bin rustyfiles -- C:\some\folder
 - **Every commit of the branch lands in the history as it is** (branches are merged, not squashed).
   So each commit title is short, plain English, under 72 characters, and says what changed for the
   person using the program: "The tab menu has Open in terminal", not "feat: add menu item" or "fix
-  review comments". Squash work-in-progress commits before asking for review. No lines naming the
-  tool that wrote the commit.
+  review comments". Squash work-in-progress commits before asking for review.
 - **Title of the pull request:** the same style.
 - **Body:** what was wrong and why, what you changed, and how you tried it (Windows version, the
   steps, a picture for anything visible). Link the issue.
