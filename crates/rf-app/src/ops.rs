@@ -1439,6 +1439,7 @@ pub(crate) fn drag_paths_out(items: Vec<PathBuf>) {
         unsafe {
             let _ = windows::Win32::UI::Input::KeyboardAndMouse::ReleaseCapture();
         }
+        rf_win::dnd::drag_asked();
         rf_win::sta::run_drag(move |owner| {
             if let Err(e) = rf_win::dnd::drag_out(owner, ui_thread, &items) {
                 log::warn!("drag: {e:#}");
