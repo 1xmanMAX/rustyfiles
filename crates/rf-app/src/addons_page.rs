@@ -155,7 +155,7 @@ fn download_folder_card(p: &Palette, cx: &mut App) -> AnyElement {
             .children(custom.then(|| {
                 button("hd-downloads-reset", p, t!("Varsayılan"), |_, cx| {
                     crate::settings::update(cx, |s| s.hd_downloads.clear());
-                    crate::hyperdownload::register_host();
+                    crate::hyperdownload::register_host_with(cx.global::<crate::settings::Settings>());
                 })
             }))
             .child(button("hd-downloads", p, t!("Değiştir…"), |_, cx| {
@@ -168,7 +168,7 @@ fn download_folder_card(p: &Palette, cx: &mut App) -> AnyElement {
                     if let Ok(Some(path)) = rx.await {
                         let _ = cx.update(|cx| {
                             crate::settings::update(cx, |s| s.hd_downloads = path.to_string_lossy().into_owned());
-                            crate::hyperdownload::register_host();
+                            crate::hyperdownload::register_host_with(cx.global::<crate::settings::Settings>());
                         });
                     }
                 })
