@@ -160,6 +160,8 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
     private let handle = SidebarResizeHandle()
     private let paneDivider = PaneDivider()
     private let bookmarksBar = BookmarksBar()
+    /// A star or coffee question at the bottom, now and then (Support).
+    private let supportStrip = SupportStrip()
     private let leftPath = PanePathStrip(), rightPath = PanePathStrip()
     private var lastPaneArea: NSRect = .zero
     /// The left pane's share of a dual pane's width, kept across starts (0.5: half each).
@@ -229,7 +231,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         window.contentView = frame
         applyMaterial()
         applyScale()
-        [sidebar, handle, leftList.card, rightList.card, leftPath, rightPath, paneDivider, navBar, bookmarksBar, titleBar].forEach(root.addSubview)
+        [sidebar, handle, leftList.card, rightList.card, leftPath, rightPath, paneDivider, navBar, bookmarksBar, supportStrip, titleBar].forEach(root.addSubview)
         bookmarksBar.onOpen = { [weak self] url, newTab in
             if newTab { self?.openTab(url) } else { self?.navigate(to: url) }
         }
@@ -287,7 +289,12 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         handle.frame = NSRect(x: sw - 3, y: top, width: 6, height: b.height - top)
         // no sidebar: the card keeps the 8 px margin on the left too
         let left = sidebarShown ? sw : 8
-        let area = NSRect(x: left, y: top, width: b.width - left - Metrics.cardRightMargin, height: b.height - top - Metrics.bottomSpacer)
+        // the star / coffee strip, when one is due, across the bottom under the cards
+        supportStrip.kind = Support.strip
+        let strip: CGFloat = supportStrip.kind == nil ? 0 : SupportStrip.height
+        supportStrip.isHidden = strip == 0
+        supportStrip.frame = NSRect(x: sw, y: b.height - strip, width: b.width - sw, height: strip)
+        let area = NSRect(x: left, y: top, width: b.width - left - Metrics.cardRightMargin, height: b.height - top - Metrics.bottomSpacer - strip)
         rightList.card.isHidden = !dual
         paneDivider.isHidden = !dual
         let paths = dual && AppSettings.dualPanePaths
@@ -343,7 +350,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         if key == "material" || key == "theme" { applyMaterial() }
         if key == "interfacePercent" { applyScale() }
         if key == "tabPath" { refreshTabs() }
-        if key == "dualPanePaths" || key == "bookmarksBar" { root.needsLayout = true }
+        if key == "dualPanePaths" || key == "bookmarksBar" || key == "support" { root.needsLayout = true }
         if key == "compactWindow" {
             [leftList, rightList].forEach { $0.card.applyCompact(); $0.card.needsLayout = true }
             root.needsLayout = true

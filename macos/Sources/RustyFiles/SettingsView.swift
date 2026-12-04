@@ -214,6 +214,19 @@ enum SettingsContent {
                 .card(
                     title: String(localized: "Beta versions"), detail: String(localized: "Pre-releases arrive as updates too. A beta installed by hand takes the next betas anyway."), icon: "flask-conical",
                     control: .toggle(get: { AppSettings.betaUpdates }, set: { AppSettings.betaUpdates = $0 })),
+                .section("GitHub"),
+                .card(
+                    title: String(localized: "Star it on GitHub"), detail: String(localized: "If rustyfiles is useful to you, it helps others find it too."), icon: "star",
+                    control: .buttons([(String(localized: "Star"), { NSWorkspace.shared.open(Support.repo) })])),
+                .card(
+                    title: String(localized: "Buy a coffee for the developer"), detail: String(localized: "I build rustyfiles on my own; every bit of support helps me keep going."), icon: "coffee",
+                    control: .buttons([(String(localized: "Buy me a coffee"), { NSWorkspace.shared.open(Support.donate) })])),
+                .card(
+                    title: String(localized: "Report a bug or suggest something"), detail: nil, icon: "message-square",
+                    control: .buttons([(String(localized: "Open"), { NSWorkspace.shared.open(Support.issues) })])),
+                .card(
+                    title: String(localized: "Release notes"), detail: nil, icon: "scroll-text",
+                    control: .buttons([(String(localized: "Open"), { NSWorkspace.shared.open(Support.releases) })])),
                 .section(String(localized: "Community")),
                 .card(
                     title: String(localized: "Links"), detail: nil, icon: "globe",
