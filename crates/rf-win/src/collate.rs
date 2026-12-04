@@ -1,10 +1,12 @@
 //! The user's own order for characters, from the system's collation tables.
 //!
 //! Explorer sorts names with the shell's `StrCmpLogicalW`, whose text half is the locale's
-//! collation: pinyin on a zh-CN Windows (白菜 above 苹果), letters with their accents beside the
-//! plain ones, and so on. `rf_core::sort` compares names itself — digit runs as numbers, weights
-//! for the ASCII signs — and a code point says nothing about that order, so the app installs
-//! [`compare_chars`] there at startup (issue 1071).
+//! collation: pinyin on a zh-CN Windows (白菜 above 苹果), kana in gojūon, and so on.
+//! `rf_core::sort` compares names itself — digit runs as numbers, weights for the ASCII signs —
+//! and a code point says nothing about the order of Han or kana, so the app installs
+//! [`compare_chars`] there at startup (issue 1071). It is asked only about two characters the
+//! weights cannot place: both sources must not have a say in one pair, or three names can form a
+//! cycle and the sort may panic on it.
 
 use std::cell::RefCell;
 use std::cmp::Ordering;
@@ -71,21 +73,68 @@ mod tests {
         sort_key(w!("zh-CN"), a).cmp(&sort_key(w!("zh-CN"), b))
     }
 
+    /// A name order, as the app sorts with this collator installed.
+    fn cmp(a: &str, b: &str) -> Ordering {
+        rf_core::sort::natural_cmp_with(zh, a, b)
+    }
+
     #[test]
     fn the_scripts_a_code_point_cannot_order() {
         // pinyin, as Explorer has it on a zh-CN Windows (issue 1071): bai, da, dian, huo, ping
-        assert_eq!(zh('白', '大'), Ordering::Less);
-        assert_eq!(zh('大', '电'), Ordering::Less);
-        assert_eq!(zh('火', '苹'), Ordering::Less);
+        assert_eq!(cmp("白", "大"), Ordering::Less);
+        assert_eq!(cmp("大", "电"), Ordering::Less);
+        assert_eq!(cmp("火", "苹"), Ordering::Less);
         // the code point order is another one (苹 U+82F9 is above 白 U+767D)
-        assert_eq!(zh('苹', '白'), Ordering::Greater);
-        // Han after the Latin letters and the digits, as Explorer has them
-        assert_eq!(zh('苹', 'Z'), Ordering::Greater);
-        assert_eq!(zh('苹', '9'), Ordering::Greater);
-        // a sign before a digit
-        assert_eq!(zh('：', '3'), Ordering::Less);
-        // accented letters beside their base letter, not after z
-        assert_eq!(zh('é', 'f'), Ordering::Less);
+        assert_eq!(cmp("苹", "白"), Ordering::Greater);
+        // Han after the Latin letters and the digits, as Explorer has them: a pair that straddles
+        // the two blocks is the weights' to decide, the collation only hears about Han on both
+        // sides
+        assert_eq!(cmp("苹", "Z"), Ordering::Greater);
+        assert_eq!(cmp("苹", "9"), Ordering::Greater);
+    }
+
+    #[test]
+    fn a_pair_the_weights_place_is_never_asked_of_the_collation() {
+        // Explorer puts a sign before a digit (`会议：` above `会议3`), the weights put the digit
+        // first: one source of order per pair, so the weights win here. The sign's own follow-up,
+        // not something to mix in (it would let three names form a cycle).
+        assert_eq!(cmp("：", "3"), Ordering::Greater);
+        // accented letters keep the weights' place as well: after z, not beside e
+        assert_eq!(cmp("é", "f"), Ordering::Greater);
+        assert_eq!(cmp("é", "e"), Ordering::Greater);
+    }
+
+    /// The order has to be total: `sort_unstable_by` is allowed to panic on one that is not, and
+    /// three names are enough to show it. One source of order per pair is what keeps it so; this
+    /// walks every triple of an alphabet the two sources disagree about, prefixes and digit runs
+    /// included.
+    #[test]
+    fn the_order_is_total_over_every_triple_of_a_mixed_alphabet() {
+        const ALPHABET: [&str; 22] = [
+            "-", "'", "_", "=", ":", "0", "3", "9", "a", "Z", "é", "ö", "白", "大", "苹", "あ", "。", "a1", "a01", "白1",
+            "白-", "a-",
+        ];
+        for x in ALPHABET {
+            for y in ALPHABET {
+                let xy = rf_core::sort::natural_cmp_with(compare_chars, x, y);
+                assert_eq!(
+                    xy,
+                    rf_core::sort::natural_cmp_with(compare_chars, y, x).reverse(),
+                    "{x} vs {y} disagrees with {y} vs {x}"
+                );
+                for z in ALPHABET {
+                    if xy == Ordering::Greater {
+                        continue;
+                    }
+                    let yz = rf_core::sort::natural_cmp_with(compare_chars, y, z);
+                    if yz == Ordering::Greater {
+                        continue;
+                    }
+                    let xz = rf_core::sort::natural_cmp_with(compare_chars, x, z);
+                    assert_ne!(xz, Ordering::Greater, "{x} <= {y} <= {z}, but {x} > {z}");
+                }
+            }
+        }
     }
 
     #[test]
