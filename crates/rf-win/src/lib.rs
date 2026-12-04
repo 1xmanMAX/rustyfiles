@@ -106,6 +106,7 @@ pub mod sysstatus;
 pub mod shortcut;
 pub mod internet_shortcut;
 pub mod app_icon;
+pub mod convert;
 pub mod scrollbars;
 pub mod sendto;
 pub mod startup;

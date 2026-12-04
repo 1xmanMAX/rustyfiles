@@ -612,6 +612,13 @@ impl FolderView {
                 None => Item::sub(t!("Sıkıştır"), compress_icon, sub_items),
             });
         }
+        // pictures: into another format, next to the originals (the converter; nothing for a selection that is not all pictures)
+        if mp.convert && !in_archive {
+            let targets = convert_targets(items);
+            if !targets.is_empty() {
+                v.push(Item::sub(t!("Dönüştür"), icon(L::Replace), convert_menu(items, &targets)));
+            }
+        }
         // a .torrent file, with HyperDownload installed: downloaded next to it
         if items.len() == 1
             && items[0].extension().is_some_and(|e| e.eq_ignore_ascii_case("torrent"))
@@ -1182,6 +1189,24 @@ fn archive_stem(items: &[PathBuf]) -> Option<(PathBuf, String)> {
         rf_core::history::display_name(&dir)
     };
     Some((dir, stem))
+}
+
+/// The picture formats the selection `items` can be converted to; empty when one of them is no picture the converter takes.
+/// Told by the names alone (no disk is asked while the menu is built): a folder named like a picture fails in the work, by name.
+fn convert_targets(items: &[PathBuf]) -> Vec<rf_convert::PictureFormat> {
+    let exts: Vec<String> = items.iter().map(|p| rf_convert::ext_of(p)).collect();
+    rf_convert::picture_targets(exts.iter().map(String::as_str))
+}
+
+/// The "Dönüştür" submenu: one row a target format. A click converts every selected picture, next to its original.
+fn convert_menu(items: &[PathBuf], targets: &[rf_convert::PictureFormat]) -> Vec<Item> {
+    targets
+        .iter()
+        .map(|&format| {
+            let items = items.to_vec();
+            Item::action(format.label(), icon(L::FileImage), move |_, cx| crate::status_center::convert_pictures(cx, items.clone(), format))
+        })
+        .collect()
 }
 
 /// The "Sıkıştır" submenu for `items`: the archive dialog, then ZIP, 7z and (with WinRAR) RAR at once. Also the toolbar's Compress

@@ -6671,6 +6671,7 @@ dependencies = [
  "raw-window-handle",
  "resvg 0.46.0",
  "rf-archive",
+ "rf-convert",
  "rf-core",
  "rf-dialog",
  "rf-nearby",
@@ -6715,6 +6716,16 @@ dependencies = [
  "windows 0.62.2",
  "zip 9.3.0",
  "zstd",
+]
+
+[[package]]
+name = "rf-convert"
+version = "1.1.1"
+dependencies = [
+ "anyhow",
+ "image",
+ "jxl-oxide",
+ "rf-jxl",
 ]
 
 [[package]]
@@ -6821,6 +6832,7 @@ dependencies = [
  "psd",
  "rayon",
  "resvg 0.46.0",
+ "rf-convert",
  "rf-core",
  "rf-shellguard",
  "roxmltree 0.20.0",

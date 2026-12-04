@@ -466,6 +466,13 @@ pub fn decode_full(path: &Path, max_side: u32) -> anyhow::Result<Decoded> {
     decode_full_with_orientation(path, max_side, None, Some(crate::thumbs::Kind::Thumbnail))
 }
 
+/// The picture of `path` at its own size, for the converter: the same decoders as [`decode_full`], but never the shell's thumbnail
+/// or icon in its place. A file nothing here can decode is an error: written out as a small thumbnail it would look like a
+/// conversion that worked.
+pub fn decode_whole(path: &Path) -> anyhow::Result<Decoded> {
+    decode_full_with_orientation(path, u32::MAX, None, None)
+}
+
 pub fn decode_picture(path: &Path, max_side: u32) -> anyhow::Result<Decoded> {
     decode_full_with_orientation(path, max_side, None, Some(crate::thumbs::Kind::ThumbnailOnly))
 }

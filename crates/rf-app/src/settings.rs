@@ -490,6 +490,8 @@ pub struct MenuPrefs {
     pub create_shortcut: bool,
     pub pin: bool,
     pub compress: bool,
+    /// "Dönüştür": pictures into another format, next to the originals (the converter).
+    pub convert: bool,
     pub tags: bool,
     /// "Seç": select all, none, invert (Discord, 2026-11-29: "a new context sub menu that gives you options to quickly select/de-select
     /// items without having to rely on keyboard shortcuts").
@@ -532,6 +534,7 @@ impl Default for MenuPrefs {
             create_shortcut: true,
             pin: true,
             compress: true,
+            convert: true,
             tags: true,
             select: true,
             shelf: true,
