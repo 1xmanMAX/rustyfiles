@@ -1,5 +1,6 @@
 import AppKit
 import Quartz
+import UniformTypeIdentifiers
 
 /// Details (the table), or the grid in one of its styles (folder_view.rs `GridStyle`): Tiles,
 /// Cards (wide, with type, size and date beside the picture) and List (a small icon and the
@@ -783,6 +784,8 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
             showHidden = AppSettings.showHidden
         case "hoverDetails", "alternatingRows":
             if folder != nil { reloadItems() }
+        case "tileNameLines", "videoBadge":
+            tileSizeChanged()
         case "showSystemFiles":
             setShowSystemFiles(show: AppSettings.showSystemFiles)
             rearrange()
@@ -2481,6 +2484,7 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
             tile.facts.textColor = Palette.of(collectionView).textSecondary
         }
         tile.label.textColor = Palette.of(collectionView).text
+        tile.isVideo = !entry.isDir && (UTType(filenameExtension: (entry.name as NSString).pathExtension)?.conforms(to: .movie) ?? false)
         tile.alphaValue = entry.hidden || Clipboard.isCut(path) ? 0.6 : 1
         tile.isSelected = item.isSelected
         tile.detailTip = AppSettings.hoverDetails ? { [weak self] in self?.hoverDetails(row: row) } : nil

@@ -158,6 +158,14 @@ enum SettingsContent {
                 .card(
                     title: String(localized: "Show thumbnails"), detail: String(localized: "Pictures of the files themselves in the Tiles layout."), icon: "image",
                     control: .toggle(get: { AppSettings.showThumbnails }, set: { AppSettings.showThumbnails = $0 })),
+                .card(
+                    title: String(localized: "Mark videos"), detail: String(localized: "A small play mark on a video's picture in the grid, so it is told from a photo."), icon: "circle-play",
+                    control: .toggle(get: { AppSettings.videoBadge }, set: { AppSettings.videoBadge = $0 })),
+                .card(
+                    title: String(localized: "Name lines in the grid"), detail: String(localized: "How many lines of a long name show under a tile."), icon: "text",
+                    control: .choice(
+                        options: [("2", "2"), ("3", "3"), ("4", "4")],
+                        get: { String(AppSettings.tileNameLines) }, set: { AppSettings.tileNameLines = Int($0) ?? 2 })),
                 .section(String(localized: "Behaviours")),
                 .card(
                     title: String(localized: "Size format"), detail: String(localized: "Binary: 1 KB = 1024 bytes. Decimal: 1 KB = 1000 bytes, as macOS counts."),
