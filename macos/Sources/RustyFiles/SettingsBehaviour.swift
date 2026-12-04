@@ -48,6 +48,19 @@ extension AppSettings {
         set { store(newValue, "newTabOpens") }
     }
 
+    /// Dual pane: each pane shows its own folder's path above it.
+    static var dualPanePaths: Bool {
+        get { flag("dualPanePaths", true) }
+        set { store(newValue, "dualPanePaths") }
+    }
+
+    /// Closing the window's only tab: "window" closes the window, "home" keeps it and goes Home
+    /// (Windows' last_tab_close, issue 456).
+    static var lastTabClose: String {
+        get { d.string(forKey: "lastTabClose") ?? "window" }
+        set { store(newValue, "lastTabClose") }
+    }
+
     /// A tab opened from a menu ("Open in new tab") becomes the active one.
     static var switchToNewTab: Bool {
         get { flag("switchToNewTab", true) }

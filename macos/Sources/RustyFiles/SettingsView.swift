@@ -270,6 +270,14 @@ extension SettingsContent {
                     options: [("home", String(localized: "Home")), ("current", String(localized: "The current folder"))],
                     get: { AppSettings.newTabOpens }, set: { AppSettings.newTabOpens = $0 })),
             .card(
+                title: String(localized: "Dual pane: each pane shows its path"), detail: nil, icon: "columns-2",
+                control: .toggle(get: { AppSettings.dualPanePaths }, set: { AppSettings.dualPanePaths = $0 })),
+            .card(
+                title: String(localized: "Closing the last tab"), detail: nil, icon: "square-x",
+                control: .choice(
+                    options: [("window", String(localized: "Closes the window")), ("home", String(localized: "Keeps the window and shows Home"))],
+                    get: { AppSettings.lastTabClose }, set: { AppSettings.lastTabClose = $0 })),
+            .card(
                 title: String(localized: "Always switch to a newly opened tab"), detail: nil, icon: "arrow-right-left",
                 control: .toggle(get: { AppSettings.switchToNewTab }, set: { AppSettings.switchToNewTab = $0 })),
             .card(
