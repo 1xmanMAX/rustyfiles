@@ -123,6 +123,8 @@ enum MainMenu {
         m.addItem(item(String(localized: "Hide Sidebar"), #selector(W.toggleSidebar(_:)), "s", [.command, .control]))
         m.addItem(item(String(localized: "Show Preview"), #selector(W.togglePreviewPane(_:)), "p", [.command, .shift]))
         m.addItem(item(String(localized: "Show Shelf"), #selector(W.toggleShelf(_:)), "s", [.command, .option]))
+        m.addItem(item(String(localized: "Show Bookmarks Bar"), #selector(W.toggleBookmarksBar(_:)), "b", [.command, .shift]))
+        m.addItem(item(String(localized: "Bookmark This Folder"), #selector(W.bookmarkThisFolder(_:)), "b", [.command, .control]))
         m.addItem(item(String(localized: "Dual Pane"), #selector(W.toggleDualPane(_:)), "d", [.command, .option]))
         m.addItem(item(String(localized: "Switch Pane"), #selector(W.switchPane(_:)), key(NSF6FunctionKey), []))
         m.addItem(item(String(localized: "Copy to Other Pane"), #selector(W.copyToOtherPane(_:)), key(NSF5FunctionKey), .shift))

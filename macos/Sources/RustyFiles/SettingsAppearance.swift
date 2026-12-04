@@ -96,6 +96,12 @@ extension AppSettings {
         }
     }
 
+    /// Settings › Appearance › Bookmarks bar: a row of bookmarks under the address bar.
+    static var bookmarksBar: Bool {
+        get { flag("bookmarksBar", false) }
+        set { store(newValue, "bookmarksBar") }
+    }
+
     /// Settings › Appearance › Alternating row colors: every other row of Details and Columns, and every
     /// other line of List, lightly shaded (settings.rs `alternating_rows`).
     static var alternatingRows: Bool {
@@ -268,6 +274,11 @@ extension SettingsContent {
                 detail: String(localized: "The tabs, the address bar and the command bar are thinner, and the content reaches the window's right and bottom edges. Icons and text keep their size."),
                 icon: "minimize-2",
                 control: .toggle(get: { AppSettings.compactWindow }, set: { AppSettings.compactWindow = $0 })),
+            .card(
+                title: String(localized: "Bookmarks bar"),
+                detail: String(localized: "A row of bookmarks under the address bar, as browsers have. Drop folders on it; its menu imports a browser's bookmarks."),
+                icon: "bookmark",
+                control: .toggle(get: { AppSettings.bookmarksBar }, set: { AppSettings.bookmarksBar = $0 })),
             .card(
                 title: String(localized: "Alternating row colors"),
                 detail: String(localized: "In Details, List and Columns, every other row is lightly shaded, so that rows next to each other are easier to tell apart."),

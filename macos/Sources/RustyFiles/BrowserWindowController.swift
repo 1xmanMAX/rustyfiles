@@ -159,6 +159,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
     private let sidebar = SidebarView()
     private let handle = SidebarResizeHandle()
     private let paneDivider = PaneDivider()
+    private let bookmarksBar = BookmarksBar()
     private let leftPath = PanePathStrip(), rightPath = PanePathStrip()
     private var lastPaneArea: NSRect = .zero
     /// The left pane's share of a dual pane's width, kept across starts (0.5: half each).
@@ -228,7 +229,11 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         window.contentView = frame
         applyMaterial()
         applyScale()
-        [sidebar, handle, leftList.card, rightList.card, leftPath, rightPath, paneDivider, navBar, titleBar].forEach(root.addSubview)
+        [sidebar, handle, leftList.card, rightList.card, leftPath, rightPath, paneDivider, navBar, bookmarksBar, titleBar].forEach(root.addSubview)
+        bookmarksBar.onOpen = { [weak self] url, newTab in
+            if newTab { self?.openTab(url) } else { self?.navigate(to: url) }
+        }
+        bookmarksBar.current = { [weak self] in self.map { $0.tab.isPage ? nil : $0.tab.url } ?? nil }
         leftPath.onClick = { [weak self] in self?.focusPane(right: false) }
         rightPath.onClick = { [weak self] in self?.focusPane(right: true) }
         paneDivider.onDrag = { [weak self] x in
@@ -270,7 +275,11 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         let b = root.bounds
         titleBar.frame = NSRect(x: 0, y: 0, width: b.width, height: Metrics.titleBarHeight)
         navBar.frame = NSRect(x: 0, y: Metrics.titleBarHeight, width: b.width, height: Metrics.navRowHeight)
-        let top = Metrics.titleBarHeight + Metrics.navRowHeight
+        // Settings › Appearance › Bookmarks bar: under the address bar, across the window
+        let bar = AppSettings.bookmarksBar ? BookmarksBar.height : 0
+        bookmarksBar.isHidden = bar == 0
+        bookmarksBar.frame = NSRect(x: 0, y: Metrics.titleBarHeight + Metrics.navRowHeight, width: b.width, height: bar)
+        let top = Metrics.titleBarHeight + Metrics.navRowHeight + bar
         let sw = sidebarShown ? sidebarWidth : 0
         sidebar.isHidden = !sidebarShown
         handle.isHidden = !sidebarShown
@@ -334,7 +343,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         if key == "material" || key == "theme" { applyMaterial() }
         if key == "interfacePercent" { applyScale() }
         if key == "tabPath" { refreshTabs() }
-        if key == "dualPanePaths" { root.needsLayout = true }
+        if key == "dualPanePaths" || key == "bookmarksBar" { root.needsLayout = true }
         if key == "compactWindow" {
             [leftList, rightList].forEach { $0.card.applyCompact(); $0.card.needsLayout = true }
             root.needsLayout = true
@@ -677,6 +686,13 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
     // MARK: command palette (command_palette.rs)
 
     @objc func toggleShelf(_ sender: Any?) { list.shelfShown.toggle() }
+    @objc func toggleBookmarksBar(_ sender: Any?) { AppSettings.bookmarksBar.toggle() }
+    /// Bookmarks › Bookmark This Folder: the folder shown goes on the bar (which shows itself).
+    @objc func bookmarkThisFolder(_ sender: Any?) {
+        guard !tab.isPage, tab.url.isFileURL else { return }
+        Bookmarks.add([tab.url])
+        if !AppSettings.bookmarksBar { AppSettings.bookmarksBar = true }
+    }
     @objc func addToShelf(_ sender: Any?) { list.addToShelf() }
 
     /// Go › Disk Usage: where the space under the open folder goes (or the home folder's).
@@ -1393,6 +1409,11 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         case #selector(toggleDualPane(_:)):
             item.state = dual ? .on : .off
             return true
+        case #selector(toggleBookmarksBar(_:)):
+            item.title = AppSettings.bookmarksBar ? String(localized: "Hide Bookmarks Bar") : String(localized: "Show Bookmarks Bar")
+            return true
+        case #selector(bookmarkThisFolder(_:)):
+            return !tab.isPage && tab.url.isFileURL && !Bookmarks.contains(tab.url)
         case #selector(toggleShelf(_:)):
             item.title = list.shelfShown ? String(localized: "Hide Shelf") : String(localized: "Show Shelf")
             return true

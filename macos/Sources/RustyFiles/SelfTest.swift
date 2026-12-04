@@ -37,6 +37,27 @@ enum SelfTest {
         crc.update(Data("123456789".utf8))
         check(crc.value == 0xCBF4_3926, "CRC32 gives the standard check value")
         check(PropertiesWindow.normalizedHash(" 0xAB-CD:ef 12 ") == "abcdef12", "a pasted hash is compared without spaces, dashes and 0x")
+        let sample = """
+            <!DOCTYPE NETSCAPE-Bookmark-file-1>
+            <DL><p>
+                <DT><H3 ADD_DATE="1" PERSONAL_TOOLBAR_FOLDER="true">Bookmarks bar</H3>
+                <DL><p>
+                    <DT><A HREF="file:///Users/me/My%20Folder" ICON="data:x">My Folder</A>
+                    <DT><H3>More</H3>
+                    <DL><p>
+                        <DT><A HREF="https://example.com/a?b=1&amp;c=2">Web &amp; more</A>
+                    </DL><p>
+                </DL><p>
+                <DT><A HREF="file:///Applications">Apps</A>
+            </DL><p>
+            """
+        let marks = Bookmarks.parse(sample)
+        check(marks == [
+            .link(name: "My Folder", target: "/Users/me/My Folder"),
+            .folder(name: "More", children: [.link(name: "Web & more", target: "https://example.com/a?b=1&c=2")]),
+            .link(name: "Apps", target: "/Applications"),
+        ], "a browser's bookmark file is read, its toolbar folder first")
+        check(Bookmarks.parse(Bookmarks.toHTML(marks)) == marks, "the bookmarks bar is written as a bookmark file that reads back the same")
 
         // 0. the Git look-up ends at the disk's root and finds a repository from inside it (issue 429)
         check(GitRepo.repoRoot(URL(fileURLWithPath: "/")) == nil, "no repository above the root")
