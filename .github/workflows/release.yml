@@ -72,6 +72,9 @@ jobs:
   release:
     needs: build
     runs-on: windows-latest
+    # The "release" environment may only be used from a v* tag (and from main, for the signing test), and only the repository's
+    # owner can create a v* tag (the "Release tags" ruleset). Secrets kept in the environment are out of reach of any other run.
+    environment: release
     env:
       # Code signing through SignPath Foundation (see .signpath/ and the README's "Code signing policy"). It runs when the secret
       # SIGNPATH_API_TOKEN and the repository variable SIGNPATH_POLICY (the signing policy: release-signing) are both set; without
@@ -232,6 +235,7 @@ jobs:
     needs: release
     if: ${{ !contains(github.ref_name, '-') }}
     runs-on: ubuntu-latest
+    environment: release
     env:
       WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
     steps:
