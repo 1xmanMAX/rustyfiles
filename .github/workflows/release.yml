@@ -38,10 +38,15 @@ jobs:
             dir: publish-arm64
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - name: Rust
+        # the "stable" branch, pinned to its commit (pinned, it needs the toolchain named)
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca
         with:
+          toolchain: stable
           targets: ${{ matrix.rust-target }}
-      - uses: Swatinem/rust-cache@v2
+      - name: Build cache
+        # v2, pinned to its commit
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
         with:
           # (both builds are the job "build": without this the two would share one cache key)
           key: ${{ matrix.arch }}
