@@ -22,7 +22,8 @@ filmcraft-codecs = { git = "https://github.com/storytold/filmcraft", rev = "c2f6
 filmcraft-frame = { git = "https://github.com/storytold/filmcraft", rev = "c2f65871e998cca4700a74dbcf9348cab51fb06b" }
 filmcraft-color = { git = "https://github.com/storytold/filmcraft", rev = "c2f65871e998cca4700a74dbcf9348cab51fb06b" }
 filmcraft-time = { git = "https://github.com/storytold/filmcraft", rev = "c2f65871e998cca4700a74dbcf9348cab51fb06b" }
-gpui-kit = "0.9.0"
+# (exactly this version: a newer one asks for a newer gpui-pre-windows, which our fork below would then no longer replace)
+gpui-kit = "=0.9.0"
 anyhow = "1"
 thiserror = "2"
 log = "0.4"
