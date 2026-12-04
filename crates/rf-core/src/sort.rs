@@ -1,5 +1,6 @@
 use std::cmp::Ordering;
 use std::sync::atomic::{AtomicBool, Ordering as AtomicOrdering};
+use std::sync::OnceLock;
 
 use serde::{Deserialize, Serialize};
 
@@ -168,9 +169,32 @@ impl SortSpec {
     }
 }
 
+/// The platform's own order for two characters, once a platform crate has installed it (see
+/// [`set_char_collator`]).
+static COLLATOR: OnceLock<fn(char, char) -> Ordering> = OnceLock::new();
+
+/// Gives name sorting the user's collation for the characters the weights below cannot place: on
+/// a zh-CN Windows that is pinyin (白菜 before 苹果, as Explorer has it), on any Windows the
+/// locale's letters with their accents next to the plain ones. Installed once at startup; where
+/// no platform installs one (tests, macOS for now) those characters keep code point order.
+pub fn set_char_collator(collate: fn(char, char) -> Ordering) {
+    let _ = COLLATOR.set(collate);
+}
+
 /// Explorer-like "logical" comparison: case-insensitive, digit runs compared numerically
-/// ("file2" < "file10"). Allocation-free (it runs ~n·log n times when sorting big folders).
+/// ("file2" < "file10"). Allocation-free on the ASCII path, which is the one a big folder takes
+/// ~n·log n times; a non-ASCII character pays a lookup (the platform's collator caches its key).
 pub fn natural_cmp(a: &str, b: &str) -> Ordering {
+    natural_cmp_inner(COLLATOR.get().copied(), a, b)
+}
+
+/// [`natural_cmp`] with the collation handed in: a platform crate's tests sort through their own
+/// without installing it for every other test in the process (see the Turkish note below).
+pub fn natural_cmp_with(collate: fn(char, char) -> Ordering, a: &str, b: &str) -> Ordering {
+    natural_cmp_inner(Some(collate), a, b)
+}
+
+fn natural_cmp_inner(collate: Option<fn(char, char) -> Ordering>, a: &str, b: &str) -> Ordering {
     if a.is_ascii() && b.is_ascii() {
         return natural_ascii(a.as_bytes(), b.as_bytes()).then_with(|| a.cmp(b));
     }
@@ -198,6 +222,11 @@ pub fn natural_cmp(a: &str, b: &str) -> Ordering {
                 } else {
                     let (la, lb) = (rank(ca), rank(cb));
                     if la != lb {
+                        // (in the scripts these weights only know by code point — Han, kana,
+                        // accented Latin — the locale decides, issue 1071)
+                        if let Some(order) = locale_order(collate, ca, cb) {
+                            return order;
+                        }
                         return la.cmp(&lb);
                     }
                     ai.next();
@@ -206,6 +235,16 @@ pub fn natural_cmp(a: &str, b: &str) -> Ordering {
             }
         }
     }
+}
+
+/// The collation's answer for two characters, when it has one to give: the ASCII weights are
+/// already the user's alphabet, everything above them is not.
+fn locale_order(collate: Option<fn(char, char) -> Ordering>, a: char, b: char) -> Option<Ordering> {
+    if a.is_ascii() && b.is_ascii() {
+        return None;
+    }
+    let order = collate?(a, b);
+    (order != Ordering::Equal).then_some(order)
 }
 
 fn digit_end(s: &[u8], mut i: usize) -> usize {
@@ -342,7 +381,8 @@ fn title_with(s: &str, turkish: bool) -> String {
 /// - Digits, then letters.
 /// - Latin letters in alphabet order, with the Turkish letters right after their base letter
 ///   (c ç d … g ğ h ı i … o ö p … s ş t u ü v) instead of after `z` by code point.
-/// - Everything else after, by code point.
+/// - Everything else after, by code point, unless a collation is installed
+///   ([`set_char_collator`]): it decides these, the scripts whose order is not code point.
 #[inline]
 fn rank(c: char) -> u32 {
     const LETTERS: u32 = 0x1000;
@@ -401,6 +441,34 @@ mod tests {
                 assert_eq!(natural_cmp(x, y), natural_cmp(y, x).reverse(), "{x} {y}");
             }
         }
+    }
+
+    #[test]
+    fn the_collation_orders_the_scripts_the_weights_only_know_by_code_point() {
+        // a stand-in for Windows' CompareStringEx: the pinyin order of these four
+        fn pinyin(a: char, b: char) -> Ordering {
+            let weight = |c| match c {
+                '白' => 0,
+                '大' => 1,
+                '电' => 2,
+                '苹' => 3,
+                _ => 4,
+            };
+            weight(a).cmp(&weight(b))
+        }
+        let mut v = vec!["苹果", "白菜", "大米", "电脑"];
+        v.sort_by(|a, b| natural_cmp_with(pinyin, a, b));
+        assert_eq!(v, vec!["白菜", "大米", "电脑", "苹果"]);
+        // without one, the code point order is what it always was
+        let mut w = vec!["苹果", "白菜", "大米", "电脑"];
+        w.sort_by(|a, b| natural_cmp_inner(None, a, b));
+        assert_eq!(w, vec!["大米", "电脑", "白菜", "苹果"]);
+        // and ASCII names never reach it: the fast path answers first
+        fn never(_: char, _: char) -> Ordering {
+            panic!("an ASCII name must not ask the collation")
+        }
+        assert_eq!(natural_cmp_with(never, "file2", "file10"), Ordering::Less);
+        assert_eq!(natural_cmp_with(never, "_test.txt", "1_test.txt"), Ordering::Less);
     }
 
     #[test]

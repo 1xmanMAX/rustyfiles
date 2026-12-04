@@ -1030,6 +1030,9 @@ pub fn main() {
             app_icon::reapply(cx.global::<settings::Settings>().app_icon.clone());
         }
         rf_core::sort::set_turkish_collation(rf_win::encoding::user_locale_is_turkish());
+        // (names the way Explorer orders them: pinyin on a Chinese Windows, accents beside their
+        // base letter, issue 1071)
+        rf_core::sort::set_char_collator(rf_win::collate::compare_chars);
         // eski kod sayfalı metinlerin tahmini: Türkçe olmayan sistemde Türkçe ipucu verilmez
         if !rf_win::encoding::user_locale_is_turkish() {
             rf_core::textload::set_locale_hint(None);
