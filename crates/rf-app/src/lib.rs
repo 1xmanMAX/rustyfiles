@@ -1045,8 +1045,9 @@ pub fn main() {
         })
         .detach();
         cx.set_global(status_center::OpsGlobal(ops));
-        actions::bind(cx);
-        actions::bind_user(cx);
+        actions::rebind(cx);
+        // (the layout forms of Ctrl+Shift+digit follow the keyboard layout in use)
+        cx.on_keyboard_layout_change(actions::rebind).detach();
         keymap_editor::init(cx);
         if let Some(page) = &settings_arg {
             settings_view::open_page(
