@@ -658,6 +658,10 @@ pub enum RendererPref {
     Cpu,
 }
 
+fn is_true(b: &bool) -> bool {
+    *b
+}
+
 fn is_default_preview_height(h: &f32) -> bool {
     *h == rf_core::previewpane::BOTTOM_DEFAULT_H
 }
@@ -1109,6 +1113,11 @@ pub struct Settings {
     pub quick_extract: QuickExtract,
     /// What a drag without Ctrl or Shift does (issue 466).
     pub plain_drag: PlainDrag,
+    /// Thumbnails of camera JPEGs and RAW files from the preview inside the file (`rf_win::embedded_thumb`) instead of the shell's
+    /// decode of the whole picture. On unless the settings file says `own_thumbnails = false` (no switch in Settings: it is the
+    /// way back to the shell's thumbnails should a camera's files come out wrong).
+    #[serde(skip_serializing_if = "is_true")]
+    pub own_thumbnails: bool,
     /// After extracting an archive into a new folder, that folder opens in a tab.
     pub open_after_extract: bool,
     /// Search through the Windows Search index (contents, AQS) where the folder is indexed.
@@ -1571,6 +1580,7 @@ impl Default for Settings {
             quick_compress: QuickCompress::Zip,
             quick_extract: QuickExtract::Named,
             plain_drag: PlainDrag::Auto,
+            own_thumbnails: true,
             archives_open_in: ArchiveOpen::Here,
             open_after_extract: false,
             search_index: true,
@@ -2124,6 +2134,7 @@ impl Settings {
             PlainDrag::Move => 1,
             PlainDrag::Copy => 2,
         });
+        rf_win::embedded_thumb::set_enabled(self.own_thumbnails);
         let wanted_dark = match self.theme {
             ThemePref::System => None,
             ThemePref::Light => Some(false),
