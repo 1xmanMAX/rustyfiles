@@ -1469,11 +1469,11 @@ pub fn compress_level(cx: &mut App, sources: Vec<std::path::PathBuf>, dest: std:
 
 /// Pictures written in another format next to their originals (the converter). Nothing is replaced: a name that is taken gets a
 /// number. The files run a few at a time; one that cannot be read is named when the work ends, and the others are still made.
-pub fn convert_pictures(cx: &mut App, sources: Vec<std::path::PathBuf>, format: rf_convert::PictureFormat) {
+pub fn convert_pictures(cx: &mut App, sources: Vec<std::path::PathBuf>, format: rf_convert::PictureFormat, options: rf_convert::PictureOptions) {
     let title = format!("{} {} → {}", t!("Dönüştürülüyor:"), named(&sources), format.label());
     start(cx, title, move |t| {
         let progress = |done: u32, total: u32, name: &str| (t.on_progress)(total, done, Some(name.to_string()));
-        let outcomes = rf_win::convert::pictures(&sources, format, &rf_convert::PictureOptions::default(), &t.cancel, &progress);
+        let outcomes = rf_win::convert::pictures(&sources, format, &options, &t.cancel, &progress);
         let failed: Vec<(String, String)> = outcomes
             .iter()
             .filter_map(|o| o.result.as_ref().err().map(|e| (rf_core::history::display_name(&o.source), format!("{e:#}"))))
