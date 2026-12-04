@@ -415,6 +415,8 @@ pub fn on_drive(path: &std::path::Path, letter: char) -> bool {
 /// window lets go of it — panes on that drive go Home (their folder watchers, size walks and
 /// listings stop), its previews close, queued thumbnails are dropped.
 pub fn release_drive(letter: char, cx: &mut App) {
+    // the name index too: a drive with no change journal (exFAT) is followed with a watcher on its root, which held it (issue 622)
+    rf_win::indexer::release_drive(letter);
     let list = cx.try_global::<OpenWorkspaces>().map(|g| g.0.clone()).unwrap_or_default();
     for (handle, ws) in list {
         let Some(ws) = ws.upgrade() else { continue };

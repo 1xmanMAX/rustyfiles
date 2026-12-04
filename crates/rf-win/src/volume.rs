@@ -184,6 +184,9 @@ pub fn eject(drive_letter: char) -> anyhow::Result<()> {
             cm.QueryContextMenu(menu, 0, 1, 0x7FFF, CMF_NORMAL).ok()?;
             let info = CMINVOKECOMMANDINFO {
                 cbSize: std::mem::size_of::<CMINVOKECOMMANDINFO>() as u32,
+                // (no window of the shell's own: a refused eject put up Windows' "An error occurred while ejecting" box, with a
+                // name of garbage letters on an external disk, behind or beside our own "in use" message: issue 622, 2026-12-05)
+                fMask: 0x0000_0400, // CMIC_MASK_FLAG_NO_UI
                 lpVerb: PCSTR(s!("eject").as_ptr()),
                 nShow: SW_SHOWNORMAL.0,
                 ..Default::default()
