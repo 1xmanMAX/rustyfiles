@@ -33,6 +33,11 @@ enum SelfTest {
         tileItem.prepareForReuse()
         check(!tileItem.tile.hovered && tileItem.tile.hoverPoint == nil, "a reused grid tile forgets the old item's hover")
 
+        var crc = CRC32()
+        crc.update(Data("123456789".utf8))
+        check(crc.value == 0xCBF4_3926, "CRC32 gives the standard check value")
+        check(PropertiesWindow.normalizedHash(" 0xAB-CD:ef 12 ") == "abcdef12", "a pasted hash is compared without spaces, dashes and 0x")
+
         // 0. the Git look-up ends at the disk's root and finds a repository from inside it (issue 429)
         check(GitRepo.repoRoot(URL(fileURLWithPath: "/")) == nil, "no repository above the root")
         check(GitRepo.repoRoot(URL(string: "file:///../")!) == nil, "a URL above the root ends too")
