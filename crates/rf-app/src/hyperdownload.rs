@@ -97,6 +97,29 @@ pub fn unregister_host() {
     }
 }
 
+/// A browser the extension can be loaded into by hand: its name and its program.
+pub struct Browser {
+    pub name: &'static str,
+    pub exe: PathBuf,
+}
+
+/// The Chromium browsers installed here (the ones the host is registered for and Windows knows a program path of). Firefox is
+/// not among them: it takes the extension as a package of its own, another way (the add-on's README).
+pub fn browsers() -> Vec<Browser> {
+    const KNOWN: [(&str, &str); 3] = [("Chrome", "chrome.exe"), ("Edge", "msedge.exe"), ("Brave", "brave.exe")];
+    KNOWN.iter().filter_map(|&(name, exe)| app_path(exe).map(|exe| Browser { name, exe })).collect()
+}
+
+/// A program's path from Windows' "App Paths" (the user's entry first, then the machine's), when the file is there.
+fn app_path(exe: &str) -> Option<PathBuf> {
+    let key = format!(r"Software\Microsoft\Windows\CurrentVersion\App Paths\{exe}");
+    [windows_registry::CURRENT_USER, windows_registry::LOCAL_MACHINE]
+        .iter()
+        .find_map(|root| root.open(&key).ok()?.get_string("").ok())
+        .map(|p| PathBuf::from(p.trim().trim_matches('"')))
+        .filter(|p| p.is_file())
+}
+
 /// Shows a download HyperDownload already has (handed over by the browser) as a card, into the Downloads folder.
 pub fn follow(gid: String, cx: &mut gpui_kit::App) {
     let dir = download_folder(cx.global::<crate::settings::Settings>()).unwrap_or_default();
@@ -661,7 +684,7 @@ mod e2e {
         // the add-on, installed as the Add-ons page does it
         use sha2::Digest;
         let sha: String = sha2::Sha256::digest(std::fs::read(&zip).unwrap()).iter().map(|b| format!("{b:02x}")).collect();
-        let mut info = crate::addons::AddonInfo { id: ID.into(), name: "HyperDownload".into(), version: "0.1.0".into(), license: "MIT".into(), source: String::new(), files: Default::default() };
+        let mut info = crate::addons::AddonInfo { id: ID.into(), name: "HyperDownload".into(), version: "0.1.0".into(), license: "MIT".into(), source: String::new(), extension: None, files: Default::default() };
         info.files.insert(crate::addons::arch().into(), crate::addons::FileRef { url: zip.display().to_string(), sha256: sha, size: 0 });
         crate::addons::install(&info, &|_, _| {}, &|| false).unwrap();
         // a server: 3 MB with ranges
