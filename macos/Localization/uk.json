@@ -345,6 +345,7 @@
 "Move here": "Перемістити",
 "Hide this place": "Сховати це місце",
 "Eject": "Витягти",
+"Ejecting…": "Витягування…",
 "Stop": "Зупинити",
 "Make sure both devices show the same code. Paired devices can send each other files without asking.": "Переконайтеся, що на обох пристроях показано однаковий код. З’єднані пристрої можуть надсилати одне одному файли без запиту.",
 "No devices nearby": "Поблизу немає пристроїв",

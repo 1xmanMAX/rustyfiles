@@ -345,6 +345,7 @@
 "Move here": "Переместить",
 "Hide this place": "Скрыть это место",
 "Eject": "Извлечь",
+"Ejecting…": "Извлечение…",
 "Stop": "Остановить",
 "Make sure both devices show the same code. Paired devices can send each other files without asking.": "Убедитесь, что на обоих устройствах показан один и тот же код. Сопряжённые устройства могут отправлять друг другу файлы без запроса.",
 "No devices nearby": "Рядом нет устройств",

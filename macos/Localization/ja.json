@@ -345,6 +345,7 @@
 "Move here": "ここに移動",
 "Hide this place": "この場所を非表示",
 "Eject": "取り出し",
+"Ejecting…": "取り出し中…",
 "Stop": "停止",
 "Make sure both devices show the same code. Paired devices can send each other files without asking.": "両方の端末に同じコードが表示されていることを確認してください。ペアリング済みの端末同士は、確認なしでファイルを送受信できます。",
 "No devices nearby": "近くに端末がありません",

@@ -345,6 +345,7 @@
 "Move here": "Siirrä tähän",
 "Hide this place": "Piilota tämä sijainti",
 "Eject": "Poista",
+"Ejecting…": "Poistetaan…",
 "Stop": "Pysäytä",
 "Make sure both devices show the same code. Paired devices can send each other files without asking.": "Varmista, että molemmat laitteet näyttävät saman koodin. Parilliset laitteet voivat lähettää toisilleen tiedostoja kysymättä.",
 "No devices nearby": "Lähistöllä ei ole laitteita",

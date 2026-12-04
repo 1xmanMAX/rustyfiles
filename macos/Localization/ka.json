@@ -345,6 +345,7 @@
 "Move here": "აქ გადმოტანა",
 "Hide this place": "ამ ადგილის დამალვა",
 "Eject": "გამოღება",
+"Ejecting…": "მიმდინარეობს გამოღება…",
 "Stop": "შეჩერება",
 "Make sure both devices show the same code. Paired devices can send each other files without asking.": "დარწმუნდით, რომ ორივე მოწყობილობა ერთსა და იმავე კოდს აჩვენებს. დაწყვილებულ მოწყობილობებს შორის ფაილები კითხვის გარეშე გადაიცემა.",
 "No devices nearby": "ახლომახლო მოწყობილობები არ არის",

@@ -345,6 +345,7 @@
 "Move here": "نقل إلى هنا",
 "Hide this place": "إخفاء هذا الموقع",
 "Eject": "إخراج",
+"Ejecting…": "جارٍ الإخراج…",
 "Stop": "إيقاف",
 "Make sure both devices show the same code. Paired devices can send each other files without asking.": "تأكد من أن الجهازين يعرضان الرمز نفسه. يمكن للأجهزة المقترنة أن ترسل الملفات لبعضها دون طلب الإذن.",
 "No devices nearby": "لا توجد أجهزة قريبة",

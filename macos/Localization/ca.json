@@ -345,6 +345,7 @@
 "Move here": "Mou aquí",
 "Hide this place": "Amaga aquesta ubicació",
 "Eject": "Expulsa",
+"Ejecting…": "S’està expulsant…",
 "Stop": "Atura",
 "Make sure both devices show the same code. Paired devices can send each other files without asking.": "Assegura’t que els dos dispositius mostrin el mateix codi. Els dispositius vinculats es poden enviar fitxers entre ells sense demanar-ho.",
 "No devices nearby": "No hi ha cap dispositiu a prop",

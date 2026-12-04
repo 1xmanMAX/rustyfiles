@@ -345,6 +345,7 @@
 "Move here": "यहाँ लाएँ",
 "Hide this place": "यह स्थान छिपाएँ",
 "Eject": "निकालें",
+"Ejecting…": "निकाला जा रहा है…",
 "Stop": "रोकें",
 "Make sure both devices show the same code. Paired devices can send each other files without asking.": "सुनिश्चित करें कि दोनों डिवाइसों पर एक ही कोड दिख रहा हो। जोड़ी बने डिवाइस बिना पूछे एक-दूसरे को फ़ाइलें भेज सकते हैं।",
 "No devices nearby": "आस-पास कोई डिवाइस नहीं",

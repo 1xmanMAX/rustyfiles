@@ -345,6 +345,7 @@
 "Move here": "ย้ายมาที่นี่",
 "Hide this place": "ซ่อนตำแหน่งนี้",
 "Eject": "นำออก",
+"Ejecting…": "กำลังนำออก…",
 "Stop": "หยุด",
 "Make sure both devices show the same code. Paired devices can send each other files without asking.": "ตรวจสอบว่าทั้งสองอุปกรณ์แสดงรหัสเดียวกัน อุปกรณ์ที่จับคู่แล้วสามารถส่งไฟล์ให้กันได้โดยไม่ต้องถาม",
 "No devices nearby": "ไม่พบอุปกรณ์ใกล้เคียง",
