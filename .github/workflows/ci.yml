@@ -16,6 +16,21 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Test
         run: cargo test --workspace
+
+  build:
+    # The release build on a runner of its own, beside the tests: after them on the same runner it added ~20 minutes to every run
+    # (the tests' debug build is no help to it, the release profile compiles everything again).
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust
+        # the "stable" branch, pinned to its commit (pinned, it needs the toolchain named)
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca
+        with:
+          toolchain: stable
+      - name: Build cache
+        # v2, pinned to its commit
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
       - name: Release build
         run: cargo build --release -p rf-app -p rf-dialog
 
