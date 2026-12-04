@@ -285,6 +285,21 @@ So while Explorer's taskbar hides itself (`HideWorld::explorer_keeps_bands`, `AB
 When the auto-hide is off (it could not be turned on, or the user's Explorer refuses it) the rules of the section above apply
 unchanged, and the other docks give their registrations back first.
 
+**The dock's own toolbar messages go straight to Explorer** (`rf_win::dock::system`, `bar_message`), not through `SHAppBarMessage`.
+`SHAppBarMessage` sends to the first window of class `Shell_TrayWnd`, and while the tray host runs that window is ours, in the dock's
+own process. Measured on 2026-12-04: the messages that ask for an answer (`ABM_QUERYPOS`, `ABM_SETPOS`) then came back at once with
+the rectangle that was sent and Explorer changed nothing. A band registered above the visible taskbar (before the tray host was up)
+stayed there when the taskbar hid itself, with the dock at the bottom: 48 px of nothing above the dock, the gap seen after updates.
+The same calls from another program through the same tray host worked, and so did the dock's own with a relay of another process
+in front (the `tray_spy` example); registering and removing, which carry no answer, always worked. Why this process's are lost was
+not found. shell32 allocates the answer's memory in the process that owns the tray window it found and names that process in the
+request (read from the spy's log; `tray_wire::appbar` has the layout and a request as it was seen), so the dock builds the same
+request for Explorer's own taskbar window and sends it there, with a 4 s limit. The first use asks where the taskbar is, which
+changes nothing: a Windows that does not answer that falls back to `SHAppBarMessage`.
+
+Tried on the same PC with a test dock: the gap closed within 0.7 to 3 s of a start, a changed dock size was followed by both
+monitors' work areas within a second, and toolbars of another program coming and going on either monitor took nothing of ours.
+
 ## Read-only probe
 
 `cargo run --offline -p rf-shellguard --example taskbar_probe` prints the monitors (rectangle and work area), the taskbar-class
