@@ -2268,6 +2268,18 @@ impl Workspace {
         self.focus_active(window, cx);
     }
 
+    /// A click on a folder of the address bar: a folder above the one shown is gone up to as Up goes, keeping one's place in it
+    /// (`FolderView::go_up_to`, issue 1003); any other is an ordinary visit.
+    fn go_by_crumb(&mut self, loc: Location, window: &mut Window, cx: &mut Context<Self>) {
+        if rf_core::history::child_toward(self.active_tab().read(cx).location(), &loc).is_none() {
+            self.navigate(loc, window, cx);
+            return;
+        }
+        self.active_tab().clone().update(cx, |v, cx| v.go_up_to(loc, cx));
+        self.search.update(cx, |s, cx| s.set_value("", window, cx));
+        self.focus_active(window, cx);
+    }
+
     fn toggle_shelf(&mut self, cx: &mut Context<Self>) {
         self.shelf_open = !self.shelf_open;
         if self.shelf_open {
@@ -4590,7 +4602,7 @@ impl Workspace {
                     })
                     .on_click(cx.listener(move |this, _, window, cx| {
                         cx.stop_propagation();
-                        this.navigate(target.clone(), window, cx);
+                        this.go_by_crumb(target.clone(), window, cx);
                     })),
             );
         }
