@@ -2162,6 +2162,13 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             Some(t!("Kenar çubuğunun satırları incelir, kaydırmadan daha çok yer görünür")),
             sw("sidebar-compact", p, s.sidebar_compact, |s, v| s.sidebar_compact = v),
         )),
+        (AppearanceGroup::Sidebar, card(
+            p,
+            L::PanelLeft,
+            t!("Kenar çubuğu simge şeridi"),
+            Some(t!("Açıkken kenar çubuğu dar bir simge şeridine dönüşür ve üstüne gelince açılır. Kenarını sürükleyerek de değiştirebilirsiniz.")),
+            sw("sidebar-rail", p, s.sidebar_rail, |s, v| s.sidebar_rail = v),
+        )),
         (AppearanceGroup::Files, card(
             p,
             L::Rows2,
@@ -5077,6 +5084,23 @@ mod search_tests {
         assert_eq!(titles("ÖNİZLEME"), vec!["Önizleme paneli"]);
         assert_eq!(titles("ilerleme"), vec!["İlerleme çubuğu"]);
         assert!(titles("   ").is_empty());
+    }
+
+    #[test]
+    fn sidebar_rail_setting_is_searchable_by_rail_and_sidebar() {
+        for lang in [crate::i18n::Lang::Tr, crate::i18n::Lang::En] {
+            crate::i18n::set(lang);
+            let entry = Found {
+                title: crate::t!("Kenar çubuğu simge şeridi").into(),
+                desc: Some(crate::t!("Açıkken kenar çubuğu dar bir simge şeridine dönüşür ve üstüne gelince açılır. Kenarını sürükleyerek de değiştirebilirsiniz.").into()),
+                page: Page::Appearance,
+                expander: None,
+            };
+            for q in ["rail", "sidebar", "icon rail"] {
+                assert_eq!(matching(vec![entry.clone()], q).len(), 1, "query {q:?} missed in {lang:?}");
+            }
+        }
+        crate::i18n::set(crate::i18n::Lang::Tr);
     }
 
     /// Builds the Dock page the way the search does (the builders note their texts) and returns what was noted.
