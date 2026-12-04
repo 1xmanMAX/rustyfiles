@@ -27,9 +27,10 @@ enum SelfTest {
         try? "hello".write(to: a.appendingPathComponent("folder/inner/note.txt"), atomically: true, encoding: .utf8)
         let um = FileUndo.shared.manager
 
-        check(AppSettings.parsePackageExtensions(".APP，framework; app\n.xcodeproj bad/path ..") == ["app", "framework", "xcodeproj"],
-              "package extensions normalize case, accept separators, and discard invalid or duplicate entries")
-        check(AppSettings.parsePackageExtensions(" ").isEmpty, "an empty package extension list is valid")
+        check(AppSettings.normalizedPackageExtension(" .APP ") == "app" && AppSettings.normalizedPackageExtension("xcodeproj") == "xcodeproj",
+              "package extension entries normalize case and accept an optional leading dot")
+        check([" ", ".", "..app", "bad/path", "app, bundle"].allSatisfy { AppSettings.normalizedPackageExtension($0) == nil },
+              "package extension entries reject empty input, paths and multiple extensions")
         check(Set(["app", "framework", "xcodeproj"]).isSubset(of: Set(AppSettings.defaultPackageExtensions)),
               "default package extensions cover apps, frameworks and Xcode projects")
 

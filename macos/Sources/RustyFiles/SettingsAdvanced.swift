@@ -19,31 +19,49 @@ extension AppSettings {
         d.stringArray(forKey: "packageExtensions") ?? defaultPackageExtensions
     }
 
-    static func parsePackageExtensions(_ text: String) -> [String] {
-        var seen = Set<String>()
-        return text.split { $0.isWhitespace || $0 == "," || $0 == "，" || $0 == ";" }
-            .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: ".")).lowercased() }
-            .filter { $0.range(of: "^[a-z0-9][a-z0-9_+-]*$", options: .regularExpression) != nil && seen.insert($0).inserted }
+    static func normalizedPackageExtension(_ input: String) -> String? {
+        var value = input.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if value.hasPrefix(".") { value.removeFirst() }
+        return value.range(of: #"\A[a-z0-9][a-z0-9_+-]*\z"#, options: .regularExpression) == nil ? nil : value
     }
 
-    static func editPackageExtensions() {
+    static func editPackageExtension(_ old: String? = nil) {
         let alert = NSAlert()
-        alert.messageText = String(localized: "Package Folder Extensions")
-        alert.informativeText = String(localized: "Separate extensions with commas or spaces. Leave the list empty to treat all folders as ordinary folders.")
-        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 360, height: 24))
-        field.stringValue = packageExtensions.joined(separator: ", ")
-        field.setAccessibilityLabel(alert.messageText)
+        alert.messageText = old == nil ? String(localized: "Add Package Extension") : String(localized: "Edit Package Extension")
+        let hint = String(localized: "Enter one extension, such as .app or .xcodeproj.")
+        alert.informativeText = hint
+        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 300, height: 24))
+        field.stringValue = old.map { "." + $0 } ?? ""
+        field.placeholderString = ".xcodeproj"
+        field.setAccessibilityLabel(String(localized: "Package Folder Extensions"))
         alert.accessoryView = field
-        alert.window.initialFirstResponder = field
-        alert.addButton(withTitle: String(localized: "Save"))
+        alert.addButton(withTitle: old == nil ? String(localized: "Add") : String(localized: "Save"))
         alert.addButton(withTitle: String(localized: "Cancel"))
-        alert.addButton(withTitle: String(localized: "Restore defaults"))
-        switch alert.runModal() {
-        case .alertFirstButtonReturn: store(parsePackageExtensions(field.stringValue), "packageExtensions")
-        case .alertThirdButtonReturn: store(nil, "packageExtensions")
-        default: break
+        while true {
+            alert.window.initialFirstResponder = field
+            guard alert.runModal() == .alertFirstButtonReturn else { return }
+            guard let value = normalizedPackageExtension(field.stringValue) else {
+                alert.informativeText = hint
+                continue
+            }
+            var entries = packageExtensions
+            if value == old { return }
+            guard !entries.contains(value) else {
+                alert.informativeText = String(localized: "This extension is already in the list. Enter a different one.")
+                continue
+            }
+            if let old, let index = entries.firstIndex(of: old) { entries[index] = value }
+            else { entries.append(value) }
+            store(entries, "packageExtensions")
+            return
         }
     }
+
+    static func removePackageExtension(_ value: String) {
+        store(packageExtensions.filter { $0 != value }, "packageExtensions")
+    }
+
+    static func resetPackageExtensions() { store(nil, "packageExtensions") }
 
     /// The code editor "Open in editor" uses: "" finds one (VS Code, Cursor, Zed, Sublime Text,
     /// Nova, BBEdit, Xcode), else an app's path.
@@ -282,7 +300,8 @@ extension FileOps {
 
 extension SettingsContent {
     static func devRows() -> [SettingsRow] {
-        [
+        let extensions = AppSettings.packageExtensions
+        return [
             .card(
                 title: String(localized: "Code editor"),
                 detail: AppSettings.editorApp.isEmpty
@@ -327,6 +346,16 @@ extension SettingsContent {
                 control: .choice(
                     options: [("git", String(localized: "In Git repositories")), ("always", String(localized: "Always")), ("never", String(localized: "Never"))],
                     get: { AppSettings.editorMenu }, set: { AppSettings.editorMenu = $0 })),
+            .table(
+                title: String(localized: "Package Folder Extensions"),
+                detail: String(localized: "Folders with these extensions open normally on double-click. To browse inside a package, choose Show Package Contents."),
+                icon: "folder-open",
+                entries: extensions.map { ("." + $0, nil, nil) },
+                empty: String(localized: "No package extensions. All folders are treated as ordinary folders."),
+                rowActions: [(String(localized: "Edit…"), { AppSettings.editPackageExtension(extensions[$0]) }),
+                             (String(localized: "Remove"), { AppSettings.removePackageExtension(extensions[$0]) })],
+                buttons: [(String(localized: "Add…"), { AppSettings.editPackageExtension() }),
+                          (String(localized: "Restore defaults"), { AppSettings.resetPackageExtensions() })]),
         ]
     }
 
@@ -371,11 +400,6 @@ extension SettingsContent {
                 title: String(localized: "Open archives with rustyfiles"),
                 detail: String(localized: "ZIP, 7z and RAR files opened from Finder or other apps open here, like folders."), icon: "archive",
                 control: .buttons([(String(localized: "Make rustyfiles the default"), { ArchiveDefaults.claim() })])),
-            .card(
-                title: String(localized: "Package Folder Extensions"),
-                detail: String(localized: "Folders with these extensions open normally on double-click. To browse inside a package, choose Show Package Contents."),
-                icon: "folder-open",
-                control: .buttons([(String(localized: "Edit…"), { AppSettings.editPackageExtensions() })])),
             .section(String(localized: "Copying")),
             .card(
                 title: String(localized: "Show progress"), detail: nil, icon: "gauge",
