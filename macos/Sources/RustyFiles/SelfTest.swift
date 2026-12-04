@@ -58,6 +58,9 @@ enum SelfTest {
             .link(name: "Apps", target: "/Applications"),
         ], "a browser's bookmark file is read, its toolbar folder first")
         check(Bookmarks.parse(Bookmarks.toHTML(marks)) == marks, "the bookmarks bar is written as a bookmark file that reads back the same")
+        check(GitRepo.isValidBranchName("feature/new-look") && !GitRepo.isValidBranchName("bad name")
+              && !GitRepo.isValidBranchName("a..b") && !GitRepo.isValidBranchName("-x") && !GitRepo.isValidBranchName("x.lock"),
+              "a branch name is checked as git does")
 
         // 0. the Git look-up ends at the disk's root and finds a repository from inside it (issue 429)
         check(GitRepo.repoRoot(URL(fileURLWithPath: "/")) == nil, "no repository above the root")

@@ -68,6 +68,16 @@ extension AppSettings {
         set { store(newValue, "rightDrag") }
     }
 
+    /// The git program the Git bar runs (Windows' git_path): /usr/bin/git unless another is chosen.
+    nonisolated static var gitProgram: String {
+        get {
+            let v = UserDefaults.standard.string(forKey: "gitProgram") ?? ""
+            return !v.isEmpty && FileManager.default.isExecutableFile(atPath: v) ? v : "/usr/bin/git"
+        }
+    }
+
+    static func setGitProgram(_ path: String) { store(path, "gitProgram") }
+
     /// Check copies: "off", "fast" (size and date), "full" (content).
     static var verifyCopies: String {
         get { d.string(forKey: "verifyCopies") ?? "off" }
@@ -268,6 +278,17 @@ extension SettingsContent {
                         panel.allowedContentTypes = [.application]
                         if panel.runModal() == .OK, let u = panel.url { AppSettings.terminalApp = u.path }
                     }),
+                ])),
+            .card(
+                title: String(localized: "Git program"), detail: AppSettings.gitProgram, icon: "git-branch",
+                control: .buttons([
+                    (String(localized: "Choose…"), {
+                        let panel = NSOpenPanel()
+                        panel.directoryURL = URL(fileURLWithPath: "/opt/homebrew/bin")
+                        panel.message = String(localized: "Choose the git program to use (for example one from Homebrew).")
+                        if panel.runModal() == .OK, let u = panel.url { AppSettings.setGitProgram(u.path) }
+                    }),
+                    (String(localized: "Default"), { AppSettings.setGitProgram("") }),
                 ])),
             .card(
                 title: String(localized: "“Open in editor” in the menus"), detail: nil, icon: "square-code",

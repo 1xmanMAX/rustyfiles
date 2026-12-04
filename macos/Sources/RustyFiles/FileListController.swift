@@ -2026,6 +2026,7 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
             b.add(String(localized: "Open in Terminal"), "square-terminal") { MenuActions.openInTerminal(dir) }
             // Developer tools › “Open in editor”
             if Editors.offered(for: dir) { b.add(String(localized: "Open in \(Editors.name)"), "code") { Editors.open([dir]) } }
+            if archive == nil, !isGathered { gitBackgroundMenu(b, dir: dir) }
         }
         return Self.pruned(b.done())
     }
