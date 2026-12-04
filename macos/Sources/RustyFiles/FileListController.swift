@@ -274,6 +274,7 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
         card.onLayout = { [weak self] in self?.layoutCard() }
         NotificationCenter.default.addObserver(self, selector: #selector(statusCenterChanged), name: .rfStatusCenterChanged, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(cutChanged), name: .rfCutChanged, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(folderSized), name: .rfFolderSized, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(updateChanged), name: .rfUpdateChanged, object: nil)
         status.onUpdate = { Updater.restart() }
         applyScrollBars()
@@ -1636,6 +1637,8 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
     /// new things in.
     var isGathered: Bool { url.map { !$0.isFileURL } ?? false }
     var onOpenInNewTab: ((URL) -> Void)?
+    /// Opens a tab without switching to it ("Open in new tab in background").
+    var onOpenInBackgroundTab: ((URL) -> Void)?
 
     /// A middle click on an item: a folder (or an archive or smart folder shown as one) opens in
     /// a new tab, as Cmd-click's "Open in new tab" does (issue 325).
@@ -1745,6 +1748,9 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
     private static func pruned(_ menu: NSMenu) -> NSMenu {
         typealias C = AppSettings.MenuCommand
         let titles: [C: [String]] = [
+            .open: [String(localized: "Open")], .refresh: [String(localized: "Refresh")], .select: [String(localized: "Select")],
+            .properties: [String(localized: "Properties")],
+            .backgroundTab: [String(localized: "Open in new tab in background")],
             .newTab: [String(localized: "Open in new tab")], .newWindow: [String(localized: "Open in new window")],
             .copyPath: [String(localized: "Copy item path")], .alias: [String(localized: "Make alias")],
             .pin: [String(localized: "Pin to sidebar"), String(localized: "Unpin from sidebar")],
@@ -1787,6 +1793,7 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
         let singleArchive = archive == nil && items.count == 1 && !items[0].isDir && AppSettings.archivesAsFolders && urls.first.map { isArchive(path: $0.path) } == true
         if singleDir || singleArchive, let u = urls.first {
             b.add(String(localized: "Open in new tab"), "square-plus") { [weak self] in self?.onOpenInNewTab?(u) }
+            b.add(String(localized: "Open in new tab in background"), "square-plus") { [weak self] in self?.onOpenInBackgroundTab?(u) }
             b.add(String(localized: "Open in new window"), "app-window") { [weak self] in self?.onOpenInNewWindow?(u) }
         }
         if hasFiles { b.sub(String(localized: "Open with"), "layout-grid") { MenuActions.openWithMenu(urls, $0) } }
@@ -1860,6 +1867,7 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
             b.add(String(localized: "Download with HyperDownload"), "download") { HyperDownload.download(.torrentFile(urls[0]), into: here) }
         }
         b.sub(String(localized: "Tags"), "tag") { MenuActions.tagsMenu(urls, $0) }
+        selectMenu(b)
         b.menu.addItem(FerryMenu.make(for: urls))
         if singleDir, let u = urls.first {
             b.separator()
@@ -1931,6 +1939,15 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
         }
     }
 
+    /// "Select": all, none, invert, as the command bar's buttons do (Windows' `select` menu part).
+    private func selectMenu(_ b: MenuBuilder) {
+        b.sub(String(localized: "Select"), "list-checks") { m in
+            m.add(String(localized: "Select all"), "check-check") { [weak self] in self?.selectAllItems() }
+            m.add(String(localized: "Select none"), "x") { [weak self] in self?.selectNoItems() }
+            m.add(String(localized: "Invert selection"), "arrow-left-right") { [weak self] in self?.invertSelection() }
+        }
+    }
+
     /// Right-click on empty space (`background_menu`): paste, layout, sort, refresh, new, the
     /// folder's own commands, Terminal.
     private func backgroundMenu() -> NSMenu {
@@ -1972,6 +1989,7 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
         let g = b.sub(String(localized: "Group by"), "list-tree") { _ in }
         g.submenu = groups.menu
         b.add(String(localized: "Refresh"), "rotate-cw", key: "r") { [weak self] in self?.onRefresh?() }
+        if folder.map({ $0.count() > 0 }) ?? false { selectMenu(b) }
         b.separator()
         let um = FileUndo.shared.manager
         if um.canUndo { b.add(um.undoMenuItemTitle, "undo-2", key: "z") { um.undo() } }
@@ -2006,7 +2024,7 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
             // Developer tools › “Open in editor”
             if Editors.offered(for: dir) { b.add(String(localized: "Open in \(Editors.name)"), "code") { Editors.open([dir]) } }
         }
-        return b.done()
+        return Self.pruned(b.done())
     }
 
     /// Inside an archive: open, copy and extract (it is read only here).
@@ -2160,10 +2178,11 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
         Self.sizeQueue.addOperation {
             let size = onDisk ? Self.sizeOnDisk(path) : folderSize(path: path)
             DispatchQueue.main.async {
-                MainActor.assumeIsolated { [weak self] in
+                MainActor.assumeIsolated {
                     Self.sizing.remove(key)
                     Self.remember(key, path: path, size: size)
-                    self?.reloadSize(of: path)
+                    // every list showing the folder (another tab, the other pane, a search)
+                    NotificationCenter.default.post(name: .rfFolderSized, object: path)
                 }
             }
         }
@@ -2184,16 +2203,24 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
         return (try? url.resourceValues(forKeys: [.isVolumeKey]).isVolume) ?? false
     }
 
+    /// Redraws the size cell of `path` wherever it is shown here. Search results and
+    /// subfolder views list items of other folders, so the row is found by its path, not
+    /// by its name in this folder (issue 963: such a row stayed at "Calculating…").
     private func reloadSize(of path: String) {
-        guard let folder, let url else { return }
-        let name = URL(fileURLWithPath: path).lastPathComponent
-        guard URL(fileURLWithPath: path).deletingLastPathComponent().standardizedFileURL == url.standardizedFileURL,
-            let row = folder.rowOf(name: name)
-        else { return }
+        guard let folder, viewMode == .details else { return }
         let col = table.column(withIdentifier: .init(ListColumn.size.rawValue))
-        if viewMode == .details, col >= 0 {
-            table.reloadData(forRowIndexes: [Int(row)], columnIndexes: [col])
+        guard col >= 0 else { return }
+        let visible = table.rows(in: table.visibleRect)
+        guard visible.length > 0 else { return }
+        var rows = IndexSet()
+        for row in visible.location..<(visible.location + visible.length) where folder.childPath(row: UInt32(row)) == path {
+            rows.insert(row)
         }
+        if !rows.isEmpty { table.reloadData(forRowIndexes: rows, columnIndexes: [col]) }
+    }
+
+    @objc private func folderSized(_ note: Notification) {
+        if let path = note.object as? String { reloadSize(of: path) }
     }
 
     func tableViewSelectionDidChange(_ notification: Notification) { selectionChanged() }

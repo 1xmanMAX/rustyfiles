@@ -157,6 +157,17 @@ enum MainMenu {
         m.addItem(item(String(localized: "Next Tab"), #selector(W.selectNextTab(_:)), "\t", .control))
         m.addItem(item(String(localized: "Previous Tab"), #selector(W.selectPreviousTab(_:)), "\t", [.control, .shift]))
         m.addItem(item(String(localized: "Search Tabs…"), #selector(W.searchTabs(_:)), "\\", [.command, .shift]))
+        // ⌃1…⌃8 go to that tab, ⌃9 to the last one (Windows' Ctrl+1…9; ⌘1…4 are the views here)
+        let go = NSMenu(title: String(localized: "Go to Tab"))
+        for n in 1...9 {
+            let title = n == 9 ? String(localized: "Last Tab") : String(format: String(localized: "Tab %d"), n)
+            let i = item(title, #selector(W.selectTabByNumber(_:)), "\(n)", .control)
+            i.tag = n
+            go.addItem(i)
+        }
+        let goItem = NSMenuItem(title: go.title, action: nil, keyEquivalent: "")
+        goItem.submenu = go
+        m.addItem(goItem)
         return m
     }
 }

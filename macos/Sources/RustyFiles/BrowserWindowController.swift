@@ -456,6 +456,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         l.onFocus = { [weak self] in self?.focusPane(right: right) }
         l.onOpenFolder = { url in pane { $0.navigate(to: url) }() }
         l.onOpenInNewTab = { [weak self] url in self?.openTab(url) }
+        l.onOpenInBackgroundTab = { [weak self] url in self?.openTab(url, activate: false) }
         l.onReveal = { url in pane { $0.navigate(to: url.deletingLastPathComponent(), selecting: url.lastPathComponent) }() }
         l.onShowInFolder = { [weak self] url in self?.openTab(url.deletingLastPathComponent(), activate: true, selecting: url.lastPathComponent) }
         l.onOpenInNewWindow = { url in AppDelegate.shared.openWindow(at: url) }
@@ -833,6 +834,12 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
 
     @objc func selectNextTab(_ sender: Any?) { activate((active + 1) % tabs.count) }
     @objc func selectPreviousTab(_ sender: Any?) { activate((active - 1 + tabs.count) % tabs.count) }
+    /// ⌃1…⌃8: that tab, if there is one; ⌃9: the last tab.
+    @objc func selectTabByNumber(_ sender: Any?) {
+        guard let n = (sender as? NSMenuItem)?.tag, n >= 1 else { return }
+        let i = n == 9 ? tabs.count - 1 : n - 1
+        if tabs.indices.contains(i), i != active { activate(i) }
+    }
 
     // MARK: navigation
 

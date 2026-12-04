@@ -47,6 +47,13 @@ extension AppSettings {
         set { store(newValue, "progressPlace") }
     }
 
+    /// Finished operations leave the Status Center this many hours after they ended; 0: never
+    /// (Windows' status_clear_hours, discussion 700).
+    static var statusClearHours: Int {
+        get { d.object(forKey: "statusClearHours") as? Int ?? 0 }
+        set { store(newValue, "statusClearHours") }
+    }
+
     /// Check copies: "off", "fast" (size and date), "full" (content).
     static var verifyCopies: String {
         get { d.string(forKey: "verifyCopies") ?? "off" }
@@ -303,6 +310,12 @@ extension SettingsContent {
                 control: .choice(
                     options: [("status", String(localized: "In the status bar")), ("card", String(localized: "On a floating card")), ("center", String(localized: "Only in the Status Center"))],
                     get: { AppSettings.progressPlace }, set: { AppSettings.progressPlace = $0 })),
+            .card(
+                title: String(localized: "Clear finished operations"),
+                detail: String(localized: "Finished operations leave the Status Center by themselves after this long."), icon: "eraser",
+                control: .choice(
+                    options: [("0", String(localized: "Never")), ("1", String(localized: "After 1 hour")), ("24", String(localized: "After 1 day")), ("168", String(localized: "After 1 week"))],
+                    get: { String(AppSettings.statusClearHours) }, set: { AppSettings.statusClearHours = Int($0) ?? 0 })),
             .card(
                 title: String(localized: "Notify when long operations finish"),
                 detail: String(localized: "Copies, moves and archives that took more than 10 seconds while rustyfiles was in the background."), icon: "bell",

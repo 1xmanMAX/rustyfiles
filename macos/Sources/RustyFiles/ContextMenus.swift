@@ -17,7 +17,9 @@ struct MenuBuilder {
 
     /// The row of icon buttons at the top (Cut, Copy, Paste, Rename, Share, Delete…); the
     /// shortcut is in each button's tooltip.
-    func quick(_ buttons: [(icon: String, tip: String, enabled: Bool, action: () -> Void)]) {
+    func quick(_ all: [(icon: String, tip: String, enabled: Bool, action: () -> Void)]) {
+        // Settings › Right-click menu › Properties off: its button leaves the row
+        let buttons = AppSettings.shows(.properties) ? all : all.filter { $0.icon != "wrench" }
         guard !buttons.isEmpty else { return }
         let item = NSMenuItem()
         item.view = QuickRowView(buttons)
