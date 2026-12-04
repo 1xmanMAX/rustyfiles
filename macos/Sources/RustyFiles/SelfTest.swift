@@ -61,6 +61,10 @@ enum SelfTest {
         check(GitRepo.isValidBranchName("feature/new-look") && !GitRepo.isValidBranchName("bad name")
               && !GitRepo.isValidBranchName("a..b") && !GitRepo.isValidBranchName("-x") && !GitRepo.isValidBranchName("x.lock"),
               "a branch name is checked as git does")
+        let tagged: [String: Set<String>] = ["red": ["/a", "/b"], "work": ["/b", "/c"], "done": ["/c"]]
+        let tq = { (q: String) in TagQuery.eval(TagQuery.parse(TagQuery.expression(q) ?? ""), with: { tagged[$0] ?? [] }, all: { ["/a", "/b", "/c"] }) }
+        check(tq("tag:red AND work") == ["/b"] && tq("tag:red OR work NOT done") == ["/a", "/b"] && tq("etiket:değil done") == ["/a", "/b"],
+              "tag searches with AND, OR and NOT read left to right")
 
         // 0. the Git look-up ends at the disk's root and finds a repository from inside it (issue 429)
         check(GitRepo.repoRoot(URL(fileURLWithPath: "/")) == nil, "no repository above the root")

@@ -989,6 +989,24 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         t.searchHits = []
         t.searchDone = false
         let pl = listFor(t) ?? list
+        // "tag:red AND work", "tag:red OR blue NOT done" (Windows' tag query): Spotlight's tags
+        if let expr = TagQuery.expression(spec.query) {
+            let (column, ascending, first, hidden) = (pl.sortKey.sort, pl.ascending, pl.foldersFirst, pl.showHidden)
+            let names = TagStore.all.map(\.name)
+            let label = t.url.absoluteString
+            Task.detached(priority: .userInitiated) {
+                let paths = TagQuery.run(expr, under: spec.root.path, known: names)
+                let f = Folder.gathered(label: label, paths: paths, column: column, ascending: ascending, foldersFirst: first, showHidden: hidden)
+                await MainActor.run { [weak self] in
+                    guard let self, t.loadID == id else { return }
+                    t.folder = f
+                    t.error = nil
+                    t.searchDone = true
+                    self.refreshPane(t)
+                }
+            }
+            return
+        }
         let job = SearchJob.start(root: spec.root.path, query: spec.query, includeHidden: pl.showHidden)
         t.search = job
         if t.folder == nil || t.searchHits.isEmpty {
