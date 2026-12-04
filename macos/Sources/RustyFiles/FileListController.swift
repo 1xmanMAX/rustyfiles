@@ -192,7 +192,7 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
         table.action = #selector(singleClicked(_:))
         table.setDraggingSourceOperationMask([.copy, .move], forLocal: false)
         table.setDraggingSourceOperationMask([.copy, .move], forLocal: true)
-        table.registerForDraggedTypes([.fileURL] + ArchiveDrag.draggedTypes)
+        table.registerForDraggedTypes([.fileURL] + ArchiveDrag.draggedTypes + ForeignDrop.types)
 
         scroll.documentView = table
         // under the rows (their own drawing is clear where the lens is)
@@ -225,7 +225,7 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
         tiles.list = self
         tiles.setDraggingSourceOperationMask([.copy, .move], forLocal: false)
         tiles.setDraggingSourceOperationMask([.copy, .move], forLocal: true)
-        tiles.registerForDraggedTypes([.fileURL] + ArchiveDrag.draggedTypes)
+        tiles.registerForDraggedTypes([.fileURL] + ArchiveDrag.draggedTypes + ForeignDrop.types)
         tileScroll.documentView = tiles
         tileScroll.drawsBackground = false
         tileScroll.hasVerticalScroller = true
@@ -2636,6 +2636,8 @@ extension FileListController {
         // out of an archive: written out, then copied here
         if ArchiveDrag.carries(info) { return .copy }
         let urls = Self.droppedURLs(info)
+        // from another app with no file of its own (a browser's picture, a mail's attachment)
+        if urls.isEmpty, ForeignDrop.carries(info) { return .copy }
         // nothing into itself, nothing back where it already is
         let d = dest.standardizedFileURL.path
         guard !urls.isEmpty, !urls.contains(where: { let s = $0.standardizedFileURL.path; return d == s || d.hasPrefix(s + "/") }) else { return [] }
@@ -2658,6 +2660,15 @@ extension FileListController {
             return true
         }
         let urls = Self.droppedURLs(info)
+        if urls.isEmpty, ForeignDrop.carries(info) {
+            ForeignDrop.receive(info, into: dest) { [weak self] made, error in
+                if let error { self?.onError?(error.localizedDescription) }
+                guard !made.isEmpty else { return }
+                FileUndo.shared.record(.trash(made), title: String(localized: "Drop"))
+                if dest == self?.url { self?.reloadSelecting(made.map(\.lastPathComponent)) }
+            }
+            return true
+        }
         if Self.dropAsks() {
             askDrop(urls, into: dest, in: viewMode == .details ? table : tiles)
             return true
