@@ -2378,6 +2378,8 @@ impl Render for ScView {
                 d.when_some(fill, |d, f| d.bg(f))
             })
             .track_focus(&self.focus)
+            // (a window of its own, opened without the main window's root: the font chosen in Settings is set here, issue 913)
+            .font_family(gpui_kit::component::theme::Theme::global(cx).font_family.clone())
             .text_color(p.text)
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| {
                 if ev.keystroke.key == "escape" {
