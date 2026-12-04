@@ -640,6 +640,15 @@ final class FileTableView: NSTableView, NSServicesMenuRequestor {
         return super.validateProposedFirstResponder(responder, for: event)
     }
 
+    /// Right button on an item: a drag with it asks Move / Copy / Alias on the drop (RightDrag).
+    override func rightMouseDown(with event: NSEvent) {
+        let r = row(at: convert(event.locationInWindow, from: nil))
+        guard r >= 0, let list, list.archiveIsNil else { return super.rightMouseDown(with: event) }
+        if !selectedRowIndexes.contains(r) { selectRowIndexes([r], byExtendingSelection: false) }
+        if RightDrag.track(event, in: self, urls: { list.selectedURLs }) { return }
+        super.rightMouseDown(with: event)
+    }
+
     override func menu(for event: NSEvent) -> NSMenu? {
         let r = row(at: convert(event.locationInWindow, from: nil))
         if r >= 0 && !selectedRowIndexes.contains(r) { selectRowIndexes([r], byExtendingSelection: false) }

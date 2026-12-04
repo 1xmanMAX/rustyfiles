@@ -2568,7 +2568,45 @@ extension FileListController {
         let mods = NSEvent.modifierFlags
         if mods.contains(.option) { return .copy }
         if mods.contains(.command) { return .move }
-        return Transfer.defaultKind(urls, into: dest)
+        switch AppSettings.plainDrag {
+        case "move": return .move
+        case "copy": return .copy
+        default: return Transfer.defaultKind(urls, into: dest)
+        }
+    }
+
+    /// A drop that asks what to do: one made with the right button, or any plain one when
+    /// Settings › Dragging and dropping says "Ask with a menu".
+    static func dropAsks() -> Bool {
+        if RightDrag.active { return true }
+        return AppSettings.plainDrag == "ask" && NSEvent.modifierFlags.intersection([.option, .command]).isEmpty
+    }
+
+    /// The right-button drop's menu at the pointer: Move here, Copy here, Make alias here.
+    func askDrop(_ urls: [URL], into dest: URL, in view: NSView) {
+        let b = MenuBuilder()
+        let auto = Transfer.defaultKind(urls, into: dest)
+        b.add(String(localized: "Move here"), "move") { [weak self] in
+            self?.transfer(urls, into: dest, kind: .move, selectHere: dest == self?.url)
+        }
+        b.add(String(localized: "Copy here"), "copy") { [weak self] in
+            self?.transfer(urls, into: dest, kind: .copy, selectHere: dest == self?.url)
+        }
+        b.add(String(localized: "Make alias here"), "link") { [weak self] in
+            self?.run { try urls.map { try FileOps.makeAlias($0, in: dest) } } done: { made in
+                FileUndo.shared.record(.trash(made), title: String(localized: "Make Alias"))
+                if dest == self?.url { self?.reloadSelecting(made.map(\.lastPathComponent)) }
+            }
+        }
+        b.separator()
+        b.add(String(localized: "Cancel")) {}
+        let menu = b.done()
+        // the item the drop would do by itself comes first in bold, as Windows shows it
+        if let first = menu.items.first(where: { $0.title == (auto == .copy ? String(localized: "Copy here") : String(localized: "Move here")) }) {
+            first.attributedTitle = NSAttributedString(string: first.title, attributes: [.font: NSFont.boldSystemFont(ofSize: NSFont.systemFontSize)])
+        }
+        let at = view.convert(view.window?.mouseLocationOutsideOfEventStream ?? .zero, from: nil)
+        DispatchQueue.main.async { menu.popUp(positioning: nil, at: at, in: view) }
     }
 
     /// The folder a drop lands in: the folder row under the pointer, else the folder shown.
@@ -2615,6 +2653,10 @@ extension FileListController {
             return true
         }
         let urls = Self.droppedURLs(info)
+        if Self.dropAsks() {
+            askDrop(urls, into: dest, in: viewMode == .details ? table : tiles)
+            return true
+        }
         transfer(urls, into: dest, kind: Self.dropKind(info, urls, into: dest), selectHere: dest == url)
         return true
     }

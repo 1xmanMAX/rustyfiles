@@ -194,10 +194,11 @@ enum MenuActions {
 
 extension FileOps {
     /// "name alias" next to the item, as Finder's Make Alias; " 2", " 3"… when taken.
-    static func makeAlias(_ url: URL) throws -> URL {
+    /// `dir`: where the alias goes (a right-button drop's "Make alias here"); else next to the item.
+    static func makeAlias(_ url: URL, in dir: URL? = nil) throws -> URL {
         let data = try url.bookmarkData(options: .suitableForBookmarkFile, includingResourceValuesForKeys: nil, relativeTo: nil)
         let base = url.lastPathComponent + " " + String(localized: "alias")
-        let dest = unique(base, ext: "", in: url.deletingLastPathComponent())
+        let dest = unique(base, ext: "", in: dir ?? url.deletingLastPathComponent())
         try URL.writeBookmarkData(data, to: dest)
         return dest
     }

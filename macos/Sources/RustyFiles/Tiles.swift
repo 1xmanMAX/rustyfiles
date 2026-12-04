@@ -318,6 +318,19 @@ final class TileCollectionView: NSCollectionView, NSServicesMenuRequestor {
         selectionIndexPaths = selection
     }
 
+    /// Right button on a tile: a drag with it asks Move / Copy / Alias on the drop (RightDrag).
+    override func rightMouseDown(with event: NSEvent) {
+        guard let at = indexPathForItem(at: convert(event.locationInWindow, from: nil)), let list, list.archiveIsNil else {
+            return super.rightMouseDown(with: event)
+        }
+        if !selectionIndexPaths.contains(at) {
+            selectionIndexPaths = [at]
+            delegate?.collectionView?(self, didSelectItemsAt: [at])
+        }
+        if RightDrag.track(event, in: self, urls: { list.selectedURLs }) { return }
+        super.rightMouseDown(with: event)
+    }
+
     override func menu(for event: NSEvent) -> NSMenu? {
         let at = indexPathForItem(at: convert(event.locationInWindow, from: nil))
         if let at, !selectionIndexPaths.contains(at) {
