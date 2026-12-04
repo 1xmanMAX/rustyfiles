@@ -75,6 +75,12 @@ enum SelfTest {
         Thread.sleep(forTimeInterval: 0.3)
         check(Lockers.holders([held]).contains { $0.pid == holder.processIdentifier }, "\"Programs using it\" finds a program that has the file open")
         holder.terminate()
+        let qa = QuickCommands.arguments("--open \"two words\" {selection} -C {folder}", folder: URL(fileURLWithPath: "/tmp/d"),
+                                         selection: [URL(fileURLWithPath: "/a b"), URL(fileURLWithPath: "/c")])
+        check((try? qa.get()) == ["--open", "two words", "/a b", "/c", "-C", "/tmp/d"], "a command's arguments get the folder and the selection")
+        if case .failure(.noSelection) = QuickCommands.arguments("{selection}", folder: nil, selection: []) {
+            check(true, "a command that needs a selection says so when there is none")
+        } else { check(false, "a command that needs a selection says so when there is none") }
 
         // 0. the Git look-up ends at the disk's root and finds a repository from inside it (issue 429)
         check(GitRepo.repoRoot(URL(fileURLWithPath: "/")) == nil, "no repository above the root")

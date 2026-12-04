@@ -345,6 +345,18 @@ extension SettingsContent {
         rows += AppSettings.ToolbarButton.allCases.map { b in
             .card(title: b.title, detail: nil, icon: nil, control: .toggle(get: { AppSettings.showsButton(b) }, set: { AppSettings.setShowsButton(b, $0) }))
         }
+        let commands = QuickCommands.all
+        rows.append(.table(
+            title: String(localized: "Your commands"),
+            detail: String(localized: "Buttons of your own after the others: each opens an app or runs a program, with {folder} and {selection} in its arguments."),
+            icon: "zap",
+            entries: commands.map { ($0.name, $0.program + ($0.arguments.isEmpty ? "" : " " + $0.arguments), nil) },
+            empty: String(localized: "No commands yet"),
+            rowActions: [
+                (String(localized: "Edit…"), { QuickCommands.edit($0) }),
+                (String(localized: "Remove"), { i in var l = QuickCommands.all; if l.indices.contains(i) { l.remove(at: i); QuickCommands.all = l } }),
+            ],
+            buttons: [(String(localized: "Add command…"), { QuickCommands.edit(nil) })]))
         rows.append(.section(String(localized: "Sidebar sections")))
         rows += AppSettings.SidebarSection.allCases.filter { $0 != .tags || TagsSupport.ready }.map { s in
             .card(title: s.title, detail: nil, icon: nil, control: .toggle(get: { AppSettings.showsSection(s) }, set: { AppSettings.setShowsSection(s, $0) }))

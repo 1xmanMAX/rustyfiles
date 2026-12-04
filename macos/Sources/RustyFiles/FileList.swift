@@ -35,6 +35,21 @@ final class CommandBarView: FlippedView {
     /// Folds every group or opens them all; only while the folder is shown in groups.
     let groups = IconButton(icon: "chevrons-down-up", size: NSSize(width: 36, height: 32), tooltip: String(localized: "Collapse all groups"))
     var showsGroups = false { didSet { if showsGroups != oldValue { needsLayout = true } } }
+    /// Your own buttons (Settings › Your commands), after the others on the left.
+    private(set) var custom: [IconButton] = []
+    var onCustom: ((Int) -> Void)?
+
+    func reloadCustom() {
+        custom.forEach { $0.removeFromSuperview() }
+        custom = QuickCommands.all.enumerated().map { i, c in
+            let b = IconButton(icon: "zap", size: NSSize(width: 0, height: 32), tooltip: c.program)
+            b.label = c.name
+            b.action = { [weak self] _ in self?.onCustom?(i) }
+            addSubview(b)
+            return b
+        }
+        needsLayout = true
+    }
     private let sepLeft = Divider()
     private let sepRight = Divider()
 
@@ -117,6 +132,12 @@ final class CommandBarView: FlippedView {
             guard x + 36 <= r - 8 else { break }
             place(b, x, 36)
             x += 36 + 2
+        }
+        for b in custom {
+            let w = b.intrinsicContentSize.width
+            guard x + w <= r - 8 else { break }
+            place(b, x, w)
+            x += w + 2
         }
     }
 

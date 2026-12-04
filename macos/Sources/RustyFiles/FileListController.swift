@@ -786,6 +786,8 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
             if folder != nil { reloadItems() }
         case "tileNameLines", "videoBadge":
             tileSizeChanged()
+        case "toolbarCommands":
+            commandBar.reloadCustom()
         case "showSystemFiles":
             setShowSystemFiles(show: AppSettings.showSystemFiles)
             rearrange()
@@ -1040,6 +1042,8 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
 
     private func wireCommandBar() {
         let b = commandBar
+        b.reloadCustom()
+        b.onCustom = { [weak self] i in self?.runQuickCommand(i) }
         b.newFolder.action = { [weak self] _ in self?.newFolder() }
         b.terminal.action = { [weak self] _ in if let u = self?.url { MenuActions.openInTerminal(u) } }
         b.hiddenItems.action = { _ in AppSettings.showHidden.toggle() }
@@ -1876,6 +1880,9 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
         }
         b.sub(String(localized: "Tags"), "tag") { MenuActions.tagsMenu(urls, $0) }
         selectMenu(b)
+        for (i, c) in QuickCommands.all.enumerated() where c.inMenu && archive == nil {
+            b.add(c.name, "zap") { [weak self] in self?.runQuickCommand(i) }
+        }
         b.menu.addItem(FerryMenu.make(for: urls))
         if singleDir, let u = urls.first {
             b.separator()
@@ -1945,6 +1952,13 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
                 } done: { self?.onOpenFolder?(dest) }
             }
         }
+    }
+
+    /// Runs your command `i` on the folder shown and the selection.
+    func runQuickCommand(_ i: Int) {
+        let all = QuickCommands.all
+        guard all.indices.contains(i) else { return }
+        QuickCommands.run(all[i], folder: url?.isFileURL == true ? url : nil, selection: archive == nil ? selectedURLs : []) { [weak self] e in self?.onError?(e) }
     }
 
     /// "Select": all, none, invert, as the command bar's buttons do (Windows' `select` menu part).
