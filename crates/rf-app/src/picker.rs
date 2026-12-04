@@ -60,7 +60,8 @@ impl PickSession {
     fn answer(&self, resp: Response) {
         if let Some(mut f) = self.pipe.borrow_mut().take() {
             if self.req.owner != 0 {
-                rf_win::window::hand_foreground(self.req.owner);
+                let (top, taken) = rf_win::window::hand_foreground(self.req.owner);
+                dialog_log(&format!("app picker: the foreground goes back to {top:#x} (owner {:#x}), taken: {taken}", self.req.owner));
             }
             if let Err(e) = write_msg(&mut f, &resp) {
                 log::warn!("picker answer: {e}");
