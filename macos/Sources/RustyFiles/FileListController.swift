@@ -888,9 +888,9 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
         return b
     }()
 
-    func show(error text: String, at url: URL) {
+    func show(error text: String, at url: URL, needsAccess: Bool) {
         defer {
-            privacyButton.isHidden = !text.contains("Full Disk Access")
+            privacyButton.isHidden = !needsAccess
             privacyButton.sizeToFit()
             privacyButton.frame.origin = NSPoint(x: (card.bounds.width - privacyButton.frame.width) / 2, y: message.frame.maxY + 8)
         }
