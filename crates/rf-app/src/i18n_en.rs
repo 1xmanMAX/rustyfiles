@@ -2219,6 +2219,7 @@ pub const EN: &[(&str, &str)] = &[
     ("ÜST ADA", "TOP ISLAND"),
     ("ALT ADA", "BOTTOM ISLAND"),
     ("Yazdır", "Print"),
+    ("ham {codec} video akışı: kabı yok, bu yüzden oynatılamıyor", "a raw {codec} video stream: it has no container, so it cannot be played"),
     ("MASAÜSTÜ VE KABUK", "DESKTOP AND SHELL"),
     ("DENEYSEL", "EXPERIMENTAL"),
     ("Dock kapalı: bu ayar yalnızca Dock çalışırken işe yarar. Açmak için sayfanın başındaki Dock anahtarını kullanın.", "The dock is off: this setting only works while the dock runs. Use the dock switch at the top of the page to turn it on."),
