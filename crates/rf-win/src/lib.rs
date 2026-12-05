@@ -107,6 +107,7 @@ pub mod shortcut;
 pub mod internet_shortcut;
 pub mod app_icon;
 pub mod convert;
+pub mod device_eject;
 pub mod scrollbars;
 pub mod sendto;
 pub mod startup;

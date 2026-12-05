@@ -170,6 +170,11 @@ pub fn eject(drive_letter: char) -> anyhow::Result<()> {
     let rw = wide(&root);
     let t = unsafe { GetDriveTypeW(PCWSTR(rw.as_ptr())) };
     anyhow::ensure!(may_eject(t, t == 3 && crate::drives::external_bus(letter)), "{letter}: sürücüsü çıkarılabilir değil");
+    // an external hard disk or SSD: asked of the device manager, which says who refuses; the shell's verb below answered for such
+    // a disk with a box of its own and nothing a program can read (see `device_eject`)
+    if t == 3 {
+        return crate::device_eject::eject(letter);
+    }
 
     ensure_com();
     unsafe {
