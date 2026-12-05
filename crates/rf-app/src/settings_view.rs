@@ -837,7 +837,7 @@ pub fn render(p: &Palette, window: &mut Window, cx: &mut App, lens_owner: bool, 
                 .gap_3()
                 .items_center()
                 .relative()
-                .rounded(theme::RADIUS_SM)
+                .rounded(if lens { crate::glass::row_radius(36.) } else { theme::RADIUS_SM })
                 .text_sm()
                 .when(on && !lens, |d| d.bg(p.selection).child(theme::selection_pill(p)))
                 .when(on && lens && crate::glass::lens_phase(crate::look::window::hwnd_of(window), crate::glass::SLOT_SETTINGS) != crate::glass::LensPhase::Rest, |d| {
