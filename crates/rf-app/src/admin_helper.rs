@@ -11,6 +11,10 @@ use parking_lot::Mutex;
 
 use crate::t;
 
+/// Whether the switch is shown in Settings: not before a feature uses the helper (an on switch that unlocks nothing would only
+/// ask for administrator rights for nothing). Debug builds show it all the same, for trying the set-up itself.
+pub const OFFERED: bool = false;
+
 /// Whether the helper's task is there for this user.
 pub static ON: AtomicBool = AtomicBool::new(false);
 

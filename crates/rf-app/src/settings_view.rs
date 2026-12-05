@@ -4220,8 +4220,9 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         ),
     ];
     // The one switch for the jobs that need administrator rights (off by default; crate::admin_helper): Windows asks once when it is
-    // turned on, and again when it is turned off (the helper and its task are removed then).
-    {
+    // turned on, and again when it is turned off (the helper and its task are removed then). Shown once a feature uses it
+    // (`admin_helper::OFFERED`), or in a debug build, or when it is on already.
+    if crate::admin_helper::OFFERED || cfg!(debug_assertions) || crate::admin_helper::ON.load(std::sync::atomic::Ordering::Relaxed) {
         let on = crate::admin_helper::ON.load(std::sync::atomic::Ordering::Relaxed);
         let busy = crate::admin_helper::busy();
         let mut row = div().child(card(
