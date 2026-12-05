@@ -36,6 +36,8 @@ pub const EN: &[(&str, &str)] = &[
     ("Git:", "Go to:"),
     ("Eşleşen komut yok", "No matching commands"),
     ("Yeni sekme", "New tab"),
+    ("Sonraki sekme", "Next tab"),
+    ("Önceki sekme", "Previous tab"),
     ("Yeni pencere", "New window"),
     ("Sekmeyi kapat", "Close tab"),
     ("Kapatılan sekmeyi yeniden aç", "Reopen closed tab"),
