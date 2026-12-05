@@ -255,7 +255,7 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
             col.icon = { [weak self] item, path in self?.display.icon(item, path: path) ?? NSImage() }
             col.onOpenFolder = { [weak self] u in self?.onOpenFolder?(u) }
             col.onPick = { [weak self] u in self?.onReveal?(u) }
-            col.onMenu = { [weak self] u, isDir in self?.sideColumnMenu(u, isDir: isDir) }
+            col.onMenu = { [weak self] u, isDir, isPackage in self?.sideColumnMenu(u, isDir: isDir, isPackage: isPackage) }
             col.onOpenInNewTab = { [weak self] u in self?.onOpenInNewTab?(u) }
             card.addSubview(col)
         }
@@ -782,6 +782,9 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
             rearrange()
         case "showHidden":
             showHidden = AppSettings.showHidden
+        case "packageExtensions":
+            if folder != nil { reloadItems() }
+            for column in millerLeft + [millerNext] { column.documentView?.needsDisplay = true }
         case "hoverDetails", "alternatingRows":
             if folder != nil { reloadItems() }
         case "tileNameLines", "videoBadge":
@@ -1570,6 +1573,13 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
     var gridStarts: [Int] = [0]
     var gridTitles: [String] = []
 
+    var selectedPackageURL: URL? {
+        guard archive == nil, selectedRows.count == 1, let row = selectedRows.first,
+              let folder, let item = folder.item(row: UInt32(row)), display.isPackage(item),
+              let path = folder.childPath(row: UInt32(row)) else { return nil }
+        return URL(fileURLWithPath: path, isDirectory: true)
+    }
+
     func openSelected() {
         guard let folder else { return }
         let rows = selectedRows
@@ -1690,12 +1700,16 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
 
     /// The menu of an item in a side column of the Columns view: open it, here or in a new tab,
     /// show it in its folder, copy it or its path, put it in the Trash, its properties.
-    func sideColumnMenu(_ u: URL, isDir: Bool) -> NSMenu {
+    func sideColumnMenu(_ u: URL, isDir: Bool, isPackage: Bool) -> NSMenu {
         let b = MenuBuilder()
         b.add(String(localized: "Open"), "folder-open") { [weak self] in
-            if isDir { self?.onOpenFolder?(u) } else { NSWorkspace.shared.open(u) }
+            if isDir && !isPackage { self?.onOpenFolder?(u) } else { NSWorkspace.shared.open(u) }
         }
-        if isDir { b.add(String(localized: "Open in new tab"), "plus") { [weak self] in self?.onOpenInNewTab?(u) } }
+        if isPackage {
+            b.add(String(localized: "Show Package Contents"), "folder-open") { [weak self] in self?.onOpenFolder?(u) }
+        } else if isDir {
+            b.add(String(localized: "Open in new tab"), "plus") { [weak self] in self?.onOpenInNewTab?(u) }
+        }
         b.add(String(localized: "Show in folder"), "folder-search") { [weak self] in self?.onReveal?(u) }
         b.separator()
         b.add(String(localized: "Copy"), "copy") { Clipboard.put([u], cut: false) }
@@ -1822,6 +1836,9 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
         ])
 
         b.add(String(localized: "Open"), "square-arrow-out-up-right", key: "\r", mods: []) { [weak self] in self?.openSelected() }
+        if let u = selectedPackageURL {
+            b.add(String(localized: "Show Package Contents"), "folder-open") { [weak self] in self?.onOpenFolder?(u) }
+        }
         let singleArchive = archive == nil && items.count == 1 && !items[0].isDir && AppSettings.archivesAsFolders && urls.first.map { isArchive(path: $0.path) } == true
         if singleDir || singleArchive, let u = urls.first {
             b.add(String(localized: "Open in new tab"), "square-plus") { [weak self] in self?.onOpenInNewTab?(u) }
