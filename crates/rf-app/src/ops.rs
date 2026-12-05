@@ -1207,7 +1207,8 @@ impl FolderView {
         }
         let tag_items = items.clone();
         let paste_dir_ui = dir.clone();
-        let (tx, rx) = oneshot::channel::<(MenuOutcome, Option<(Vec<PathBuf>, Transfer)>)>();
+        let (tx, rx) = oneshot::channel::<(MenuOutcome, Option<(Vec<PathBuf>, Transfer)>, Option<rf_core::touched::Touched>)>();
+        let shell_dir = dir.clone();
         // (until the menu is answered: see `native_menu`)
         self.native_menu = true;
         cx.notify();
@@ -1233,10 +1234,16 @@ impl FolderView {
             } else {
                 None
             };
-            let _ = tx.send((r, clip));
+            // A command of Windows' own (a deletion, a new item) changes the folder behind our back: where no change notice comes (a
+            // WSL distribution's folder, many network drives) the panes showing it are read again (asked here, off the UI thread).
+            let touched = matches!(r, MenuOutcome::Invoked(_)).then(|| crate::status_center::within(&[shell_dir]));
+            let _ = tx.send((r, clip, touched));
         });
         cx.spawn(async move |this, cx| {
-            let (outcome, clip) = rx.await.unwrap_or((MenuOutcome::Dismissed, None));
+            let (outcome, clip, touched) = rx.await.unwrap_or((MenuOutcome::Dismissed, None, None));
+            if let Some(t) = &touched {
+                cx.update(|cx| crate::workspace::reread_touched(t, cx));
+            }
             let _ = this.update(cx, |v, cx| {
                 v.native_menu = false;
                 cx.notify();
