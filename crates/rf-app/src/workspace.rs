@@ -5329,7 +5329,8 @@ impl Workspace {
             col = col.child(self.sidebar_item(
                 ("sb-drive-place", i).into(),
                 icon,
-                theme::kind_color(crate::icons::Category::Folder, p.dark),
+                // in the accent like the other places' icons, not the folder kind's fixed yellow (issue 408, jed84 on 1.0.7)
+                p.accent,
                 name,
                 loc,
                 active,
