@@ -1,4 +1,13 @@
 {
+"Package Folder Extensions": "Mga extension ng package folder",
+"Add Package Extension": "Magdagdag ng package extension",
+"Edit Package Extension": "I-edit ang package extension",
+"Enter one extension, such as .app or .xcodeproj.": "Maglagay ng isang extension, gaya ng .app o .xcodeproj.",
+"This extension is already in the list. Enter a different one.": "Nasa listahan na ang extension na ito. Maglagay ng iba.",
+"No extra extensions. macOS package types are still recognized.": "Walang dagdag na extension. Kinikilala pa rin ang mga uri ng package ng macOS.",
+"Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.": "Magdagdag ng mga extension sa mga uri ng package na kilala na ng macOS. Para silipin ang loob ng package, piliin ang Ipakita ang Nilalaman ng Package.",
+"Show Package Contents": "Ipakita ang Nilalaman ng Package",
+"Restore defaults": "Ibalik ang mga default",
 "Terminal button on tabs": "Button ng terminal sa mga tab",
 "A button on each folder tab that opens a terminal in that folder.": "Isang button sa tab ng bawat folder na nagbubukas ng terminal sa folder na iyon.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "Ang icon ng rustyfiles sa Dock habang tumatakbo ito. Nananatili ito pagkatapos ng mga update.",

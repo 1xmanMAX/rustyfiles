@@ -1,4 +1,13 @@
 {
+"Package Folder Extensions": "Filtyper for pakkemapper",
+"Add Package Extension": "Legg til pakkefiltype",
+"Edit Package Extension": "Rediger pakkefiltype",
+"Enter one extension, such as .app or .xcodeproj.": "Skriv inn én filtype, for eksempel .app eller .xcodeproj.",
+"This extension is already in the list. Enter a different one.": "Denne filtypen er allerede i listen. Skriv inn en annen.",
+"No extra extensions. macOS package types are still recognized.": "Ingen ekstra filtyper. macOS’ pakketyper gjenkjennes fortsatt.",
+"Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.": "Legg til filtyper i pakketypene macOS allerede gjenkjenner. Velg Vis pakkeinnhold for å bla i en pakke.",
+"Show Package Contents": "Vis pakkeinnhold",
+"Restore defaults": "Gjenopprett standarder",
 "Terminal button on tabs": "Terminalknapp på faner",
 "A button on each folder tab that opens a terminal in that folder.": "En knapp på hver mappes fane som åpner en terminal i mappen.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "rustyfiles’ ikon i Dock mens det kjører. Det blir værende etter oppdateringer.",

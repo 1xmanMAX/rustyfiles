@@ -1,4 +1,13 @@
 {
+"Package Folder Extensions": "Csomagmappák kiterjesztései",
+"Add Package Extension": "Csomagkiterjesztés hozzáadása",
+"Edit Package Extension": "Csomagkiterjesztés szerkesztése",
+"Enter one extension, such as .app or .xcodeproj.": "Adjon meg egy kiterjesztést, például .app vagy .xcodeproj.",
+"This extension is already in the list. Enter a different one.": "Ez a kiterjesztés már szerepel a listában. Adjon meg másikat.",
+"No extra extensions. macOS package types are still recognized.": "Nincs további kiterjesztés. A macOS csomagtípusai továbbra is felismerhetők.",
+"Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.": "Adjon kiterjesztéseket a macOS által már felismert csomagtípusokhoz. Egy csomag tartalmának böngészéséhez válassza a Csomag tartalmának megjelenítése lehetőséget.",
+"Show Package Contents": "Csomag tartalmának megjelenítése",
+"Restore defaults": "Alapértékek visszaállítása",
 "Terminal button on tabs": "Terminál gomb a lapokon",
 "A button on each folder tab that opens a terminal in that folder.": "Egy gomb minden mappa lapján, amely terminált nyit az adott mappában.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "A rustyfiles ikonja a Dockban, amíg fut. Frissítések után is megmarad.",

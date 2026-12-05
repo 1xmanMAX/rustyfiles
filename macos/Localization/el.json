@@ -1,4 +1,13 @@
 {
+"Package Folder Extensions": "Επεκτάσεις φακέλων-πακέτων",
+"Add Package Extension": "Προσθήκη επέκτασης πακέτου",
+"Edit Package Extension": "Επεξεργασία επέκτασης πακέτου",
+"Enter one extension, such as .app or .xcodeproj.": "Εισαγάγετε μία επέκταση, όπως .app ή .xcodeproj.",
+"This extension is already in the list. Enter a different one.": "Αυτή η επέκταση υπάρχει ήδη στη λίστα. Εισαγάγετε άλλη.",
+"No extra extensions. macOS package types are still recognized.": "Καμία πρόσθετη επέκταση. Οι τύποι πακέτων του macOS αναγνωρίζονται κανονικά.",
+"Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.": "Προσθέστε επεκτάσεις στους τύπους πακέτων που ήδη αναγνωρίζει το macOS. Για περιήγηση μέσα σε πακέτο, επιλέξτε «Εμφάνιση περιεχομένων πακέτου».",
+"Show Package Contents": "Εμφάνιση περιεχομένων πακέτου",
+"Restore defaults": "Επαναφορά προεπιλογών",
 "Terminal button on tabs": "Κουμπί τερματικού στις καρτέλες",
 "A button on each folder tab that opens a terminal in that folder.": "Ένα κουμπί στην καρτέλα κάθε φακέλου που ανοίγει ένα τερματικό σε αυτόν τον φάκελο.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "Το εικονίδιο του rustyfiles στο Dock όσο εκτελείται. Παραμένει μετά τις ενημερώσεις.",

@@ -1,4 +1,13 @@
 {
+"Package Folder Extensions": "پسوندهای پوشه‌های بسته",
+"Add Package Extension": "افزودن پسوند بسته",
+"Edit Package Extension": "ویرایش پسوند بسته",
+"Enter one extension, such as .app or .xcodeproj.": "یک پسوند وارد کنید، مانند ‎.app یا ‎.xcodeproj.",
+"This extension is already in the list. Enter a different one.": "این پسوند از قبل در فهرست است. پسوند دیگری وارد کنید.",
+"No extra extensions. macOS package types are still recognized.": "پسوند اضافه‌ای نیست. انواع بستهٔ macOS همچنان شناخته می‌شوند.",
+"Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.": "پسوندهایی به انواع بسته‌ای که macOS می‌شناسد اضافه کنید. برای مرور درون یک بسته، «نمایش محتویات بسته» را انتخاب کنید.",
+"Show Package Contents": "نمایش محتویات بسته",
+"Restore defaults": "بازگرداندن پیش‌فرض‌ها",
 "Terminal button on tabs": "دکمه ترمینال روی زبانه‌ها",
 "A button on each folder tab that opens a terminal in that folder.": "دکمه‌ای روی زبانه هر پوشه که ترمینالی را در همان پوشه باز می‌کند.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "نماد rustyfiles در Dock هنگام اجرا. پس از به‌روزرسانی‌ها هم می‌ماند.",

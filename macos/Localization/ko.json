@@ -1,4 +1,13 @@
 {
+"Package Folder Extensions": "패키지 폴더 확장자",
+"Add Package Extension": "패키지 확장자 추가",
+"Edit Package Extension": "패키지 확장자 편집",
+"Enter one extension, such as .app or .xcodeproj.": "확장자를 하나 입력하세요(예: .app, .xcodeproj).",
+"This extension is already in the list. Enter a different one.": "이 확장자는 이미 목록에 있습니다. 다른 확장자를 입력하세요.",
+"No extra extensions. macOS package types are still recognized.": "추가 확장자가 없습니다. macOS 패키지 유형은 계속 인식됩니다.",
+"Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.": "macOS가 이미 인식하는 패키지 유형에 확장자를 추가합니다. 패키지 안을 보려면 패키지 내용 보기를 선택하세요.",
+"Show Package Contents": "패키지 내용 보기",
+"Restore defaults": "기본값으로 복원",
 "Terminal button on tabs": "탭의 터미널 단추",
 "A button on each folder tab that opens a terminal in that folder.": "각 폴더 탭에 있는, 그 폴더에서 터미널을 여는 단추입니다.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "실행 중 Dock에 표시되는 rustyfiles 아이콘입니다. 업데이트 후에도 유지됩니다.",

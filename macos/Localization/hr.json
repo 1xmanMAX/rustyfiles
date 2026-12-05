@@ -1,4 +1,13 @@
 {
+"Package Folder Extensions": "Nastavci mapa-paketa",
+"Add Package Extension": "Dodaj nastavak paketa",
+"Edit Package Extension": "Uredi nastavak paketa",
+"Enter one extension, such as .app or .xcodeproj.": "Unesite jedan nastavak, npr. .app ili .xcodeproj.",
+"This extension is already in the list. Enter a different one.": "Ovaj je nastavak već na popisu. Unesite drugi.",
+"No extra extensions. macOS package types are still recognized.": "Nema dodatnih nastavaka. Vrste paketa sustava macOS i dalje se prepoznaju.",
+"Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.": "Dodajte nastavke vrstama paketa koje macOS već prepoznaje. Za pregled sadržaja paketa odaberite Prikaži sadržaj paketa.",
+"Show Package Contents": "Prikaži sadržaj paketa",
+"Restore defaults": "Vrati zadano",
 "Terminal button on tabs": "Gumb terminala na karticama",
 "A button on each folder tab that opens a terminal in that folder.": "Gumb na kartici svake mape koji otvara terminal u toj mapi.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "Ikona rustyfilesa u Docku dok radi. Ostaje i nakon ažuriranja.",

@@ -1,4 +1,13 @@
 {
+"Package Folder Extensions": "កន្ទុយឯកសារនៃថតកញ្ចប់",
+"Add Package Extension": "បន្ថែមកន្ទុយកញ្ចប់",
+"Edit Package Extension": "កែកន្ទុយកញ្ចប់",
+"Enter one extension, such as .app or .xcodeproj.": "បញ្ចូលកន្ទុយមួយ ដូចជា .app ឬ .xcodeproj។",
+"This extension is already in the list. Enter a different one.": "កន្ទុយនេះមាននៅក្នុងបញ្ជីរួចហើយ។ សូមបញ្ចូលមួយផ្សេងទៀត។",
+"No extra extensions. macOS package types are still recognized.": "គ្មានកន្ទុយបន្ថែមទេ។ ប្រភេទកញ្ចប់របស់ macOS នៅតែត្រូវបានស្គាល់។",
+"Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.": "បន្ថែមកន្ទុយទៅប្រភេទកញ្ចប់ដែល macOS ស្គាល់រួចហើយ។ ដើម្បីមើលខាងក្នុងកញ្ចប់ សូមជ្រើស បង្ហាញខ្លឹមសារកញ្ចប់។",
+"Show Package Contents": "បង្ហាញខ្លឹមសារកញ្ចប់",
+"Restore defaults": "ស្ដារលំនាំដើម",
 "Terminal button on tabs": "ប៊ូតុងទែមីណាល់នៅលើផ្ទាំង",
 "A button on each folder tab that opens a terminal in that folder.": "ប៊ូតុងមួយនៅលើផ្ទាំងនៃថតនីមួយៗ ដែលបើកទែមីណាល់នៅក្នុងថតនោះ។",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "រូបតំណាង rustyfiles ក្នុង Dock ពេលវាកំពុងដំណើរការ។ នៅដដែលក្រោយការធ្វើបច្ចុប្បន្នភាព។",

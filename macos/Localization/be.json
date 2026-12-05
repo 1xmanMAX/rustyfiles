@@ -1,4 +1,13 @@
 {
+"Package Folder Extensions": "Пашырэнні папак-пакетаў",
+"Add Package Extension": "Дадаць пашырэнне пакета",
+"Edit Package Extension": "Змяніць пашырэнне пакета",
+"Enter one extension, such as .app or .xcodeproj.": "Увядзіце адно пашырэнне, напрыклад .app або .xcodeproj.",
+"This extension is already in the list. Enter a different one.": "Гэта пашырэнне ўжо ёсць у спісе. Увядзіце іншае.",
+"No extra extensions. macOS package types are still recognized.": "Няма дадатковых пашырэнняў. Тыпы пакетаў macOS усё роўна распазнаюцца.",
+"Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.": "Дадайце пашырэнні да тыпаў пакетаў, якія macOS ужо распазнае. Каб праглядзець пакет знутры, выберыце «Паказаць змесціва пакета».",
+"Show Package Contents": "Паказаць змесціва пакета",
+"Restore defaults": "Аднавіць прадвызначаныя",
 "Terminal button on tabs": "Кнопка тэрмінала на ўкладках",
 "A button on each folder tab that opens a terminal in that folder.": "Кнопка на ўкладцы кожнай папкі, якая адкрывае тэрмінал у гэтай папцы.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "Значок rustyfiles у Dock, пакуль ён працуе. Застаецца пасля абнаўленняў.",

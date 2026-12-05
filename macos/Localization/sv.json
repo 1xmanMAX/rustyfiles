@@ -1,4 +1,13 @@
 {
+"Package Folder Extensions": "Filändelser för paketmappar",
+"Add Package Extension": "Lägg till paketfiländelse",
+"Edit Package Extension": "Redigera paketfiländelse",
+"Enter one extension, such as .app or .xcodeproj.": "Ange en filändelse, till exempel .app eller .xcodeproj.",
+"This extension is already in the list. Enter a different one.": "Den här filändelsen finns redan i listan. Ange en annan.",
+"No extra extensions. macOS package types are still recognized.": "Inga extra filändelser. macOS paketyper känns fortfarande igen.",
+"Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.": "Lägg till filändelser till de pakettyper som macOS redan känner igen. Välj Visa paketinnehåll för att bläddra i ett paket.",
+"Show Package Contents": "Visa paketinnehåll",
+"Restore defaults": "Återställ standard",
 "Terminal button on tabs": "Terminalknapp på flikar",
 "A button on each folder tab that opens a terminal in that folder.": "En knapp på varje mapps flik som öppnar en terminal i mappen.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "rustyfiles ikon i Dock medan det körs. Den finns kvar efter uppdateringar.",

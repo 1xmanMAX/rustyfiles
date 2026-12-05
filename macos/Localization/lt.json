@@ -1,4 +1,13 @@
 {
+"Package Folder Extensions": "Paketų aplankų plėtiniai",
+"Add Package Extension": "Pridėti paketo plėtinį",
+"Edit Package Extension": "Redaguoti paketo plėtinį",
+"Enter one extension, such as .app or .xcodeproj.": "Įveskite vieną plėtinį, pvz., .app arba .xcodeproj.",
+"This extension is already in the list. Enter a different one.": "Šis plėtinys jau yra sąraše. Įveskite kitą.",
+"No extra extensions. macOS package types are still recognized.": "Papildomų plėtinių nėra. macOS paketų tipai vis tiek atpažįstami.",
+"Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.": "Pridėkite plėtinių prie paketų tipų, kuriuos macOS jau atpažįsta. Norėdami naršyti paketo viduje, pasirinkite „Rodyti paketo turinį“.",
+"Show Package Contents": "Rodyti paketo turinį",
+"Restore defaults": "Atkurti numatytuosius",
 "Terminal button on tabs": "Terminalo mygtukas skirtukuose",
 "A button on each folder tab that opens a terminal in that folder.": "Kiekvieno aplanko skirtuke esantis mygtukas, atveriantis terminalą tame aplanke.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "rustyfiles piktograma Dock juostoje, kol programa veikia. Išlieka po atnaujinimų.",

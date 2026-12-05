@@ -1,4 +1,13 @@
 {
+"Package Folder Extensions": "პაკეტ-საქაღალდეების გაფართოებები",
+"Add Package Extension": "პაკეტის გაფართოების დამატება",
+"Edit Package Extension": "პაკეტის გაფართოების რედაქტირება",
+"Enter one extension, such as .app or .xcodeproj.": "შეიყვანეთ ერთი გაფართოება, მაგ. .app ან .xcodeproj.",
+"This extension is already in the list. Enter a different one.": "ეს გაფართოება უკვე სიაშია. შეიყვანეთ სხვა.",
+"No extra extensions. macOS package types are still recognized.": "დამატებითი გაფართოებები არ არის. macOS-ის პაკეტის ტიპები კვლავ ამოიცნობა.",
+"Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.": "დაამატეთ გაფართოებები პაკეტის ტიპებს, რომლებსაც macOS უკვე ცნობს. პაკეტის შიგთავსის სანახავად აირჩიეთ „პაკეტის შიგთავსის ჩვენება“.",
+"Show Package Contents": "პაკეტის შიგთავსის ჩვენება",
+"Restore defaults": "ნაგულისხმევის აღდგენა",
 "Terminal button on tabs": "ტერმინალის ღილაკი ჩანართებზე",
 "A button on each folder tab that opens a terminal in that folder.": "ღილაკი თითოეული საქაღალდის ჩანართზე, რომელიც ხსნის ტერმინალს ამ საქაღალდეში.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "rustyfiles-ის ხატულა Dock-ში, სანამ ის მუშაობს. რჩება განახლებების შემდეგაც.",

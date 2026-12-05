@@ -1,4 +1,13 @@
 {
+"Package Folder Extensions": "Phần mở rộng của thư mục gói",
+"Add Package Extension": "Thêm phần mở rộng gói",
+"Edit Package Extension": "Sửa phần mở rộng gói",
+"Enter one extension, such as .app or .xcodeproj.": "Nhập một phần mở rộng, như .app hoặc .xcodeproj.",
+"This extension is already in the list. Enter a different one.": "Phần mở rộng này đã có trong danh sách. Hãy nhập phần khác.",
+"No extra extensions. macOS package types are still recognized.": "Không có phần mở rộng thêm. Các loại gói của macOS vẫn được nhận biết.",
+"Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.": "Thêm phần mở rộng vào các loại gói mà macOS đã nhận biết. Để duyệt bên trong một gói, hãy chọn Hiển thị nội dung gói.",
+"Show Package Contents": "Hiển thị nội dung gói",
+"Restore defaults": "Khôi phục mặc định",
 "Terminal button on tabs": "Nút terminal trên các tab",
 "A button on each folder tab that opens a terminal in that folder.": "Một nút trên tab của mỗi thư mục để mở terminal trong thư mục đó.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "Biểu tượng của rustyfiles trên Dock khi đang chạy. Vẫn giữ sau khi cập nhật.",

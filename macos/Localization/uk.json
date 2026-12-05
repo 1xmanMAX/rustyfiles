@@ -1,4 +1,13 @@
 {
+"Package Folder Extensions": "Розширення тек-пакетів",
+"Add Package Extension": "Додати розширення пакета",
+"Edit Package Extension": "Змінити розширення пакета",
+"Enter one extension, such as .app or .xcodeproj.": "Введіть одне розширення, наприклад .app або .xcodeproj.",
+"This extension is already in the list. Enter a different one.": "Це розширення вже є в списку. Введіть інше.",
+"No extra extensions. macOS package types are still recognized.": "Додаткових розширень немає. Типи пакетів macOS і далі розпізнаються.",
+"Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.": "Додайте розширення до типів пакетів, які macOS уже розпізнає. Щоб переглянути пакет зсередини, виберіть «Показати вміст пакета».",
+"Show Package Contents": "Показати вміст пакета",
+"Restore defaults": "Відновити типові",
 "Terminal button on tabs": "Кнопка термінала на вкладках",
 "A button on each folder tab that opens a terminal in that folder.": "Кнопка на вкладці кожної папки, яка відкриває термінал у цій папці.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "Значок rustyfiles у Dock, поки програма працює. Зберігається після оновлень.",

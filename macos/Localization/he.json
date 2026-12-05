@@ -1,4 +1,13 @@
 {
+"Package Folder Extensions": "סיומות של תיקיות חבילה",
+"Add Package Extension": "הוספת סיומת חבילה",
+"Edit Package Extension": "עריכת סיומת חבילה",
+"Enter one extension, such as .app or .xcodeproj.": "הזינו סיומת אחת, למשל ‎.app או ‎.xcodeproj.",
+"This extension is already in the list. Enter a different one.": "הסיומת הזו כבר ברשימה. הזינו סיומת אחרת.",
+"No extra extensions. macOS package types are still recognized.": "אין סיומות נוספות. סוגי החבילות של macOS עדיין מזוהים.",
+"Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.": "הוסיפו סיומות לסוגי החבילות ש־macOS כבר מזהה. כדי לעיין בתוך חבילה, בחרו ״הצג את תוכן החבילה״.",
+"Show Package Contents": "הצג את תוכן החבילה",
+"Restore defaults": "שחזור ברירות המחדל",
 "Terminal button on tabs": "לחצן מסוף בכרטיסיות",
 "A button on each folder tab that opens a terminal in that folder.": "לחצן בכרטיסייה של כל תיקייה שפותח מסוף בתיקייה זו.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "הסמל של rustyfiles ב־Dock בזמן שהוא פועל. נשאר גם אחרי עדכונים.",

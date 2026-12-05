@@ -1,4 +1,13 @@
 {
+"Package Folder Extensions": "Pakettikansioiden päätteet",
+"Add Package Extension": "Lisää pakettipääte",
+"Edit Package Extension": "Muokkaa pakettipäätettä",
+"Enter one extension, such as .app or .xcodeproj.": "Kirjoita yksi pääte, esimerkiksi .app tai .xcodeproj.",
+"This extension is already in the list. Enter a different one.": "Tämä pääte on jo luettelossa. Kirjoita toinen.",
+"No extra extensions. macOS package types are still recognized.": "Ei lisäpäätteitä. macOS:n pakettityypit tunnistetaan edelleen.",
+"Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.": "Lisää päätteitä pakettityyppeihin, jotka macOS jo tunnistaa. Selaa paketin sisältöä valitsemalla Näytä paketin sisältö.",
+"Show Package Contents": "Näytä paketin sisältö",
+"Restore defaults": "Palauta oletukset",
 "Terminal button on tabs": "Pääteikkunapainike välilehdillä",
 "A button on each folder tab that opens a terminal in that folder.": "Jokaisen kansion välilehdellä oleva painike, joka avaa pääteikkunan kyseiseen kansioon.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "rustyfilesin kuvake Dockissa sen ollessa käynnissä. Säilyy päivitysten jälkeen.",

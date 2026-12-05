@@ -1,4 +1,13 @@
 {
+"Package Folder Extensions": "தொகுப்பு கோப்புறை நீட்டிப்புகள்",
+"Add Package Extension": "தொகுப்பு நீட்டிப்பைச் சேர்",
+"Edit Package Extension": "தொகுப்பு நீட்டிப்பைத் திருத்து",
+"Enter one extension, such as .app or .xcodeproj.": "ஒரு நீட்டிப்பை உள்ளிடவும், எ.கா. .app அல்லது .xcodeproj.",
+"This extension is already in the list. Enter a different one.": "இந்த நீட்டிப்பு ஏற்கனவே பட்டியலில் உள்ளது. வேறொன்றை உள்ளிடவும்.",
+"No extra extensions. macOS package types are still recognized.": "கூடுதல் நீட்டிப்புகள் இல்லை. macOS தொகுப்பு வகைகள் இன்னும் அடையாளம் காணப்படும்.",
+"Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.": "macOS ஏற்கனவே அடையாளம் காணும் தொகுப்பு வகைகளுடன் நீட்டிப்புகளைச் சேர்க்கவும். தொகுப்பின் உள்ளே உலாவ, தொகுப்பு உள்ளடக்கங்களைக் காட்டு என்பதைத் தேர்ந்தெடுக்கவும்.",
+"Show Package Contents": "தொகுப்பு உள்ளடக்கங்களைக் காட்டு",
+"Restore defaults": "இயல்புநிலைகளை மீட்டமை",
 "Terminal button on tabs": "தாவல்களில் முனைய பொத்தான்",
 "A button on each folder tab that opens a terminal in that folder.": "ஒவ்வொரு கோப்புறையின் தாவலிலும் அந்தக் கோப்புறையில் முனையத்தைத் திறக்கும் பொத்தான்.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "இயங்கும்போது Dock-இல் rustyfiles இன் ஐகான். புதுப்பிப்புகளுக்குப் பிறகும் இருக்கும்.",

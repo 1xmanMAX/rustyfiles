@@ -1,4 +1,13 @@
 {
+"Package Folder Extensions": "امتدادات مجلدات الحزم",
+"Add Package Extension": "إضافة امتداد حزمة",
+"Edit Package Extension": "تعديل امتداد حزمة",
+"Enter one extension, such as .app or .xcodeproj.": "أدخل امتدادًا واحدًا، مثل ‎.app أو ‎.xcodeproj.",
+"This extension is already in the list. Enter a different one.": "هذا الامتداد موجود في القائمة بالفعل. أدخل امتدادًا آخر.",
+"No extra extensions. macOS package types are still recognized.": "لا توجد امتدادات إضافية. ما زالت أنواع الحزم في macOS معروفة.",
+"Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.": "أضف امتدادات إلى أنواع الحزم التي يعرفها macOS. لتصفح محتويات حزمة، اختر «إظهار محتويات الحزمة».",
+"Show Package Contents": "إظهار محتويات الحزمة",
+"Restore defaults": "استعادة الإعدادات الافتراضية",
 "Terminal button on tabs": "زر الوحدة الطرفية على علامات التبويب",
 "A button on each folder tab that opens a terminal in that folder.": "زر على علامة تبويب كل مجلد يفتح وحدة طرفية في ذلك المجلد.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "أيقونة rustyfiles في Dock أثناء تشغيله. تبقى بعد التحديثات.",

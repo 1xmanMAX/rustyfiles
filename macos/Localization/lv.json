@@ -1,4 +1,13 @@
 {
+"Package Folder Extensions": "Pakotņu mapju paplašinājumi",
+"Add Package Extension": "Pievienot pakotnes paplašinājumu",
+"Edit Package Extension": "Rediģēt pakotnes paplašinājumu",
+"Enter one extension, such as .app or .xcodeproj.": "Ievadiet vienu paplašinājumu, piemēram, .app vai .xcodeproj.",
+"This extension is already in the list. Enter a different one.": "Šis paplašinājums jau ir sarakstā. Ievadiet citu.",
+"No extra extensions. macOS package types are still recognized.": "Nav papildu paplašinājumu. macOS pakotņu tipi joprojām tiek atpazīti.",
+"Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.": "Pievienojiet paplašinājumus pakotņu tipiem, ko macOS jau atpazīst. Lai pārlūkotu pakotnes saturu, izvēlieties “Rādīt pakotnes saturu”.",
+"Show Package Contents": "Rādīt pakotnes saturu",
+"Restore defaults": "Atjaunot noklusējumus",
 "Terminal button on tabs": "Termināļa poga cilnēs",
 "A button on each folder tab that opens a terminal in that folder.": "Poga katras mapes cilnē, kas atver termināli šajā mapē.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "rustyfiles ikona Dock, kamēr tā darbojas. Saglabājas pēc atjauninājumiem.",

@@ -1,4 +1,13 @@
 {
+"Package Folder Extensions": "Ekstensi folder paket",
+"Add Package Extension": "Tambah ekstensi paket",
+"Edit Package Extension": "Edit ekstensi paket",
+"Enter one extension, such as .app or .xcodeproj.": "Masukkan satu ekstensi, seperti .app atau .xcodeproj.",
+"This extension is already in the list. Enter a different one.": "Ekstensi ini sudah ada di daftar. Masukkan yang lain.",
+"No extra extensions. macOS package types are still recognized.": "Tidak ada ekstensi tambahan. Jenis paket macOS tetap dikenali.",
+"Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.": "Tambahkan ekstensi ke jenis paket yang sudah dikenali macOS. Untuk menelusuri isi paket, pilih Tampilkan Isi Paket.",
+"Show Package Contents": "Tampilkan Isi Paket",
+"Restore defaults": "Pulihkan default",
 "Terminal button on tabs": "Tombol terminal di tab",
 "A button on each folder tab that opens a terminal in that folder.": "Tombol di tab setiap folder yang membuka terminal di folder tersebut.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "Ikon rustyfiles di Dock saat berjalan. Tetap ada setelah pembaruan.",

@@ -1,4 +1,13 @@
 {
+"Package Folder Extensions": "Pakketvouer-uitbreidings",
+"Add Package Extension": "Voeg pakketuitbreiding by",
+"Edit Package Extension": "Wysig pakketuitbreiding",
+"Enter one extension, such as .app or .xcodeproj.": "Tik een uitbreiding, soos .app of .xcodeproj.",
+"This extension is already in the list. Enter a different one.": "Hierdie uitbreiding is reeds in die lys. Tik ’n ander een.",
+"No extra extensions. macOS package types are still recognized.": "Geen ekstra uitbreidings nie. macOS-pakkettipes word steeds herken.",
+"Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.": "Voeg uitbreidings by die pakkettipes wat macOS reeds herken. Kies Wys pakketinhoud om binne ’n pakket te blaai.",
+"Show Package Contents": "Wys pakketinhoud",
+"Restore defaults": "Herstel verstekke",
 "Terminal button on tabs": "Terminaalknoppie op oortjies",
 "A button on each folder tab that opens a terminal in that folder.": "’n Knoppie op elke vouer se oortjie wat ’n terminaal in daardie vouer oopmaak.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "rustyfiles se ikoon in die Dock terwyl dit loop. Dit bly ná bywerkings.",

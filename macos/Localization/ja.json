@@ -1,4 +1,13 @@
 {
+"Package Folder Extensions": "パッケージフォルダの拡張子",
+"Add Package Extension": "パッケージ拡張子を追加",
+"Edit Package Extension": "パッケージ拡張子を編集",
+"Enter one extension, such as .app or .xcodeproj.": "拡張子を1つ入力してください（例：.app、.xcodeproj）。",
+"This extension is already in the list. Enter a different one.": "この拡張子はすでにリストにあります。別の拡張子を入力してください。",
+"No extra extensions. macOS package types are still recognized.": "追加の拡張子はありません。macOS のパッケージの種類は引き続き認識されます。",
+"Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.": "macOS がすでに認識しているパッケージの種類に拡張子を追加します。パッケージの中を見るには「パッケージの内容を表示」を選びます。",
+"Show Package Contents": "パッケージの内容を表示",
+"Restore defaults": "デフォルトに戻す",
 "Terminal button on tabs": "タブのターミナル ボタン",
 "A button on each folder tab that opens a terminal in that folder.": "各フォルダーのタブにある、そのフォルダーでターミナルを開くボタン。",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "実行中の Dock に表示される rustyfiles のアイコン。アップデート後も保持されます。",

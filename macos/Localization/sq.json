@@ -1,4 +1,13 @@
 {
+"Package Folder Extensions": "Prapashtesat e dosjeve-paketë",
+"Add Package Extension": "Shto prapashtesë pakete",
+"Edit Package Extension": "Ndrysho prapashtesën e paketës",
+"Enter one extension, such as .app or .xcodeproj.": "Shkruani një prapashtesë, si .app ose .xcodeproj.",
+"This extension is already in the list. Enter a different one.": "Kjo prapashtesë është tashmë në listë. Shkruani një tjetër.",
+"No extra extensions. macOS package types are still recognized.": "Asnjë prapashtesë shtesë. Llojet e paketave të macOS njihen gjithsesi.",
+"Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.": "Shtoni prapashtesa te llojet e paketave që macOS i njeh tashmë. Për të shfletuar brenda një pakete, zgjidhni Shfaq përmbajtjen e paketës.",
+"Show Package Contents": "Shfaq përmbajtjen e paketës",
+"Restore defaults": "Rikthe parazgjedhjet",
 "Terminal button on tabs": "Butoni i terminalit në skeda",
 "A button on each folder tab that opens a terminal in that folder.": "Një buton në skedën e çdo dosjeje që hap një terminal në atë dosje.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "Ikona e rustyfiles në Dock ndërsa punon. Mbetet edhe pas përditësimeve.",

@@ -1,4 +1,13 @@
 {
+"Package Folder Extensions": "पैकेज फ़ोल्डर एक्सटेंशन",
+"Add Package Extension": "पैकेज एक्सटेंशन जोड़ें",
+"Edit Package Extension": "पैकेज एक्सटेंशन संपादित करें",
+"Enter one extension, such as .app or .xcodeproj.": "एक एक्सटेंशन दर्ज करें, जैसे .app या .xcodeproj।",
+"This extension is already in the list. Enter a different one.": "यह एक्सटेंशन पहले से सूची में है। कोई दूसरा दर्ज करें।",
+"No extra extensions. macOS package types are still recognized.": "कोई अतिरिक्त एक्सटेंशन नहीं। macOS के पैकेज प्रकार अब भी पहचाने जाते हैं।",
+"Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.": "macOS जिन पैकेज प्रकारों को पहचानता है, उनमें एक्सटेंशन जोड़ें। किसी पैकेज के अंदर देखने के लिए पैकेज की सामग्री दिखाएँ चुनें।",
+"Show Package Contents": "पैकेज की सामग्री दिखाएँ",
+"Restore defaults": "डिफ़ॉल्ट पुनर्स्थापित करें",
 "Terminal button on tabs": "टैब पर टर्मिनल बटन",
 "A button on each folder tab that opens a terminal in that folder.": "हर फ़ोल्डर के टैब पर एक बटन जो उस फ़ोल्डर में टर्मिनल खोलता है।",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "चलते समय Dock में rustyfiles का आइकन। अपडेट के बाद भी बना रहता है।",

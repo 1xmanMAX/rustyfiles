@@ -1,4 +1,13 @@
 {
+"Package Folder Extensions": "Extensii pentru dosare-pachet",
+"Add Package Extension": "Adăugați o extensie de pachet",
+"Edit Package Extension": "Editați extensia de pachet",
+"Enter one extension, such as .app or .xcodeproj.": "Introduceți o extensie, de ex. .app sau .xcodeproj.",
+"This extension is already in the list. Enter a different one.": "Această extensie este deja în listă. Introduceți alta.",
+"No extra extensions. macOS package types are still recognized.": "Nicio extensie suplimentară. Tipurile de pachete macOS sunt în continuare recunoscute.",
+"Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.": "Adăugați extensii la tipurile de pachete pe care macOS le recunoaște deja. Pentru a răsfoi un pachet, alegeți Afișează conținutul pachetului.",
+"Show Package Contents": "Afișează conținutul pachetului",
+"Restore defaults": "Restabilește valorile implicite",
 "Terminal button on tabs": "Buton de terminal pe file",
 "A button on each folder tab that opens a terminal in that folder.": "Un buton pe fila fiecărui folder care deschide un terminal în acel folder.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "Pictograma rustyfiles din Dock cât timp rulează. Rămâne și după actualizări.",

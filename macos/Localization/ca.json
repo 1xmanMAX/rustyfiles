@@ -1,4 +1,13 @@
 {
+"Package Folder Extensions": "Extensions de carpetes de paquet",
+"Add Package Extension": "Afegeix una extensió de paquet",
+"Edit Package Extension": "Edita l’extensió de paquet",
+"Enter one extension, such as .app or .xcodeproj.": "Escriviu una extensió, com ara .app o .xcodeproj.",
+"This extension is already in the list. Enter a different one.": "Aquesta extensió ja és a la llista. Escriviu-ne una altra.",
+"No extra extensions. macOS package types are still recognized.": "Cap extensió addicional. Els tipus de paquet de macOS es continuen reconeixent.",
+"Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.": "Afegiu extensions als tipus de paquet que macOS ja reconeix. Per navegar dins d’un paquet, trieu «Mostrar el contingut del paquet».",
+"Show Package Contents": "Mostrar el contingut del paquet",
+"Restore defaults": "Restaura els valors per defecte",
 "Terminal button on tabs": "Botó del terminal a les pestanyes",
 "A button on each folder tab that opens a terminal in that folder.": "Un botó a la pestanya de cada carpeta que obre un terminal en aquesta carpeta.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "La icona de rustyfiles al Dock mentre s’executa. Es manté després de les actualitzacions.",

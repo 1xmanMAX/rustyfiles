@@ -1,4 +1,13 @@
 {
+"Package Folder Extensions": "Փաթեթ-թղթապանակների ընդլայնումներ",
+"Add Package Extension": "Ավելացնել փաթեթի ընդլայնում",
+"Edit Package Extension": "Խմբագրել փաթեթի ընդլայնումը",
+"Enter one extension, such as .app or .xcodeproj.": "Մուտքագրեք մեկ ընդլայնում, օրինակ՝ .app կամ .xcodeproj։",
+"This extension is already in the list. Enter a different one.": "Այս ընդլայնումն արդեն ցանկում է։ Մուտքագրեք այլ մեկը։",
+"No extra extensions. macOS package types are still recognized.": "Լրացուցիչ ընդլայնումներ չկան։ macOS-ի փաթեթների տեսակները դեռ ճանաչվում են։",
+"Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.": "Ավելացրեք ընդլայնումներ այն փաթեթների տեսակներին, որոնք macOS-ն արդեն ճանաչում է։ Փաթեթի ներսը դիտելու համար ընտրեք «Ցույց տալ փաթեթի բովանդակությունը»։",
+"Show Package Contents": "Ցույց տալ փաթեթի բովանդակությունը",
+"Restore defaults": "Վերականգնել լռելյայնները",
 "Terminal button on tabs": "Տերմինալի կոճակ ներդիրներում",
 "A button on each folder tab that opens a terminal in that folder.": "Յուրաքանչյուր թղթապանակի ներդիրում կոճակ, որը բացում է տերմինալ այդ թղթապանակում։",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "rustyfiles-ի պատկերակը Dock-ում, երբ այն աշխատում է։ Մնում է թարմացումներից հետո էլ։",

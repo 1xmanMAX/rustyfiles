@@ -1,4 +1,13 @@
 {
+"Package Folder Extensions": "Наставци фасцикли-пакета",
+"Add Package Extension": "Додај наставак пакета",
+"Edit Package Extension": "Уреди наставак пакета",
+"Enter one extension, such as .app or .xcodeproj.": "Унесите један наставак, нпр. .app или .xcodeproj.",
+"This extension is already in the list. Enter a different one.": "Овај наставак је већ на листи. Унесите други.",
+"No extra extensions. macOS package types are still recognized.": "Нема додатних наставака. Врсте пакета у macOS-у се и даље препознају.",
+"Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.": "Додајте наставке врстама пакета које macOS већ препознаје. За преглед садржаја пакета изаберите „Прикажи садржај пакета“.",
+"Show Package Contents": "Прикажи садржај пакета",
+"Restore defaults": "Врати подразумевано",
 "Terminal button on tabs": "Дугме терминала на картицама",
 "A button on each folder tab that opens a terminal in that folder.": "Дугме на картици сваке фасцикле које отвара терминал у тој фасцикли.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "Икона rustyfiles у Dock-у док ради. Остаје и после ажурирања.",

@@ -1,4 +1,13 @@
 {
+"Package Folder Extensions": "Prípony priečinkov-balíkov",
+"Add Package Extension": "Pridať príponu balíka",
+"Edit Package Extension": "Upraviť príponu balíka",
+"Enter one extension, such as .app or .xcodeproj.": "Zadajte jednu príponu, napríklad .app alebo .xcodeproj.",
+"This extension is already in the list. Enter a different one.": "Táto prípona už v zozname je. Zadajte inú.",
+"No extra extensions. macOS package types are still recognized.": "Žiadne ďalšie prípony. Typy balíkov macOS sa stále rozpoznávajú.",
+"Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.": "Pridajte prípony k typom balíkov, ktoré macOS už rozpoznáva. Ak chcete prechádzať obsah balíka, zvoľte Zobraziť obsah balíka.",
+"Show Package Contents": "Zobraziť obsah balíka",
+"Restore defaults": "Obnoviť predvolené",
 "Terminal button on tabs": "Tlačidlo terminálu na kartách",
 "A button on each folder tab that opens a terminal in that folder.": "Tlačidlo na karte každého priečinka, ktoré otvorí terminál v danom priečinku.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "Ikona rustyfiles v Docku, kým beží. Zostane aj po aktualizáciách.",

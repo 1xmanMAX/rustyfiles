@@ -1,4 +1,13 @@
 {
+"Package Folder Extensions": "นามสกุลของโฟลเดอร์แพ็คเกจ",
+"Add Package Extension": "เพิ่มนามสกุลแพ็คเกจ",
+"Edit Package Extension": "แก้ไขนามสกุลแพ็คเกจ",
+"Enter one extension, such as .app or .xcodeproj.": "ป้อนนามสกุลหนึ่งรายการ เช่น .app หรือ .xcodeproj",
+"This extension is already in the list. Enter a different one.": "นามสกุลนี้มีอยู่ในรายการแล้ว ป้อนนามสกุลอื่น",
+"No extra extensions. macOS package types are still recognized.": "ไม่มีนามสกุลเพิ่มเติม macOS ยังรู้จักประเภทแพ็คเกจของตัวเองอยู่",
+"Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.": "เพิ่มนามสกุลให้กับประเภทแพ็คเกจที่ macOS รู้จักอยู่แล้ว หากต้องการดูภายในแพ็คเกจ ให้เลือก แสดงเนื้อหาแพ็คเกจ",
+"Show Package Contents": "แสดงเนื้อหาแพ็คเกจ",
+"Restore defaults": "คืนค่าเริ่มต้น",
 "Terminal button on tabs": "ปุ่มเทอร์มินัลบนแท็บ",
 "A button on each folder tab that opens a terminal in that folder.": "ปุ่มบนแท็บของแต่ละโฟลเดอร์ที่เปิดเทอร์มินัลในโฟลเดอร์นั้น",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "ไอคอนของ rustyfiles ใน Dock ขณะทำงาน คงอยู่หลังการอัปเดต",

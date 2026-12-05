@@ -1,4 +1,13 @@
 {
+"Package Folder Extensions": "Package Folder Extensions",
+"Add Package Extension": "Add Package Extension",
+"Edit Package Extension": "Edit Package Extension",
+"Enter one extension, such as .app or .xcodeproj.": "Enter one extension, such as .app or .xcodeproj.",
+"This extension is already in the list. Enter a different one.": "This extension is already in the list. Enter a different one.",
+"No extra extensions. macOS package types are still recognized.": "No extra extensions. macOS package types are still recognized.",
+"Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.": "Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.",
+"Show Package Contents": "Show Package Contents",
+"Restore defaults": "Restore defaults",
 "Terminal button on tabs": "Terminal button on tabs",
 "A button on each folder tab that opens a terminal in that folder.": "A button on each folder's tab that opens a terminal in that folder.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "rustyfiles' icon in the Dock, while it runs. It stays after updates.",

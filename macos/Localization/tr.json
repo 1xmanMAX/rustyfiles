@@ -1,4 +1,13 @@
 {
+"Package Folder Extensions": "Paket klasörü uzantıları",
+"Add Package Extension": "Paket uzantısı ekle",
+"Edit Package Extension": "Paket uzantısını düzenle",
+"Enter one extension, such as .app or .xcodeproj.": "Bir uzantı girin; örneğin .app ya da .xcodeproj.",
+"This extension is already in the list. Enter a different one.": "Bu uzantı zaten listede. Başka bir uzantı girin.",
+"No extra extensions. macOS package types are still recognized.": "Ek uzantı yok. macOS'in paket türleri yine tanınır.",
+"Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents.": "macOS'in zaten tanıdığı paket türlerine uzantı ekleyin. Bir paketin içine göz atmak için Paket İçeriğini Göster'i seçin.",
+"Show Package Contents": "Paket İçeriğini Göster",
+"Restore defaults": "Varsayılanlara döndür",
 "Terminal button on tabs": "Sekmelerde terminal düğmesi",
 "A button on each folder tab that opens a terminal in that folder.": "Her klasör sekmesinde, o klasörde bir terminal açan düğme.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "Çalışırken Dock'taki rustyfiles simgesi. Güncellemelerden sonra da kalır.",
