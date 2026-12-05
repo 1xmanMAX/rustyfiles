@@ -1,4 +1,6 @@
 {
+"Rows in the Details view get thinner; in Tiles the items come closer to each other and the names to their pictures. In every folder.": "დეტალების ხედში რიგები ვიწროვდება; ფილებში ელემენტები ერთმანეთს, სახელები კი თავიანთ სურათებს უახლოვდება. ყველა საქაღალდეში.",
+"Compact items": "კომპაქტური ელემენტები",
 "Compact sidebar": "კომპაქტური გვერდითი ზოლი",
 "The sidebar's rows get thinner; more places show without scrolling": "გვერდითი ზოლის უფრო თხელი მწკრივები: მეტი ადგილი ჩანს გადახვევის გარეშე",
 "Sidebar text size": "გვერდითი ზოლის ტექსტის ზომა",

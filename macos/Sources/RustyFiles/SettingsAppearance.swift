@@ -84,6 +84,11 @@ extension AppSettings {
 
     /// Settings › Sidebar sections › Show drive space in numbers: "used / total" under each bar.
     /// The sidebar's rows thinner: more places show without scrolling (Windows' compact_sidebar).
+    static var compactItems: Bool {
+        get { flag("compactItems", false) }
+        set { store(newValue, "compactItems") }
+    }
+
     static var compactSidebar: Bool {
         get { flag("compactSidebar", false) }
         set { store(newValue, "compactSidebar") }
@@ -286,6 +291,11 @@ extension SettingsContent {
                 detail: String(localized: "The tabs, the address bar and the command bar are thinner, and the content reaches the window's right and bottom edges. Icons and text keep their size."),
                 icon: "minimize-2",
                 control: .toggle(get: { AppSettings.compactWindow }, set: { AppSettings.compactWindow = $0 })),
+            .card(
+                title: String(localized: "Compact items"),
+                detail: String(localized: "Rows in the Details view get thinner; in Tiles the items come closer to each other and the names to their pictures. In every folder."),
+                icon: "rows-3",
+                control: .toggle(get: { AppSettings.compactItems }, set: { AppSettings.compactItems = $0 })),
             .card(
                 title: String(localized: "Bookmarks bar"),
                 detail: String(localized: "A row of bookmarks under the address bar, as browsers have. Drop folders on it; its menu imports a browser's bookmarks."),

@@ -1,4 +1,6 @@
 {
+"Rows in the Details view get thinner; in Tiles the items come closer to each other and the names to their pictures. In every folder.": "แถวในมุมมองรายละเอียดจะบางลง ในมุมมองไทล์รายการจะชิดกันมากขึ้นและชื่อจะชิดรูปภาพ ใช้กับทุกโฟลเดอร์",
+"Compact items": "รายการแบบกะทัดรัด",
 "Compact sidebar": "แถบด้านข้างแบบกะทัดรัด",
 "The sidebar's rows get thinner; more places show without scrolling": "ทำให้แถวในแถบด้านข้างบางลง เพื่อให้แสดงตำแหน่งได้มากขึ้นโดยไม่ต้องเลื่อน",
 "Sidebar text size": "ขนาดตัวอักษรในแถบด้านข้าง",

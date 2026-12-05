@@ -1,4 +1,6 @@
 {
+"Rows in the Details view get thinner; in Tiles the items come closer to each other and the names to their pictures. In every folder.": "詳細表示の行が細くなり、タイルでは項目どうしが近づき、名前が画像に近づきます。すべてのフォルダーで有効です。",
+"Compact items": "項目をコンパクトに表示",
 "Compact sidebar": "コンパクトなサイドバー",
 "The sidebar's rows get thinner; more places show without scrolling": "サイドバーの行を細くして、スクロールせずに表示される項目を増やします",
 "Sidebar text size": "サイドバーの文字サイズ",
