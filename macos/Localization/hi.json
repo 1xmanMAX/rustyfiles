@@ -1,4 +1,6 @@
 {
+"On network drives too": "नेटवर्क ड्राइव पर भी",
+"Off, folder sizes are calculated on this Mac's drives only, and network shares are left alone": "बंद होने पर फ़ोल्डर का आकार केवल इस पीसी की ड्राइव पर गिना जाता है, और नेटवर्क शेयर छोड़ दिए जाते हैं",
 "Open source": "खुला स्रोत",
 "Third-party libraries": "तृतीय-पक्ष लाइब्रेरी",
 "Typing in a folder": "फ़ोल्डर में टाइप करना",

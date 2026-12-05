@@ -1,4 +1,6 @@
 {
+"On network drives too": "Також на мережевих дисках",
+"Off, folder sizes are calculated on this Mac's drives only, and network shares are left alone": "Вимк.: розміри папок обчислюються лише для дисків цього ПК, мережеві спільні ресурси не чіпаються",
 "Open source": "Відкритий код",
 "Third-party libraries": "Сторонні бібліотеки",
 "Typing in a folder": "Введення тексту в папці",

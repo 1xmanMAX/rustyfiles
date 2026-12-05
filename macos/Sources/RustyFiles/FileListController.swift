@@ -2188,7 +2188,7 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
                     cell.text = formatSize(bytes: size)
                 } else if Self.sizing.contains(Self.sizeKey(path)) {
                     cell.text = String(localized: "Calculating…")
-                } else if AppSettings.autoFolderSizes, !showsVolumeRoot {
+                } else if AppSettings.autoFolderSizes, !showsVolumeRoot, AppSettings.folderSizesOnNetwork || !onNetwork {
                     // Files › Calculate folder sizes: asked for as soon as the row shows
                     cell.text = String(localized: "Calculating…")
                     DispatchQueue.main.async { [weak self] in self?.calculateSize(path) }
@@ -2244,6 +2244,17 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
     /// The folder shown is a disk's top (/, a USB stick's root): there the folders' sizes add
     /// up to the whole disk, so they are not worked out by themselves, only on "Calculate size"
     /// (issue 324: the root of Macintosh HD kept every core busy).
+    /// The folder shown is on a network share (its sizes are counted only when asked, unless
+    /// Settings › Files › On network drives too); worked out once per folder.
+    private var networkCache: (URL, Bool)?
+    var onNetwork: Bool {
+        guard let url, url.isFileURL else { return false }
+        if let c = networkCache, c.0 == url { return c.1 }
+        let net = (try? url.resourceValues(forKeys: [.volumeIsLocalKey]).volumeIsLocal) == false
+        networkCache = (url, net)
+        return net
+    }
+
     var showsVolumeRoot: Bool {
         guard let url, url.isFileURL else { return false }
         if url.path == "/" { return true }

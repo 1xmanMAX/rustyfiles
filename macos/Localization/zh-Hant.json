@@ -1,4 +1,6 @@
 {
+"On network drives too": "也包括網路磁碟機",
+"Off, folder sizes are calculated on this Mac's drives only, and network shares are left alone": "關閉時，只計算這台電腦磁碟機的資料夾大小，不處理網路共用資料夾",
 "Open source": "開放原始碼",
 "Third-party libraries": "第三方程式庫",
 "Typing in a folder": "在資料夾中輸入",

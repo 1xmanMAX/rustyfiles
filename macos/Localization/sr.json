@@ -1,4 +1,6 @@
 {
+"On network drives too": "Укључи и на мрежним дисковима",
+"Off, folder sizes are calculated on this Mac's drives only, and network shares are left alone": "Искључено: величине фасцикли се рачунају само за дискове овог рачунара, а мрежни дељени садржаји се не укључују",
 "Open source": "Отворени код",
 "Third-party libraries": "Библиотеке трећих страна",
 "Typing in a folder": "Куцање у фасцикли",

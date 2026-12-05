@@ -1,4 +1,6 @@
 {
+"On network drives too": "ネットワークドライブでも",
+"Off, folder sizes are calculated on this Mac's drives only, and network shares are left alone": "オフの場合、フォルダーサイズはこの Mac のドライブだけで計算され、ネットワーク共有は対象外になります",
 "Open source": "オープン ソース",
 "Third-party libraries": "サードパーティ ライブラリ",
 "Typing in a folder": "フォルダー内での入力",

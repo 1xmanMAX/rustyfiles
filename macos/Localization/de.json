@@ -1,4 +1,6 @@
 {
+"On network drives too": "Auch auf Netzlaufwerken",
+"Off, folder sizes are calculated on this Mac's drives only, and network shares are left alone": "Aus: Ordnergrößen werden nur auf den Laufwerken dieses Macs berechnet, Netzwerkfreigaben bleiben unberührt",
 "Open source": "Open-Source",
 "Third-party libraries": "Bibliotheken von Drittanbietern",
 "Typing in a folder": "Tippen in einem Ordner",

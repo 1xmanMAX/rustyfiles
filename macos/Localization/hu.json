@@ -1,4 +1,6 @@
 {
+"On network drives too": "Hálózati meghajtókon is",
+"Off, folder sizes are calculated on this Mac's drives only, and network shares are left alone": "Ki: a mappaméretek csak a számítógép meghajtóin számítódnak ki, a hálózati megosztásokat nem érinti.",
 "Open source": "Nyílt forráskód",
 "Third-party libraries": "Harmadik féltől származó könyvtárak",
 "Typing in a folder": "Gépelés mappában",

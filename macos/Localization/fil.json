@@ -1,4 +1,6 @@
 {
+"On network drives too": "Pati sa mga network drive",
+"Off, folder sizes are calculated on this Mac's drives only, and network shares are left alone": "Naka-off: kinukuwenta ang laki ng folder sa mga drive ng Mac na ito lamang, at hindi ginagalaw ang mga network share",
 "Open source": "Open source",
 "Third-party libraries": "Mga third-party na library",
 "Typing in a folder": "Pag-type sa folder",

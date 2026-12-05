@@ -1,4 +1,6 @@
 {
+"On network drives too": "네트워크 드라이브에도 적용",
+"Off, folder sizes are calculated on this Mac's drives only, and network shares are left alone": "끔: 이 PC의 드라이브에서만 폴더 크기를 계산하고 네트워크 공유는 건드리지 않습니다",
 "Open source": "오픈 소스",
 "Third-party libraries": "타사 라이브러리",
 "Typing in a folder": "폴더에서 입력",

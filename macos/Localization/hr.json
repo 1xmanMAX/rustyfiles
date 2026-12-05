@@ -1,4 +1,6 @@
 {
+"On network drives too": "Uključi i za mrežne pogone",
+"Off, folder sizes are calculated on this Mac's drives only, and network shares are left alone": "Isključeno: veličine mapa izračunavaju se samo za pogone ovog računala, a mrežne dijeljene mape se ne diraju",
 "Open source": "Otvoren kod",
 "Third-party libraries": "Biblioteke trećih strana",
 "Typing in a folder": "Tipkanje u mapi",

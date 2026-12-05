@@ -1,4 +1,6 @@
 {
+"On network drives too": "บนไดรฟ์เครือข่ายด้วย",
+"Off, folder sizes are calculated on this Mac's drives only, and network shares are left alone": "ปิด: คำนวณขนาดโฟลเดอร์เฉพาะไดรฟ์ของพีซีเครื่องนี้ และไม่แตะต้องโฟลเดอร์ที่แชร์บนเครือข่าย",
 "Open source": "โอเพนซอร์ส",
 "Third-party libraries": "ไลบรารีของบุคคลที่สาม",
 "Typing in a folder": "พิมพ์ในโฟลเดอร์",

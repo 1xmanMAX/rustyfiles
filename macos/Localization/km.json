@@ -1,4 +1,6 @@
 {
+"On network drives too": "នៅលើឌីសបណ្តាញដែរ",
+"Off, folder sizes are calculated on this Mac's drives only, and network shares are left alone": "បិទ បរិមាណថតនឹងត្រូវបានគណនាតែលើឌីសរបស់កុំព្យូទ័រនេះប៉ុណ្ណោះ ហើយចែករំលែកបណ្តាញនឹងមិនត្រូវបានប៉ះពាល់ទេ",
 "Open source": "កូដចំហ",
 "Third-party libraries": "បណ្ណាល័យភាគីទីបី",
 "Typing in a folder": "ការវាយក្នុងថត",

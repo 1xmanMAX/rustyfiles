@@ -1,4 +1,6 @@
 {
+"On network drives too": "也在网络驱动器上计算",
+"Off, folder sizes are calculated on this Mac's drives only, and network shares are left alone": "关闭后，仅计算本机驱动器上的文件夹大小，网络共享不做处理",
 "Open source": "开放源代码",
 "Third-party libraries": "第三方库",
 "Typing in a folder": "在文件夹中键入",

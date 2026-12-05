@@ -1,4 +1,6 @@
 {
+"On network drives too": "Anche sulle unità di rete",
+"Off, folder sizes are calculated on this Mac's drives only, and network shares are left alone": "Disattivato: le dimensioni delle cartelle vengono calcolate solo per le unità di questo Mac e le condivisioni di rete non vengono considerate",
 "Open source": "Open source",
 "Third-party libraries": "Librerie di terze parti",
 "Typing in a folder": "Digitazione in una cartella",

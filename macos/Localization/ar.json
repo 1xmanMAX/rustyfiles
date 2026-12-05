@@ -1,4 +1,6 @@
 {
+"On network drives too": "تشغيل على محركات الشبكة أيضًا",
+"Off, folder sizes are calculated on this Mac's drives only, and network shares are left alone": "إيقاف: تُحسب أحجام المجلدات على محركات هذا الكمبيوتر فقط، ولا تُمسّ مجلدات الشبكة المشتركة",
 "Open source": "مفتوح المصدر",
 "Third-party libraries": "مكتبات الجهات الخارجية",
 "Typing in a folder": "الكتابة في المجلد",

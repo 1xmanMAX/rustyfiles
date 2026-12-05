@@ -1,4 +1,6 @@
 {
+"On network drives too": "Myös verkkoasemissa",
+"Off, folder sizes are calculated on this Mac's drives only, and network shares are left alone": "Pois päältä: kansioiden koot lasketaan vain tämän tietokoneen asemista, eikä verkkojakoihin kosketa",
 "Open source": "Avoin lähdekoodi",
 "Third-party libraries": "Kolmannen osapuolen kirjastot",
 "Typing in a folder": "Kirjoittaminen kansiossa",

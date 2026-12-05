@@ -1,4 +1,6 @@
 {
+"On network drives too": "Ağ sürücülerinde de hesapla",
+"Off, folder sizes are calculated on this Mac's drives only, and network shares are left alone": "Kapalıyken klasör boyutları yalnızca bu bilgisayarın sürücülerinde hesaplanır; ağ paylaşımları yorulmaz",
 "Open source": "Açık kaynak",
 "Third-party libraries": "Üçüncü taraf kütüphaneler",
 "Typing in a folder": "Klasörde yazmaya başlamak",

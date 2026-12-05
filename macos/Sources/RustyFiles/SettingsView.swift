@@ -414,6 +414,9 @@ extension SettingsContent {
                 icon: "calculator",
                 control: .toggle(get: { AppSettings.autoFolderSizes }, set: { AppSettings.autoFolderSizes = $0 })),
             .card(
+                title: String(localized: "On network drives too"), detail: String(localized: "Off, folder sizes are calculated on this Mac's drives only, and network shares are left alone"), icon: "network",
+                control: .toggle(get: { AppSettings.folderSizesOnNetwork }, set: { AppSettings.folderSizesOnNetwork = $0 })),
+            .card(
                 title: String(localized: "Show the size on disk for folders"), detail: nil, icon: "hard-drive",
                 control: .toggle(get: { AppSettings.folderSizeOnDisk }, set: { AppSettings.folderSizeOnDisk = $0 })),
             .section(String(localized: "Folder aliases")),

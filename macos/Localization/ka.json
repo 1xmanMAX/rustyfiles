@@ -1,4 +1,6 @@
 {
+"On network drives too": "ქსელურ დისკებზეც",
+"Off, folder sizes are calculated on this Mac's drives only, and network shares are left alone": "გამორთულია: საქაღალდეების ზომა გამოითვლება მხოლოდ ამ კომპიუტერის დისკებზე, ქსელური რესურსები უცვლელი რჩება",
 "Open source": "ღია კოდი",
 "Third-party libraries": "მესამე მხარის ბიბლიოთეკები",
 "Typing in a folder": "აკრეფა საქაღალდეში",

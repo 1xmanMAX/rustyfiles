@@ -236,6 +236,12 @@ extension AppSettings {
     }
 
     /// The Size column shows folders' sizes by itself, worked out in the background.
+    /// Folder sizes are worked out on network shares too (Windows' folder_sizes_on_network); off: only on this Mac's disks.
+    static var folderSizesOnNetwork: Bool {
+        get { flag("folderSizesOnNetwork", false) }
+        set { store(newValue, "folderSizesOnNetwork") }
+    }
+
     static var autoFolderSizes: Bool {
         get { flag("autoFolderSizes", false) }
         set { store(newValue, "autoFolderSizes") }

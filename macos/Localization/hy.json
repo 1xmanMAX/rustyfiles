@@ -1,4 +1,6 @@
 {
+"On network drives too": "Նաև ցանցային սկավառակների վրա",
+"Off, folder sizes are calculated on this Mac's drives only, and network shares are left alone": "Անջատված է. թղթապանակների չափերը հաշվվում են միայն այս համակարգչի սկավառակների համար, ցանցային ռեսուրսները չեն ընդգրկվում",
 "Open source": "Բաց աղբյուրներ",
 "Third-party libraries": "Երրորդ կողմի գրադարաններ",
 "Typing in a folder": "Տեքստի մուտքագրում թղթապանակում",

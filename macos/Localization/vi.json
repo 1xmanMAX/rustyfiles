@@ -1,4 +1,6 @@
 {
+"On network drives too": "Cả trên ổ đĩa mạng",
+"Off, folder sizes are calculated on this Mac's drives only, and network shares are left alone": "Tắt: chỉ tính kích cỡ thư mục trên ổ đĩa của máy này, còn thư mục chia sẻ mạng thì không được tính",
 "Open source": "Mã nguồn mở",
 "Third-party libraries": "Thư viện bên thứ ba",
 "Typing in a folder": "Gõ trong thư mục",
