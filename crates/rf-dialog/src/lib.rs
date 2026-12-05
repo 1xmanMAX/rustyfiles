@@ -981,7 +981,11 @@ mod com {
         #[test]
         fn picked_items_are_file_system_items() {
             use windows::Win32::System::SystemServices::{SFGAO_FILESYSTEM, SFGAO_FOLDER};
-            let dir = std::env::temp_dir().join(format!("rf-dialog-items-{}", std::process::id()));
+            // (the temp folder by its long name: on a machine whose profile folder has a short alias, as GitHub's runners do
+            // (`RUNNER~1`), the shell item gives the path back long; as in issue 186)
+            let temp = std::env::temp_dir();
+            let temp = temp.canonicalize().map(|p| std::path::PathBuf::from(p.to_string_lossy().trim_start_matches(r"\\?\"))).unwrap_or(temp);
+            let dir = temp.join(format!("rf-dialog-items-{}", std::process::id()));
             std::fs::create_dir_all(&dir).unwrap();
             let not_yet = dir.join("new file.txt");
             unsafe {
