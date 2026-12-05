@@ -152,6 +152,12 @@ pub fn get_image(path: &Path, size: u32, kind: Kind) -> anyhow::Result<Bgra> {
         {
             return Ok(b);
         }
+        // SVG drawings from the file itself (issue 1001): Windows has no thumbnail provider for them either
+        if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("svg"))
+            && let Some(b) = crate::look::decode::svg_thumbnail(path, size)
+        {
+            return Ok(b);
+        }
         // Photoshop files from the file itself: Windows has no thumbnail provider for them
         if crate::psd_thumb::handles(path)
             && let Some(b) = crate::psd_thumb::thumbnail(path, size)
