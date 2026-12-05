@@ -648,6 +648,7 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
     }
 
     private func reloadItems() {
+        Self.volumeUsedCache.removeAll()
         computeGroups()
         listWidths = nil
         switch viewMode {
@@ -2202,7 +2203,10 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
             } else if item.isDir, let path = folder.childPath(row: UInt32(row)) {
                 // App bundles are directories too: they must get a folder size rather than
                 // an empty cell just because isPackage() treats them as files elsewhere.
-                if let size = Self.rememberedSize(Self.sizeKey(path), path: path) {
+                if let used = Self.volumeUsed(path) {
+                    // a drive itself (in /Volumes, say): its used space at once, not a walk of the whole disk (issue 963)
+                    cell.text = used == 0 ? "" : formatSize(bytes: used)
+                } else if let size = Self.rememberedSize(Self.sizeKey(path), path: path) {
                     cell.text = formatSize(bytes: size)
                 } else if Self.sizing.contains(Self.sizeKey(path)) {
                     cell.text = String(localized: "Calculating…")
@@ -2224,6 +2228,26 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
     }
 
     /// Sizes on disk and in bytes are kept apart.
+    /// A drive's used space when `path` is the top of a drive (a mount point, or a link to one
+    /// such as /Volumes/Macintosh HD), else nil; asked once per path.
+    private static var volumeUsedCache: [String: UInt64?] = [:]
+    static func volumeUsed(_ path: String) -> UInt64? {
+        if let c = volumeUsedCache[path] { return c }
+        let u = URL(fileURLWithPath: path).resolvingSymlinksInPath()
+        var used: UInt64?
+        if let v = try? u.resourceValues(forKeys: [.isVolumeKey, .volumeIsBrowsableKey, .volumeTotalCapacityKey, .volumeAvailableCapacityKey]),
+            v.isVolume == true {
+            // a drive macOS hides (Recovery) gets no number: its figures are the whole APFS container's
+            if v.volumeIsBrowsable == false {
+                used = 0
+            } else if let total = v.volumeTotalCapacity, let free = v.volumeAvailableCapacity, total >= free {
+                used = UInt64(total - free)
+            }
+        }
+        volumeUsedCache[path] = used
+        return used
+    }
+
     private static func sizeKey(_ path: String) -> String { (AppSettings.folderSizeOnDisk ? "disk:" : "") + path }
 
     /// Two folders are measured at a time, so a long list doesn't swamp the disk.
@@ -2259,9 +2283,6 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
         folderSizeWith(path: path, onDisk: true)
     }
 
-    /// The folder shown is a disk's top (/, a USB stick's root): there the folders' sizes add
-    /// up to the whole disk, so they are not worked out by themselves, only on "Calculate size"
-    /// (issue 324: the root of Macintosh HD kept every core busy).
     /// The folder shown is on a network share (its sizes are counted only when asked, unless
     /// Settings › Files › On network drives too); worked out once per folder.
     private var networkCache: (URL, Bool)?
@@ -2273,6 +2294,9 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
         return net
     }
 
+    /// The folder shown is a disk's top (/, a USB stick's root): there the folders' sizes add
+    /// up to the whole disk, so they are not worked out by themselves, only on "Calculate size"
+    /// (issue 324: the root of Macintosh HD kept every core busy).
     var showsVolumeRoot: Bool {
         guard let url, url.isFileURL else { return false }
         if url.path == "/" { return true }
