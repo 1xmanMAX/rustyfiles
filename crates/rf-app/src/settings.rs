@@ -704,7 +704,7 @@ pub struct Settings {
     pub explorer_sidebar_width: Option<f32>,
     /// Sidebar sections the user turned off ("drives", "cloud", "libraries", "network", "tags").
     pub sidebar_hidden: Vec<String>,
-    /// The sidebar's text size, percent of the usual like `text_percent` (87, 93, 100 or 112); 0 = the same as the window's
+    /// The sidebar's text size, percent of the usual like `text_percent` (87, 93, 100, 112 or 125); 0 = the same as the window's
     /// (issue 266: the sidebar denser without the rest of the window changing).
     #[serde(skip_serializing_if = "is_zero_u16")]
     pub sidebar_text_percent: u16,

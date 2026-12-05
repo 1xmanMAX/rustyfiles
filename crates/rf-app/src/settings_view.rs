@@ -2152,6 +2152,7 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                     (93, t!("Küçük").into()),
                     (100, t!("Normal").into()),
                     (112, t!("Büyük").into()),
+                    (125, t!("Çok büyük").into()),
                 ],
                 |s, v| s.sidebar_text_percent = v as u16,
             ),
@@ -2368,7 +2369,8 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             u32::from(s.text_percent),
             // (four steps since issue 89: "a font size in between small and normal". What was Small is Extra small, at the same
             // size, so nobody's text changes; the new step is 13 px where Normal is 14.)
-            vec![(87, t!("Çok küçük").into()), (93, t!("Küçük").into()), (100, t!("Normal").into()), (112, t!("Büyük").into())],
+            // (a fifth since issue 1105: "an extra-large font size")
+            vec![(87, t!("Çok küçük").into()), (93, t!("Küçük").into()), (100, t!("Normal").into()), (112, t!("Büyük").into()), (125, t!("Çok büyük").into())],
             |s, v| s.text_percent = v as u16,
         ),
     )));
@@ -4444,7 +4446,8 @@ fn update_card(p: &Palette, s: &Settings) -> AnyElement {
         State::Checking => t!("Denetleniyor…").to_string(),
         State::UpToDate => t!("rustyfiles güncel.").to_string(),
         State::Available(v) => format!("{} {v}", t!("Yeni sürüm var:")),
-        State::Downloading(v, pct) => format!("{} {v} · %{pct}", t!("İndiriliyor:")),
+        // (the percent sign where the language puts it: issue 1114, "%85" in a language that writes "85%")
+        State::Downloading(v, pct) => format!("{} {v} · {}", t!("İndiriliyor:"), crate::i18n::pct(*pct as f32)),
         State::Ready(v) => format!("{} {v}. {}", t!("İndirildi:"), t!("Yeniden başlatınca uygulanır.")),
         State::Failed(e) => format!("{} {e}", t!("Denetlenemedi:")),
     };
