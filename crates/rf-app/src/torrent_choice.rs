@@ -120,14 +120,16 @@ impl Tree {
                 *c = true;
             }
         }
-        // open down to the first folder that holds more than one thing
+        // open down to the first folder that holds more than one thing, when the torrent is one folder; several things at the top
+        // stay closed, so that all of them are seen at once
         let mut open = vec![false; nodes.len()];
-        let mut i = 0;
+        let top = nodes.iter().filter(|n| n.depth == 0).count();
+        let mut i = if top == 1 { 0 } else { nodes.len() };
         while i < nodes.len() && nodes[i].is_folder() {
             open[i] = true;
             let end = nodes[i].end.expect("a folder");
             let children = (i + 1..end).filter(|&c| nodes[c].depth == nodes[i].depth + 1).count();
-            if children != 1 || end != nodes.len() && nodes[i].depth == 0 {
+            if children != 1 {
                 break;
             }
             i += 1;
@@ -202,10 +204,11 @@ pub fn open(name: String, files: Vec<(String, u64)>, suggested: Vec<usize>, repl
     window.refresh();
 }
 
+/// Takes the layer away. It never touches the view itself: it is called from the view's own handlers, while the view is being
+/// updated (updating it again there panicked: Escape and Cancel closed rustyfiles). An answer not given by then is "cancelled",
+/// given when the view goes (`Drop`), so the download's thread never waits for ever.
 fn close(window: &mut Window, cx: &mut App) {
-    let Some(Some((_, view, restore))) = cx.try_global::<Host>().map(|h| h.0.clone()) else { return };
-    // (an answer not given yet is "cancelled": the download's thread must not wait for ever)
-    view.update(cx, |v, _| v.answer(None));
+    let Some(Some((_, _, restore))) = cx.try_global::<Host>().map(|h| h.0.clone()) else { return };
     cx.set_global(Host(None));
     if let Some(f) = restore {
         window.focus(&f, cx);
@@ -293,6 +296,7 @@ impl ChoiceView {
             out.push(
                 h_flex()
                     .id(("tc-row", n))
+                    .w_full()
                     .h(px(30.))
                     .pl(px(8. + 18. * node.depth as f32))
                     .pr_2()
@@ -360,6 +364,7 @@ impl Render for ChoiceView {
             .capture_key_down(cx.listener(|v, ev: &KeyDownEvent, window, cx| match ev.keystroke.key.as_str() {
                 "escape" => {
                     cx.stop_propagation();
+                    v.answer(None);
                     close(window, cx);
                 }
                 "enter" => {
@@ -416,7 +421,10 @@ impl Render for ChoiceView {
                             .items_center()
                             .children(self.error.clone().map(|e| div().flex_1().text_sm().text_color(p.danger).child(e)))
                             .when(self.error.is_none(), |d| d.child(div().flex_1()))
-                            .child(button("tc-cancel", t!("İptal").into(), false).on_click(cx.listener(|_, _, window, cx| close(window, cx))))
+                            .child(button("tc-cancel", t!("İptal").into(), false).on_click(cx.listener(|v, _, window, cx| {
+                                v.answer(None);
+                                close(window, cx);
+                            })))
                             .child(button("tc-download", t!("İndir").into(), true).on_click(cx.listener(|v, _, window, cx| v.download(window, cx)))),
                     ),
             )
@@ -469,6 +477,13 @@ mod tests {
         t.set_all(true);
         assert_eq!(t.chosen(), [0, 1, 2]);
         assert_eq!(t.chosen_bytes(), 30);
+    }
+
+    /// Several folders at the top: all closed, all in view (the first one used to be open, the others far below it).
+    #[test]
+    fn several_things_at_the_top_start_closed() {
+        let t = Tree::new(&files(&["Extras/a.jpg", "Extras/b.jpg", "Season 1/e1.mkv", "readme.txt"]), &[]);
+        assert_eq!(names(&t), ["Extras", "Season 1", "readme.txt"]);
     }
 
     #[test]

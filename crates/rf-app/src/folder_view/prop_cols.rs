@@ -590,19 +590,34 @@ impl FolderView {
         cx.notify();
     }
 
-    /// The property entries of the Sort menu: Date taken, then the folder's property columns; and whether the list is sorted by one
+    /// The properties the Sort and Group menus offer in this folder, in every layout: those of the kind most of its files are
+    /// (pictures: Date taken, dimensions, camera; music: artist, album...; `pc::common_of`), then the property columns added to it.
+    /// The user's idea (2026-12-06): a folder's own content decides its extra sort and group choices, as Explorer's folder types do.
+    fn menu_properties(&self, cx: &App) -> Vec<String> {
+        if !self.props_local() {
+            return Vec::new();
+        }
+        // (a sample is enough to know a folder's kind: a menu must not wait on a walk of 100 000 names)
+        let kind = pc::dominant_category(self.entries.iter().take(5000).map(|e| if e.is_dir() { None } else { e.name.rsplit_once('.').map(|(_, x)| x) }));
+        let mut names: Vec<String> = kind.map(|k| pc::common_of(k).iter().map(|s| s.to_string()).collect()).unwrap_or_default();
+        for col in ChosenColumns::from_setting(&self.col_prefs(cx).properties).iter() {
+            if !names.contains(&col.name) {
+                names.push(col.name.clone());
+            }
+        }
+        names
+    }
+
+    /// The property entries of the Sort menu (`menu_properties`); and whether the list is sorted by one
     /// of them now (the fixed keys then show no check mark). Nothing outside a local folder.
     pub(crate) fn property_sort_items(&self, me: &WeakEntity<FolderView>, cx: &App) -> (Vec<Item>, bool) {
         let sorting = self.props.sort.is_some();
         if !self.props_local() {
             return (Vec::new(), sorting);
         }
-        const DATE_TAKEN: &str = "System.Photo.DateTaken";
-        let mut names: Vec<String> = vec![DATE_TAKEN.to_string()];
-        for col in ChosenColumns::from_setting(&self.col_prefs(cx).properties).iter() {
-            if !names.contains(&col.name) {
-                names.push(col.name.clone());
-            }
+        let names = self.menu_properties(cx);
+        if names.is_empty() {
+            return (Vec::new(), sorting);
         }
         let mut items = vec![Item::Separator];
         for n in names {
@@ -621,7 +636,7 @@ impl FolderView {
 
     /// Group by a property (the Group menu): the same, with the groups made once every value is in.
     pub(crate) fn props_group_by(&mut self, name: Arc<str>, cx: &mut Context<Self>) {
-        if self.loading || !self.props_applicable() {
+        if self.loading || !self.props_local() {
             return;
         }
         self.props.group = Some(PropGroup { name, keys: None, carry: None });
@@ -770,6 +785,9 @@ impl FolderView {
     /// that follows within a second is one more start after it, not one each (a folder that changes
     /// all the time would otherwise read and sort over and over).
     pub(super) fn props_entries_changed(&mut self, cx: &mut Context<Self>) {
+        // what the Sort and Group menus offer, in the system's language ("Çekim tarihi"), not the properties' English names: asked once
+        let offered: Vec<Arc<str>> = self.menu_properties(cx).iter().map(|n| Arc::from(n.as_str())).collect();
+        self.props_ensure_catalog(&offered, cx);
         if self.props.sort.is_none() && self.props.group.is_none() {
             return;
         }
@@ -873,7 +891,8 @@ impl FolderView {
         let chosen = self.props_chosen(cx);
         // (a sort from the Sort menu has no column to lose; one from a header only while its column can be shown, in Details)
         let column_sort = self.props.sort.as_ref().filter(|s| s.by_column && self.view_mode == ViewMode::Details).map(|s| &*s.name);
-        prune_needed(column_sort, self.props.group.as_ref().map(|g| &*g.name), |n| chosen.contains(n))
+        // (a group comes from the Group menu, which offers the folder's own properties too: no column to lose either)
+        prune_needed(column_sort, None, |n| chosen.contains(n))
     }
 
     /// A chosen column was removed while the list was sorted or grouped by it. Does nothing (no rebuild,
@@ -885,12 +904,6 @@ impl FolderView {
         let chosen = self.props_chosen(cx);
         if self.props.sort.as_ref().is_some_and(|s| s.by_column && self.view_mode == ViewMode::Details && !chosen.contains(&s.name)) {
             self.props_drop_sort();
-        }
-        if self.props.group.as_ref().is_some_and(|g| !chosen.contains(&g.name)) {
-            self.props_drop_group();
-            if self.group == GroupBy::Property {
-                self.group = GroupBy::None;
-            }
         }
         self.rebuild_visible();
         cx.notify();
@@ -961,17 +974,17 @@ impl FolderView {
 
     /// The property entries of the Group menu: one per chosen property column, nothing when none is chosen.
     pub(crate) fn property_group_items(&self, me: &WeakEntity<FolderView>, cx: &App) -> Vec<Item> {
-        let chosen = self.props_chosen(cx);
-        if chosen.is_empty() {
+        let names = self.menu_properties(cx);
+        if names.is_empty() {
             return Vec::new();
         }
         let mut items = vec![Item::Separator];
-        for col in chosen.iter() {
-            let name: Arc<str> = Arc::from(col.name.as_str());
+        for n in &names {
+            let name: Arc<str> = Arc::from(n.as_str());
             let on = self.group == GroupBy::Property && self.props.group.as_ref().is_some_and(|g| g.name == name);
             let me = me.clone();
             items.push(
-                Item::action(label_of(&col.name), MenuIcon::None, move |_, cx| {
+                Item::action(label_of(n), MenuIcon::None, move |_, cx| {
                     let _ = me.update(cx, |v, cx| v.props_group_by(name.clone(), cx));
                 })
                 .checked(on),
