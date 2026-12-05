@@ -1,4 +1,6 @@
 {
+"Open source": "開放原始碼",
+"Third-party libraries": "第三方程式庫",
 "Typing in a folder": "在資料夾中輸入",
 "What is typed in the search box filters this folder; Enter searches the subfolders too.": "在搜尋方塊中，輸入的字母會篩選此資料夾，按 Enter 則會同時搜尋子資料夾。",
 "Selects the item whose name starts with those letters": "選取名稱以該字元開頭的項目",

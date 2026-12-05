@@ -1,4 +1,6 @@
 {
+"Open source": "开放源代码",
+"Third-party libraries": "第三方库",
 "Typing in a folder": "在文件夹中键入",
 "What is typed in the search box filters this folder; Enter searches the subfolders too.": "在搜索框中，键入的字母会筛选此文件夹，按 Enter 也会搜索其子文件夹。",
 "Selects the item whose name starts with those letters": "选中名称以所键入字符开头的项目",

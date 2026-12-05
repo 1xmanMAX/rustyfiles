@@ -235,6 +235,14 @@ enum SettingsContent {
                         (String(localized: "Website"), open("https://rustyfiles.com")),
                         ("Discord", open("https://discord.gg/K2banZ36zJ")),
                     ])),
+                .section(String(localized: "Open source")),
+                .table(
+                    title: String(localized: "Third-party libraries"), detail: nil, icon: "library",
+                    entries: [
+                        ("Velopack", "MIT", nil), ("UniFFI", "MPL-2.0", nil), ("Lucide icons", "ISC", nil),
+                        ("zip, sevenz-rust2, tar, flate2, zstd, bzip2, lzma-rust2", "MIT / Apache-2.0", nil), ("rayon, serde, chrono", "MIT / Apache-2.0", nil),
+                    ],
+                    empty: "", rowActions: [], buttons: []),
             ]
         }
     }

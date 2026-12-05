@@ -1,4 +1,6 @@
 {
+"Open source": "Открытый исходный код",
+"Third-party libraries": "Сторонние библиотеки",
 "Typing in a folder": "Ввод текста в папке",
 "What is typed in the search box filters this folder; Enter searches the subfolders too.": "В поле поиска буквы фильтруют эту папку, а Enter ищет также во вложенных папках.",
 "Selects the item whose name starts with those letters": "Выбирает элемент, имя которого начинается с введённых символов",
