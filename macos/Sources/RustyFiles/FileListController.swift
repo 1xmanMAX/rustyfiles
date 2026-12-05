@@ -967,7 +967,8 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
     }
 
     private func selectionChanged() {
-        if AppSettings.selectionBoxes, viewMode == .details {
+        // Details and the active column share the same table and name cells.
+        if AppSettings.selectionBoxes, !viewMode.isGrid {
             let sel = table.selectedRowIndexes
             table.enumerateAvailableRowViews { _, row in
                 (self.table.view(atColumn: 0, row: row, makeIfNecessary: false) as? NameCellView)?.checked = sel.contains(row)
