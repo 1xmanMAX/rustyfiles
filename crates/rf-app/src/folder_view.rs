@@ -1539,7 +1539,7 @@ impl FolderView {
                     }))
                     // a press anywhere else applies the new name, as in Explorer (issue 180)
                     .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, window, cx| this.commit_rename_if_open(window, cx)))
-                    .child(crate::text_menu::input(&inp).appearance(false).small().px_0())
+                    .child(crate::text_menu::input(&inp).appearance(false).small().px_0().mt(px(-RENAME_TEXT_LIFT)))
                     .into_any_element(),
                 None => div()
                     .flex_1()
@@ -4349,7 +4349,7 @@ impl FolderView {
                     }))
                     // a press anywhere else applies the new name, as in Explorer (issue 180)
                     .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, window, cx| this.commit_rename_if_open(window, cx)))
-                    .child(crate::text_menu::input(&inp).appearance(false).small().px_0()),
+                    .child(crate::text_menu::input(&inp).appearance(false).small().px_0().mt(px(-RENAME_TEXT_LIFT))),
             )
         } else {
             match style {
@@ -6709,7 +6709,7 @@ impl FolderView {
                     }))
                     // a press anywhere else applies the new name, as in Explorer (issue 180)
                     .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, window, cx| this.commit_rename_if_open(window, cx)))
-                    .child(crate::text_menu::input(&inp).appearance(false).small().px_0())
+                    .child(crate::text_menu::input(&inp).appearance(false).small().px_0().mt(px(-RENAME_TEXT_LIFT)))
                     .into_any_element(),
                 None => {
                     let plain = div()
@@ -8286,6 +8286,9 @@ fn empty_state(p: &Palette, icon: L, title: String, sub: &'static str) -> impl I
 /// Inline rename: how far the edit box reaches left of the name (its border plus padding), so
 /// the text inside starts exactly where the name was drawn.
 const RENAME_INSET: f32 = 5.;
+/// How far the rename field is lifted: the kit's text field draws its line 2 px lower than the row draws the same name, so the
+/// name jumped down when F2 opened the box (issue 1146). Measured in Details (rows of 22 to 52 px), List and Columns.
+const RENAME_TEXT_LIFT: f32 = 2.;
 
 /// The empty strip between the rows of the details list and the list's right edge (the preview pane, the other pane, the window).
 ///
