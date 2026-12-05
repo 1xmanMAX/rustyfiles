@@ -4219,6 +4219,29 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             sw("catch-explorer", p, s.catch_explorer_windows, |s, v| s.catch_explorer_windows = v),
         ),
     ];
+    // The one switch for the jobs that need administrator rights (off by default; crate::admin_helper): Windows asks once when it is
+    // turned on, and again when it is turned off (the helper and its task are removed then).
+    {
+        let on = crate::admin_helper::ON.load(std::sync::atomic::Ordering::Relaxed);
+        let busy = crate::admin_helper::busy();
+        let mut row = div().child(card(
+            p,
+            L::ShieldCheck,
+            t!("Yönetici izni gereken özellikler"),
+            Some(t!("Açınca Windows bir kez yönetici izni sorar; ondan sonra yönetici izni gereken özellikler sormadan çalışır. Kapalıyken rustyfiles hiçbir zaman yönetici izni istemez. Kapatınca yapılan her şey geri alınır.")),
+            switch("admin-helper", p, on, move |window, cx| {
+                if !crate::admin_helper::busy() {
+                    crate::admin_helper::toggle(!on, cx);
+                }
+                window.refresh();
+            }),
+        ));
+        let note = if busy { Some(t!("Windows'un izin penceresi bekleniyor…").into()) } else { crate::admin_helper::note() };
+        if let Some(n) = note {
+            row = row.child(div().pl(px(56.)).pr_4().pb_3().text_xs().text_color(p.text_tertiary).child(n));
+        }
+        out.push(row.into_any_element());
+    }
     // rustyfiles as the Windows shell from the next sign-in (experimental): the per-user Winlogon Shell value names the guard, which
     // gives Explorer back on its own when the shell cannot run (rf_win::shell_switch). Only an installed copy has the guard.
     if let Some(guard) = std::env::current_exe().ok().and_then(|e| rf_win::shell_switch::guard_next_to(&e)) {
