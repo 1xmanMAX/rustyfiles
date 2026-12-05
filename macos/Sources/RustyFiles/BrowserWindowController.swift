@@ -252,7 +252,9 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         root.onLayout = { [weak self] in self?.layoutRoot() }
 
         window.center()
-        window.setFrameAutosaveName("rustyfiles.window")
+        // the size and place of the last window closed (issue 966): a window still closing may
+        // hold the autosave name, and then the new one would keep the default size
+        if !window.setFrameAutosaveName("rustyfiles.window") { window.setFrameUsingName("rustyfiles.window") }
         window.delegate = self
         wire()
         NotificationCenter.default.addObserver(self, selector: #selector(settingsChanged(_:)), name: .rfSettingsChanged, object: nil)
@@ -339,6 +341,9 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
     func windowWillReturnUndoManager(_ window: NSWindow) -> UndoManager? { FileUndo.shared.manager }
 
     func windowWillClose(_ notification: Notification) {
+        // keep its frame for the next window, and give the name up for it
+        window?.saveFrame(usingName: "rustyfiles.window")
+        window?.setFrameAutosaveName("")
         tabs.forEach { $0.stopDiskScansInBothPanes() }
         onClose?(self)
     }
@@ -624,6 +629,10 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
             l.show(folder, at: t.url, selecting: t.selection, scrollTo: t.scrollY, archive: t.archive)
         } else if let error = t.error {
             l.show(error: error, at: t.url)
+        } else if t.loadID == 0 {
+            // a tab never listed yet (the other tabs of a restored session, issue 1094): list it
+            // now, instead of leaving the last tab's folder on screen
+            load(t)
         }
     }
 
@@ -900,6 +909,12 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
     func navigate(to url: URL, selecting name: String? = nil) {
         let url = url.isFileURL ? url.standardizedFileURL : url
         guard url != tab.url else { return }
+        // Settings always gets a single pane: asked for from a split tab, it opens in a tab of
+        // its own, as on Windows (a pane showing Settings could not be left again, issue 969)
+        if url == BrowserTab.settingsURL, dual {
+            if let i = tabs.firstIndex(where: { $0.isSettings && $0.right == nil }) { return activate(i) }
+            return openTab(url, activate: true)
+        }
         saveTabState()
         tab.back.append(tab.url)
         tab.forward.removeAll()
