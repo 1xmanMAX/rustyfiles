@@ -291,6 +291,11 @@ extension SettingsContent {
                     options: [("home", String(localized: "Home")), ("current", String(localized: "The current folder"))],
                     get: { AppSettings.newTabOpens }, set: { AppSettings.newTabOpens = $0 })),
             .card(
+                title: String(localized: "Dual pane orientation"), detail: nil, icon: "columns-2",
+                control: .choice(
+                    options: [("side", String(localized: "Side by side")), ("stacked", String(localized: "One above the other"))],
+                    get: { AppSettings.dualStacked ? "stacked" : "side" }, set: { AppSettings.dualStacked = $0 == "stacked" })),
+            .card(
                 title: String(localized: "Dual pane: each pane shows its path"), detail: nil, icon: "columns-2",
                 control: .toggle(get: { AppSettings.dualPanePaths }, set: { AppSettings.dualPanePaths = $0 })),
             .card(

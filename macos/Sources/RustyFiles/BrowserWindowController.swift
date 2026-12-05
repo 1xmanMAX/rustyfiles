@@ -240,8 +240,10 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         rightPath.onClick = { [weak self] in self?.focusPane(right: true) }
         paneDivider.onDrag = { [weak self] x in
             guard let self else { return }
-            if let x, self.lastPaneArea.width > 0 {
-                self.paneShare = min(max((x - self.lastPaneArea.minX - 3) / (self.lastPaneArea.width - 6), 0.15), 0.85)
+            let a = self.lastPaneArea
+            let (start, length) = AppSettings.dualStacked ? (a.minY, a.height) : (a.minX, a.width)
+            if let x, length > 0 {
+                self.paneShare = min(max((x - start - 3) / (length - 6), 0.15), 0.85)
             } else {
                 self.paneShare = 0.5
             }
@@ -302,7 +304,24 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         let paths = dual && AppSettings.dualPanePaths
         leftPath.isHidden = !paths
         rightPath.isHidden = !paths
-        if dual {
+        paneDivider.stacked = AppSettings.dualStacked
+        if dual && AppSettings.dualStacked {
+            // one above the other (Settings › General › Dual pane orientation), each with its path strip above it
+            let strip: CGFloat = paths ? 22 : 0
+            let h = floor(min(max((area.height - 6) * paneShare, 160), area.height - 6 - 160))
+            leftPath.frame = NSRect(x: area.minX, y: area.minY, width: area.width, height: strip)
+            leftList.card.frame = NSRect(x: area.minX, y: area.minY + strip, width: area.width, height: h - strip)
+            rightPath.frame = NSRect(x: area.minX, y: area.minY + h + 6, width: area.width, height: strip)
+            rightList.card.frame = NSRect(x: area.minX, y: area.minY + h + 6 + strip, width: area.width, height: area.height - h - 6 - strip)
+            if paths, let r = tabs[active].right {
+                leftPath.text = Self.paneTitle(tabs[active])
+                rightPath.text = Self.paneTitle(r)
+                leftPath.active = !rightActive
+                rightPath.active = rightActive
+            }
+            paneDivider.frame = NSRect(x: area.minX, y: area.minY + h, width: area.width, height: 6)
+            lastPaneArea = area
+        } else if dual {
             // two cards side by side, 6 apart (workspace.rs dual pane); the gap moves the split
             let w = floor(min(max((area.width - 6) * paneShare, 240), area.width - 6 - 240))
             let strip: CGFloat = paths ? 22 : 0
@@ -355,7 +374,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         if key == "material" || key == "theme" { applyMaterial() }
         if key == "interfacePercent" { applyScale() }
         if key == "tabPath" { refreshTabs() }
-        if key == "dualPanePaths" || key == "bookmarksBar" || key == "support" { root.needsLayout = true }
+        if key == "dualPanePaths" || key == "dualStacked" || key == "bookmarksBar" || key == "support" { root.needsLayout = true }
         if key == "compactWindow" {
             [leftList, rightList].forEach { $0.card.applyCompact(); $0.card.needsLayout = true }
             root.needsLayout = true

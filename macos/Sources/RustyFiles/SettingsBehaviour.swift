@@ -54,6 +54,12 @@ extension AppSettings {
         set { store(newValue, "dualPanePaths") }
     }
 
+    /// Dual pane: the two panes one above the other instead of side by side (Windows' dual_pane_vertical).
+    static var dualStacked: Bool {
+        get { flag("dualStacked", false) }
+        set { store(newValue, "dualStacked") }
+    }
+
     /// Closing the window's only tab: "window" closes the window, "home" keeps it and goes Home
     /// (Windows' last_tab_close, issue 456).
     static var lastTabClose: String {
