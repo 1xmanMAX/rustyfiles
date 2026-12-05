@@ -1,4 +1,7 @@
 {
+"rustyfiles' icon in the Dock, while it runs. It stays after updates.": "실행 중 Dock에 표시되는 rustyfiles 아이콘입니다. 업데이트 후에도 유지됩니다.",
+"Choose a picture for rustyfiles' icon in the Dock.": "Dock의 rustyfiles 아이콘으로 쓸 그림을 선택하세요.",
+"App icon": "앱 아이콘",
 "On network drives too": "네트워크 드라이브에도 적용",
 "Off, folder sizes are calculated on this Mac's drives only, and network shares are left alone": "끔: 이 PC의 드라이브에서만 폴더 크기를 계산하고 네트워크 공유는 건드리지 않습니다",
 "Open source": "오픈 소스",

@@ -15,6 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Updater.start()
         Support.countStart()
         StateAPI.apply()
+        AppIcon.apply()
         GlobalHotKey.apply()
         MountWatcher.start()
         // sizes and dates speak the interface's language ("bayt", decimal comma)

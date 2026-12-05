@@ -1,4 +1,7 @@
 {
+"rustyfiles' icon in the Dock, while it runs. It stays after updates.": "El icono de rustyfiles en el Dock mientras se ejecuta. Se mantiene tras las actualizaciones.",
+"Choose a picture for rustyfiles' icon in the Dock.": "Elige una imagen para el icono de rustyfiles en el Dock.",
+"App icon": "Icono de la aplicación",
 "On network drives too": "También en las unidades de red",
 "Off, folder sizes are calculated on this Mac's drives only, and network shares are left alone": "Desactivado: los tamaños de carpeta se calculan solo en las unidades de este equipo y los recursos compartidos de red no se tocan",
 "Open source": "Código abierto",

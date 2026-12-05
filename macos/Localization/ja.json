@@ -1,4 +1,7 @@
 {
+"rustyfiles' icon in the Dock, while it runs. It stays after updates.": "実行中の Dock に表示される rustyfiles のアイコン。アップデート後も保持されます。",
+"Choose a picture for rustyfiles' icon in the Dock.": "Dock の rustyfiles のアイコンにする画像を選択してください。",
+"App icon": "アプリのアイコン",
 "On network drives too": "ネットワークドライブでも",
 "Off, folder sizes are calculated on this Mac's drives only, and network shares are left alone": "オフの場合、フォルダーサイズはこの Mac のドライブだけで計算され、ネットワーク共有は対象外になります",
 "Open source": "オープン ソース",
