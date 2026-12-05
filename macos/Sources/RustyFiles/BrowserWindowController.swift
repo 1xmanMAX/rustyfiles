@@ -19,7 +19,7 @@ final class BrowserTab {
     var back: [URL] = []
     var forward: [URL] = []
     var folder: Folder?
-    var error: String?
+    var error: (text: String, needsAccess: Bool)?
     /// Set while the tab shows a folder inside an archive.
     var archive: ArchiveView?
     var selection: [String] = []
@@ -656,7 +656,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         } else if let folder = t.folder {
             l.show(folder, at: t.url, selecting: t.selection, scrollTo: t.scrollY, archive: t.archive)
         } else if let error = t.error {
-            l.show(error: error, at: t.url)
+            l.show(error: error.text, at: t.url, needsAccess: error.needsAccess)
         } else if t.loadID == 0 {
             // a tab never listed yet (the other tabs of a restored session, issue 1094): list it
             // now, instead of leaving the last tab's folder on screen
@@ -1144,7 +1144,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
             } else {
                 t.folder = nil
                 t.archive = nil
-                t.error = String(localized: "“\(place.inner)” is not in “\(place.archive.lastPathComponent)”.")
+                t.error = (String(localized: "“\(place.inner)” is not in “\(place.archive.lastPathComponent)”."), false)
             }
         case .failure(ArchiveError.PasswordNeeded):
             guard listFor(t) != nil else { return }
@@ -1154,11 +1154,11 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
             }
             t.folder = nil
             t.archive = nil
-            t.error = String(localized: "“\(place.archive.lastPathComponent)” needs a password.")
+            t.error = (String(localized: "“\(place.archive.lastPathComponent)” needs a password."), false)
         case .failure(let e):
             t.folder = nil
             t.archive = nil
-            t.error = String(localized: "“\(place.archive.lastPathComponent)” can’t be opened: \(e.localizedDescription)")
+            t.error = (String(localized: "“\(place.archive.lastPathComponent)” can’t be opened: \(e.localizedDescription)"), false)
         }
         refreshPane(t)
     }
@@ -1245,15 +1245,15 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         watcher = tab.isPage || !tab.url.isFileURL ? nil : DirectoryWatcher(url: tab.url) { [weak self] in self?.reload() }
     }
 
-    private static func describe(_ error: Error, at url: URL) -> String {
+    private static func describe(_ error: Error, at url: URL) -> (text: String, needsAccess: Bool) {
         let name = FileManager.default.displayName(atPath: url.path)
         switch error as? FsError {
         case .NotFound:
-            return String(localized: "“\(name)” can’t be found.")
+            return (String(localized: "“\(name)” can’t be found."), false)
         case .PermissionDenied:
-            return String(localized: "rustyfiles can’t open “\(name)” because it doesn’t have permission. You can give it access in System Settings › Privacy & Security › Full Disk Access.")
+            return (String(localized: "rustyfiles can’t open “\(name)” because it doesn’t have permission. You can give it access in System Settings › Privacy & Security › Full Disk Access."), true)
         default:
-            return String(localized: "“\(name)” can’t be opened: \(error.localizedDescription)")
+            return (String(localized: "“\(name)” can’t be opened: \(error.localizedDescription)"), false)
         }
     }
 
