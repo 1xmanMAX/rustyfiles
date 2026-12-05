@@ -1,4 +1,8 @@
 {
+"Typing in a folder": "Escriure en una carpeta",
+"What is typed in the search box filters this folder; Enter searches the subfolders too.": "Al quadre de cerca, les lletres filtren aquesta carpeta, i Intro també cerca a les subcarpetes.",
+"Selects the item whose name starts with those letters": "Selecciona l'element el nom del qual comença amb el que escriviu",
+"Filters this folder": "Filtra aquesta carpeta",
 "Rows in the Details view get thinner; in Tiles the items come closer to each other and the names to their pictures. In every folder.": "Les files de la vista Detalls s’aprimen; a Mosaic els elements s’acosten entre ells i els noms a les seves imatges. A totes les carpetes.",
 "Compact items": "Elements compactes",
 "Compact sidebar": "Barra lateral compacta",

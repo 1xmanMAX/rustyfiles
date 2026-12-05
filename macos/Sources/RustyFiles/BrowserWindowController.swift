@@ -521,6 +521,11 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         l.onToggleDualPane = { [weak self] in self?.toggleDualPane(nil) }
         l.isDualPane = { [weak self] in self?.isDualPane ?? false }
         l.onGoUp = pane { $0.goUp(nil) }
+        l.onTypeToFilter = { [weak self] text in
+            guard let self else { return }
+            self.focusPane(right: right)
+            self.navBar.omnibar.begin(filterWith: text)
+        }
         l.shelfPane.onTransfer = { [weak self] kind, urls in
             guard let self, let dest = l.url, dest.isFileURL, !urls.isEmpty else { return }
             Transfer(kind, urls, into: dest).start(window: self.window) { _ in

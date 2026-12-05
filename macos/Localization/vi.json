@@ -1,4 +1,8 @@
 {
+"Typing in a folder": "Gõ trong thư mục",
+"What is typed in the search box filters this folder; Enter searches the subfolders too.": "Trong ô tìm kiếm, các chữ cái lọc thư mục này, và Enter tìm kiếm cả trong các thư mục con.",
+"Selects the item whose name starts with those letters": "Chọn mục có tên bắt đầu bằng ký tự đã gõ",
+"Filters this folder": "Lọc thư mục này",
 "Rows in the Details view get thinner; in Tiles the items come closer to each other and the names to their pictures. In every folder.": "Các hàng trong chế độ Chi tiết mỏng hơn; ở chế độ Ô, các mục gần nhau hơn và tên gần hình hơn. Trong mọi thư mục.",
 "Compact items": "Mục gọn hơn",
 "Compact sidebar": "Thanh bên gọn",

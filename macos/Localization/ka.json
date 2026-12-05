@@ -1,4 +1,8 @@
 {
+"Typing in a folder": "აკრეფა საქაღალდეში",
+"What is typed in the search box filters this folder; Enter searches the subfolders too.": "ძიების ველში ასოები ფილტრავს ამ საქაღალდეს, Enter კი ქვესაქაღალდეებშიც ეძებს.",
+"Selects the item whose name starts with those letters": "ირჩევს ელემენტს, რომლის სახელიც ამ ასოებით იწყება",
+"Filters this folder": "ფილტრავს ამ საქაღალდეს",
 "Rows in the Details view get thinner; in Tiles the items come closer to each other and the names to their pictures. In every folder.": "დეტალების ხედში რიგები ვიწროვდება; ფილებში ელემენტები ერთმანეთს, სახელები კი თავიანთ სურათებს უახლოვდება. ყველა საქაღალდეში.",
 "Compact items": "კომპაქტური ელემენტები",
 "Compact sidebar": "კომპაქტური გვერდითი ზოლი",

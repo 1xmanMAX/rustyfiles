@@ -1,4 +1,8 @@
 {
+"Typing in a folder": "Pisanie w folderze",
+"What is typed in the search box filters this folder; Enter searches the subfolders too.": "W polu wyszukiwania litery filtrują ten folder, a Enter przeszukuje także jego podfoldery.",
+"Selects the item whose name starts with those letters": "Zaznacza element, którego nazwa zaczyna się od wpisanych znaków",
+"Filters this folder": "Filtruje ten folder",
 "Rows in the Details view get thinner; in Tiles the items come closer to each other and the names to their pictures. In every folder.": "Wiersze w widoku Szczegóły stają się cieńsze; w Kafelkach elementy zbliżają się do siebie, a nazwy do swoich obrazków. W każdym folderze.",
 "Compact items": "Ciasne elementy",
 "Compact sidebar": "Kompaktowy panel boczny",

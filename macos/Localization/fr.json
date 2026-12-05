@@ -1,4 +1,8 @@
 {
+"Typing in a folder": "Saisie dans un dossier",
+"What is typed in the search box filters this folder; Enter searches the subfolders too.": "Dans la zone de recherche, les lettres filtrent ce dossier, et Entrée recherche aussi dans ses sous-dossiers.",
+"Selects the item whose name starts with those letters": "Sélectionne l'élément dont le nom commence par ces caractères",
+"Filters this folder": "Filtre ce dossier",
 "Rows in the Details view get thinner; in Tiles the items come closer to each other and the names to their pictures. In every folder.": "Les lignes de la vue Détails s’affinent ; en Mosaïque, les éléments se rapprochent les uns des autres et les noms de leurs images. Dans tous les dossiers.",
 "Compact items": "Éléments compacts",
 "Compact sidebar": "Barre latérale compacte",

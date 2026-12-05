@@ -1,4 +1,8 @@
 {
+"Typing in a folder": "Pag-type sa folder",
+"What is typed in the search box filters this folder; Enter searches the subfolders too.": "Sa kahon ng paghahanap, sinasala ng mga letra ang folder na ito, at hinahanap ng Enter pati ang mga subfolder nito.",
+"Selects the item whose name starts with those letters": "Pinipili ang item na nagsisimula sa tinype",
+"Filters this folder": "Sinasala ang folder na ito",
 "Rows in the Details view get thinner; in Tiles the items come closer to each other and the names to their pictures. In every folder.": "Numinipis ang mga hilera sa Details view; sa Tiles, nagkakalapit ang mga item at ang mga pangalan sa kanilang larawan. Sa bawat folder.",
 "Compact items": "Siksik na item",
 "Compact sidebar": "Compact na sidebar",

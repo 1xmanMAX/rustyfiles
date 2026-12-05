@@ -1,4 +1,8 @@
 {
+"Typing in a folder": "Rašymas aplanke",
+"What is typed in the search box filters this folder; Enter searches the subfolders too.": "Paieškos laukelyje raidės filtruoja šį aplanką, o Enter ieško ir jo poaplankiuose.",
+"Selects the item whose name starts with those letters": "Pasirenkamas elementas, kurio pavadinimas prasideda įvestomis raidėmis",
+"Filters this folder": "Filtruoti šį aplanką",
 "Rows in the Details view get thinner; in Tiles the items come closer to each other and the names to their pictures. In every folder.": "Išsamios informacijos rodinio eilutės suplonėja; Plytelėse elementai priartėja vienas prie kito, o pavadinimai – prie paveikslėlių. Visuose aplankuose.",
 "Compact items": "Tankesni elementai",
 "Compact sidebar": "Kompaktiška šoninė juosta",

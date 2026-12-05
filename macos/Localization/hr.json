@@ -1,4 +1,8 @@
 {
+"Typing in a folder": "Tipkanje u mapi",
+"What is typed in the search box filters this folder; Enter searches the subfolders too.": "U okviru za pretraživanje slova filtriraju ovu mapu, a Enter pretražuje i njezine podmape.",
+"Selects the item whose name starts with those letters": "Odabire stavku čiji naziv počinje upisanim znakovima",
+"Filters this folder": "Filtrira ovu mapu",
 "Rows in the Details view get thinner; in Tiles the items come closer to each other and the names to their pictures. In every folder.": "Retci u prikazu Pojedinosti postaju tanji; u Pločicama se stavke približavaju jedna drugoj, a nazivi svojim slikama. U svakoj mapi.",
 "Compact items": "Zbijeni prikaz stavki",
 "Compact sidebar": "Kompaktna bočna traka",

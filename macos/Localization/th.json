@@ -1,4 +1,8 @@
 {
+"Typing in a folder": "พิมพ์ในโฟลเดอร์",
+"What is typed in the search box filters this folder; Enter searches the subfolders too.": "ในช่องค้นหา ตัวอักษรจะกรองโฟลเดอร์นี้ และ Enter จะค้นหาในโฟลเดอร์ย่อยด้วย",
+"Selects the item whose name starts with those letters": "เลือกรายการที่ชื่อขึ้นต้นด้วยตัวอักษรที่พิมพ์",
+"Filters this folder": "กรองโฟลเดอร์นี้",
 "Rows in the Details view get thinner; in Tiles the items come closer to each other and the names to their pictures. In every folder.": "แถวในมุมมองรายละเอียดจะบางลง ในมุมมองไทล์รายการจะชิดกันมากขึ้นและชื่อจะชิดรูปภาพ ใช้กับทุกโฟลเดอร์",
 "Compact items": "รายการแบบกะทัดรัด",
 "Compact sidebar": "แถบด้านข้างแบบกะทัดรัด",

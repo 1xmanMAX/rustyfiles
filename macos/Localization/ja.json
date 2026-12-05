@@ -1,4 +1,8 @@
 {
+"Typing in a folder": "フォルダー内での入力",
+"What is typed in the search box filters this folder; Enter searches the subfolders too.": "検索ボックスでは、入力した文字でこのフォルダーを絞り込み、Enter を押すと下位フォルダーも検索します。",
+"Selects the item whose name starts with those letters": "入力した文字で始まる名前の項目を選択します",
+"Filters this folder": "このフォルダーを絞り込む",
 "Rows in the Details view get thinner; in Tiles the items come closer to each other and the names to their pictures. In every folder.": "詳細表示の行が細くなり、タイルでは項目どうしが近づき、名前が画像に近づきます。すべてのフォルダーで有効です。",
 "Compact items": "項目をコンパクトに表示",
 "Compact sidebar": "コンパクトなサイドバー",

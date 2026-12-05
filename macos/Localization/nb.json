@@ -1,4 +1,8 @@
 {
+"Typing in a folder": "Skriving i en mappe",
+"What is typed in the search box filters this folder; Enter searches the subfolders too.": "I søkefeltet filtrerer bokstavene denne mappen, og Enter søker også i undermappene.",
+"Selects the item whose name starts with those letters": "Velger elementet som har navn som begynner med det du skriver",
+"Filters this folder": "Filtrerer denne mappen",
 "Rows in the Details view get thinner; in Tiles the items come closer to each other and the names to their pictures. In every folder.": "Radene i Detaljer-visningen blir tynnere; i Fliser kommer elementene nærmere hverandre og navnene nærmere bildene. I alle mapper.",
 "Compact items": "Kompakte elementer",
 "Compact sidebar": "Kompakt sidepanel",

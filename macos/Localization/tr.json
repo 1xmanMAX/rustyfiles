@@ -1,4 +1,8 @@
 {
+"Typing in a folder": "Klasörde yazmaya başlamak",
+"What is typed in the search box filters this folder; Enter searches the subfolders too.": "Arama kutusunda yazılanlar bu klasörü süzer, Enter alt klasörlerde de arar.",
+"Selects the item whose name starts with those letters": "Adı o harflerle başlayan öğeyi seçer",
+"Filters this folder": "Bu klasörü süzer",
 "Rows in the Details view get thinner; in Tiles the items come closer to each other and the names to their pictures. In every folder.": "Ayrıntılar görünümünde satırlar incelir; Döşemelerde öğeler birbirine, adlar resimlerine yaklaşır. Her klasörde geçerlidir.",
 "Compact items": "Sıkışık öğeler",
 "Compact sidebar": "Sıkışık kenar çubuğu",

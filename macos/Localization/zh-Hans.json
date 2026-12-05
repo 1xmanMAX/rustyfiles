@@ -1,4 +1,8 @@
 {
+"Typing in a folder": "在文件夹中键入",
+"What is typed in the search box filters this folder; Enter searches the subfolders too.": "在搜索框中，键入的字母会筛选此文件夹，按 Enter 也会搜索其子文件夹。",
+"Selects the item whose name starts with those letters": "选中名称以所键入字符开头的项目",
+"Filters this folder": "筛选此文件夹",
 "Rows in the Details view get thinner; in Tiles the items come closer to each other and the names to their pictures. In every folder.": "详细信息视图中的行变窄；在平铺视图中，项目彼此更靠近，名称更靠近图片。适用于所有文件夹。",
 "Compact items": "紧凑项目",
 "Compact sidebar": "紧凑侧边栏",

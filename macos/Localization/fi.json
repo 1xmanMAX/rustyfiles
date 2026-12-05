@@ -1,4 +1,8 @@
 {
+"Typing in a folder": "Kirjoittaminen kansiossa",
+"What is typed in the search box filters this folder; Enter searches the subfolders too.": "Hakukentässä kirjaimet suodattavat tämän kansion, ja Enter hakee myös sen alikansioista.",
+"Selects the item whose name starts with those letters": "Valitsee kohteen, jonka nimi alkaa kirjoitetulla",
+"Filters this folder": "Suodattaa tämän kansion",
 "Rows in the Details view get thinner; in Tiles the items come closer to each other and the names to their pictures. In every folder.": "Tiedot-näkymän rivit ohenevat; Ruuduissa kohteet tulevat lähemmäs toisiaan ja nimet kuviaan. Kaikissa kansioissa.",
 "Compact items": "Tiivis kohteet",
 "Compact sidebar": "Tiivis sivupalkki",

@@ -1,4 +1,8 @@
 {
+"Typing in a folder": "Escribir en una carpeta",
+"What is typed in the search box filters this folder; Enter searches the subfolders too.": "En el cuadro de búsqueda, las letras filtran esta carpeta, y Intro busca también en sus subcarpetas.",
+"Selects the item whose name starts with those letters": "Selecciona el elemento cuyo nombre empieza por lo escrito",
+"Filters this folder": "Filtrar esta carpeta",
 "Rows in the Details view get thinner; in Tiles the items come closer to each other and the names to their pictures. In every folder.": "Las filas de la vista Detalles se hacen más finas; en Mosaicos los elementos se acercan entre sí y los nombres a sus imágenes. En todas las carpetas.",
 "Compact items": "Elementos compactos",
 "Compact sidebar": "Barra lateral compacta",

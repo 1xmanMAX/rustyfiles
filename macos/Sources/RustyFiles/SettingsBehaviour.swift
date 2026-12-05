@@ -66,6 +66,12 @@ extension AppSettings {
         set { store(newValue, "dualPanePaths") }
     }
 
+    /// Letters typed in a folder go to the filter box instead of selecting the item they start (Windows' type_to_filter).
+    static var typeToFilter: Bool {
+        get { flag("typeToFilter", false) }
+        set { store(newValue, "typeToFilter") }
+    }
+
     /// Dual pane: the two panes one above the other instead of side by side (Windows' dual_pane_vertical).
     static var dualStacked: Bool {
         get { flag("dualStacked", false) }

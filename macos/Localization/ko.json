@@ -1,4 +1,8 @@
 {
+"Typing in a folder": "폴더에서 입력",
+"What is typed in the search box filters this folder; Enter searches the subfolders too.": "검색 상자에서 입력한 글자로 이 폴더를 필터링하며, Enter를 누르면 하위 폴더까지 검색합니다.",
+"Selects the item whose name starts with those letters": "입력한 글자로 이름이 시작하는 항목을 선택합니다",
+"Filters this folder": "이 폴더 필터링",
 "Rows in the Details view get thinner; in Tiles the items come closer to each other and the names to their pictures. In every folder.": "자세히 보기의 행이 얇아지고, 타일에서는 항목끼리, 이름과 그림이 더 가까워집니다. 모든 폴더에 적용됩니다.",
 "Compact items": "항목 간격 좁게",
 "Compact sidebar": "간결한 사이드바",

@@ -1,4 +1,8 @@
 {
+"Typing in a folder": "Typen in een map",
+"What is typed in the search box filters this folder; Enter searches the subfolders too.": "In het zoekvak filteren de letters deze map, en Enter zoekt ook in de submappen.",
+"Selects the item whose name starts with those letters": "Selecteert het item waarvan de naam met die letters begint",
+"Filters this folder": "Filtert deze map",
 "Rows in the Details view get thinner; in Tiles the items come closer to each other and the names to their pictures. In every folder.": "Rijen in de weergave Details worden dunner; in Tegels komen items dichter bij elkaar en namen dichter bij hun afbeeldingen. In elke map.",
 "Compact items": "Compacte items",
 "Compact sidebar": "Compacte zijbalk",

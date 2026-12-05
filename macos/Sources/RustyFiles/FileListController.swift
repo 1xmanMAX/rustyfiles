@@ -1559,6 +1559,8 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
     }
 
     var onGoUp: (() -> Void)?
+    /// Settings › Typing in a folder: letters typed in the list go to the filter box.
+    var onTypeToFilter: ((String) -> Void)?
     /// The list (or its grid) took the keyboard: in a dual pane, its pane becomes the active one.
     var onFocus: (() -> Void)?
     /// Whether the columns were made for a gathered listing (with the Folder column).
@@ -2379,6 +2381,11 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
         case (String(Character(UnicodeScalar(NSLeftArrowFunctionKey)!)), _) where viewMode == .columns:
             onGoUp?()
         case ("\u{7f}", [.command]), (String(Character(UnicodeScalar(NSDeleteFunctionKey)!)), _): trashSelected()
+        case _ where AppSettings.typeToFilter && mods.subtracting([.shift, .capsLock]).isEmpty && !pageShown:
+            // Settings › Typing in a folder › Filters this folder: a letter starts the filter box
+            guard let text = event.characters, let c = text.unicodeScalars.first, text.unicodeScalars.count == 1,
+                c.value >= 0x21, !(0xF700...0xF8FF).contains(c.value) else { return false }
+            onTypeToFilter?(text)
         default: return false
         }
         return true

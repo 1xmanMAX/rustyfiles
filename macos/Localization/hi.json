@@ -1,4 +1,8 @@
 {
+"Typing in a folder": "फ़ोल्डर में टाइप करना",
+"What is typed in the search box filters this folder; Enter searches the subfolders too.": "खोज बॉक्स में अक्षर इस फ़ोल्डर को फ़िल्टर करते हैं, और Enter दबाने पर उसके उप-फ़ोल्डरों में भी खोज होती है।",
+"Selects the item whose name starts with those letters": "जिस आइटम का नाम उस अक्षर से शुरू होता है, उसे चुनता है",
+"Filters this folder": "इस फ़ोल्डर को फ़िल्टर करें",
 "Rows in the Details view get thinner; in Tiles the items come closer to each other and the names to their pictures. In every folder.": "विवरण दृश्य की पंक्तियाँ पतली हो जाती हैं; टाइल्स में आइटम एक-दूसरे के और नाम अपनी तस्वीरों के करीब आ जाते हैं। हर फ़ोल्डर में।",
 "Compact items": "सघन आइटम",
 "Compact sidebar": "संक्षिप्त साइडबार",

@@ -1,4 +1,8 @@
 {
+"Typing in a folder": "Rakstīšana mapē",
+"What is typed in the search box filters this folder; Enter searches the subfolders too.": "Meklēšanas lodziņā burti filtrē šo mapi, un taustiņš Enter meklē arī apakšmapēs.",
+"Selects the item whose name starts with those letters": "Atlasa vienumu, kura nosaukums sākas ar ierakstīto",
+"Filters this folder": "Filtrē šo mapi",
 "Rows in the Details view get thinner; in Tiles the items come closer to each other and the names to their pictures. In every folder.": "Skatā “Detalizēti” rindas kļūst šaurākas; Flīzēs vienumi pietuvojas cits citam un nosaukumi – saviem attēliem. Visās mapēs.",
 "Compact items": "Kompakti vienumi",
 "Compact sidebar": "Kompakta sānjosla",

@@ -1,4 +1,8 @@
 {
+"Typing in a folder": "Ввод текста в папке",
+"What is typed in the search box filters this folder; Enter searches the subfolders too.": "В поле поиска буквы фильтруют эту папку, а Enter ищет также во вложенных папках.",
+"Selects the item whose name starts with those letters": "Выбирает элемент, имя которого начинается с введённых символов",
+"Filters this folder": "Фильтрует эту папку",
 "Rows in the Details view get thinner; in Tiles the items come closer to each other and the names to their pictures. In every folder.": "Строки в виде «Таблица» становятся тоньше; в «Плитках» элементы ближе друг к другу, а имена — к своим картинкам. Во всех папках.",
 "Compact items": "Компактные элементы",
 "Compact sidebar": "Компактная боковая панель",
