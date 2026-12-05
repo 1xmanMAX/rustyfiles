@@ -1064,6 +1064,8 @@ pub const EN: &[(&str, &str)] = &[
     ("Yardımcı kurulamadı ya da kaldırılamadı.", "The helper could not be set up or removed."),
     ("Yardımcı kuruldu ama ona ulaşılamadı.", "The helper was set up but could not be reached."),
     ("Kapatıldı; yardımcı ve görevi kaldırıldı.", "Turned off; the helper and its task were removed."),
+    ("Pil seviyesini göster", "Show the battery level"),
+    ("Pil düğmesi simgesinin altında yüzdeyi yazar; şarj olurken yeşil, pil azalınca turuncu, çok azalınca kırmızı olur. Yalnızca pili olan bilgisayarlarda görünür.", "The battery button shows the percentage under its symbol; it turns green while charging, orange when the battery runs low and red when it is nearly empty. Only on computers with a battery."),
     ("Varsayılan dosya yöneticisi olarak ayarla", "Set as default file manager"),
     ("Klasörler ve Win+E rustyfiles ile açılır. Yalnızca bu kullanıcı için; istediğiniz an geri alınır.", "Folders and Win+E open with rustyfiles. Applies to this user only and can be reverted at any time."),
     ("Düzleştirme seçeneğini göster", "Show the flatten option"),
