@@ -1458,7 +1458,7 @@ impl FolderView {
             folders_only: self.filter.folders_only,
             ..Default::default()
         };
-        let spec = self.sort;
+        let spec = self.column_sort(&dir, cx);
         let d2 = dir.clone();
         let work = cx.background_spawn(async move {
             let mut v = Vec::new();
@@ -3320,12 +3320,63 @@ impl FolderView {
             return;
         }
         let Location::Path(p) = self.location().clone() else { return };
-        let (l, adaptive) = match crate::layouts::get(&p, cx) {
+        let (l, adaptive) = folder_layout_for(&p, &s, cx);
+        self.apply_layout_values(l, adaptive, cx);
+    }
+
+    /// The order a side column of the Columns view is listed in: the one its folder gets when it is opened (its own remembered
+    /// layout, or the adaptive one), or the tab's when one layout is used for every folder.
+    fn column_sort(&self, dir: &Path, cx: &mut App) -> SortSpec {
+        let s = cx.global::<crate::settings::Settings>().clone();
+        if s.sync_layout {
+            return self.sort;
+        }
+        let (l, _) = folder_layout_for(dir, &s, cx);
+        SortSpec { key: l.sort, dir: if l.desc { SortDir::Desc } else { SortDir::Asc }, dirs_first: l.dirs_first, files_first: l.files_first }
+    }
+
+    fn apply_layout_values(&mut self, l: crate::layouts::FolderLayout, adaptive: bool, cx: &mut Context<Self>) {
+
+        self.view_mode = match l.view {
+            1 | 3 | 4 => ViewMode::Grid,
+            2 => ViewMode::Columns,
+            _ => ViewMode::Details,
+        };
+        self.grid_style = match l.view {
+            3 => GridStyle::Cards,
+            4 => GridStyle::List,
+            _ => GridStyle::Tiles,
+        };
+        self.sort = SortSpec { key: l.sort, dir: if l.desc { SortDir::Desc } else { SortDir::Asc }, dirs_first: l.dirs_first, files_first: l.files_first };
+        self.row_size = l.row_size.min(ROW_SIZES.len() as u8 - 1);
+        self.grid_size = l.grid_size.min(GRID_SIZES.len() as u8 - 1);
+        self.group = GroupBy::from_index(l.group);
+        self.collapsed.clear();
+        if self.group == GroupBy::Tag {
+            self.refresh_tag_snap(cx);
+        }
+        self.adaptive_pending = adaptive;
+    }
+
+}
+
+/// Known folders with a layout of their own in adaptive mode.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum KnownKind {
+    Pictures,
+    Downloads,
+}
+
+/// Pictures and Videos (and folders inside them), or Downloads itself.
+/// The layout a folder opens with when every folder keeps its own: the one remembered for it, the adaptive one (Pictures and
+/// Videos as a grid, Downloads newest first in date groups), else the defaults of Settings. True: adaptive, decided once listed.
+fn folder_layout_for(p: &Path, s: &crate::settings::Settings, cx: &mut App) -> (crate::layouts::FolderLayout, bool) {
+    match crate::layouts::get(p, cx) {
             Some(l) => (l, false),
             // Adaptive, like Explorer's folder types: Pictures and Videos as a grid, Downloads
             // newest first in date groups (the rest is decided once the folder is listed)
-            None if s.default_view == crate::settings::DefaultView::Adaptive && known_kind(&p).is_some() => {
-                let grid = known_kind(&p) != Some(KnownKind::Downloads);
+            None if s.default_view == crate::settings::DefaultView::Adaptive && known_kind(p).is_some() => {
+                let grid = known_kind(p) != Some(KnownKind::Downloads);
                 (
                     crate::layouts::FolderLayout {
                         view: if grid { 1 } else { 0 },
@@ -3359,42 +3410,9 @@ impl FolderView {
                 },
                 s.default_view == crate::settings::DefaultView::Adaptive,
             ),
-        };
-        self.apply_layout_values(l, adaptive, cx);
-    }
-
-    fn apply_layout_values(&mut self, l: crate::layouts::FolderLayout, adaptive: bool, cx: &mut Context<Self>) {
-        self.view_mode = match l.view {
-            1 | 3 | 4 => ViewMode::Grid,
-            2 => ViewMode::Columns,
-            _ => ViewMode::Details,
-        };
-        self.grid_style = match l.view {
-            3 => GridStyle::Cards,
-            4 => GridStyle::List,
-            _ => GridStyle::Tiles,
-        };
-        self.sort = SortSpec { key: l.sort, dir: if l.desc { SortDir::Desc } else { SortDir::Asc }, dirs_first: l.dirs_first, files_first: l.files_first };
-        self.row_size = l.row_size.min(ROW_SIZES.len() as u8 - 1);
-        self.grid_size = l.grid_size.min(GRID_SIZES.len() as u8 - 1);
-        self.group = GroupBy::from_index(l.group);
-        self.collapsed.clear();
-        if self.group == GroupBy::Tag {
-            self.refresh_tag_snap(cx);
         }
-        self.adaptive_pending = adaptive;
-    }
-
 }
 
-/// Known folders with a layout of their own in adaptive mode.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum KnownKind {
-    Pictures,
-    Downloads,
-}
-
-/// Pictures and Videos (and folders inside them), or Downloads itself.
 fn known_kind(p: &std::path::Path) -> Option<KnownKind> {
     use rf_win::known::KnownFolder;
     static PATHS: std::sync::OnceLock<Vec<(std::path::PathBuf, KnownKind)>> = std::sync::OnceLock::new();
