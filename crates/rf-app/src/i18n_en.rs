@@ -67,6 +67,7 @@ pub const EN: &[(&str, &str)] = &[
     ("Kenar çubuğu", "Sidebar"),
     ("Terminalde aç", "Open in terminal"),
     ("Tümünü seç", "Select all"),
+    ("Seçimi kaldır", "Select none"),
     ("Kopyala", "Copy"),
     ("Sıkışık öğeler", "Compact items"),
     ("Kenar çubuğunda yazı boyutu", "Sidebar text size"),

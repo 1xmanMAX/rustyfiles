@@ -2,6 +2,7 @@
 
 mod actions;
 mod admin_helper;
+mod torrent_choice;
 mod state_api;
 mod aliases;
 mod app_icon;
