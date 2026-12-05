@@ -253,8 +253,8 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
         for col in millerLeft + [millerNext] {
             col.isHidden = true
             col.icon = { [weak self] item, path in self?.display.icon(item, path: path) ?? NSImage() }
-            col.onOpenFolder = { [weak self] u in self?.onOpenFolder?(u) }
-            col.onPick = { [weak self] u in self?.onReveal?(u) }
+            col.onOpenFolder = { [weak self] u in (self?.onColumnFolder ?? self?.onOpenFolder)?(u) }
+            col.onPick = { [weak self] u in (self?.onColumnFile ?? self?.onReveal)?(u) }
             col.onMenu = { [weak self] u, isDir, isPackage in self?.sideColumnMenu(u, isDir: isDir, isPackage: isPackage) }
             col.onOpenInNewTab = { [weak self] u in self?.onOpenInNewTab?(u) }
             card.addSubview(col)
@@ -344,6 +344,9 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
 
     /// A file picked in a side column: its folder, with it selected.
     var onReveal: ((URL) -> Void)?
+    /// a click in a side column (Columns view): the window opens the folder / shows the file and focuses the list
+    var onColumnFolder: ((URL) -> Void)?
+    var onColumnFile: ((URL) -> Void)?
 
     /// The shelf pane (shelf_view.rs), at the right of the list, left of the preview pane.
     let shelfPane = ShelfPane()
