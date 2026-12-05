@@ -409,6 +409,7 @@ pub const EN: &[(&str, &str)] = &[
     // context menu / command bar / omnibar
     ("Aç", "Open"),
     ("Ayrıntılar", "Details"),
+    ("Nasıl çalışır?", "How it works"),
     ("Başka bir uygulama seç", "Choose another app"),
     ("Başka seçenek yok", "No more options"),
     ("Çıkar", "Extract"),

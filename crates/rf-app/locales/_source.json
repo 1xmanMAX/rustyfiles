@@ -15489,5 +15489,11 @@
   "key": "Pil düğmesi simgesinin altında yüzdeyi yazar; şarj olurken yeşil, pil azalınca turuncu, çok azalınca kırmızı olur. Yalnızca pili olan bilgisayarlarda görünür.",
   "tr": "Pil düğmesi simgesinin altında yüzdeyi yazar; şarj olurken yeşil, pil azalınca turuncu, çok azalınca kırmızı olur. Yalnızca pili olan bilgisayarlarda görünür.",
   "en": "The battery button shows the percentage under its symbol; it turns green while charging, orange when the battery runs low and red when it is nearly empty. Only on computers with a battery."
+ },
+ {
+  "id": "3f6e1382",
+  "key": "Nasıl çalışır?",
+  "tr": "Nasıl çalışır?",
+  "en": "How it works"
  }
 ]

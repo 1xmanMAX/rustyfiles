@@ -12,7 +12,7 @@
 //! window: no setting left out, none twice, every switch wired to its own field, the dependency on the dock.
 
 use gpui_kit::assets::IconName as L;
-use gpui_kit::component::{h_flex, v_flex};
+use gpui_kit::component::{Icon, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
@@ -651,11 +651,30 @@ fn row(p: &Palette, s: &Settings, e: &Entry, slider: Option<AnyElement>) -> AnyE
         .child(body)
         .when(state == RowState::Inert, |d| d.child(note_line(p, e.needs.reason(), false)))
         // under the one switch: what the risky parts do and how they end, then a part that could not start (the others go on)
+        // (the two long notes wait behind "How it works": always open, they made the first card three paragraphs long, the user,
+        // 2026-12-06. A part that could not start is always shown.)
         .when(e.field == "dock_enabled", |d| {
             let faults = if s.dock_enabled { parts::failure_lines(&parts_status::cached()) } else { Vec::new() };
-            d.child(note_line(p, parts::keyboard_warning(), false))
-                .child(note_line(p, parts::taskbar_warning(), false))
-                .children(faults.into_iter().map(|line| note_line(p, line, true)))
+            let open = HOW_OPEN.load(std::sync::atomic::Ordering::Relaxed);
+            d.child(
+                h_flex()
+                    .id("dock-how")
+                    .ml(px(50.))
+                    .mb_3()
+                    .gap_1()
+                    .items_center()
+                    .text_xs()
+                    .text_color(p.accent)
+                    .cursor_pointer()
+                    .child(t!("Nasıl çalışır?"))
+                    .child(Icon::new(if open { L::ChevronUp } else { L::ChevronDown }).size(px(12.)))
+                    .on_click(|_, window, _| {
+                        HOW_OPEN.fetch_xor(true, std::sync::atomic::Ordering::Relaxed);
+                        window.refresh();
+                    }),
+            )
+            .when(open, |d| d.child(note_line(p, parts::keyboard_warning(), false)).child(note_line(p, parts::taskbar_warning(), false)))
+            .children(faults.into_iter().map(|line| note_line(p, line, true)))
         })
         .into_any_element()
 }
@@ -680,6 +699,9 @@ fn held_off_card(p: &Palette, s: &Settings) -> Option<AnyElement> {
 }
 
 /// A small line under a card's text (aligned with it: past the icon).
+/// Whether the Dock switch's "How it works" notes are open (closed at every start).
+static HOW_OPEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 fn note_line(p: &Palette, text: impl Into<SharedString>, warning: bool) -> Div {
     div().pl(px(50.)).pr_4().pb_3().text_xs().text_color(if warning { p.danger } else { p.text_secondary }).child(text.into())
 }
