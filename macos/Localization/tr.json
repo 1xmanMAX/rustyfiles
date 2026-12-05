@@ -1,4 +1,6 @@
 {
+"Terminal button on tabs": "Sekmelerde terminal düğmesi",
+"A button on each folder tab that opens a terminal in that folder.": "Her klasör sekmesinde, o klasörde bir terminal açan düğme.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "Çalışırken Dock'taki rustyfiles simgesi. Güncellemelerden sonra da kalır.",
 "Choose a picture for rustyfiles' icon in the Dock.": "Dock'taki rustyfiles simgesi için bir resim seçin.",
 "App icon": "Uygulama simgesi",

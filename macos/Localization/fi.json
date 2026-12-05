@@ -1,4 +1,6 @@
 {
+"Terminal button on tabs": "Pääteikkunapainike välilehdillä",
+"A button on each folder tab that opens a terminal in that folder.": "Jokaisen kansion välilehdellä oleva painike, joka avaa pääteikkunan kyseiseen kansioon.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "rustyfilesin kuvake Dockissa sen ollessa käynnissä. Säilyy päivitysten jälkeen.",
 "Choose a picture for rustyfiles' icon in the Dock.": "Valitse kuva rustyfilesin Dock-kuvakkeeksi.",
 "App icon": "Sovelluskuvake",

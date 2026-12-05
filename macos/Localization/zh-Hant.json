@@ -1,4 +1,6 @@
 {
+"Terminal button on tabs": "索引標籤上的終端機按鈕",
+"A button on each folder tab that opens a terminal in that folder.": "每個資料夾索引標籤上的按鈕，可在該資料夾中開啟終端機。",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "rustyfiles 執行時在 Dock 中的圖示。更新後仍會保留。",
 "Choose a picture for rustyfiles' icon in the Dock.": "為 Dock 中的 rustyfiles 圖示選擇一張圖片。",
 "App icon": "應用程式圖示",

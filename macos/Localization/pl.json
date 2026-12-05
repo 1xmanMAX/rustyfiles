@@ -1,4 +1,6 @@
 {
+"Terminal button on tabs": "Przycisk terminala na kartach",
+"A button on each folder tab that opens a terminal in that folder.": "Przycisk na karcie każdego folderu, który otwiera terminal w tym folderze.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "Ikona rustyfiles w Docku, gdy program działa. Zostaje po aktualizacjach.",
 "Choose a picture for rustyfiles' icon in the Dock.": "Wybierz obraz dla ikony rustyfiles w Docku.",
 "App icon": "Ikona aplikacji",

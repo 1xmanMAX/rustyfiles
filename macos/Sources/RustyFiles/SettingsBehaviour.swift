@@ -43,6 +43,12 @@ extension AppSettings {
         set { store(newValue, "tabCloseButtons") }
     }
 
+    /// A folder's tab has a button that opens Terminal in that folder (Windows' tab_terminal_button).
+    static var tabTerminal: Bool {
+        get { flag("tabTerminal", false) }
+        set { store(newValue, "tabTerminal") }
+    }
+
     /// Each tab as wide as its name, 72 to 220 points, instead of all alike (Windows' tab_fit_names).
     static var tabsFitNames: Bool {
         get { flag("tabsFitNames", false) }

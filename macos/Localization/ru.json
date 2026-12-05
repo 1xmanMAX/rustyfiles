@@ -1,4 +1,6 @@
 {
+"Terminal button on tabs": "Кнопка терминала на вкладках",
+"A button on each folder tab that opens a terminal in that folder.": "Кнопка на вкладке каждой папки, открывающая терминал в этой папке.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "Значок rustyfiles в Dock, пока приложение запущено. Сохраняется после обновлений.",
 "Choose a picture for rustyfiles' icon in the Dock.": "Выберите изображение для значка rustyfiles в Dock.",
 "App icon": "Значок приложения",

@@ -1,4 +1,6 @@
 {
+"Terminal button on tabs": "Бутон за терминал в разделите",
+"A button on each folder tab that opens a terminal in that folder.": "Бутон в раздела на всяка папка, който отваря терминал в тази папка.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "Иконата на rustyfiles в Dock, докато работи. Остава и след обновявания.",
 "Choose a picture for rustyfiles' icon in the Dock.": "Изберете картинка за иконата на rustyfiles в Dock.",
 "App icon": "Икона на приложението",

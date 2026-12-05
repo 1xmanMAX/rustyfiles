@@ -1,4 +1,6 @@
 {
+"Terminal button on tabs": "Button ng terminal sa mga tab",
+"A button on each folder tab that opens a terminal in that folder.": "Isang button sa tab ng bawat folder na nagbubukas ng terminal sa folder na iyon.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "Ang icon ng rustyfiles sa Dock habang tumatakbo ito. Nananatili ito pagkatapos ng mga update.",
 "Choose a picture for rustyfiles' icon in the Dock.": "Pumili ng larawan para sa icon ng rustyfiles sa Dock.",
 "App icon": "Icon ng app",

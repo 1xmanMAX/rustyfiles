@@ -329,6 +329,9 @@ extension SettingsContent {
                 title: String(localized: "Close buttons on tabs"), detail: String(localized: "Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W"), icon: "square-x",
                 control: .toggle(get: { AppSettings.tabCloseButtons }, set: { AppSettings.tabCloseButtons = $0 })),
             .card(
+                title: String(localized: "Terminal button on tabs"), detail: String(localized: "A button on each folder tab that opens a terminal in that folder."), icon: "square-terminal",
+                control: .toggle(get: { AppSettings.tabTerminal }, set: { AppSettings.tabTerminal = $0 })),
+            .card(
                 title: String(localized: "Tabs as wide as their names"), detail: String(localized: "When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels."), icon: "move-horizontal",
                 control: .toggle(get: { AppSettings.tabsFitNames }, set: { AppSettings.tabsFitNames = $0 })),
             .card(

@@ -1,4 +1,6 @@
 {
+"Terminal button on tabs": "Tlačítko terminálu na kartách",
+"A button on each folder tab that opens a terminal in that folder.": "Tlačítko na kartě každé složky, které v dané složce otevře terminál.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "Ikona rustyfiles v Docku, když běží. Zůstane i po aktualizacích.",
 "Choose a picture for rustyfiles' icon in the Dock.": "Vyberte obrázek pro ikonu rustyfiles v Docku.",
 "App icon": "Ikona aplikace",

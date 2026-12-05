@@ -1,4 +1,6 @@
 {
+"Terminal button on tabs": "टैब पर टर्मिनल बटन",
+"A button on each folder tab that opens a terminal in that folder.": "हर फ़ोल्डर के टैब पर एक बटन जो उस फ़ोल्डर में टर्मिनल खोलता है।",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "चलते समय Dock में rustyfiles का आइकन। अपडेट के बाद भी बना रहता है।",
 "Choose a picture for rustyfiles' icon in the Dock.": "Dock में rustyfiles के आइकन के लिए एक चित्र चुनें।",
 "App icon": "ऐप आइकन",

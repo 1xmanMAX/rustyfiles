@@ -69,6 +69,9 @@ final class TabStripView: HoverView, NSViewToolTipOwner {
     var onDropFiles: ((Int, NSDraggingInfo) -> Bool)?
 
     private var pressedClose: Int?
+    private var pressedTerminal: Int?
+    /// The terminal button of a folder's tab (Settings › General › Terminal button on tabs).
+    var onTerminal: ((Int) -> Void)?
     /// A tab being dragged: which one, where the press was, and whether it has left the strip.
     private var dragging: (index: Int, start: NSPoint, out: Bool)?
     /// The tab files are held over.
@@ -92,7 +95,7 @@ final class TabStripView: HoverView, NSViewToolTipOwner {
     var widths: [CGFloat] {
         guard AppSettings.tabsFitNames else { return Array(repeating: tabWidth, count: tabs.count) }
         // measured once per change (every rect, hover and drag asks for it)
-        let key = "\(bounds.width)|\(active)|\(AppSettings.tabCloseButtons)|\(AppSettings.tabPath)|" + tabs.map { "\($0.title)@\($0.hint ?? "")@\($0.path ?? "")" }.joined(separator: "|")
+        let key = "\(bounds.width)|\(active)|\(AppSettings.tabCloseButtons)|\(AppSettings.tabTerminal)|\(AppSettings.tabPath)|" + tabs.map { "\($0.title)@\($0.hint ?? "")@\($0.path ?? "")" }.joined(separator: "|")
         if key == widthsKey { return widthsCache }
         widthsKey = key
         widthsCache = measuredWidths()
@@ -102,7 +105,7 @@ final class TabStripView: HoverView, NSViewToolTipOwner {
     private var widthsCache: [CGFloat] = []
 
     private func measuredWidths() -> [CGFloat] {
-        let close: CGFloat = AppSettings.tabCloseButtons ? 22 + 8 : 0
+        let close: CGFloat = (AppSettings.tabCloseButtons ? 22 + 8 : 0) + (AppSettings.tabTerminal ? 22 + 2 : 0)
         let want = tabs.enumerated().map { i, t -> CGFloat in
             let font = i == active ? Metrics.textSmMedium : Metrics.textSm
             var text = Draw.textWidth(t.title, font: font)
@@ -134,6 +137,18 @@ final class TabStripView: HoverView, NSViewToolTipOwner {
 
     private func tab(at p: NSPoint) -> Int? {
         tabs.indices.first { tabRect($0).contains(p) }
+    }
+
+    /// Settings › General › Terminal button on tabs: a folder's tab opens Terminal there, left of its ×.
+    private func showsTerminal(_ i: Int, hoveredTab: Int?) -> Bool {
+        AppSettings.tabTerminal && tabs.indices.contains(i) && tabs[i].path != nil
+            && (tabRect(i).width >= 140 || i == active || i == hoveredTab)
+    }
+
+    private func terminalRect(_ i: Int) -> NSRect {
+        let r = tabRect(i)
+        let right = showsClose(i, hoveredTab: i) ? closeRect(i).minX - 2 : r.maxX - 4
+        return NSRect(x: right - 22, y: r.midY - 11, width: 22, height: 22)
     }
 
     /// Roomy tabs all show their ×; narrow ones only the active and the hovered one.
@@ -179,7 +194,8 @@ final class TabStripView: HoverView, NSViewToolTipOwner {
             Draw.icon(t.icon, in: NSRect(x: x, y: r.minY, width: 14, height: r.height), size: 14, color: isActive ? p.accent : p.textSecondary)
             x += 14 + 8
             let close = showsClose(i, hoveredTab: hoveredTab)
-            let textEnd = close ? closeRect(i).minX - 8 : r.maxX - 4
+            let term = showsTerminal(i, hoveredTab: hoveredTab)
+            let textEnd = term ? terminalRect(i).minX - 6 : close ? closeRect(i).minX - 8 : r.maxX - 4
             let room = NSRect(x: x, y: r.minY, width: max(textEnd - x, 0), height: r.height)
             let color = isActive ? p.text : p.textSecondary
             let font = isActive ? Metrics.textSmMedium : Metrics.textSm
@@ -193,6 +209,13 @@ final class TabStripView: HoverView, NSViewToolTipOwner {
                 Draw.text("@" + hint, in: NSRect(x: hx, y: room.minY, width: max(room.maxX - hx, 0), height: room.height), font: Metrics.textSm, color: p.textTertiary)
             } else {
                 Draw.text(t.title, in: room, font: font, color: color)
+            }
+            if term {
+                let c = terminalRect(i)
+                if let hp = hoverPoint, c.contains(hp) {
+                    Draw.roundedRect(c, radius: Metrics.radiusSmall, fill: p.pressed)
+                }
+                Draw.icon("square-terminal", in: c, size: 12, color: isActive ? p.text : p.textSecondary)
             }
             if close {
                 let c = closeRect(i)
@@ -218,6 +241,10 @@ final class TabStripView: HoverView, NSViewToolTipOwner {
             pressedClose = i
             return
         }
+        if showsTerminal(i, hoveredTab: i), terminalRect(i).contains(pt) {
+            pressedTerminal = i
+            return
+        }
         onSelect?(i)
         dragging = (i, pt, false)
     }
@@ -241,7 +268,9 @@ final class TabStripView: HoverView, NSViewToolTipOwner {
     override func mouseUp(with event: NSEvent) {
         let pt = convert(event.locationInWindow, from: nil)
         if let i = pressedClose, closeRect(i).contains(pt) { onClose?(i) }
+        if let i = pressedTerminal, terminalRect(i).contains(pt) { onTerminal?(i) }
         pressedClose = nil
+        pressedTerminal = nil
         if let d = dragging, d.out, let w = window {
             onTearOff?(d.index, w.convertPoint(toScreen: event.locationInWindow))
         }

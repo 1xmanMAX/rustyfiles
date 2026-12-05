@@ -1,4 +1,6 @@
 {
+"Terminal button on tabs": "タブのターミナル ボタン",
+"A button on each folder tab that opens a terminal in that folder.": "各フォルダーのタブにある、そのフォルダーでターミナルを開くボタン。",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "実行中の Dock に表示される rustyfiles のアイコン。アップデート後も保持されます。",
 "Choose a picture for rustyfiles' icon in the Dock.": "Dock の rustyfiles のアイコンにする画像を選択してください。",
 "App icon": "アプリのアイコン",

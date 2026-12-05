@@ -1,4 +1,6 @@
 {
+"Terminal button on tabs": "탭의 터미널 단추",
+"A button on each folder tab that opens a terminal in that folder.": "각 폴더 탭에 있는, 그 폴더에서 터미널을 여는 단추입니다.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "실행 중 Dock에 표시되는 rustyfiles 아이콘입니다. 업데이트 후에도 유지됩니다.",
 "Choose a picture for rustyfiles' icon in the Dock.": "Dock의 rustyfiles 아이콘으로 쓸 그림을 선택하세요.",
 "App icon": "앱 아이콘",

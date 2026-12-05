@@ -373,7 +373,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         let key = AppSettings.changedKey(note)
         if key == "material" || key == "theme" { applyMaterial() }
         if key == "interfacePercent" { applyScale() }
-        if key == "tabPath" || key == "tabCloseButtons" || key == "tabsFitNames" { refreshTabs() }
+        if key == "tabPath" || key == "tabCloseButtons" || key == "tabsFitNames" || key == "tabTerminal" { refreshTabs() }
         if key == "dualPanePaths" || key == "dualStacked" || key == "bookmarksBar" || key == "support" { root.needsLayout = true }
         if key == "compactWindow" {
             [leftList, rightList].forEach { $0.card.applyCompact(); $0.card.needsLayout = true }
@@ -442,6 +442,10 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         titleBar.plus.action = { [weak self] _ in self?.newTab(nil) }
         titleBar.strip.onSelect = { [weak self] i in self?.activate(i) }
         titleBar.strip.onClose = { [weak self] i in self?.closeTab(at: i) }
+        titleBar.strip.onTerminal = { [weak self] i in
+            guard let self, self.tabs.indices.contains(i), self.tabs[i].url.isFileURL else { return }
+            MenuActions.openInTerminal(self.tabs[i].url)
+        }
 
         navBar.back.action = { [weak self] _ in self?.goBack(nil) }
         navBar.forward.action = { [weak self] _ in self?.goForward(nil) }

@@ -1,4 +1,6 @@
 {
+"Terminal button on tabs": "Terminál gomb a lapokon",
+"A button on each folder tab that opens a terminal in that folder.": "Egy gomb minden mappa lapján, amely terminált nyit az adott mappában.",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "A rustyfiles ikonja a Dockban, amíg fut. Frissítések után is megmarad.",
 "Choose a picture for rustyfiles' icon in the Dock.": "Válasszon képet a rustyfiles Dock-ikonjához.",
 "App icon": "Alkalmazásikon",

@@ -1,4 +1,6 @@
 {
+"Terminal button on tabs": "标签页上的终端按钮",
+"A button on each folder tab that opens a terminal in that folder.": "每个文件夹标签页上的按钮，用于在该文件夹中打开终端。",
 "rustyfiles' icon in the Dock, while it runs. It stays after updates.": "rustyfiles 运行时在程序坞中的图标。更新后仍会保留。",
 "Choose a picture for rustyfiles' icon in the Dock.": "为程序坞中的 rustyfiles 图标选择一张图片。",
 "App icon": "应用图标",
