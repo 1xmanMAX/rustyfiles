@@ -383,6 +383,11 @@ extension SettingsContent {
             .card(
                 title: String(localized: "Performance in the status bar"), detail: String(localized: "How long the folder took to list."), icon: "activity",
                 control: .toggle(get: { AppSettings.performanceInfo }, set: { AppSettings.performanceInfo = $0 })),
+            .card(
+                title: String(localized: "Let scripts read the open folders"),
+                detail: String(localized: "\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it."),
+                icon: "square-terminal",
+                control: .toggle(get: { AppSettings.scriptState }, set: { AppSettings.scriptState = $0 })),
             .section(String(localized: "Settings and files")),
             .card(
                 title: String(localized: "Settings file"), detail: nil, icon: "file-cog",

@@ -1,4 +1,6 @@
 {
+"Let scripts read the open folders": "Cho phép tập lệnh đọc các thư mục đang mở",
+"\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "\"RustyFiles --state\" in ra các cửa sổ đang mở, thư mục của các thẻ và vùng chọn dưới dạng JSON. Chỉ các chương trình của người dùng Mac này mới đọc được, và không thể thay đổi gì qua lệnh này.",
 "Close buttons on tabs": "Nút đóng trên thẻ",
 "Tabs as wide as their names": "Thẻ thẻ rộng theo tên",
 "Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Tắt: tên thẻ chiếm toàn bộ chỗ; thẻ được đóng bằng nhấp chuột giữa hoặc ⌘W",

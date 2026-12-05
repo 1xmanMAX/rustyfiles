@@ -1,4 +1,6 @@
 {
+"Let scripts read the open folders": "திறந்திருக்கும் கோப்புறைகளை ஸ்கிரிப்ட்கள் படிக்க அனுமதி",
+"\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "\"RustyFiles --state\" திறந்திருக்கும் சாளரங்கள், அவற்றின் தாவல்களின் கோப்புறைகள் மற்றும் தேர்வை JSON ஆக அச்சிடும். இந்த Mac பயனரின் நிரல்கள் மட்டுமே இதைப் படிக்க முடியும்; இதன் மூலம் எதையும் மாற்ற முடியாது.",
 "Close buttons on tabs": "தாவல்களில் மூடு பொத்தான்கள்",
 "Tabs as wide as their names": "பெயர்களின் அளவுக்கு அகலமான தாவல்கள்",
 "Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "முடக்கம்: இடம் தாவலின் பெயருக்குச் செல்லும்; நடு கிளிக் அல்லது ⌘W மூலம் தாவல் மூடப்படும்",

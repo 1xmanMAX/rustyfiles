@@ -1,4 +1,6 @@
 {
+"Let scripts read the open folders": "Szkriptek olvashassák a megnyitott mappákat",
+"\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "A \"RustyFiles --state\" JSON formátumban írja ki a megnyitott ablakokat, a lapok mappáit és a kijelölést. Ezt csak ennek a Mac-felhasználónak a programjai olvashatják, és rajta keresztül semmi nem módosítható.",
 "Close buttons on tabs": "Bezárógombok a lapokon",
 "Tabs as wide as their names": "Lapok szélessége a nevükhöz igazítva",
 "Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Ki: a lap neve kapja a helyet; a lap középső egérgombbal vagy ⌘W billentyűkombinációval zárható be.",

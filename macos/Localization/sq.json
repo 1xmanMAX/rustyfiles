@@ -1,4 +1,6 @@
 {
+"Let scripts read the open folders": "Lejo skriptet të lexojnë dosjet e hapura",
+"\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "\"RustyFiles --state\" shfaq në JSON dritaret e hapura, dosjet e skedave të tyre dhe zgjedhjen. Vetëm programet e këtij përdoruesi të Mac mund ta lexojnë, dhe përmes saj nuk mund të ndryshohet asgjë.",
 "Close buttons on tabs": "Butonat e mbylljes në skeda",
 "Tabs as wide as their names": "Skedat aq të gjera sa emrat e tyre",
 "Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Joaktiv, hapësira i kalon emrit të skedës; skeda mbyllet me klikim me butonin e mesit ose me ⌘W",

@@ -1,4 +1,6 @@
 {
+"Let scripts read the open folders": "السماح للنصوص البرمجية بقراءة المجلدات المفتوحة",
+"\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "يطبع الأمر \"RustyFiles --state\" النوافذ المفتوحة ومجلدات علامات التبويب والتحديد بصيغة JSON. لا يستطيع قراءته إلا البرامج الخاصة بمستخدم Mac هذا، ولا يمكن تغيير أي شيء من خلاله.",
 "Close buttons on tabs": "أزرار الإغلاق على علامات التبويب",
 "Tabs as wide as their names": "علامات التبويب بعرض أسمائها",
 "Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "إيقاف: تُمنح المساحة لاسم علامة التبويب؛ وتُغلق علامة التبويب بالنقر بزر الفأرة الأوسط أو بـ ⌘W",

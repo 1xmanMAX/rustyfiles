@@ -1,4 +1,6 @@
 {
+"Let scripts read the open folders": "Να επιτρέπεται στα σενάρια η ανάγνωση των ανοιχτών φακέλων",
+"\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "Η εντολή «RustyFiles --state» εμφανίζει σε JSON τα ανοιχτά παράθυρα, τους φακέλους των καρτελών τους και την επιλογή. Μόνο τα προγράμματα αυτού του χρήστη των Mac μπορούν να το διαβάσουν, και μέσω αυτού δεν μπορεί να αλλάξει τίποτα.",
 "Close buttons on tabs": "Κουμπιά κλεισίματος στις καρτέλες",
 "Tabs as wide as their names": "Καρτέλες όσο πλατιές είναι τα ονόματά τους",
 "Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Ανενεργό: ο χώρος περνά στο όνομα της καρτέλας· μια καρτέλα κλείνει με μεσαίο κλικ ή με ⌘W",

@@ -1,4 +1,6 @@
 {
+"Let scripts read the open folders": "អនុញ្ញាតឱ្យស្គ្រីបអានថតដែលបើក",
+"\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "«RustyFiles --state» បង្ហាញវិនដូដែលបើក ថតនៃផ្ទាំងរបស់វា និងការជ្រើសរើស ជា JSON។ មានតែកម្មវិធីរបស់អ្នកប្រើ Mac នេះប៉ុណ្ណោះដែលអាចអានបាន ហើយគ្មានអ្វីអាចផ្លាស់ប្តូរតាមរយៈវាបានទេ។",
 "Close buttons on tabs": "ប៊ូតុងបិទនៅលើផ្ទាំង",
 "Tabs as wide as their names": "ផ្ទាំងទទឹងតាមឈ្មោះ",
 "Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "បិទ ចន្លោះនឹងទៅឈ្មោះផ្ទាំង; ផ្ទាំងនឹងបិទដោយចុចកណ្តុរកណ្តាល ឬ ⌘W",

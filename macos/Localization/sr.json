@@ -1,4 +1,6 @@
 {
+"Let scripts read the open folders": "Дозволи скриптама да читају отворене фасцикле",
+"\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "„RustyFiles --state“ исписује отворене прозоре, фасцикле њихових картица и избор као JSON. Ово може да чита само програм овог Mac корисника, а преко тога се ништа не може променити.",
 "Close buttons on tabs": "Дугмад за затварање на картицама",
 "Tabs as wide as their names": "Језичци широки колико и њихови називи",
 "Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Искључено: простор иде на назив картице; картица се затвара средњим кликом или ⌘W",

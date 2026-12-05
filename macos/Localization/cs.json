@@ -1,4 +1,6 @@
 {
+"Let scripts read the open folders": "Povolit skriptům číst otevřené složky",
+"\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "\"RustyFiles --state\" vypíše otevřená okna, složky jejich karet a výběr jako JSON. Číst ho mohou jen programy tohoto uživatele Mac a přes něj nelze nic změnit.",
 "Close buttons on tabs": "Tlačítka pro zavření na kartách",
 "Tabs as wide as their names": "Karty stejně široké jako jejich názvy",
 "Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Vypnuto: místo se použije pro název karty; kartu zavřete prostředním kliknutím nebo klávesami ⌘W",

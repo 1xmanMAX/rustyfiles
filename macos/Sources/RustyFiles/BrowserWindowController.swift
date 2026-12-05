@@ -703,6 +703,36 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         refreshTabs()
     }
 
+    /// This window for `RustyFiles --state` (StateAPI): its tabs, each one's folder and selection.
+    func scriptState() -> [String: Any] {
+        func pane(_ t: BrowserTab) -> (path: Any, kind: String, selection: [String]) {
+            let kind = t.isHome ? "home" : t.isSettings ? "settings" : t.diskRoot != nil ? "disk_usage" : t.searchSpec != nil ? "search"
+                : t.tagName != nil ? "tag" : t.smartFolder != nil ? "smart_folder" : "folder"
+            let path: Any = t.searchSpec.map { $0.root.path } ?? (kind == "folder" && t.url.isFileURL ? t.url.path as Any : NSNull())
+            var sel: [String] = []
+            if kind == "folder" || kind == "search" {
+                if let l = listFor(t), l.url == t.url {
+                    sel = l.selectedURLs.prefix(StateAPI.selectionMost).map(\.path)
+                } else if t.url.isFileURL {
+                    sel = t.selection.prefix(StateAPI.selectionMost).map { t.url.appendingPathComponent($0).path }
+                }
+            }
+            return (path, kind, sel)
+        }
+        let list = tabs.enumerated().map { i, t -> [String: Any] in
+            let shown = i == active && t.right != nil && rightActive ? t.right! : t
+            let p = pane(shown)
+            var d: [String: Any] = ["path": p.path, "kind": p.kind, "selection": p.selection]
+            if let r = t.right {
+                let o = pane(shown === r ? t : r)
+                d["other_path"] = o.path
+                d["other_selection"] = o.selection
+            }
+            return d
+        }
+        return ["active": window?.isMainWindow ?? false, "active_tab": active, "tabs": list]
+    }
+
     /// The tabs' addresses, in order (paths, or rustyfiles:home / :settings).
     var tabAddresses: [String] { tabs.map { Sessions.string($0.url) } }
     var activeTab: Int { active }

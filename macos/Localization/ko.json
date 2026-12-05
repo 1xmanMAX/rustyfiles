@@ -1,4 +1,6 @@
 {
+"Let scripts read the open folders": "스크립트가 열린 폴더를 읽도록 허용",
+"\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "\"RustyFiles --state\"는 열린 창, 각 탭의 폴더, 선택 항목을 JSON으로 출력합니다. 이 Mac 사용자의 프로그램만 읽을 수 있으며, 이 명령으로 아무것도 변경할 수 없습니다.",
 "Close buttons on tabs": "탭 닫기 단추",
 "Tabs as wide as their names": "이름 길이에 맞춘 탭 너비",
 "Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "끔: 닫기 단추 자리를 탭 이름에 쓰며, 가운데 클릭 또는 Ctrl+W로 탭을 닫습니다",

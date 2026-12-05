@@ -1,4 +1,6 @@
 {
+"Let scripts read the open folders": "Թույլատրել սկրիպտներին կարդալ բացված թղթապանակները",
+"\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "«RustyFiles --state»-ը տպում է բացված պատուհանները, դրանց ներդիրների թղթապանակները և ընտրությունը JSON ձևաչափով: Միայն այս Mac օգտատիրոջ ծրագրերը կարող են կարդալ այն, և դրանով ոչինչ հնարավոր չէ փոխել:",
 "Close buttons on tabs": "Ներդիրների փակման կոճակներ",
 "Tabs as wide as their names": "Ներդիրները՝ անունների լայնությամբ",
 "Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Անջատված է. տեղը տրվում է ներդիրի անունին. ներդիրը փակվում է միջին սեղմումով կամ ⌘W-ով",

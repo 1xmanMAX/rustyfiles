@@ -1,4 +1,6 @@
 {
+"Let scripts read the open folders": "Anna skriptien lukea avoimet kansiot",
+"\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "\"RustyFiles --state\" tulostaa avoimet ikkunat, niiden välilehtien kansiot ja valinnan JSON-muodossa. Vain tämän Mac-käyttäjän ohjelmat voivat lukea sen, eikä sen kautta voi muuttaa mitään.",
 "Close buttons on tabs": "Välilehtien sulkupainikkeet",
 "Tabs as wide as their names": "Välilehdet nimensä levyisinä",
 "Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Pois päältä: tila menee välilehden nimelle; välilehti suljetaan keskipainikkeella tai ⌘W:llä",

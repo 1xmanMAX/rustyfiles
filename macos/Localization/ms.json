@@ -1,4 +1,6 @@
 {
+"Let scripts read the open folders": "Benarkan skrip membaca folder yang dibuka",
+"\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "\"RustyFiles --state\" mencetak tetingkap yang dibuka, folder tab-tabnya dan pilihan sebagai JSON. Hanya program pengguna Mac ini boleh membacanya, dan tiada apa-apa boleh diubah melaluinya.",
 "Close buttons on tabs": "Butang tutup pada tab",
 "Tabs as wide as their names": "Tab selebar namanya",
 "Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Mati, ruang diberikan kepada nama tab; tab ditutup dengan klik tengah atau ⌘W",

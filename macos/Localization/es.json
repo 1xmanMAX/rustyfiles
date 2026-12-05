@@ -1,4 +1,6 @@
 {
+"Let scripts read the open folders": "Permitir que los scripts lean las carpetas abiertas",
+"\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "\"RustyFiles --state\" muestra en JSON las ventanas abiertas, las carpetas de sus pestañas y la selección. Solo pueden leerlo los programas de este usuario de Mac, y mediante él no se puede cambiar nada.",
 "Close buttons on tabs": "Botones de cerrar en las pestañas",
 "Tabs as wide as their names": "Pestañas tan anchas como sus nombres",
 "Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Desactivado: el espacio pasa al nombre de la pestaña; una pestaña se cierra con clic central o con ⌘W",

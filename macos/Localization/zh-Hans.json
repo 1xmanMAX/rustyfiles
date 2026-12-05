@@ -1,4 +1,6 @@
 {
+"Let scripts read the open folders": "允许脚本读取已打开的文件夹",
+"\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "\"RustyFiles --state\" 以 JSON 格式输出打开的窗口、标签页中的文件夹和所选内容。只有此 Mac 用户的程序可以读取，且无法通过它更改任何内容。",
 "Close buttons on tabs": "标签页上的关闭按钮",
 "Tabs as wide as their names": "标签页宽度随名称变化",
 "Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "关闭后，标签页空间全部用于名称；可通过鼠标中键或 ⌘W 关闭标签页",

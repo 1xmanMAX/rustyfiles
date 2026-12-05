@@ -1,4 +1,6 @@
 {
+"Let scripts read the open folders": "Leisti scenarijams skaityti atidarytus aplankus",
+"\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "„RustyFiles --state“ JSON formatu išveda atidarytus langus, jų skirtukų aplankus ir pasirinkimą. Tai gali skaityti tik šio Mac naudotojo programos, o per tai nieko pakeisti negalima.",
 "Close buttons on tabs": "Uždarymo mygtukai ant kortelių",
 "Tabs as wide as their names": "Skirtukai tokio pločio, kokie yra jų pavadinimai",
 "Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Išjungta: vietos skirtuko pavadinimui; skirtukas uždaromas vidurinio mygtuko paspaudimu arba ⌘W",

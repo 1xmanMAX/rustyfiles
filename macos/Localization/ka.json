@@ -1,4 +1,6 @@
 {
+"Let scripts read the open folders": "სკრიპტებს ღია საქაღალდეების კითხვის უფლება მიეცით",
+"\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "\"RustyFiles --state\" ხსნილი ფანჯრები, მათი ჩანართების საქაღალდეები და მონიშვნა JSON-ად გამოაქვს. ამის წაკითხვა მხოლოდ ამ Mac მომხმარებლის პროგრამებს შეუძლიათ და მის მეშვეობით არაფრის შეცვლა არ შეიძლება.",
 "Close buttons on tabs": "ჩანართების დახურვის ღილაკები",
 "Tabs as wide as their names": "ჩანართები სათაურის სიგანით",
 "Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "გამორთულია: ადგილი ჩანართის სახელს ეთმობა; ჩანართი იხურება შუა ღილაკით დაწკაპუნებით ან ⌘W-ით",
