@@ -33,6 +33,13 @@ enum SelfTest {
               "package extension entries reject empty input, paths and multiple extensions")
         check(Set(["app", "framework", "xcodeproj"]).isSubset(of: Set(AppSettings.defaultPackageExtensions)),
               "default package extensions cover apps, frameworks and Xcode projects")
+        check(ItemDisplay.isPackageDirectory(named: "Demo.app", extraExtensions: []),
+              "system package types are recognized with an empty extra list")
+        let custom = "Demo.RFSELFTESTBUNDLE"
+        check(!ItemDisplay.isPackageDirectory(named: custom, extraExtensions: [])
+                  && ItemDisplay.isPackageDirectory(named: custom, extraExtensions: ["rfselftestbundle"])
+                  && !ItemDisplay.isPackageDirectory(named: custom, extraExtensions: []),
+              "custom extensions supplement rather than alter the cached system result")
 
         let tileItem = TileItem()
         tileItem.tile.hoverPoint = NSPoint(x: 10, y: 10)

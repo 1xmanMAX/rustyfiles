@@ -19,6 +19,14 @@ extension AppSettings {
         d.stringArray(forKey: "packageExtensions") ?? defaultPackageExtensions
     }
 
+    private(set) static var packageExtensionSet = Set(packageExtensions)
+
+    private static func savePackageExtensions(_ entries: [String]?) {
+        // Refresh before posting the settings notification so redraws see the new list.
+        packageExtensionSet = Set(entries ?? defaultPackageExtensions)
+        store(entries, "packageExtensions")
+    }
+
     static func normalizedPackageExtension(_ input: String) -> String? {
         var value = input.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         if value.hasPrefix(".") { value.removeFirst() }
@@ -52,16 +60,16 @@ extension AppSettings {
             }
             if let old, let index = entries.firstIndex(of: old) { entries[index] = value }
             else { entries.append(value) }
-            store(entries, "packageExtensions")
+            savePackageExtensions(entries)
             return
         }
     }
 
     static func removePackageExtension(_ value: String) {
-        store(packageExtensions.filter { $0 != value }, "packageExtensions")
+        savePackageExtensions(packageExtensions.filter { $0 != value })
     }
 
-    static func resetPackageExtensions() { store(nil, "packageExtensions") }
+    static func resetPackageExtensions() { savePackageExtensions(nil) }
 
     /// The code editor "Open in editor" uses: "" finds one (VS Code, Cursor, Zed, Sublime Text,
     /// Nova, BBEdit, Xcode), else an app's path.
@@ -348,10 +356,10 @@ extension SettingsContent {
                     get: { AppSettings.editorMenu }, set: { AppSettings.editorMenu = $0 })),
             .table(
                 title: String(localized: "Package Folder Extensions"),
-                detail: String(localized: "Folders with these extensions open normally on double-click. To browse inside a package, choose Show Package Contents."),
+                detail: String(localized: "Add extensions to the package types macOS already recognizes. To browse inside a package, choose Show Package Contents."),
                 icon: "folder-open",
                 entries: extensions.map { ("." + $0, nil, nil) },
-                empty: String(localized: "No package extensions. All folders are treated as ordinary folders."),
+                empty: String(localized: "No extra extensions. macOS package types are still recognized."),
                 rowActions: [(String(localized: "Edit…"), { AppSettings.editPackageExtension(extensions[$0]) }),
                              (String(localized: "Remove"), { AppSettings.removePackageExtension(extensions[$0]) })],
                 buttons: [(String(localized: "Add…"), { AppSettings.editPackageExtension() }),
