@@ -2148,7 +2148,8 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
         v.groupFolded = foldedRows.contains(row)
         v.striped = AppSettings.alternatingRows && row % 2 == 1
         v.detailTip = AppSettings.hoverDetails && !foldedRows.contains(row) ? { [weak self] in self?.hoverDetails(row: row) } : nil
-        v.onLens = AppSettings.isGlass && tableView.selectedRowIndexes.count == 1 && tableView.selectedRowIndexes.first == row
+        // the glass lens is a Details-view look; in Columns it hid the selected row of a column just opened
+        v.onLens = viewMode == .details && AppSettings.isGlass && tableView.selectedRowIndexes.count == 1 && tableView.selectedRowIndexes.first == row
         return v
     }
 
