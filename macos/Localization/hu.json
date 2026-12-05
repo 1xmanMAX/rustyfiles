@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "A ⌘+görgő elrendezést vált",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Bekapcsolva a ⌘+görgő az elrendezések között, a ⌘⇧+görgő a megjelenített méretei között vált. Kikapcsolva nagyít.",
 "Dual pane orientation": "Osztott panel tájolása",
 "Side by side": "Egymás mellett",
 "One above the other": "Egymás alatt",

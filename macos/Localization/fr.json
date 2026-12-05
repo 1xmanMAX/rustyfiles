@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+molette change la présentation",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Activé, ⌘+molette passe d’une présentation à l’autre et ⌘⇧+molette d’une taille à l’autre de celle affichée. Désactivé, il zoome.",
 "Dual pane orientation": "Orientation du double panneau",
 "Side by side": "Côte à côte",
 "One above the other": "Empilés",

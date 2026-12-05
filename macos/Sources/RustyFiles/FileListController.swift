@@ -1346,12 +1346,30 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
     /// ⌘ with the wheel zooms instead of scrolling; false: an ordinary scroll.
     func commandScrolled(_ event: NSEvent) -> Bool {
         guard event.modifierFlags.contains(.command) else { return false }
-        pinch += event.scrollingDeltaY * (event.hasPreciseScrollingDeltas ? 0.01 : 0.1)
+        // (with ⇧ held a mouse wheel turns into a sideways scroll)
+        let dy = event.scrollingDeltaY != 0 ? event.scrollingDeltaY : event.scrollingDeltaX
+        pinch += dy * (event.hasPreciseScrollingDeltas ? 0.01 : 0.1)
         if abs(pinch) >= 0.3 {
-            zoom(pinch > 0 ? 1 : -1)
+            let step = pinch > 0 ? 1 : -1
             pinch = 0
+            if AppSettings.wheelLayouts && !event.modifierFlags.contains(.shift) {
+                stepLayout(-step)
+            } else if AppSettings.wheelLayouts {
+                if viewMode == .tiles { zoom(step) }
+            } else {
+                zoom(step)
+            }
         }
         return true
+    }
+
+    /// The next (or previous) layout, in the order Windows steps through them.
+    func stepLayout(_ delta: Int) {
+        guard !pageShown else { return }
+        let order: [ViewMode] = [.details, .list, .cards, .tiles, .columns]
+        let i = order.firstIndex(of: viewMode) ?? 0
+        let n = min(max(i + delta, 0), order.count - 1)
+        if n != i { setViewMode(order[n]) }
     }
 
     func tileSizeChanged() {

@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+точкић мења распоред",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Када је укључено, ⌘+точкић пролази кроз распореде, а ⌘⇧+точкић кроз величине приказаног. Када је искључено, зумира.",
 "Dual pane orientation": "Оријентација двоструког панела",
 "Side by side": "Једно поред другог",
 "One above the other": "Једно испод другог",

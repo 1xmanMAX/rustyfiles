@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+roda mengubah tata letak",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Saat aktif, ⌘+roda berpindah antar tata letak dan ⌘⇧+roda antar ukuran tata letak yang ditampilkan. Saat nonaktif, roda memperbesar.",
 "Dual pane orientation": "Orientasi panel ganda",
 "Side by side": "Berdampingan",
 "One above the other": "Bertumpuk",

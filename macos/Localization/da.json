@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+hjul skifter layout",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Når den er slået til, skifter ⌘+hjul mellem layouts og ⌘⇧+hjul mellem størrelserne på det viste. Når den er slået fra, zoomer den.",
 "Dual pane orientation": "Retning for to ruder",
 "Side by side": "Side om side",
 "One above the other": "Stablet",

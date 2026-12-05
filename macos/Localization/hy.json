@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+անիվը փոխում է դասավորությունը",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Միացված լինելիս ⌘+անիվը անցնում է դասավորությունների միջով, իսկ ⌘⇧+անիվը՝ ցուցադրվածի չափերի միջով։ Անջատված լինելիս այն մեծացնում է։",
 "Dual pane orientation": "Կրկնակի վահանակի դասավորություն",
 "Side by side": "Կողք կողքի",
 "One above the other": "Իրար վրա",

@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+កង់ ប្ដូរប្លង់",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "ពេលបើក ⌘+កង់ ប្ដូររវាងប្លង់ ហើយ ⌘⇧+កង់ ប្ដូរទំហំនៃប្លង់ដែលបង្ហាញ។ ពេលបិទ វាពង្រីក។",
 "Dual pane orientation": "ទិសដៅពីរផ្នែក",
 "Side by side": "ទន្ទឹមគ្នា",
 "One above the other": "ជង់គ្នា",

@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+kółko zmienia układ",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Gdy włączone, ⌘+kółko przełącza układy, a ⌘⇧+kółko rozmiary wyświetlanego. Gdy wyłączone, powiększa.",
 "Dual pane orientation": "Orientacja dwóch paneli",
 "Side by side": "Obok siebie",
 "One above the other": "Jeden pod drugim",

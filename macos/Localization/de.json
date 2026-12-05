@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+Mausrad wechselt die Ansicht",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Wenn aktiviert, wechselt ⌘+Mausrad durch die Ansichten und ⌘⇧+Mausrad durch die Größen der angezeigten. Wenn deaktiviert, wird gezoomt.",
 "Dual pane orientation": "Ausrichtung der geteilten Ansicht",
 "Side by side": "Nebeneinander",
 "One above the other": "Untereinander",

@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+சக்கரம் தளவமைப்பை மாற்றும்",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "இயக்கத்தில் இருக்கும்போது ⌘+சக்கரம் தளவமைப்புகளையும் ⌘⇧+சக்கரம் காட்டப்படுவதன் அளவுகளையும் மாற்றும். அணைத்திருக்கும்போது பெரிதாக்கும்.",
 "Dual pane orientation": "இரட்டைப் பலகத்தின் திசையமைப்பு",
 "Side by side": "பக்கம் பக்கமாக",
 "One above the other": "அடுக்காக",

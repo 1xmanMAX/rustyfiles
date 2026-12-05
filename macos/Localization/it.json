@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+rotellina cambia il layout",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Se attivo, ⌘+rotellina passa da un layout all’altro e ⌘⇧+rotellina tra le dimensioni di quello mostrato. Se disattivo, esegue lo zoom.",
 "Dual pane orientation": "Orientamento del doppio riquadro",
 "Side by side": "Affiancati",
 "One above the other": "Sovrapposti",

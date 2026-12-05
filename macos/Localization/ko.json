@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+휠로 레이아웃 변경",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "켜면 ⌘+휠로 레이아웃을, ⌘⇧+휠로 표시된 레이아웃의 크기를 바꿉니다. 끄면 확대/축소합니다.",
 "Dual pane orientation": "듀얼 창 방향",
 "Side by side": "나란히",
 "One above the other": "위아래로",

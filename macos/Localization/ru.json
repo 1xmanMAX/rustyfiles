@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+колесо меняет вид",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Если включено, ⌘+колесо переключает виды, а ⌘⇧+колесо — размеры текущего. Если выключено, оно масштабирует.",
 "Dual pane orientation": "Ориентация двойной панели",
 "Side by side": "Рядом",
 "One above the other": "Друг под другом",

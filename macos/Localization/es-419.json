@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+rueda cambia el diseño",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Si está activado, ⌘+rueda recorre los diseños y ⌘⇧+rueda los tamaños del que se muestra. Si está desactivado, hace zoom.",
 "Dual pane orientation": "Orientación del panel dual",
 "Side by side": "Lado a lado",
 "One above the other": "Apilados",

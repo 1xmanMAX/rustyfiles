@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+גלגלת מחליף את הפריסה",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "כשמופעל, ⌘+גלגלת עובר בין הפריסות ו־⌘⇧+גלגלת בין הגדלים של הפריסה המוצגת. כשכבוי, הוא מבצע זום.",
 "Dual pane orientation": "כיוון החלונית הכפולה",
 "Side by side": "זה לצד זה",
 "One above the other": "מוערם",

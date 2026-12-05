@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+ratukas keičia išdėstymą",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Įjungus ⌘+ratukas perjungia išdėstymus, o ⌘⇧+ratukas – rodomo išdėstymo dydžius. Išjungus jis keičia mastelį.",
 "Dual pane orientation": "Dvigubosios srities padėtis",
 "Side by side": "Greta",
 "One above the other": "Viena po kitos",

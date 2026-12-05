@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+roda menukar susun atur",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Apabila hidup, ⌘+roda bertukar antara susun atur dan ⌘⇧+roda antara saiz susun atur yang dipaparkan. Apabila mati, ia mengezum.",
 "Dual pane orientation": "Orientasi dwi-anak tetingkap",
 "Side by side": "Bersebelahan",
 "One above the other": "Bertindan",

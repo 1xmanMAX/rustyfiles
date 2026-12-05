@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+چرخ چیدمان را تغییر می‌دهد",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "وقتی روشن است، ⌘+چرخ بین چیدمان‌ها و ⌘⇧+چرخ بین اندازه‌های چیدمان نمایش‌داده‌شده جابه‌جا می‌شود. وقتی خاموش است، بزرگ‌نمایی می‌کند.",
 "Dual pane orientation": "جهت پنل دوگانه",
 "Side by side": "کنار هم",
 "One above the other": "روی هم",

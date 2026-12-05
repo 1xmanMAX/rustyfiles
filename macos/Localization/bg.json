@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+колелце сменя изгледа",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Когато е включено, ⌘+колелце превключва изгледите, а ⌘⇧+колелце – размерите на показания. Когато е изключено, мащабира.",
 "Dual pane orientation": "Ориентация на двата панела",
 "Side by side": "Един до друг",
 "One above the other": "Един под друг",

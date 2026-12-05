@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+व्हील लेआउट बदलता है",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "चालू होने पर ⌘+व्हील लेआउट बदलता है और ⌘⇧+व्हील दिखाए गए लेआउट के आकार बदलता है। बंद होने पर यह ज़ूम करता है।",
 "Dual pane orientation": "दोहरे पेन का अभिविन्यास",
 "Side by side": "अगल-बगल",
 "One above the other": "ऊपर-नीचे",

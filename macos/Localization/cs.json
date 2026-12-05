@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+kolečko mění rozložení",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Když je zapnuto, ⌘+kolečko přepíná rozložení a ⌘⇧+kolečko velikosti zobrazeného. Když je vypnuto, přibližuje.",
 "Dual pane orientation": "Orientace dvou panelů",
 "Side by side": "Vedle sebe",
 "One above the other": "Pod sebou",

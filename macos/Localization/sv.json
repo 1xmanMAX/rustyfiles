@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+hjul byter layout",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "När det är på växlar ⌘+hjul mellan layouter och ⌘⇧+hjul mellan storlekarna på den som visas. När det är av zoomar det.",
 "Dual pane orientation": "Orientering för dubbel panel",
 "Side by side": "Sida vid sida",
 "One above the other": "Staplade",

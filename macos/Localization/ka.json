@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+ბორბალი ცვლის განლაგებას",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "ჩართვისას ⌘+ბორბალი გადადის განლაგებებს შორის, ⌘⇧+ბორბალი კი ნაჩვენების ზომებს შორის. გამორთვისას ის ადიდებს.",
 "Dual pane orientation": "ორმაგი პანელის ორიენტაცია",
 "Side by side": "გვერდიგვერდ",
 "One above the other": "ერთმანეთის ქვეშ",

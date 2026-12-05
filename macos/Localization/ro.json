@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+rotița schimbă aspectul",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Când este activat, ⌘+rotița trece prin aspecte, iar ⌘⇧+rotița prin dimensiunile celui afișat. Când este dezactivat, face zoom.",
 "Dual pane orientation": "Orientare panou dublu",
 "Side by side": "Unul lângă altul",
 "One above the other": "Unul sub altul",

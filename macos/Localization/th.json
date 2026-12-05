@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+ล้อเลื่อน เปลี่ยนเค้าโครง",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "เมื่อเปิด ⌘+ล้อเลื่อนจะสลับเค้าโครง และ ⌘⇧+ล้อเลื่อนจะสลับขนาดของเค้าโครงที่แสดง เมื่อปิดจะซูม",
 "Dual pane orientation": "การวางแนวสองบานหน้าต่าง",
 "Side by side": "เคียงข้างกัน",
 "One above the other": "ซ้อนกัน",

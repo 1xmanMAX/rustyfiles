@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+العجلة يغيّر طريقة العرض",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "عند التشغيل، ينتقل ⌘+العجلة بين طرق العرض و⌘⇧+العجلة بين أحجام الطريقة المعروضة. عند الإيقاف، يكبّر ويصغّر.",
 "Dual pane orientation": "اتجاه اللوحة المزدوجة",
 "Side by side": "جنبًا إلى جنب",
 "One above the other": "متراصة",

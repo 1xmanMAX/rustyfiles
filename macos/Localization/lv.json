@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+ritenītis maina izkārtojumu",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Ja ieslēgts, ⌘+ritenītis pārslēdz izkārtojumus un ⌘⇧+ritenītis – parādītā izmērus. Ja izslēgts, tas tālummaina.",
 "Dual pane orientation": "Dubultpaneļa orientācija",
 "Side by side": "Blakus",
 "One above the other": "Citu zem citas",

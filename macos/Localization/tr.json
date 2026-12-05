@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+tekerlek düzeni değiştirsin",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Açıkken ⌘+tekerlek düzenler arasında, ⌘⇧+tekerlek gösterilen düzenin boyutları arasında gezer. Kapalıyken yakınlaştırır.",
 "Dual pane orientation": "Çift bölme yönü",
 "Side by side": "Yan yana",
 "One above the other": "Alt alta",

@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+rrota ndryshon paraqitjen",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Kur është aktiv, ⌘+rrota kalon nëpër paraqitjet dhe ⌘⇧+rrota nëpër madhësitë e asaj që shfaqet. Kur është joaktiv, zmadhon.",
 "Dual pane orientation": "Orientimi i panelit të dyfishtë",
 "Side by side": "Krah për krah",
 "One above the other": "Të grumbulluara",

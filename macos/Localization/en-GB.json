@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+wheel changes the layout",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.",
 "Dual pane orientation": "Dual pane orientation",
 "Side by side": "Side by side",
 "One above the other": "Stacked",

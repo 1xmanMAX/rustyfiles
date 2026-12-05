@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+con lăn đổi bố cục",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Khi bật, ⌘+con lăn chuyển giữa các bố cục và ⌘⇧+con lăn chuyển giữa các kích thước của bố cục đang hiện. Khi tắt, nó thu phóng.",
 "Dual pane orientation": "Hướng hai ngăn",
 "Side by side": "Cạnh nhau",
 "One above the other": "Xếp chồng",

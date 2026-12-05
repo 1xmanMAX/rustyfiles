@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+roda canvia la disposició",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Quan està activat, ⌘+roda passa per les disposicions i ⌘⇧+roda per les mides de la que es mostra. Quan està desactivat, fa zoom.",
 "Dual pane orientation": "Orientació del panell dual",
 "Side by side": "Costat per costat",
 "One above the other": "Apilats",

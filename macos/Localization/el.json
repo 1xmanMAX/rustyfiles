@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+ροδέλα αλλάζει τη διάταξη",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Όταν είναι ενεργό, το ⌘+ροδέλα εναλλάσσει τις διατάξεις και το ⌘⇧+ροδέλα τα μεγέθη της εμφανιζόμενης. Όταν είναι ανενεργό, κάνει ζουμ.",
 "Dual pane orientation": "Προσανατολισμός διπλού παραθύρου",
 "Side by side": "Δίπλα δίπλα",
 "One above the other": "Στοιβαγμένα",

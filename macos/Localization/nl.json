@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+scrollwiel wisselt de weergave",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Indien aan, wisselt ⌘+scrollwiel tussen de weergaven en ⌘⇧+scrollwiel tussen de formaten van de getoonde. Indien uit, zoomt het.",
 "Dual pane orientation": "Oriëntatie van dubbel paneel",
 "Side by side": "Naast elkaar",
 "One above the other": "Onder elkaar",

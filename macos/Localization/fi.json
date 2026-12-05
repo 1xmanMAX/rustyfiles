@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+rulla vaihtaa asettelua",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Kun päällä, ⌘+rulla vaihtaa asettelujen välillä ja ⌘⇧+rulla näytetyn asettelun kokojen välillä. Kun pois päältä, se zoomaa.",
 "Dual pane orientation": "Kaksoisruudun suunta",
 "Side by side": "Rinnakkain",
 "One above the other": "Päällekkäin",

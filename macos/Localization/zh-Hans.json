@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+滚轮切换布局",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "打开时，⌘+滚轮在各布局间切换，⌘⇧+滚轮切换当前布局的大小。关闭时则缩放。",
 "Dual pane orientation": "双窗格方向",
 "Side by side": "并排",
 "One above the other": "堆叠",

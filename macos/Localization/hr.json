@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+kotačić mijenja raspored",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Kad je uključeno, ⌘+kotačić prolazi kroz rasporede, a ⌘⇧+kotačić kroz veličine prikazanog. Kad je isključeno, zumira.",
 "Dual pane orientation": "Orijentacija dvostrukog panela",
 "Side by side": "Jedno uz drugo",
 "One above the other": "Jedno iznad drugog",

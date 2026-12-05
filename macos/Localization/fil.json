@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "Binabago ng ⌘+wheel ang layout",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Kapag naka-on, lumilipat ang ⌘+wheel sa mga layout at ang ⌘⇧+wheel sa mga laki ng ipinapakita. Kapag naka-off, nag-zoom ito.",
 "Dual pane orientation": "Oryentasyon ng dual pane",
 "Side by side": "Magkatabi",
 "One above the other": "Magkapatong",

@@ -1,4 +1,6 @@
 {
+"⌘+wheel changes the layout": "⌘+ホイールでレイアウトを切り替え",
+"When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "オンにすると、⌘+ホイールでレイアウトを、⌘⇧+ホイールで表示中のレイアウトのサイズを切り替えます。オフのときはズームします。",
 "Dual pane orientation": "2 ペインの向き",
 "Side by side": "左右に並べる",
 "One above the other": "上下に重ねる",
