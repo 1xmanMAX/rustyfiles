@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "Sekmelerde kapatma düğmesi",
+"Tabs as wide as their names": "Sekmeler adları kadar geniş",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Kapalıyken yer sekmenin adına kalır; sekme orta tıkla ya da ⌘W ile kapanır",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "Kapalıyken bütün sekmeler eşit genişlikte. Açıkken her sekme adına göre genişler, en az 72 ve en çok 220 piksel.",
 "⌘+wheel changes the layout": "⌘+tekerlek düzeni değiştirsin",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Açıkken ⌘+tekerlek düzenler arasında, ⌘⇧+tekerlek gösterilen düzenin boyutları arasında gezer. Kapalıyken yakınlaştırır.",
 "Dual pane orientation": "Çift bölme yönü",

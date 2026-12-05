@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "Tlačidlá zavrieť na kartách",
+"Tabs as wide as their names": "Karty široké podľa názvov",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Vyp.: miesto sa využije na názov karty; kartu možno zavrieť stredným tlačidlom myši alebo klávesmi ⌘W",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "Keď je vypnuté, všetky karty majú rovnakú šírku. Keď je zapnuté, každá karta sa prispôsobí svojmu názvu, od 72 do 220 pixelov.",
 "⌘+wheel changes the layout": "⌘+koliesko mení rozloženie",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Keď je zapnuté, ⌘+koliesko prepína rozloženia a ⌘⇧+koliesko veľkosti zobrazeného. Keď je vypnuté, približuje.",
 "Dual pane orientation": "Orientácia dvojitého panela",

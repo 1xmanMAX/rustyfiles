@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "Дугмад за затварање на картицама",
+"Tabs as wide as their names": "Језичци широки колико и њихови називи",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Искључено: простор иде на назив картице; картица се затвара средњим кликом или ⌘W",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "Када је искључено, сви језичци су исте ширине. Када је укључено, сваки језичак стаје у свој назив, од 72 до 220 пиксела.",
 "⌘+wheel changes the layout": "⌘+точкић мења распоред",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Када је укључено, ⌘+точкић пролази кроз распореде, а ⌘⇧+точкић кроз величине приказаног. Када је искључено, зумира.",
 "Dual pane orientation": "Оријентација двоструког панела",

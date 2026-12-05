@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "Stängknappar på flikar",
+"Tabs as wide as their names": "Flikar lika breda som sina namn",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Av: utrymmet går till flikens namn. En flik stängs med mittenklick eller ⌘W",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "När det är av har alla flikar samma bredd. När det är på anpassar sig varje flik efter sitt namn, från 72 till 220 bildpunkter.",
 "⌘+wheel changes the layout": "⌘+hjul byter layout",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "När det är på växlar ⌘+hjul mellan layouter och ⌘⇧+hjul mellan storlekarna på den som visas. När det är av zoomar det.",
 "Dual pane orientation": "Orientering för dubbel panel",

@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "Tombol tutup pada tab",
+"Tabs as wide as their names": "Tab selebar namanya",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Nonaktif, ruang diberikan kepada nama tab; tab ditutup dengan klik tengah atau ⌘W",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "Saat nonaktif, semua tab memiliki lebar yang sama. Saat aktif, setiap tab menyesuaikan dengan namanya, dari 72 hingga 220 piksel.",
 "⌘+wheel changes the layout": "⌘+roda mengubah tata letak",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Saat aktif, ⌘+roda berpindah antar tata letak dan ⌘⇧+roda antar ukuran tata letak yang ditampilkan. Saat nonaktif, roda memperbesar.",
 "Dual pane orientation": "Orientasi panel ganda",

@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "ჩანართების დახურვის ღილაკები",
+"Tabs as wide as their names": "ჩანართები სათაურის სიგანით",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "გამორთულია: ადგილი ჩანართის სახელს ეთმობა; ჩანართი იხურება შუა ღილაკით დაწკაპუნებით ან ⌘W-ით",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "გამორთულ მდგომარეობაში ყველა ჩანართი ერთნაირი სიგანისაა. ჩართულ მდგომარეობაში თითოეული ჩანართი თავის სათაურს მოერგება, 72-დან 220 პიქსელამდე.",
 "⌘+wheel changes the layout": "⌘+ბორბალი ცვლის განლაგებას",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "ჩართვისას ⌘+ბორბალი გადადის განლაგებებს შორის, ⌘⇧+ბორბალი კი ნაჩვენების ზომებს შორის. გამორთვისას ის ადიდებს.",
 "Dual pane orientation": "ორმაგი პანელის ორიენტაცია",

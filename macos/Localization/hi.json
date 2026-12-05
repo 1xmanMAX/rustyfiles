@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "टैब पर बंद करने का बटन",
+"Tabs as wide as their names": "टैब उनके नाम जितने चौड़े",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "बंद होने पर जगह टैब के नाम को मिलती है; टैब को बीच के क्लिक या ⌘W से बंद किया जाता है",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "बंद होने पर सभी टैब बराबर चौड़े होते हैं। चालू होने पर हर टैब अपने नाम के अनुसार 72 से 220 पिक्सल तक चौड़ा होता है।",
 "⌘+wheel changes the layout": "⌘+व्हील लेआउट बदलता है",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "चालू होने पर ⌘+व्हील लेआउट बदलता है और ⌘⇧+व्हील दिखाए गए लेआउट के आकार बदलता है। बंद होने पर यह ज़ूम करता है।",
 "Dual pane orientation": "दोहरे पेन का अभिविन्यास",

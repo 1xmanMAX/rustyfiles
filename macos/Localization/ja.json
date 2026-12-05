@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "タブの閉じるボタン",
+"Tabs as wide as their names": "タブを名前の長さに合わせる",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "オフの場合、タブ名に幅を使い、タブは中クリックまたは ⌘W で閉じます",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "オフのときはすべてのタブが同じ幅になります。オンのときは各タブが名前に合わせて、72～220 ピクセルの範囲で幅が変わります。",
 "⌘+wheel changes the layout": "⌘+ホイールでレイアウトを切り替え",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "オンにすると、⌘+ホイールでレイアウトを、⌘⇧+ホイールで表示中のレイアウトのサイズを切り替えます。オフのときはズームします。",
 "Dual pane orientation": "2 ペインの向き",

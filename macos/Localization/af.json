@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "Sluitknoppies op oortjies",
+"Tabs as wide as their names": "Oortjies so breed as hul name",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Af: die ruimte gaan na die oortjie se naam; 'n oortjie sluit met 'n middelklik of ⌘W",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "As dit af is, is alle oortjies ewe breed. As dit aan is, pas elke oortjie by sy naam, van 72 tot 220 pixels.",
 "⌘+wheel changes the layout": "⌘+wiel verander die uitleg",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Wanneer aan, blaai ⌘+wiel deur die uitlegte en ⌘⇧+wiel deur die groottes van die getoonde een. Wanneer af, zoem dit.",
 "Dual pane orientation": "Dubbelruit-oriëntasie",

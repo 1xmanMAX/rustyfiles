@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "Кнопкі закрыцця на ўкладках",
+"Tabs as wide as their names": "Укладкі шырынёй з іх назвы",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Адключана: месца аддаецца назве ўкладкі; ўкладка закрываецца сярэдняй кнопкай мышы або ⌘W",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "Калі выключана, усе ўкладкі аднолькавай шырыні. Калі ўключана, кожная ўкладка падганяецца пад сваю назву: ад 72 да 220 пікселяў.",
 "⌘+wheel changes the layout": "⌘+колца мяняе выгляд",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Калі ўключана, ⌘+колца перабірае выгляды, а ⌘⇧+колца — памеры бягучага. Калі выключана, яно маштабуе.",
 "Dual pane orientation": "Арыентацыя двух панэляў",

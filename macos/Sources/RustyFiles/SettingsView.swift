@@ -318,6 +318,12 @@ extension SettingsContent {
                 title: String(localized: "The folder's path on tabs"), detail: String(localized: "Tabs show the folder's whole path in smaller text instead of its name; what doesn't fit is cut at the end."), icon: "folder-open",
                 control: .toggle(get: { AppSettings.tabPath }, set: { AppSettings.tabPath = $0 })),
             .card(
+                title: String(localized: "Close buttons on tabs"), detail: String(localized: "Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W"), icon: "square-x",
+                control: .toggle(get: { AppSettings.tabCloseButtons }, set: { AppSettings.tabCloseButtons = $0 })),
+            .card(
+                title: String(localized: "Tabs as wide as their names"), detail: String(localized: "When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels."), icon: "move-horizontal",
+                control: .toggle(get: { AppSettings.tabsFitNames }, set: { AppSettings.tabsFitNames = $0 })),
+            .card(
                 title: String(localized: "Folders opened from other apps open in a new window"),
                 detail: String(localized: "Off: they open as a tab in the front window."), icon: "app-window",
                 control: .toggle(get: { AppSettings.externalInNewWindow }, set: { AppSettings.externalInNewWindow = $0 })),

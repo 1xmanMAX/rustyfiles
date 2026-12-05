@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "Butonat e mbylljes në skeda",
+"Tabs as wide as their names": "Skedat aq të gjera sa emrat e tyre",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Joaktiv, hapësira i kalon emrit të skedës; skeda mbyllet me klikim me butonin e mesit ose me ⌘W",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "Kur është joaktiv, të gjitha skedat janë njëlloj të gjera. Kur është aktiv, çdo skedë përshtatet me emrin e vet, nga 72 deri në 220 piksel.",
 "⌘+wheel changes the layout": "⌘+rrota ndryshon paraqitjen",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Kur është aktiv, ⌘+rrota kalon nëpër paraqitjet dhe ⌘⇧+rrota nëpër madhësitë e asaj që shfaqet. Kur është joaktiv, zmadhon.",
 "Dual pane orientation": "Orientimi i panelit të dyfishtë",

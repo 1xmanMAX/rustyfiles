@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "Bezárógombok a lapokon",
+"Tabs as wide as their names": "Lapok szélessége a nevükhöz igazítva",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Ki: a lap neve kapja a helyet; a lap középső egérgombbal vagy ⌘W billentyűkombinációval zárható be.",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "Kikapcsolva minden lap egyforma széles. Bekapcsolva minden lap a nevéhez igazodik, 72 és 220 pixel között.",
 "⌘+wheel changes the layout": "A ⌘+görgő elrendezést vált",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Bekapcsolva a ⌘+görgő az elrendezések között, a ⌘⇧+görgő a megjelenített méretei között vált. Kikapcsolva nagyít.",
 "Dual pane orientation": "Osztott panel tájolása",

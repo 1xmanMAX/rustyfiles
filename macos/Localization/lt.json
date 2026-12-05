@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "Uždarymo mygtukai ant kortelių",
+"Tabs as wide as their names": "Skirtukai tokio pločio, kokie yra jų pavadinimai",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Išjungta: vietos skirtuko pavadinimui; skirtukas uždaromas vidurinio mygtuko paspaudimu arba ⌘W",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "Kai išjungta, visi skirtukai vienodo pločio. Kai įjungta, kiekvienas skirtukas atitinka savo pavadinimą: nuo 72 iki 220 pikselių.",
 "⌘+wheel changes the layout": "⌘+ratukas keičia išdėstymą",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Įjungus ⌘+ratukas perjungia išdėstymus, o ⌘⇧+ratukas – rodomo išdėstymo dydžius. Išjungus jis keičia mastelį.",
 "Dual pane orientation": "Dvigubosios srities padėtis",

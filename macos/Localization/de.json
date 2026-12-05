@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "Schließen-Schaltflächen auf Registerkarten",
+"Tabs as wide as their names": "Registerkarten so breit wie ihre Namen",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Aus: Der Platz geht an den Namen des Tabs; ein Tab wird mit der mittleren Maustaste oder ⌘W geschlossen",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "Wenn deaktiviert, sind alle Registerkarten gleich breit. Wenn aktiviert, passt sich jede Registerkarte ihrem Namen an, zwischen 72 und 220 Pixel.",
 "⌘+wheel changes the layout": "⌘+Mausrad wechselt die Ansicht",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Wenn aktiviert, wechselt ⌘+Mausrad durch die Ansichten und ⌘⇧+Mausrad durch die Größen der angezeigten. Wenn deaktiviert, wird gezoomt.",
 "Dual pane orientation": "Ausrichtung der geteilten Ansicht",

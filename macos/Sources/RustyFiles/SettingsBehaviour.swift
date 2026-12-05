@@ -37,6 +37,18 @@ extension AppSettings {
         set { store(newValue, "newTabAddress") }
     }
 
+    /// Tabs have their × (off: ⌘W and a middle click close them; Windows' tab_close_buttons).
+    static var tabCloseButtons: Bool {
+        get { flag("tabCloseButtons", true) }
+        set { store(newValue, "tabCloseButtons") }
+    }
+
+    /// Each tab as wide as its name, 72 to 220 points, instead of all alike (Windows' tab_fit_names).
+    static var tabsFitNames: Bool {
+        get { flag("tabsFitNames", false) }
+        set { store(newValue, "tabsFitNames") }
+    }
+
     /// Tabs show the folder's whole path in smaller text instead of its name.
     static var tabPath: Bool {
         get { flag("tabPath", false) }

@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "Botões de fechar nos separadores",
+"Tabs as wide as their names": "Separadores com a largura do nome",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Desativado, o espaço passa para o nome do separador; um separador fecha-se com um clique do botão do meio ou com ⌘W.",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "Desativado, todos os separadores têm a mesma largura. Ativado, cada separador ajusta-se ao seu nome, entre 72 e 220 pixels.",
 "⌘+wheel changes the layout": "⌘+roda muda o esquema",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Quando ativado, ⌘+roda alterna entre os esquemas e ⌘⇧+roda entre os tamanhos do apresentado. Quando desativado, faz zoom.",
 "Dual pane orientation": "Orientação do painel duplo",

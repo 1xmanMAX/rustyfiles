@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "כפתורי סגירה בלשוניות",
+"Tabs as wide as their names": "לשוניות ברוחב שמותיהן",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "כבוי: השטח מוקצה לשם הלשונית; לשונית נסגרת בלחיצה על הגלגל או ⌘W",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "כשהאפשרות כבויה, כל הלשוניות ברוחב שווה. כשהיא פועלת, כל לשונית מתאימה לשמה, בין 72 ל-220 פיקסלים.",
 "⌘+wheel changes the layout": "⌘+גלגלת מחליף את הפריסה",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "כשמופעל, ⌘+גלגלת עובר בין הפריסות ו־⌘⇧+גלגלת בין הגדלים של הפריסה המוצגת. כשכבוי, הוא מבצע זום.",
 "Dual pane orientation": "כיוון החלונית הכפולה",

@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "Lukkeknapper på faner",
+"Tabs as wide as their names": "Faner så brede som deres navne",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Fra: pladsen går til fanens navn; en fane lukkes med et klik med museknappen midt eller med ⌘W",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "Når den er fra, er alle faner lige brede. Når den er til, tilpasses hver fane sit navn, fra 72 til 220 pixel.",
 "⌘+wheel changes the layout": "⌘+hjul skifter layout",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Når den er slået til, skifter ⌘+hjul mellem layouts og ⌘⇧+hjul mellem størrelserne på det viste. Når den er slået fra, zoomer den.",
 "Dual pane orientation": "Retning for to ruder",

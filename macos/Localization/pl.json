@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "Przyciski zamykania na kartach",
+"Tabs as wide as their names": "Karty o szerokości ich nazw",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Wyłączone: miejsce na pasku przechodzi na nazwę karty; kartę zamyka kliknięcie środkowym przyciskiem myszy lub ⌘W",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "Gdy wyłączone, wszystkie karty mają jednakową szerokość. Gdy włączone, każda karta dopasowuje się do swojej nazwy, od 72 do 220 pikseli.",
 "⌘+wheel changes the layout": "⌘+kółko zmienia układ",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Gdy włączone, ⌘+kółko przełącza układy, a ⌘⇧+kółko rozmiary wyświetlanego. Gdy wyłączone, powiększa.",
 "Dual pane orientation": "Orientacja dwóch paneli",

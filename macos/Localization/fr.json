@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "Boutons de fermeture des onglets",
+"Tabs as wide as their names": "Onglets aussi larges que leur nom",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Désactivé : le texte prend la place du nom de l'onglet ; un onglet se ferme avec un clic molette ou ⌘W",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "Désactivé, tous les onglets ont la même largeur. Activé, chaque onglet s'adapte à son nom, de 72 à 220 pixels.",
 "⌘+wheel changes the layout": "⌘+molette change la présentation",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Activé, ⌘+molette passe d’une présentation à l’autre et ⌘⇧+molette d’une taille à l’autre de celle affichée. Désactivé, il zoome.",
 "Dual pane orientation": "Orientation du double panneau",

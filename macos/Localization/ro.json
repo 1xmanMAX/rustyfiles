@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "Butoane de închidere pe file",
+"Tabs as wide as their names": "File la fel de late ca numele lor",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Dezactivat: spațiul revine numelui filei; o filă se închide cu clic de mijloc sau cu ⌘W",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "Când este dezactivat, toate filele au aceeași lățime. Când este activat, fiecare filă se potrivește cu numele ei, între 72 și 220 de pixeli.",
 "⌘+wheel changes the layout": "⌘+rotița schimbă aspectul",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Când este activat, ⌘+rotița trece prin aspecte, iar ⌘⇧+rotița prin dimensiunile celui afișat. Când este dezactivat, face zoom.",
 "Dual pane orientation": "Orientare panou dublu",

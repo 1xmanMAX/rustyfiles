@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "Бутони за затваряне на разделите",
+"Tabs as wide as their names": "Раздели с широчина според имената им",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Изкл.: мястото се отделя за името на раздела; раздел се затваря със средно щракване или с ⌘W",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "Когато е изключено, всички раздели са с еднаква широчина. Когато е включено, всеки раздел е според името си – от 72 до 220 пиксела.",
 "⌘+wheel changes the layout": "⌘+колелце сменя изгледа",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Когато е включено, ⌘+колелце превключва изгледите, а ⌘⇧+колелце – размерите на показания. Когато е изключено, мащабира.",
 "Dual pane orientation": "Ориентация на двата панела",

@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "Botões Fechar nas guias",
+"Tabs as wide as their names": "Guias tão largas quanto os seus nomes",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Desativado, o espaço vai para o nome da guia; a guia é fechada com clique do meio ou ⌘W",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "Quando desativado, todas as guias têm a mesma largura. Quando ativado, cada guia se ajusta ao seu nome, de 72 a 220 pixels.",
 "⌘+wheel changes the layout": "⌘+roda muda o layout",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Quando ativado, ⌘+roda alterna entre os layouts e ⌘⇧+roda entre os tamanhos do exibido. Quando desativado, aplica zoom.",
 "Dual pane orientation": "Orientação do painel duplo",

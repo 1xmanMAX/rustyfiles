@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "Pulsanti di chiusura sulle schede",
+"Tabs as wide as their names": "Schede larghe quanto il loro nome",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Disattivato: lo spazio va al nome della scheda; una scheda si chiude con il clic centrale o con ⌘W",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "Se disattivato, tutte le schede hanno la stessa larghezza. Se attivato, ogni scheda si adatta al proprio nome, da 72 a 220 pixel.",
 "⌘+wheel changes the layout": "⌘+rotellina cambia il layout",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Se attivo, ⌘+rotellina passa da un layout all’altro e ⌘⇧+rotellina tra le dimensioni di quello mostrato. Se disattivo, esegue lo zoom.",
 "Dual pane orientation": "Orientamento del doppio riquadro",

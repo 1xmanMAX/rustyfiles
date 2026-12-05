@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "标签页上的关闭按钮",
+"Tabs as wide as their names": "标签页宽度随名称变化",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "关闭后，标签页空间全部用于名称；可通过鼠标中键或 ⌘W 关闭标签页",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "关闭时，所有标签页宽度相同。开启时，每个标签页的宽度适应其名称，范围为 72 到 220 像素。",
 "⌘+wheel changes the layout": "⌘+滚轮切换布局",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "打开时，⌘+滚轮在各布局间切换，⌘⇧+滚轮切换当前布局的大小。关闭时则缩放。",
 "Dual pane orientation": "双窗格方向",

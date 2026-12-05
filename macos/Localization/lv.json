@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "Aizvēršanas pogas cilnēs",
+"Tabs as wide as their names": "Cilnes tikpat platas, cik to nosaukumi",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Izslēgts: tekstu vietā tiek rādīts cilnes nosaukums; cilni aizver ar peles vidējo pogu vai ⌘W",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "Kad izslēgts, visas cilnes ir vienādi platas. Kad ieslēgts, katra cilne atbilst sava nosaukuma platumam: no 72 līdz 220 pikseļiem.",
 "⌘+wheel changes the layout": "⌘+ritenītis maina izkārtojumu",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Ja ieslēgts, ⌘+ritenītis pārslēdz izkārtojumus un ⌘⇧+ritenītis – parādītā izmērus. Ja izslēgts, tas tālummaina.",
 "Dual pane orientation": "Dubultpaneļa orientācija",

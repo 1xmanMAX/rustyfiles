@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "Кнопки закрытия на вкладках",
+"Tabs as wide as their names": "Вкладки по ширине их названий",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Выкл.: место отдаётся названию вкладки; закрыть вкладку можно средней кнопкой мыши или ⌘W",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "Когда выключено, все вкладки одинаковой ширины. Когда включено, каждая вкладка подстраивается под своё название: от 72 до 220 пикселей.",
 "⌘+wheel changes the layout": "⌘+колесо меняет вид",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Если включено, ⌘+колесо переключает виды, а ⌘⇧+колесо — размеры текущего. Если выключено, оно масштабирует.",
 "Dual pane orientation": "Ориентация двойной панели",

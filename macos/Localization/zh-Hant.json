@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "索引標籤上的關閉按鈕",
+"Tabs as wide as their names": "依名稱調整分頁寬度",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "關閉時，空間會讓給索引標籤名稱；可按滑鼠中鍵或 ⌘W 關閉索引標籤",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "關閉時，所有分頁寬度相同。開啟時，每個分頁會依名稱調整寬度，範圍為 72 到 220 像素。",
 "⌘+wheel changes the layout": "⌘+滾輪切換版面",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "開啟時，⌘+滾輪在各版面間切換，⌘⇧+滾輪切換目前版面的大小。關閉時則縮放。",
 "Dual pane orientation": "雙窗格方向",

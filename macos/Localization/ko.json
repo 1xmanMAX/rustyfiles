@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "탭 닫기 단추",
+"Tabs as wide as their names": "이름 길이에 맞춘 탭 너비",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "끔: 닫기 단추 자리를 탭 이름에 쓰며, 가운데 클릭 또는 Ctrl+W로 탭을 닫습니다",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "끄면 모든 탭의 너비가 같습니다. 켜면 각 탭이 이름에 맞춰 72~220픽셀 너비가 됩니다.",
 "⌘+wheel changes the layout": "⌘+휠로 레이아웃 변경",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "켜면 ⌘+휠로 레이아웃을, ⌘⇧+휠로 표시된 레이아웃의 크기를 바꿉니다. 끄면 확대/축소합니다.",
 "Dual pane orientation": "듀얼 창 방향",

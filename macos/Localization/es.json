@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "Botones de cerrar en las pestañas",
+"Tabs as wide as their names": "Pestañas tan anchas como sus nombres",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Desactivado: el espacio pasa al nombre de la pestaña; una pestaña se cierra con clic central o con ⌘W",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "Si está desactivado, todas las pestañas tienen el mismo ancho. Si está activado, cada pestaña se ajusta a su nombre, de 72 a 220 píxeles.",
 "⌘+wheel changes the layout": "⌘+rueda cambia el diseño",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Si está activado, ⌘+rueda recorre los diseños y ⌘⇧+rueda los tamaños del que se muestra. Si está desactivado, hace zoom.",
 "Dual pane orientation": "Orientación del panel doble",

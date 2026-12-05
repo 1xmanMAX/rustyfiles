@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "أزرار الإغلاق على علامات التبويب",
+"Tabs as wide as their names": "علامات التبويب بعرض أسمائها",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "إيقاف: تُمنح المساحة لاسم علامة التبويب؛ وتُغلق علامة التبويب بالنقر بزر الفأرة الأوسط أو بـ ⌘W",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "عند الإيقاف، تكون جميع علامات التبويب بالعرض نفسه. عند التشغيل، يتسع كل تبويب لاسمه، بين 72 و220 بكسل.",
 "⌘+wheel changes the layout": "⌘+العجلة يغيّر طريقة العرض",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "عند التشغيل، ينتقل ⌘+العجلة بين طرق العرض و⌘⇧+العجلة بين أحجام الطريقة المعروضة. عند الإيقاف، يكبّر ويصغّر.",
 "Dual pane orientation": "اتجاه اللوحة المزدوجة",

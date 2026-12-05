@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "ប៊ូតុងបិទនៅលើផ្ទាំង",
+"Tabs as wide as their names": "ផ្ទាំងទទឹងតាមឈ្មោះ",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "បិទ ចន្លោះនឹងទៅឈ្មោះផ្ទាំង; ផ្ទាំងនឹងបិទដោយចុចកណ្តុរកណ្តាល ឬ ⌘W",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "នៅពេលបិទ ផ្ទាំងទាំងអស់មានទទឹងស្មើគ្នា។ នៅពេលបើក ផ្ទាំងនីមួយៗសមនឹងឈ្មោះ ពី 72 ដល់ 220 ភីកសែល។",
 "⌘+wheel changes the layout": "⌘+កង់ ប្ដូរប្លង់",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "ពេលបើក ⌘+កង់ ប្ដូររវាងប្លង់ ហើយ ⌘⇧+កង់ ប្ដូរទំហំនៃប្លង់ដែលបង្ហាញ។ ពេលបិទ វាពង្រីក។",
 "Dual pane orientation": "ទិសដៅពីរផ្នែក",

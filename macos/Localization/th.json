@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "ปุ่มปิดบนแท็บ",
+"Tabs as wide as their names": "แท็บกว้างตามชื่อ",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "ปิด: พื้นที่จะถูกใช้สำหรับชื่อแท็บ แท็บจะปิดเมื่อคลิกปุ่มกลางหรือกด ⌘W",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "เมื่อปิด แท็บทุกอันจะมีความกว้างเท่ากัน เมื่อเปิด แต่ละแท็บจะพอดีกับชื่อ ตั้งแต่ 72 ถึง 220 พิกเซล",
 "⌘+wheel changes the layout": "⌘+ล้อเลื่อน เปลี่ยนเค้าโครง",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "เมื่อเปิด ⌘+ล้อเลื่อนจะสลับเค้าโครง และ ⌘⇧+ล้อเลื่อนจะสลับขนาดของเค้าโครงที่แสดง เมื่อปิดจะซูม",
 "Dual pane orientation": "การวางแนวสองบานหน้าต่าง",

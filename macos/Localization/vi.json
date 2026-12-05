@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "Nút đóng trên thẻ",
+"Tabs as wide as their names": "Thẻ thẻ rộng theo tên",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Tắt: tên thẻ chiếm toàn bộ chỗ; thẻ được đóng bằng nhấp chuột giữa hoặc ⌘W",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "Khi tắt, tất cả thẻ có cùng chiều rộng. Khi bật, mỗi thẻ vừa với tên của nó, từ 72 đến 220 pixel.",
 "⌘+wheel changes the layout": "⌘+con lăn đổi bố cục",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Khi bật, ⌘+con lăn chuyển giữa các bố cục và ⌘⇧+con lăn chuyển giữa các kích thước của bố cục đang hiện. Khi tắt, nó thu phóng.",
 "Dual pane orientation": "Hướng hai ngăn",

@@ -87,13 +87,44 @@ final class TabStripView: HoverView, NSViewToolTipOwner {
         return min(max((strip - 4) / n - 4, Self.minW), Self.maxW)
     }
 
-    var usedWidth: CGFloat { 4 + CGFloat(tabs.count) * (tabWidth + 4) }
+    /// Each tab's width: all alike, or (Settings › Appearance › Tabs as wide as their names)
+    /// each as wide as its name needs, 72 to 220, all shrunk alike when they don't fit.
+    var widths: [CGFloat] {
+        guard AppSettings.tabsFitNames else { return Array(repeating: tabWidth, count: tabs.count) }
+        // measured once per change (every rect, hover and drag asks for it)
+        let key = "\(bounds.width)|\(active)|\(AppSettings.tabCloseButtons)|\(AppSettings.tabPath)|" + tabs.map { "\($0.title)@\($0.hint ?? "")@\($0.path ?? "")" }.joined(separator: "|")
+        if key == widthsKey { return widthsCache }
+        widthsKey = key
+        widthsCache = measuredWidths()
+        return widthsCache
+    }
+    private var widthsKey = ""
+    private var widthsCache: [CGFloat] = []
+
+    private func measuredWidths() -> [CGFloat] {
+        let close: CGFloat = AppSettings.tabCloseButtons ? 22 + 8 : 0
+        let want = tabs.enumerated().map { i, t -> CGFloat in
+            let font = i == active ? Metrics.textSmMedium : Metrics.textSm
+            var text = Draw.textWidth(t.title, font: font)
+            if AppSettings.tabPath, let path = t.path { text = Draw.textWidth(path, font: Metrics.textXs) }
+            else if let hint = t.hint { text += 4 + Draw.textWidth("@" + hint, font: Metrics.textSm) }
+            return min(max(ceil(12 + 14 + 8 + text + 8 + close + 4), Self.minW), Self.maxW)
+        }
+        let room = max(bounds.width, 120) - 4 - CGFloat(tabs.count) * 4
+        let total = want.reduce(0, +)
+        return total <= room ? want : want.map { max(floor($0 * room / total), 40) }
+    }
+
+    var usedWidth: CGFloat { 4 + widths.reduce(0) { $0 + $1 + 4 } }
 
     var activeTabRect: NSRect { tabs.indices.contains(active) ? tabRect(active) : .zero }
 
     /// Tabs stand on the bar's bottom edge, joined to the row under them, as on Windows.
     func tabRect(_ i: Int) -> NSRect {
-        NSRect(x: 4 + CGFloat(i) * (tabWidth + 4), y: bounds.height - Self.height, width: tabWidth, height: Self.height)
+        let w = widths
+        guard w.indices.contains(i) else { return .zero }
+        let x = 4 + w[..<i].reduce(0) { $0 + $1 + 4 }
+        return NSRect(x: x, y: bounds.height - Self.height, width: w[i], height: Self.height)
     }
 
     private func closeRect(_ i: Int) -> NSRect {
@@ -106,8 +137,9 @@ final class TabStripView: HoverView, NSViewToolTipOwner {
     }
 
     /// Roomy tabs all show their ×; narrow ones only the active and the hovered one.
+    /// Settings › Appearance › Close buttons on tabs: off, the name keeps the room (⌘W and a middle click still close).
     private func showsClose(_ i: Int, hoveredTab: Int?) -> Bool {
-        tabWidth >= 110 || i == active || i == hoveredTab
+        AppSettings.tabCloseButtons && (tabRect(i).width >= 110 || i == active || i == hoveredTab)
     }
 
     override func draw(_ dirtyRect: NSRect) {
@@ -197,7 +229,7 @@ final class TabStripView: HoverView, NSViewToolTipOwner {
         let pt = convert(event.locationInWindow, from: nil)
         d.out = tabs.count > 1 && abs(pt.y - bounds.midY) > bounds.height + 20
         if !d.out, abs(pt.x - d.start.x) > 4 {
-            let target = min(max(Int((pt.x - 4) / (tabWidth + 4)), 0), tabs.count - 1)
+            let target = tabs.indices.first { pt.x < tabRect($0).maxX + 2 } ?? tabs.count - 1
             if target != d.index {
                 onMove?(d.index, target)
                 d.index = target

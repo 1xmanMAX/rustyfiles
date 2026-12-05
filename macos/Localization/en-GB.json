@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "Close buttons on tabs",
+"Tabs as wide as their names": "Tabs as wide as their names",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Off, the space goes to the tab's name; a tab closes with a middle click or ⌘W",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.",
 "⌘+wheel changes the layout": "⌘+wheel changes the layout",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.",
 "Dual pane orientation": "Dual pane orientation",

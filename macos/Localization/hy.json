@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "Ներդիրների փակման կոճակներ",
+"Tabs as wide as their names": "Ներդիրները՝ անունների լայնությամբ",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Անջատված է. տեղը տրվում է ներդիրի անունին. ներդիրը փակվում է միջին սեղմումով կամ ⌘W-ով",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "Անջատած վիճակում բոլոր ներդիրները հավասար լայն են: Միացված վիճակում յուրաքանչյուր ներդիր տեղավորվում է իր անվանը՝ 72-ից մինչև 220 պիքսել:",
 "⌘+wheel changes the layout": "⌘+անիվը փոխում է դասավորությունը",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Միացված լինելիս ⌘+անիվը անցնում է դասավորությունների միջով, իսկ ⌘⇧+անիվը՝ ցուցադրվածի չափերի միջով։ Անջատված լինելիս այն մեծացնում է։",
 "Dual pane orientation": "Կրկնակի վահանակի դասավորություն",

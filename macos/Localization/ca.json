@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "Botons de tancament a les pestanyes",
+"Tabs as wide as their names": "Pestanyes tan amples com els seus noms",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Desactivat: l’espai es destina al nom de la pestanya; una pestanya es tanca amb un clic amb la roda o amb ⌘W",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "Quan està desactivat, totes les pestanyes tenen la mateixa amplada. Quan està activat, cada pestanya s'ajusta al seu nom, entre 72 i 220 píxels.",
 "⌘+wheel changes the layout": "⌘+roda canvia la disposició",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Quan està activat, ⌘+roda passa per les disposicions i ⌘⇧+roda per les mides de la que es mostra. Quan està desactivat, fa zoom.",
 "Dual pane orientation": "Orientació del panell dual",

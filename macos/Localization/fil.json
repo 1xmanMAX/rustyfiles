@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "Mga button na pang-isara sa mga tab",
+"Tabs as wide as their names": "Lapad ng tab ayon sa pangalan",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Naka-off: mapupunta ang espasyo sa pangalan ng tab; isinasara ang tab sa pamamagitan ng middle click o ⌘W",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "Kapag naka-off, pantay ang lapad ng lahat ng tab. Kapag naka-on, kasya sa pangalan ang bawat tab, mula 72 hanggang 220 pixel.",
 "⌘+wheel changes the layout": "Binabago ng ⌘+wheel ang layout",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Kapag naka-on, lumilipat ang ⌘+wheel sa mga layout at ang ⌘⇧+wheel sa mga laki ng ipinapakita. Kapag naka-off, nag-zoom ito.",
 "Dual pane orientation": "Oryentasyon ng dual pane",

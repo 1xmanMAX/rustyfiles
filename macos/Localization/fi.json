@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "Välilehtien sulkupainikkeet",
+"Tabs as wide as their names": "Välilehdet nimensä levyisinä",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Pois päältä: tila menee välilehden nimelle; välilehti suljetaan keskipainikkeella tai ⌘W:llä",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "Kun asetus on pois päältä, kaikki välilehdet ovat yhtä leveitä. Kun se on päällä, kukin välilehti mukautuu nimensä mukaan, 72–220 pikseliä.",
 "⌘+wheel changes the layout": "⌘+rulla vaihtaa asettelua",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Kun päällä, ⌘+rulla vaihtaa asettelujen välillä ja ⌘⇧+rulla näytetyn asettelun kokojen välillä. Kun pois päältä, se zoomaa.",
 "Dual pane orientation": "Kaksoisruudun suunta",

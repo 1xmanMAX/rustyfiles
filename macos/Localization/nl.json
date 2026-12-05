@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "Sluitknoppen op tabbladen",
+"Tabs as wide as their names": "Tabbladen zo breed als hun naam",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Uit: de ruimte gaat naar de naam van het tabblad; een tabblad sluit met een middelklik of met ⌘W",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "Uit: alle tabbladen zijn even breed. Aan: elk tabblad past bij zijn naam, van 72 tot 220 pixels.",
 "⌘+wheel changes the layout": "⌘+scrollwiel wisselt de weergave",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Indien aan, wisselt ⌘+scrollwiel tussen de weergaven en ⌘⇧+scrollwiel tussen de formaten van de getoonde. Indien uit, zoomt het.",
 "Dual pane orientation": "Oriëntatie van dubbel paneel",

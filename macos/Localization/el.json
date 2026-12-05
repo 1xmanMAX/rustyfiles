@@ -1,4 +1,8 @@
 {
+"Close buttons on tabs": "Κουμπιά κλεισίματος στις καρτέλες",
+"Tabs as wide as their names": "Καρτέλες όσο πλατιές είναι τα ονόματά τους",
+"Off, the room goes to the tab's name; a tab closes with a middle click or ⌘W": "Ανενεργό: ο χώρος περνά στο όνομα της καρτέλας· μια καρτέλα κλείνει με μεσαίο κλικ ή με ⌘W",
+"When off, all tabs are equally wide. When on, each tab fits its name, from 72 to 220 pixels.": "Όταν είναι απενεργό, όλες οι καρτέλες έχουν το ίδιο πλάτος. Όταν είναι ενεργό, κάθε καρτέλα προσαρμόζεται στο όνομά της, από 72 έως 220 pixel.",
 "⌘+wheel changes the layout": "⌘+ροδέλα αλλάζει τη διάταξη",
 "When on, ⌘+wheel steps through the layouts and ⌘⇧+wheel through the sizes of the one shown. When off, it zooms.": "Όταν είναι ενεργό, το ⌘+ροδέλα εναλλάσσει τις διατάξεις και το ⌘⇧+ροδέλα τα μεγέθη της εμφανιζόμενης. Όταν είναι ανενεργό, κάνει ζουμ.",
 "Dual pane orientation": "Προσανατολισμός διπλού παραθύρου",
