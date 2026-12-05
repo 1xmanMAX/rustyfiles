@@ -4051,11 +4051,10 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     let mut out = vec![
         link_row(p, "export", L::Upload, t!("Ayarları dışa aktar"), None, |window, cx| pick_into(window, cx, t!("Ayarları dışa aktar"), PickTarget::Export)),
         link_row(p, "import", L::Download, t!("Ayarları içe aktar"), None, |window, cx| pick_into(window, cx, t!("Ayarları içe aktar"), PickTarget::Import)),
-        link_row(p, "edit-file", L::FilePen, t!("Ayar dosyasını düzenle"), Some(t!("settings.toml metin düzenleyicide açılır")), |_, _| {
+        // (in the text editor chosen under Developer tools, as Edit (F4) does: it was always Notepad, issue 1138)
+        link_row(p, "edit-file", L::FilePen, t!("Ayar dosyasını düzenle"), Some(t!("settings.toml metin düzenleyicide açılır")), |_, cx| {
             if let Some(path) = settings::path() {
-                std::thread::spawn(move || {
-                    let _ = std::process::Command::new("notepad.exe").arg(path).spawn();
-                });
+                crate::workspace::edit_in_text_editor(vec![path], cx.global::<Settings>().text_editor_path.clone());
             }
         }),
         card(
@@ -4641,12 +4640,11 @@ fn about(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
             .child(t!("Rust + GPUI ile yazılmış, hiç donmayan hafif dosya yöneticisi."))
             .into_any_element(),
         section(p, t!("Yardım ve destek")),
-        link_row(p, "open-log", L::FolderOpen, t!("Kayıt ve ayar klasörünü aç"), settings::app_dir().map(|d| d.display().to_string()).as_deref(), |_, _| {
+        // in rustyfiles itself: it is a file manager, and the folder opened in File Explorer even with rustyfiles as the default
+        // one (issue 1163)
+        link_row(p, "open-log", L::FolderOpen, t!("Kayıt ve ayar klasörünü aç"), settings::app_dir().map(|d| d.display().to_string()).as_deref(), |_, cx| {
             if let Some(d) = settings::app_dir() {
-                std::thread::spawn(move || {
-                    rf_win::explorer_catch::quiet_for(std::time::Duration::from_secs(5));
-                    let _ = std::process::Command::new("explorer.exe").arg(d).spawn();
-                });
+                crate::open_main_window_in_front(Some(rf_core::history::Location::Path(d)), cx);
             }
         }),
         section(p, t!("Açık kaynak")),
