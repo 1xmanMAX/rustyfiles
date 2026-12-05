@@ -1,4 +1,10 @@
 {
+"Compact sidebar": "Συμπαγής πλαϊνή στήλη",
+"The sidebar's rows get thinner; more places show without scrolling": "Λεπτότερες γραμμές πλαϊνής στήλης: χωράνε περισσότερα μέρη χωρίς κύλιση",
+"Sidebar text size": "Μέγεθος κειμένου πλαϊνής στήλης",
+"Only the size of the sidebar's text; the rest of the window stays the same": "Το μέγεθος του κειμένου μόνο της πλαϊνής στήλης· το υπόλοιπο παράθυρο μένει ως έχει",
+"Very small": "Πολύ μικρό",
+"Very large": "Πολύ μεγάλο",
 "Let scripts read the open folders": "Να επιτρέπεται στα σενάρια η ανάγνωση των ανοιχτών φακέλων",
 "\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "Η εντολή «RustyFiles --state» εμφανίζει σε JSON τα ανοιχτά παράθυρα, τους φακέλους των καρτελών τους και την επιλογή. Μόνο τα προγράμματα αυτού του χρήστη των Mac μπορούν να το διαβάσουν, και μέσω αυτού δεν μπορεί να αλλάξει τίποτα.",
 "Close buttons on tabs": "Κουμπιά κλεισίματος στις καρτέλες",

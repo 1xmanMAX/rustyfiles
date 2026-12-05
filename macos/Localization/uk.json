@@ -1,4 +1,10 @@
 {
+"Compact sidebar": "Компактна бічна панель",
+"The sidebar's rows get thinner; more places show without scrolling": "Тонші рядки бічної панелі: більше місць видно без прокручування",
+"Sidebar text size": "Розмір тексту бічної панелі",
+"Only the size of the sidebar's text; the rest of the window stays the same": "Змінює лише текст бічної панелі; решта вікна залишається без змін",
+"Very small": "Дуже малий",
+"Very large": "Дуже великий",
 "Let scripts read the open folders": "Дозволити скриптам читати відкриті папки",
 "\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "«RustyFiles --state» виводить відкриті вікна, папки їхніх вкладок і виділення у форматі JSON. Читати це може лише програми цього користувача Mac, і через це нічого не можна змінити.",
 "Close buttons on tabs": "Кнопки закриття на вкладках",

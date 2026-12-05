@@ -1,4 +1,10 @@
 {
+"Compact sidebar": "コンパクトなサイドバー",
+"The sidebar's rows get thinner; more places show without scrolling": "サイドバーの行を細くして、スクロールせずに表示される項目を増やします",
+"Sidebar text size": "サイドバーの文字サイズ",
+"Only the size of the sidebar's text; the rest of the window stays the same": "サイドバーの文字だけのサイズです。ウィンドウの他の部分はそのままです",
+"Very small": "極小",
+"Very large": "特大",
 "Let scripts read the open folders": "スクリプトに開いているフォルダーの読み取りを許可",
 "\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "「RustyFiles --state」は、開いているウィンドウ、そのタブのフォルダー、選択項目をJSONで表示します。読み取れるのはこのMacユーザーのプログラムだけで、これを通じて変更することはできません。",
 "Close buttons on tabs": "タブの閉じるボタン",

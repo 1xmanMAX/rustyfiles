@@ -1,4 +1,10 @@
 {
+"Compact sidebar": "Kompaktna bočna traka",
+"The sidebar's rows get thinner; more places show without scrolling": "Tanji redovi bočne trake: više mjesta prikazuje bez pomicanja",
+"Sidebar text size": "Veličina teksta na bočnoj traci",
+"Only the size of the sidebar's text; the rest of the window stays the same": "Mijenja samo veličinu teksta na bočnoj traci; ostatak prozora ostaje isti",
+"Very small": "Vrlo male",
+"Very large": "Vrlo velike",
 "Let scripts read the open folders": "Neka skripte čitaju otvorene mape",
 "\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "\"RustyFiles --state\" ispisuje otvorene prozore, mape njihovih kartica i odabir kao JSON. Samo programi ovog korisnika sustava Mac mogu ga čitati, a putem njega se ništa ne može promijeniti.",
 "Close buttons on tabs": "Gumbi za zatvaranje na karticama",

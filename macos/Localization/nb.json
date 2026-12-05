@@ -1,4 +1,10 @@
 {
+"Compact sidebar": "Kompakt sidepanel",
+"The sidebar's rows get thinner; more places show without scrolling": "Tynnere rader i sidepanelet: flere steder vises uten rulling",
+"Sidebar text size": "Tekststørrelse i sidepanel",
+"Only the size of the sidebar's text; the rest of the window stays the same": "Størrelsen på teksten i sidepanelet alene; resten av vinduet beholder størrelsen",
+"Very small": "Veldig liten",
+"Very large": "Ekstra stor",
 "Let scripts read the open folders": "La skript lese de åpne mappene",
 "\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "«RustyFiles --state» skriver ut de åpne vinduene, mappene i fanene og markeringen som JSON. Bare programmer for denne Mac-brukeren kan lese det, og ingenting kan endres gjennom det.",
 "Close buttons on tabs": "Lukkeknapper på faner",

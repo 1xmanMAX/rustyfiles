@@ -1,4 +1,10 @@
 {
+"Compact sidebar": "Barra lateral compacta",
+"The sidebar's rows get thinner; more places show without scrolling": "Files més primes a la barra lateral: hi caben més ubicacions sense desplaçar-se",
+"Sidebar text size": "Mida del text de la barra lateral",
+"Only the size of the sidebar's text; the rest of the window stays the same": "Només la mida del text de la barra lateral; la resta de la finestra es manté igual",
+"Very small": "Molt petita",
+"Very large": "Molt gran",
 "Let scripts read the open folders": "Permet que els scripts llegeixin les carpetes obertes",
 "\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "\"RustyFiles --state\" mostra en JSON les finestres obertes, les carpetes de les seves pestanyes i la selecció. Només els programes d'aquest usuari de Mac la poden llegir, i per aquest mitjà no es pot canviar res.",
 "Close buttons on tabs": "Botons de tancament a les pestanyes",

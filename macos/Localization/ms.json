@@ -1,4 +1,10 @@
 {
+"Compact sidebar": "Bar sisi padat",
+"The sidebar's rows get thinner; more places show without scrolling": "Baris bar sisi lebih nipis: lebih banyak lokasi kelihatan tanpa tatal",
+"Sidebar text size": "Saiz teks bar sisi",
+"Only the size of the sidebar's text; the rest of the window stays the same": "Saiz teks bar sisi sahaja; bahagian tetingkap yang lain kekal seperti sedia ada",
+"Very small": "Sangat kecil",
+"Very large": "Sangat besar",
 "Let scripts read the open folders": "Benarkan skrip membaca folder yang dibuka",
 "\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "\"RustyFiles --state\" mencetak tetingkap yang dibuka, folder tab-tabnya dan pilihan sebagai JSON. Hanya program pengguna Mac ini boleh membacanya, dan tiada apa-apa boleh diubah melaluinya.",
 "Close buttons on tabs": "Butang tutup pada tab",

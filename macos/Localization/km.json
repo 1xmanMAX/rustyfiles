@@ -1,4 +1,10 @@
 {
+"Compact sidebar": "របារចំហៀងបង្រួម",
+"The sidebar's rows get thinner; more places show without scrolling": "ជួរក្នុងរបារចំហៀងស្តើងជាងមុន៖ ទីតាំងច្រើនជាងមុនបង្ហាញដោយមិនចាំបាច់រំកិល",
+"Sidebar text size": "ទំហំអក្សររបារចំហៀង",
+"Only the size of the sidebar's text; the rest of the window stays the same": "ទំហំអក្សររបារចំហៀងតែប៉ុណ្ណោះ; ផ្នែកផ្សេងទៀតនៃវិនដូនៅដដែល",
+"Very small": "តូចណាស់",
+"Very large": "ធំបំផុត",
 "Let scripts read the open folders": "អនុញ្ញាតឱ្យស្គ្រីបអានថតដែលបើក",
 "\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "«RustyFiles --state» បង្ហាញវិនដូដែលបើក ថតនៃផ្ទាំងរបស់វា និងការជ្រើសរើស ជា JSON។ មានតែកម្មវិធីរបស់អ្នកប្រើ Mac នេះប៉ុណ្ណោះដែលអាចអានបាន ហើយគ្មានអ្វីអាចផ្លាស់ប្តូរតាមរយៈវាបានទេ។",
 "Close buttons on tabs": "ប៊ូតុងបិទនៅលើផ្ទាំង",

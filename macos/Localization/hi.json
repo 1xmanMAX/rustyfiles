@@ -1,4 +1,10 @@
 {
+"Compact sidebar": "संक्षिप्त साइडबार",
+"The sidebar's rows get thinner; more places show without scrolling": "साइडबार की पंक्तियाँ पतली: बिना स्क्रॉल किए अधिक स्थान दिखते हैं",
+"Sidebar text size": "साइडबार टेक्स्ट का आकार",
+"Only the size of the sidebar's text; the rest of the window stays the same": "केवल साइडबार के टेक्स्ट का आकार; विंडो का बाकी हिस्सा जैसा है वैसा ही रहता है",
+"Very small": "बहुत छोटा",
+"Very large": "अतिरिक्त बड़ा",
 "Let scripts read the open folders": "स्क्रिप्ट को खुले फ़ोल्डर पढ़ने दें",
 "\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "\"RustyFiles --state\" खुली विंडो, उनके टैब के फ़ोल्डर और चयन को JSON के रूप में दिखाता है। इसे केवल इसी Mac उपयोगकर्ता के प्रोग्राम पढ़ सकते हैं, और इसके ज़रिए कुछ भी बदला नहीं जा सकता।",
 "Close buttons on tabs": "टैब पर बंद करने का बटन",

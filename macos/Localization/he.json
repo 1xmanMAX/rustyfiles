@@ -1,4 +1,10 @@
 {
+"Compact sidebar": "סרגל צידי קומפקטי",
+"The sidebar's rows get thinner; more places show without scrolling": "שורות צרות יותר בסרגל הצידי: יותר מקומות מוצגים בלי גלילה",
+"Sidebar text size": "גודל טקסט הסרגל הצידי",
+"Only the size of the sidebar's text; the rest of the window stays the same": "גודל הטקסט של הסרגל הצידי בלבד; שאר החלון נשאר כמו שהוא",
+"Very small": "קטן מאוד",
+"Very large": "גדול במיוחד",
 "Let scripts read the open folders": "אפשר לסקריפטים לקרוא את התיקיות הפתוחות",
 "\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "\"RustyFiles --state\" מדפיס את החלונות הפתוחים, את התיקיות של הכרטיסיות שלהם ואת הבחירה, כ-JSON. רק תוכנות של משתמש Mac זה יכולות לקרוא אותו, ואי אפשר לשנות דרכו דבר.",
 "Close buttons on tabs": "כפתורי סגירה בלשוניות",

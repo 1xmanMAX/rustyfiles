@@ -1,4 +1,10 @@
 {
+"Compact sidebar": "კომპაქტური გვერდითი ზოლი",
+"The sidebar's rows get thinner; more places show without scrolling": "გვერდითი ზოლის უფრო თხელი მწკრივები: მეტი ადგილი ჩანს გადახვევის გარეშე",
+"Sidebar text size": "გვერდითი ზოლის ტექსტის ზომა",
+"Only the size of the sidebar's text; the rest of the window stays the same": "მხოლოდ გვერდითი ზოლის ტექსტის ზომაა; ფანჯრის დანარჩენი ნაწილი უცვლელი რჩება",
+"Very small": "ძალიან მცირე",
+"Very large": "ძალიან დიდი",
 "Let scripts read the open folders": "სკრიპტებს ღია საქაღალდეების კითხვის უფლება მიეცით",
 "\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "\"RustyFiles --state\" ხსნილი ფანჯრები, მათი ჩანართების საქაღალდეები და მონიშვნა JSON-ად გამოაქვს. ამის წაკითხვა მხოლოდ ამ Mac მომხმარებლის პროგრამებს შეუძლიათ და მის მეშვეობით არაფრის შეცვლა არ შეიძლება.",
 "Close buttons on tabs": "ჩანართების დახურვის ღილაკები",

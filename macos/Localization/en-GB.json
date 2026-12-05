@@ -1,4 +1,10 @@
 {
+"Compact sidebar": "Compact sidebar",
+"The sidebar's rows get thinner; more places show without scrolling": "Thinner sidebar rows: more places show without scrolling",
+"Sidebar text size": "Sidebar text size",
+"Only the size of the sidebar's text; the rest of the window stays the same": "The size of the sidebar's text only; the rest of the window stays as it is",
+"Very small": "Extra small",
+"Very large": "Extra large",
 "Let scripts read the open folders": "Let scripts read the open folders",
 "\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.",
 "Close buttons on tabs": "Close buttons on tabs",

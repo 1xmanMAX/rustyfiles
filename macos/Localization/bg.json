@@ -1,4 +1,10 @@
 {
+"Compact sidebar": "Компактна странична лента",
+"The sidebar's rows get thinner; more places show without scrolling": "По-тесни редове в страничната лента: повече места се виждат без превъртане",
+"Sidebar text size": "Размер на текста в страничната лента",
+"Only the size of the sidebar's text; the rest of the window stays the same": "Променя само размера на текста в страничната лента; останалата част от прозореца остава същата",
+"Very small": "Много малки",
+"Very large": "Много голям",
 "Let scripts read the open folders": "Скриптовете да четат отворените папки",
 "\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "„RustyFiles --state“ извежда отворените прозорци, папките на техните раздели и избора като JSON. Само програми на този потребител на Mac могат да го четат и нищо не може да се промени чрез него.",
 "Close buttons on tabs": "Бутони за затваряне на разделите",

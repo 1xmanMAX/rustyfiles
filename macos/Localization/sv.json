@@ -1,4 +1,10 @@
 {
+"Compact sidebar": "Kompakt sidofält",
+"The sidebar's rows get thinner; more places show without scrolling": "Tunnare rader i sidofältet: fler platser syns utan att du behöver rulla",
+"Sidebar text size": "Textstorlek i sidofältet",
+"Only the size of the sidebar's text; the rest of the window stays the same": "Storleken på enbart sidofältets text; resten av fönstret behåller sin storlek",
+"Very small": "Mycket små",
+"Very large": "Extra stor",
 "Let scripts read the open folders": "Låt skript läsa de öppna mapparna",
 "\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "\"RustyFiles --state\" skriver ut de öppna fönstren, deras flikars mappar och markeringen som JSON. Endast program under samma Mac-användare kan läsa det, och inget kan ändras via det.",
 "Close buttons on tabs": "Stängknappar på flikar",

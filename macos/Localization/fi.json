@@ -1,4 +1,10 @@
 {
+"Compact sidebar": "Tiivis sivupalkki",
+"The sidebar's rows get thinner; more places show without scrolling": "Ohuemmat rivit sivupalkissa: useampi paikka näkyy ilman vierittämistä",
+"Sidebar text size": "Sivupalkin tekstin koko",
+"Only the size of the sidebar's text; the rest of the window stays the same": "Koskee vain sivupalkin tekstiä; muu ikkuna pysyy ennallaan",
+"Very small": "Erittäin pieni",
+"Very large": "Erittäin suuri",
 "Let scripts read the open folders": "Anna skriptien lukea avoimet kansiot",
 "\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "\"RustyFiles --state\" tulostaa avoimet ikkunat, niiden välilehtien kansiot ja valinnan JSON-muodossa. Vain tämän Mac-käyttäjän ohjelmat voivat lukea sen, eikä sen kautta voi muuttaa mitään.",
 "Close buttons on tabs": "Välilehtien sulkupainikkeet",

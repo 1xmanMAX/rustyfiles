@@ -1,4 +1,10 @@
 {
+"Compact sidebar": "Kompakte kantstreep",
+"The sidebar's rows get thinner; more places show without scrolling": "Dunner kantstreeprye: meer plekke wys sonder om te rollees",
+"Sidebar text size": "Teksgrootte van kantstreep",
+"Only the size of the sidebar's text; the rest of the window stays the same": "Die grootte van die kantstreep se teks alleen; die res van die venster bly soos dit is",
+"Very small": "Baie klein",
+"Very large": "Ekstra groot",
 "Let scripts read the open folders": "Laat skrifte die oop mappe lees",
 "\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "\"RustyFiles --state\" druk die oop vensters, hul oortjies se mappe en die seleksie as JSON uit. Net programme van hierdie Mac-gebruiker kan dit lees, en niks kan deur dit verander word nie.",
 "Close buttons on tabs": "Sluitknoppies op oortjies",

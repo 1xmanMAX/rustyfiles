@@ -1,4 +1,10 @@
 {
+"Compact sidebar": "Kompaktowy panel boczny",
+"The sidebar's rows get thinner; more places show without scrolling": "Węższe wiersze panelu bocznego: więcej miejsc mieści się bez przewijania",
+"Sidebar text size": "Rozmiar tekstu panelu bocznego",
+"Only the size of the sidebar's text; the rest of the window stays the same": "Dotyczy tylko tekstu w panelu bocznym; reszta okna pozostaje bez zmian",
+"Very small": "Bardzo małe",
+"Very large": "Bardzo duży",
 "Let scripts read the open folders": "Zezwalaj skryptom na odczyt otwartych folderów",
 "\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "„RustyFiles --state” wypisuje w formacie JSON otwarte okna, foldery ich kart oraz zaznaczenie. Odczytać je mogą tylko programy działające w imieniu tego samego użytkownika Mac, a przez ten interfejs niczego nie da się zmienić.",
 "Close buttons on tabs": "Przyciski zamykania na kartach",

@@ -1,4 +1,10 @@
 {
+"Compact sidebar": "சுருக்கமான பக்கப்பட்டி",
+"The sidebar's rows get thinner; more places show without scrolling": "மெல்லிய பக்கப்பட்டி வரிசைகள்: உருட்டாமலேயே அதிக இடங்கள் தெரியும்",
+"Sidebar text size": "பக்கப்பட்டி உரை அளவு",
+"Only the size of the sidebar's text; the rest of the window stays the same": "பக்கப்பட்டியின் உரை அளவை மட்டும் மாற்றும்; சாளரத்தின் மற்ற பகுதிகள் அப்படியே இருக்கும்",
+"Very small": "மிகச் சிறியது",
+"Very large": "மிகப் பெரியது",
 "Let scripts read the open folders": "திறந்திருக்கும் கோப்புறைகளை ஸ்கிரிப்ட்கள் படிக்க அனுமதி",
 "\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "\"RustyFiles --state\" திறந்திருக்கும் சாளரங்கள், அவற்றின் தாவல்களின் கோப்புறைகள் மற்றும் தேர்வை JSON ஆக அச்சிடும். இந்த Mac பயனரின் நிரல்கள் மட்டுமே இதைப் படிக்க முடியும்; இதன் மூலம் எதையும் மாற்ற முடியாது.",
 "Close buttons on tabs": "தாவல்களில் மூடு பொத்தான்கள்",

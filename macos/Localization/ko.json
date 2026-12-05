@@ -1,4 +1,10 @@
 {
+"Compact sidebar": "간결한 사이드바",
+"The sidebar's rows get thinner; more places show without scrolling": "사이드바 행을 더 좁게 표시하여 스크롤하지 않고도 더 많은 위치를 볼 수 있습니다",
+"Sidebar text size": "사이드바 텍스트 크기",
+"Only the size of the sidebar's text; the rest of the window stays the same": "사이드바 텍스트의 크기만 바꿉니다. 창의 나머지 부분은 그대로 유지됩니다",
+"Very small": "아주 작게",
+"Very large": "매우 크게",
 "Let scripts read the open folders": "스크립트가 열린 폴더를 읽도록 허용",
 "\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "\"RustyFiles --state\"는 열린 창, 각 탭의 폴더, 선택 항목을 JSON으로 출력합니다. 이 Mac 사용자의 프로그램만 읽을 수 있으며, 이 명령으로 아무것도 변경할 수 없습니다.",
 "Close buttons on tabs": "탭 닫기 단추",

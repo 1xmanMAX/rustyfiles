@@ -1,4 +1,10 @@
 {
+"Compact sidebar": "แถบด้านข้างแบบกะทัดรัด",
+"The sidebar's rows get thinner; more places show without scrolling": "ทำให้แถวในแถบด้านข้างบางลง เพื่อให้แสดงตำแหน่งได้มากขึ้นโดยไม่ต้องเลื่อน",
+"Sidebar text size": "ขนาดตัวอักษรในแถบด้านข้าง",
+"Only the size of the sidebar's text; the rest of the window stays the same": "ปรับขนาดตัวอักษรของแถบด้านข้างเท่านั้น ส่วนอื่นของหน้าต่างจะไม่เปลี่ยน",
+"Very small": "เล็กมาก",
+"Very large": "ใหญ่พิเศษ",
 "Let scripts read the open folders": "ให้สคริปต์อ่านโฟลเดอร์ที่เปิดอยู่",
 "\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "\"RustyFiles --state\" แสดงหน้าต่างที่เปิดอยู่ โฟลเดอร์ของแท็บ และรายการที่เลือกเป็น JSON เฉพาะโปรแกรมของผู้ใช้ Mac นี้เท่านั้นที่อ่านได้ และไม่สามารถเปลี่ยนแปลงอะไรผ่านคำสั่งนี้ได้",
 "Close buttons on tabs": "ปุ่มปิดบนแท็บ",

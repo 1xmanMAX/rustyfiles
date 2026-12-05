@@ -1,4 +1,10 @@
 {
+"Compact sidebar": "精簡側邊欄",
+"The sidebar's rows get thinner; more places show without scrolling": "縮小側邊欄列高：無需捲動即可顯示更多位置",
+"Sidebar text size": "側邊欄文字大小",
+"Only the size of the sidebar's text; the rest of the window stays the same": "僅變更側邊欄的文字大小，視窗其他部分維持不變",
+"Very small": "特小",
+"Very large": "特大",
 "Let scripts read the open folders": "允許指令碼讀取已開啟的資料夾",
 "\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "「RustyFiles --state」會以 JSON 格式列出已開啟的視窗、其分頁的資料夾及選取項目。只有此 Mac 使用者的程式可以讀取，且無法透過它變更任何內容。",
 "Close buttons on tabs": "索引標籤上的關閉按鈕",

@@ -1,4 +1,10 @@
 {
+"Compact sidebar": "Kompaktný bočný panel",
+"The sidebar's rows get thinner; more places show without scrolling": "Tenšie riadky bočného panela: viac miest sa zobrazí bez posúvania",
+"Sidebar text size": "Veľkosť textu na bočnom paneli",
+"Only the size of the sidebar's text; the rest of the window stays the same": "Mení iba veľkosť textu na bočnom paneli; zvyšok okna zostáva rovnaký",
+"Very small": "Veľmi malé",
+"Very large": "Extra veľká",
 "Let scripts read the open folders": "Povoliť skriptom čítať otvorené priečinky",
 "\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "„RustyFiles --state“ vypíše otvorené okná, priečinky ich kariet a výber ako JSON. Čítať to môžu iba programy tohto používateľa systému Mac a nič sa cez to nedá zmeniť.",
 "Close buttons on tabs": "Tlačidlá zavrieť na kartách",

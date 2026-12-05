@@ -1,4 +1,10 @@
 {
+"Compact sidebar": "Barra lateral compacta",
+"The sidebar's rows get thinner; more places show without scrolling": "Linhas da barra lateral mais finas: mais locais visíveis sem deslocar",
+"Sidebar text size": "Tamanho do texto da barra lateral",
+"Only the size of the sidebar's text; the rest of the window stays the same": "Apenas o tamanho do texto da barra lateral; o resto da janela mantém-se como está",
+"Very small": "Muito pequeno",
+"Very large": "Extra grande",
 "Let scripts read the open folders": "Deixar os scripts lerem as pastas abertas",
 "\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "\"RustyFiles --state\" mostra em JSON as janelas abertas, as pastas dos separadores e a seleção. Só os programas deste utilizador do Mac podem ler, e nada pode ser alterado por aqui.",
 "Close buttons on tabs": "Botões de fechar nos separadores",

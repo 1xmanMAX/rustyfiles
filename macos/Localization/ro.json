@@ -1,4 +1,10 @@
 {
+"Compact sidebar": "Bară laterală compactă",
+"The sidebar's rows get thinner; more places show without scrolling": "Rânduri mai subțiri în bara laterală: mai multe locuri se văd fără derulare",
+"Sidebar text size": "Dimensiunea textului din bara laterală",
+"Only the size of the sidebar's text; the rest of the window stays the same": "Dimensiunea textului doar din bara laterală; restul ferestrei rămâne neschimbat",
+"Very small": "Foarte mici",
+"Very large": "Foarte mare",
 "Let scripts read the open folders": "Permite scripturilor să citească dosarele deschise",
 "\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "„RustyFiles --state” afișează ferestrele deschise, dosarele filelor lor și selecția, în format JSON. Doar programele acestui utilizator Mac pot citi, iar prin el nu se poate modifica nimic.",
 "Close buttons on tabs": "Butoane de închidere pe file",

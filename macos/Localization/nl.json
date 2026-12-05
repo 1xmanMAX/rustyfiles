@@ -1,4 +1,10 @@
 {
+"Compact sidebar": "Compacte zijbalk",
+"The sidebar's rows get thinner; more places show without scrolling": "Smallere rijen in de zijbalk: meer plaatsen zonder te scrollen",
+"Sidebar text size": "Tekstgrootte zijbalk",
+"Only the size of the sidebar's text; the rest of the window stays the same": "De grootte van alleen de tekst in de zijbalk; de rest van het venster blijft gelijk",
+"Very small": "Zeer klein",
+"Very large": "Extra groot",
 "Let scripts read the open folders": "Scripts de geopende mappen laten lezen",
 "\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "\"RustyFiles --state\" geeft de geopende vensters, de mappen van hun tabbladen en de selectie als JSON weer. Alleen programma's van deze Mac-gebruiker kunnen dit lezen, en er kan niets mee worden gewijzigd.",
 "Close buttons on tabs": "Sluitknoppen op tabbladen",

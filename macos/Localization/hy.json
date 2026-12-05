@@ -1,4 +1,10 @@
 {
+"Compact sidebar": "Սեղմված կողագոտի",
+"The sidebar's rows get thinner; more places show without scrolling": "Նեղ կողագոտու տողեր. ավելի շատ տեղեր են երևում առանց ոլորելու",
+"Sidebar text size": "Կողագոտու տեքստի չափը",
+"Only the size of the sidebar's text; the rest of the window stays the same": "Միայն կողագոտու տեքստի չափը. պատուհանի մնացած մասը մնում է անփոփոխ",
+"Very small": "Շատ փոքր",
+"Very large": "Շատ մեծ",
 "Let scripts read the open folders": "Թույլատրել սկրիպտներին կարդալ բացված թղթապանակները",
 "\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "«RustyFiles --state»-ը տպում է բացված պատուհանները, դրանց ներդիրների թղթապանակները և ընտրությունը JSON ձևաչափով: Միայն այս Mac օգտատիրոջ ծրագրերը կարող են կարդալ այն, և դրանով ոչինչ հնարավոր չէ փոխել:",
 "Close buttons on tabs": "Ներդիրների փակման կոճակներ",

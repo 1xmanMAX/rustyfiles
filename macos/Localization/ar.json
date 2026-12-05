@@ -1,4 +1,10 @@
 {
+"Compact sidebar": "شريط جانبي مضغوط",
+"The sidebar's rows get thinner; more places show without scrolling": "صفوف أنحف في الشريط الجانبي: تظهر أماكن أكثر دون تمرير",
+"Sidebar text size": "حجم نص الشريط الجانبي",
+"Only the size of the sidebar's text; the rest of the window stays the same": "حجم نص الشريط الجانبي وحده؛ يبقى باقي النافذة كما هو",
+"Very small": "صغير جدًا",
+"Very large": "كبير جدًا",
 "Let scripts read the open folders": "السماح للنصوص البرمجية بقراءة المجلدات المفتوحة",
 "\"RustyFiles --state\" prints the open windows, their tabs' folders and the selection as JSON. Only programs of this Mac user can read it, and nothing can be changed through it.": "يطبع الأمر \"RustyFiles --state\" النوافذ المفتوحة ومجلدات علامات التبويب والتحديد بصيغة JSON. لا يستطيع قراءته إلا البرامج الخاصة بمستخدم Mac هذا، ولا يمكن تغيير أي شيء من خلاله.",
 "Close buttons on tabs": "أزرار الإغلاق على علامات التبويب",
