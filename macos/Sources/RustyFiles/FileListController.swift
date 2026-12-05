@@ -259,6 +259,8 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
             col.onOpenInNewTab = { [weak self] u in self?.onOpenInNewTab?(u) }
             card.addSubview(col)
         }
+        millerDivider.isHidden = true
+        card.addSubview(millerDivider)
         shelfPane.isHidden = true
         shelfPane.onClose = { [weak self] in self?.shelfShown = false }
         status.onGit = { [weak self] info, view, rect in
@@ -300,6 +302,7 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
     /// Columns: the two parents at the left (farthest first) and the selected folder's column.
     let millerLeft = [MillerColumn(), MillerColumn()]
     let millerNext = MillerColumn()
+    private let millerDivider = MillerDivider()
 
     /// The open folder's parents and the selected folder, in the side columns.
     func updateMillerColumns() {
@@ -424,6 +427,7 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
         let top = barH + Metrics.headerHeight
         status.frame = NSRect(x: 0, y: b.height - statusH, width: b.width, height: Metrics.statusBarHeight)
         scroll.frame = NSRect(x: 0, y: top, width: b.width, height: b.height - statusH - top)
+        millerDivider.isHidden = true
         if viewMode == .columns && !pageShown {
             // the parents that fit at the left, the open folder's column, then the next one
             let w = ColumnMetrics.width, h = b.height - statusH - barH
@@ -440,6 +444,8 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
             }
             scroll.frame = NSRect(x: x, y: barH, width: w, height: h)
             x += w
+            millerDivider.frame = NSRect(x: x - 1, y: barH, width: 1, height: h)
+            millerDivider.isHidden = false
             millerNext.isHidden = !next
             millerNext.frame = NSRect(x: x, y: barH, width: max(w, b.width - x), height: h)
         }
@@ -689,7 +695,7 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
     /// Everything the file browser shows, hidden while a full-card page (Settings, Home, Disk usage) is up.
     private func hideBrowserViews() {
         ([commandBar, header, scroll, tileScroll, status, message, privacyButton] as [NSView]
-            + millerLeft + [millerNext]).forEach { $0.isHidden = true }
+            + millerLeft + [millerNext, millerDivider]).forEach { $0.isHidden = true }
     }
 
     func showSettings(page: SettingsPage? = nil) {
