@@ -4,6 +4,7 @@ mod actions;
 mod admin_helper;
 mod torrent_choice;
 mod state_api;
+mod convert_cli;
 mod aliases;
 mod app_icon;
 mod background;
@@ -696,6 +697,11 @@ pub fn main() {
     // `--state`: the running rustyfiles' open folders and selection as JSON, when the user has allowed it (issue 690; see state_api)
     if std::env::args().nth(1).as_deref() == Some("--state") {
         std::process::exit(state_api::cli_main());
+    }
+    // `convert <files...> --to <format>`: the converter from a terminal or a script, no window (see convert_cli)
+    if std::env::args().nth(1).as_deref() == Some(convert_cli::ARG) {
+        let rest: Vec<String> = std::env::args().skip(2).collect();
+        std::process::exit(convert_cli::run(&rest));
     }
     // `--shell-probe`: what the shell host finds, windowless and read-only, before anything else is done (see shell::probe)
     if std::env::args().nth(1).as_deref() == Some(shell::probe::ARG) {
