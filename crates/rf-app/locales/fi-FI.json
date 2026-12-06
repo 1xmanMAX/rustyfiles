@@ -2688,5 +2688,8 @@
  "7d9fa33a": "Tehdyt pikkukuvat kirjoitetaan myös rustyfilesin omaan kansioon; toisen kerran tai uudelleenkäynnistyksen jälkeen avattu kansio lukee ne sieltä. Muuttunut tiedosto tehdään uudelleen. Vain nopeus muuttuu.",
  "530d74a1": "Levyllä olevien pikkukuvien raja",
  "334adea8": "Kun se ylittyy, pisimpään käyttämättä olleet tiedostot poistetaan.",
- "7399072f": "Levyllä"
+ "7399072f": "Levyllä",
+ "b3b66933": "Odotus ennen piilottamista",
+ "ba0cfc07": "Automaattisen piilotuksen ollessa käytössä: kuinka kauan Dock odottaa osoittimen poistuttua ennen kuin se piiloutuu.",
+ "60c89886": "Heti"
 }

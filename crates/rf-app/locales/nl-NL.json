@@ -2688,5 +2688,8 @@
  "7d9fa33a": "Gemaakte miniaturen worden ook in de eigen map van rustyfiles geschreven; een map die een tweede keer of na een herstart wordt geopend, leest ze daar. Een gewijzigd bestand wordt opnieuw gemaakt. Alleen de snelheid verandert.",
  "530d74a1": "Limiet voor miniaturen op schijf",
  "334adea8": "Als die wordt overschreden, worden de minst recent gebruikte bestanden verwijderd.",
- "7399072f": "Op schijf"
+ "7399072f": "Op schijf",
+ "b3b66933": "Wachten voor verbergen",
+ "ba0cfc07": "Met automatisch verbergen aan: hoelang het Dock wacht nadat de aanwijzer het verlaat voordat het zich verbergt.",
+ "60c89886": "Meteen"
 }

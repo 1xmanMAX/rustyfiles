@@ -2688,5 +2688,8 @@
  "7d9fa33a": "Miniaturer, der laves, skrives også til rustyfiles' egen mappe; en mappe, der åbnes anden gang eller efter en genstart, læser dem derfra. En ændret fil laves igen. Kun hastigheden ændres.",
  "530d74a1": "Grænse for miniaturer på disken",
  "334adea8": "Når den overskrides, slettes de mindst nyligt brugte filer.",
- "7399072f": "På disken"
+ "7399072f": "På disken",
+ "b3b66933": "Vent før skjul",
+ "ba0cfc07": "Med automatisk skjul slået til: hvor længe Dock venter, efter at markøren har forladt den, før den skjules.",
+ "60c89886": "Med det samme"
 }

@@ -2688,5 +2688,8 @@
  "7d9fa33a": "Az elkészült miniatűrök a rustyfiles saját mappájába is kiíródnak; a második alkalommal vagy újraindítás után megnyitott mappa onnan olvassa be őket. A megváltozott fájl újra elkészül. Csak a sebesség változik.",
  "530d74a1": "Miniatűrök korlátja a lemezen",
  "334adea8": "Ha túllépik, a legrégebben használt fájlok törlődnek.",
- "7399072f": "A lemezen"
+ "7399072f": "A lemezen",
+ "b3b66933": "Várakozás elrejtés előtt",
+ "ba0cfc07": "Automatikus elrejtésnél: mennyit vár a Dock, miután a mutató elhagyta, mielőtt elrejtőzik.",
+ "60c89886": "Azonnal"
 }

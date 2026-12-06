@@ -2688,5 +2688,8 @@
  "7d9fa33a": "Vytvořené miniatury se zapisují také do vlastní složky rustyfiles; složka otevřená podruhé nebo po restartu je čte odtud. Změněný soubor se vytvoří znovu. Mění se jen rychlost.",
  "530d74a1": "Limit miniatur na disku",
  "334adea8": "Po jeho překročení se smažou nejdéle nepoužité soubory.",
- "7399072f": "Na disku"
+ "7399072f": "Na disku",
+ "b3b66933": "Čekání před skrytím",
+ "ba0cfc07": "Při zapnutém automatickém skrývání: jak dlouho Dock čeká, než se skryje, když z něj ukazatel odejde.",
+ "60c89886": "Okamžitě"
 }

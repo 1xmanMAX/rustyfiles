@@ -2688,5 +2688,8 @@
  "7d9fa33a": "Les miniatures que es fan també s'escriuen a la carpeta pròpia de rustyfiles; una carpeta oberta per segona vegada, o després de reiniciar, les llegeix d'allà. Un fitxer canviat es torna a fer. Només canvia la velocitat.",
  "530d74a1": "Límit de miniatures al disc",
  "334adea8": "Quan se supera, s'eliminen els fitxers menys usats recentment.",
- "7399072f": "Al disc"
+ "7399072f": "Al disc",
+ "b3b66933": "Espera abans d'amagar",
+ "ba0cfc07": "Amb l'ocultació automàtica activada: quant espera el Dock després que el punter el deixi abans d'amagar-se.",
+ "60c89886": "De seguida"
 }

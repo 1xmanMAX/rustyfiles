@@ -2688,5 +2688,8 @@
  "7d9fa33a": "Miniatyrbilder som lages, skrives også til rustyfiles' egen mappe; en mappe som åpnes for andre gang, eller etter en omstart, leser dem derfra. En endret fil lages på nytt. Bare hastigheten endres.",
  "530d74a1": "Grense for miniatyrbilder på disken",
  "334adea8": "Når den overskrides, slettes filene som er minst nylig brukt.",
- "7399072f": "På disken"
+ "7399072f": "På disken",
+ "b3b66933": "Vent før skjuling",
+ "ba0cfc07": "Med automatisk skjuling på: hvor lenge Dock venter etter at pekeren har forlatt den, før den skjules.",
+ "60c89886": "Med en gang"
 }

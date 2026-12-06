@@ -2688,5 +2688,8 @@
  "7d9fa33a": "Les miniatures créées sont aussi écrites dans le dossier de rustyfiles ; un dossier ouvert une deuxième fois, ou après un redémarrage, les y relit. Un fichier modifié est recréé. Seule la vitesse change.",
  "530d74a1": "Limite des miniatures sur le disque",
  "334adea8": "Une fois dépassée, les fichiers les moins récemment utilisés sont supprimés.",
- "7399072f": "Sur le disque"
+ "7399072f": "Sur le disque",
+ "b3b66933": "Attente avant de masquer",
+ "ba0cfc07": "Avec le masquage automatique : combien de temps le Dock attend après que le pointeur l'a quitté avant de se masquer.",
+ "60c89886": "Tout de suite"
 }

@@ -2688,5 +2688,8 @@
  "7d9fa33a": "Miniaturat e krijuara shkruhen edhe në dosjen e rustyfiles; një dosje e hapur për herë të dytë, ose pas rinisjes, i lexon prej andej. Një skedar i ndryshuar krijohet sërish. Ndryshon vetëm shpejtësia.",
  "530d74a1": "Kufiri i miniaturave në disk",
  "334adea8": "Kur kapërcehet, fshihen skedarët e përdorur më herët.",
- "7399072f": "Në disk"
+ "7399072f": "Në disk",
+ "b3b66933": "Pritja para fshehjes",
+ "ba0cfc07": "Me fshehjen automatike aktive: sa pret Dock-u pasi treguesi largohet prej tij, para se të fshihet.",
+ "60c89886": "Menjëherë"
 }

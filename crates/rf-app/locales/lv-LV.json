@@ -2688,5 +2688,8 @@
  "7d9fa33a": "Izveidotie sīktēli tiek ierakstīti arī rustyfiles mapē; mape, kas atvērta otro reizi vai pēc restartēšanas, tos nolasa no turienes. Mainīts fails tiek izveidots no jauna. Mainās tikai ātrums.",
  "530d74a1": "Sīktēlu ierobežojums diskā",
  "334adea8": "Kad tas tiek pārsniegts, tiek dzēsti visilgāk neizmantotie faili.",
- "7399072f": "Diskā"
+ "7399072f": "Diskā",
+ "b3b66933": "Gaidīšana pirms paslēpšanas",
+ "ba0cfc07": "Ja ieslēgta automātiskā paslēpšana: cik ilgi Dock gaida pēc tam, kad rādītājs to pamet, pirms paslēpjas.",
+ "60c89886": "Uzreiz"
 }

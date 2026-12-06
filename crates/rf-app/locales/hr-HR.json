@@ -2688,5 +2688,8 @@
  "7d9fa33a": "Izrađene minijature zapisuju se i u vlastitu mapu programa rustyfiles; mapa otvorena drugi put ili nakon ponovnog pokretanja čita ih odande. Promijenjena datoteka izrađuje se ponovno. Mijenja se samo brzina.",
  "530d74a1": "Ograničenje minijatura na disku",
  "334adea8": "Kad se prijeđe, brišu se najdulje nekorištene datoteke.",
- "7399072f": "Na disku"
+ "7399072f": "Na disku",
+ "b3b66933": "Čekanje prije skrivanja",
+ "ba0cfc07": "Uz uključeno automatsko skrivanje: koliko Dock čeka nakon što ga pokazivač napusti prije nego što se sakrije.",
+ "60c89886": "Odmah"
 }

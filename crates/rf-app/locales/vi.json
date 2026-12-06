@@ -2688,5 +2688,8 @@
  "7d9fa33a": "Hình thu nhỏ được tạo cũng được ghi vào thư mục riêng của rustyfiles; thư mục mở lần thứ hai, hoặc sau khi khởi động lại, sẽ đọc chúng từ đó. Tệp đã thay đổi sẽ được tạo lại. Chỉ tốc độ thay đổi.",
  "530d74a1": "Giới hạn hình thu nhỏ trên đĩa",
  "334adea8": "Khi vượt quá, các tệp lâu không dùng nhất sẽ bị xóa.",
- "7399072f": "Trên đĩa"
+ "7399072f": "Trên đĩa",
+ "b3b66933": "Chờ trước khi ẩn",
+ "ba0cfc07": "Khi bật tự động ẩn: Dock chờ bao lâu sau khi con trỏ rời đi rồi mới ẩn.",
+ "60c89886": "Ngay lập tức"
 }

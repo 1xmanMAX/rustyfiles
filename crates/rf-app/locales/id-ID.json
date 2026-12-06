@@ -2688,5 +2688,8 @@
  "7d9fa33a": "Thumbnail yang dibuat juga ditulis ke folder milik rustyfiles; folder yang dibuka untuk kedua kalinya, atau setelah mulai ulang, membacanya dari sana. File yang berubah dibuat ulang. Hanya kecepatan yang berubah.",
  "530d74a1": "Batas thumbnail di disk",
  "334adea8": "Bila terlampaui, file yang paling lama tidak dipakai dihapus.",
- "7399072f": "Di disk"
+ "7399072f": "Di disk",
+ "b3b66933": "Tunggu sebelum menyembunyikan",
+ "ba0cfc07": "Saat sembunyi otomatis aktif: berapa lama Dock menunggu setelah penunjuk meninggalkannya sebelum bersembunyi.",
+ "60c89886": "Langsung"
 }

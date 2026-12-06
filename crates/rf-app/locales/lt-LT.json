@@ -2688,5 +2688,8 @@
  "7d9fa33a": "Sukurtos miniatiūros taip pat įrašomos į paties rustyfiles aplanką; antrą kartą arba po paleidimo iš naujo atidarytas aplankas jas skaito iš ten. Pakeistas failas sukuriamas iš naujo. Keičiasi tik greitis.",
  "530d74a1": "Miniatiūrų riba diske",
  "334adea8": "Ją viršijus ištrinami seniausiai naudoti failai.",
- "7399072f": "Diske"
+ "7399072f": "Diske",
+ "b3b66933": "Laukti prieš paslepiant",
+ "ba0cfc07": "Įjungus automatinį slėpimą: kiek Dock laukia žymikliui jį palikus, kol pasislepia.",
+ "60c89886": "Iškart"
 }

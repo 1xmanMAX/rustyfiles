@@ -2688,5 +2688,8 @@
  "7d9fa33a": "Miniatyrer som skapas skrivs även till rustyfiles egen mapp; en mapp som öppnas en andra gång, eller efter en omstart, läser dem därifrån. En ändrad fil skapas på nytt. Bara hastigheten ändras.",
  "530d74a1": "Gräns för miniatyrer på disken",
  "334adea8": "När den överskrids tas de filer bort som använts minst nyligen.",
- "7399072f": "På disken"
+ "7399072f": "På disken",
+ "b3b66933": "Vänta innan dölj",
+ "ba0cfc07": "Med automatiskt döljande på: hur länge Dock väntar efter att pekaren lämnat den innan den döljs.",
+ "60c89886": "Direkt"
 }

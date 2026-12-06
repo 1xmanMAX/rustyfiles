@@ -2688,5 +2688,8 @@
  "7d9fa33a": "Thumbnails that are made are also written to rustyfiles' own folder; a folder opened a second time, or after a restart, reads them from there. A changed file is made again. Only speed changes.",
  "530d74a1": "Limit of thumbnails on disk",
  "334adea8": "When it is passed the least recently used files are deleted.",
- "7399072f": "On disk"
+ "7399072f": "On disk",
+ "b3b66933": "Wait before hiding",
+ "ba0cfc07": "With auto-hide on: how long the Dock waits after the pointer leaves it before it hides.",
+ "60c89886": "At once"
 }

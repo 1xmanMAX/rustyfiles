@@ -16283,5 +16283,23 @@
   "key": "Diskte",
   "tr": "Diskte",
   "en": "On disk"
+ },
+ {
+  "id": "b3b66933",
+  "key": "Gizlenmeden önce bekleme",
+  "tr": "Gizlenmeden önce bekleme",
+  "en": "Wait before hiding"
+ },
+ {
+  "id": "ba0cfc07",
+  "key": "Otomatik gizleme açıkken imleç Dock'tan ayrıldıktan sonra ne kadar beklenip saklanacağı.",
+  "tr": "Otomatik gizleme açıkken imleç Dock'tan ayrıldıktan sonra ne kadar beklenip saklanacağı.",
+  "en": "With auto-hide on: how long the Dock waits after the pointer leaves it before it hides."
+ },
+ {
+  "id": "60c89886",
+  "key": "Hemen",
+  "tr": "Hemen",
+  "en": "At once"
  }
 ]

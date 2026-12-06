@@ -2688,5 +2688,8 @@
  "7d9fa33a": "Erstellte Miniaturansichten werden auch in den eigenen Ordner von rustyfiles geschrieben; ein Ordner, der ein zweites Mal oder nach einem Neustart geöffnet wird, liest sie von dort. Eine geänderte Datei wird neu erstellt. Nur die Geschwindigkeit ändert sich.",
  "530d74a1": "Limit für Miniaturansichten auf dem Datenträger",
  "334adea8": "Wird es überschritten, werden die am längsten nicht genutzten Dateien gelöscht.",
- "7399072f": "Auf dem Datenträger"
+ "7399072f": "Auf dem Datenträger",
+ "b3b66933": "Warten vor dem Ausblenden",
+ "ba0cfc07": "Bei automatischem Ausblenden: wie lange das Dock wartet, nachdem der Zeiger es verlassen hat, bevor es sich ausblendet.",
+ "60c89886": "Sofort"
 }

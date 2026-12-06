@@ -2688,5 +2688,8 @@
  "7d9fa33a": "As miniaturas criadas também são escritas na pasta do rustyfiles; uma pasta aberta pela segunda vez, ou após reiniciar, lê-as daí. Um ficheiro alterado é criado de novo. Só a velocidade muda.",
  "530d74a1": "Limite de miniaturas no disco",
  "334adea8": "Quando é ultrapassado, os ficheiros usados há mais tempo são eliminados.",
- "7399072f": "No disco"
+ "7399072f": "No disco",
+ "b3b66933": "Espera antes de ocultar",
+ "ba0cfc07": "Com a ocultação automática ativada: quanto tempo o Dock espera depois de o ponteiro sair antes de se ocultar.",
+ "60c89886": "Imediatamente"
 }

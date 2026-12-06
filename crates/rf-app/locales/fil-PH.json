@@ -2688,5 +2688,8 @@
  "7d9fa33a": "Isinusulat din ang mga ginawang thumbnail sa sariling folder ng rustyfiles; ang folder na binuksan sa ikalawang pagkakataon, o pagkatapos mag-restart, ay kumukuha ng mga ito roon. Ginagawa muli ang file na nagbago. Bilis lang ang nagbabago.",
  "530d74a1": "Limitasyon ng mga thumbnail sa disk",
  "334adea8": "Kapag nalampasan ito, binubura ang mga file na pinakamatagal nang hindi nagamit.",
- "7399072f": "Sa disk"
+ "7399072f": "Sa disk",
+ "b3b66933": "Paghintay bago itago",
+ "ba0cfc07": "Kapag naka-on ang auto-hide: gaano katagal maghihintay ang Dock matapos itong iwan ng pointer bago ito magtago.",
+ "60c89886": "Agad"
 }

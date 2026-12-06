@@ -2688,5 +2688,8 @@
  "7d9fa33a": "Utworzone miniatury są też zapisywane we własnym folderze rustyfiles; folder otwarty po raz drugi lub po ponownym uruchomieniu odczytuje je stamtąd. Zmieniony plik jest tworzony od nowa. Zmienia się tylko szybkość.",
  "530d74a1": "Limit miniatur na dysku",
  "334adea8": "Po jego przekroczeniu usuwane są najdawniej używane pliki.",
- "7399072f": "Na dysku"
+ "7399072f": "Na dysku",
+ "b3b66933": "Czekanie przed ukryciem",
+ "ba0cfc07": "Przy włączonym autoukrywaniu: jak długo Dock czeka po opuszczeniu go przez wskaźnik, zanim się ukryje.",
+ "60c89886": "Od razu"
 }

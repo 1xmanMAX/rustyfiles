@@ -2688,5 +2688,8 @@
  "7d9fa33a": "Miniaturile create sunt scrise și în folderul propriu al rustyfiles; un folder deschis a doua oară sau după repornire le citește de acolo. Un fișier modificat este creat din nou. Se schimbă doar viteza.",
  "530d74a1": "Limita miniaturilor pe disc",
  "334adea8": "Când este depășită, sunt șterse fișierele folosite cel mai demult.",
- "7399072f": "Pe disc"
+ "7399072f": "Pe disc",
+ "b3b66933": "Așteptare înainte de ascundere",
+ "ba0cfc07": "Cu ascunderea automată activă: cât așteaptă Dock-ul după ce indicatorul îl părăsește înainte să se ascundă.",
+ "60c89886": "Imediat"
 }
