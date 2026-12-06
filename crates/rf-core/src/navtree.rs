@@ -703,6 +703,39 @@ impl NavTree {
         true
     }
 
+    /// Closes every open folder that is one of `roots` or lies under one: those folders are about to be deleted, moved or renamed.
+    /// Whether anything was open there.
+    ///
+    /// WHY (issue 1236): Windows refuses to move or rename a folder (the Recycle Bin is a move) while a handle is open on anything
+    /// beneath it, and an open folder of the tree holds one: its watcher. With the tree following the open folder, a chain of
+    /// nested new folders stayed open in it after the tab went back up, so deleting the top one ended in "Folder Access Denied",
+    /// which offered administrator rights and then failed anyway. Closed "by the user", like `collapse_drive`, so that the follow
+    /// rule does not open them again while the operation runs.
+    pub fn collapse_under(&mut self, roots: &[PathBuf], now_ms: u64) -> bool {
+        fn key(p: &Path) -> String {
+            let s = p.to_string_lossy();
+            let s = s.strip_prefix(r"\\?\").unwrap_or(&s);
+            s.trim_end_matches('\\').to_lowercase()
+        }
+        let roots: Vec<String> = roots.iter().map(|r| key(r)).filter(|r| !r.is_empty()).collect();
+        let under = |p: &Path| {
+            let p = key(p);
+            roots.iter().any(|r| p == *r || (p.starts_with(r.as_str()) && p.as_bytes().get(r.len()) == Some(&b'\\')))
+        };
+        let open: Vec<NodeId> = (0..self.nodes.len() as NodeId)
+            .filter(|&id| self.live(id) && self.nodes[id as usize].expanded && under(&self.nodes[id as usize].path))
+            .collect();
+        if open.is_empty() {
+            return false;
+        }
+        for id in open {
+            self.collapse_node(id, now_ms, true);
+        }
+        self.trim();
+        self.rebuild();
+        true
+    }
+
     /// Whether any folder (a root too) is open (the menu offers "Collapse all folders" then).
     pub fn any_open(&self) -> bool {
         (0..self.nodes.len() as NodeId).any(|id| self.live(id) && self.nodes[id as usize].expanded)
@@ -1436,6 +1469,30 @@ mod tests {
         assert!(!t.watch_set().iter().any(|p| p.starts_with(r"D:\")), "nothing on D: is watched");
         assert!(t.watch_set().iter().any(|p| p.starts_with(r"C:\")), "C: is left as it was");
         assert!(!t.collapse_drive('D', 6), "nothing left open on D:");
+    }
+
+    #[test]
+    fn folders_to_be_deleted_have_their_open_branches_closed_and_no_watch_left() {
+        let mut t = tree();
+        let c = id_of(&t, r"C:\");
+        let r = t.toggle(c, 0).remove(0);
+        t.apply_listing(&r, Ok(items(&["New folder", "New folder2", "keep"])), 0);
+        for p in [r"C:\New folder", r"C:\keep", r"C:\New folder2"] {
+            let id = id_of(&t, p);
+            let r = t.toggle(id, 0).remove(0);
+            t.apply_listing(&r, Ok(items(&["New folder"])), 0);
+        }
+        let inner = id_of(&t, r"C:\New folder\New folder");
+        let r = t.toggle(inner, 0).remove(0);
+        t.apply_listing(&r, Ok(items(&["deep"])), 0);
+        assert!(t.watch_set().iter().any(|p| p.starts_with(r"C:\New folder\")));
+        // another case, a \\?\ prefix and a trailing backslash: still the same folder
+        assert!(t.collapse_under(&[PathBuf::from(r"\\?\c:\new FOLDER\")], 5));
+        let watched = t.watch_set();
+        assert!(!watched.iter().any(|p| p.to_string_lossy().to_lowercase().starts_with(r"c:\new folder\") || p.as_os_str() == r"C:\New folder"), "{watched:?}");
+        assert!(watched.iter().any(|p| p.as_os_str() == r"C:\New folder2"), "a folder whose name only begins the same stays open");
+        assert!(watched.iter().any(|p| p.as_os_str() == r"C:\keep"), "{watched:?}");
+        assert!(!t.collapse_under(&[PathBuf::from(r"C:\New folder")], 6), "nothing left open there");
     }
 
     #[test]

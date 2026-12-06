@@ -542,6 +542,14 @@ impl SidebarTree {
         }
     }
 
+    /// Lets go of the open folders at or under `paths`, which are about to be deleted, moved or renamed (issue 1236; see
+    /// `NavTree::collapse_under`).
+    pub fn release_paths(&mut self, paths: &[PathBuf], cx: &mut Context<Self>) {
+        if self.model.collapse_under(paths, self.now()) {
+            self.after_change(cx);
+        }
+    }
+
     /// Whether any folder of the tree is open.
     pub fn any_open(&self) -> bool {
         self.model.any_open()

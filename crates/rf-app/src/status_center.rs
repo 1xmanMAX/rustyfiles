@@ -994,6 +994,25 @@ fn transfer_inner(
     record: bool,
     after: Option<Box<dyn FnOnce(Vec<std::path::PathBuf>, &mut App)>>,
 ) {
+    // a move takes the folders away: nothing of ours may hold one under them first (issue 1236; see `delete_ex`)
+    if kind == Transfer::Move {
+        cx.defer(move |cx| {
+            crate::workspace::release_paths(&sources, cx);
+            transfer_now(cx, kind, sources, dest, record, after);
+        });
+        return;
+    }
+    transfer_now(cx, kind, sources, dest, record, after);
+}
+
+fn transfer_now(
+    cx: &mut App,
+    kind: Transfer,
+    sources: Vec<std::path::PathBuf>,
+    dest: std::path::PathBuf,
+    record: bool,
+    after: Option<Box<dyn FnOnce(Vec<std::path::PathBuf>, &mut App)>>,
+) {
     // into a folder inside an archive: add to the archive (copy semantics; RAR/ISO refuse)
     if let Some((archive, inner)) = crate::archive_view::split(&dest) {
         crate::archive_view::add_into(cx, archive, inner, sources);
@@ -1499,6 +1518,13 @@ fn is_shell_name(p: &std::path::Path) -> bool {
 
 /// Items of a shell folder (a phone's) deleted for good by Windows' engine (the device has no recycle bin), then `after`.
 pub fn delete_in_shell(cx: &mut App, paths: Vec<std::path::PathBuf>, after: impl FnOnce(&mut App) + 'static) {
+    cx.defer(move |cx| {
+        crate::workspace::release_paths(&paths, cx);
+        delete_in_shell_now(cx, paths, after);
+    });
+}
+
+fn delete_in_shell_now(cx: &mut App, paths: Vec<std::path::PathBuf>, after: impl FnOnce(&mut App) + 'static) {
     let title = format!("{} {}", t!("Kalıcı olarak siliniyor:"), named(&paths));
     start_with_id(cx, title, move |t| fileops::delete_tracked(&paths, true, t), Some(Box::new(move |_, cx| after(cx))));
 }
@@ -1531,6 +1557,15 @@ fn short_name(name: &str, most: usize) -> String {
 }
 
 pub fn delete_ex(cx: &mut App, paths: Vec<std::path::PathBuf>, permanent: bool, record: bool) {
+    // first nothing of ours may hold a folder under these (issue 1236): after the update that asked for the delete, as it updates
+    // every window
+    cx.defer(move |cx| {
+        crate::workspace::release_paths(&paths, cx);
+        delete_now(cx, paths, permanent, record);
+    });
+}
+
+fn delete_now(cx: &mut App, paths: Vec<std::path::PathBuf>, permanent: bool, record: bool) {
     // a pinned folder that is deleted leaves the sidebar (its question was answered before this)
     for p in &paths {
         crate::places::pins_follow(cx, p, None);
