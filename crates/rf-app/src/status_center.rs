@@ -383,6 +383,13 @@ impl Ops {
         Some(q.reply)
     }
 
+    /// The item already there, when the question is about one item only: "Copy as…" on the strip gives the arriving one a name of
+    /// the user's (discussion 1194).
+    pub(crate) fn single_conflict(&self, id: u64) -> Option<std::path::PathBuf> {
+        let q = self.ops.iter().find(|o| o.id == id)?.question.as_ref().filter(|q| q.pending())?;
+        (q.count == 1).then(|| q.list.first().map(|c| c.dst.clone())).flatten()
+    }
+
     pub(crate) fn toggle_pause(&mut self, id: u64, cx: &mut Context<Self>) {
         self.pause_toggled(id);
         cx.notify();

@@ -756,6 +756,8 @@ pub const EN: &[(&str, &str)] = &[
     ("Discord sunucusu", "Discord server"),
     ("Soru sor, fikir paylaş, yeni sürümlerden haberdar ol.", "Ask questions, share ideas, hear about new versions."),
     ("İkisini de tut", "Keep both"),
+    ("Başka adla…", "Under another name…"),
+    ("Başka adla", "Under another name"),
     ("Atla", "Skip"),
     ("Gelen", "Incoming"),
     ("Hedefte", "Existing"),

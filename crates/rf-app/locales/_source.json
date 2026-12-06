@@ -16325,5 +16325,17 @@
   "key": "Eşlenmiş ağ sürücüleri Sürücüler yerine Ağ bölümünde listelenir",
   "tr": "Eşlenmiş ağ sürücüleri Sürücüler yerine Ağ bölümünde listelenir",
   "en": "Mapped network drives are listed in the Network section instead of under Drives"
+ },
+ {
+  "id": "ae595ca2",
+  "key": "Başka adla…",
+  "tr": "Başka adla…",
+  "en": "Under another name…"
+ },
+ {
+  "id": "1ac82552",
+  "key": "Başka adla",
+  "tr": "Başka adla",
+  "en": "Under another name"
  }
 ]

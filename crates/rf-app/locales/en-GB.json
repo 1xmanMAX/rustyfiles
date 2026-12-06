@@ -2695,5 +2695,7 @@
  "b76de95b": "Show the free space",
  "847b2e54": "The numbers give the free space and the total instead of the used space",
  "a039a0e5": "Network drives under Network",
- "458320e0": "Mapped network drives are listed in the Network section instead of under Drives"
+ "458320e0": "Mapped network drives are listed in the Network section instead of under Drives",
+ "ae595ca2": "Under another name…",
+ "1ac82552": "Under another name"
 }
