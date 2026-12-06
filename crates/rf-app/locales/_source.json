@@ -16475,5 +16475,17 @@
   "key": "Yinelenen sekmeleri kapat",
   "tr": "Yinelenen sekmeleri kapat",
   "en": "Close duplicate tabs"
+ },
+ {
+  "id": "9951c9aa",
+  "key": "Sürücülerin doluluk çubuğu",
+  "tr": "Sürücülerin doluluk çubuğu",
+  "en": "Drives' capacity bars"
+ },
+ {
+  "id": "8a2639f6",
+  "key": "Her sürücünün adının altında ne kadarının dolu olduğunu gösteren ince çubuk",
+  "tr": "Her sürücünün adının altında ne kadarının dolu olduğunu gösteren ince çubuk",
+  "en": "The thin bar under each drive's name that shows how full it is"
  }
 ]

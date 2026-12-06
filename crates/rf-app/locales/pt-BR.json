@@ -2720,5 +2720,7 @@
  "3610bfe5": "Pequeno, em um canto",
  "f6a82729": "Tocar um som quando operações longas terminarem",
  "b2ccb7d9": "Quando uma cópia, movimentação ou compactação de mais de 10 segundos termina, toca o som do Windows; o som de erro se falhar",
- "83c9fb4a": "Fechar guias duplicadas"
+ "83c9fb4a": "Fechar guias duplicadas",
+ "9951c9aa": "Barras de capacidade das unidades",
+ "8a2639f6": "A barra fina sob o nome de cada unidade que mostra o quanto ela está cheia"
 }

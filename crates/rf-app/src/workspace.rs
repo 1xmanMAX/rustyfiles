@@ -5401,11 +5401,13 @@ impl Workspace {
         let mut net_drive_rows: Vec<AnyElement> = Vec::new();
         let space_numbers = cx.global::<crate::settings::Settings>().sidebar_drive_space;
         let free_numbers = cx.global::<crate::settings::Settings>().sidebar_drive_free;
+        let bars = cx.global::<crate::settings::Settings>().sidebar_drive_bars;
         for (i, d) in drives.into_iter().enumerate() {
             let loc = Location::Path(d.root.clone());
             let active = cur == loc;
             let frac = d.used_fraction();
-            let bar = (d.total > 0).then(|| {
+            // (the bar can be switched off, discussion 830; the numbers then stand alone under the name)
+            let bar = (d.total > 0 && (bars || space_numbers)).then(|| {
                 let line = div()
                     .mt(px(5.))
                     .h(px(2.))
@@ -5419,7 +5421,7 @@ impl Workspace {
                 // (issue 167: "together with the visual size and usage bars, also numbers (example "238/500 GB")")
                 v_flex()
                     .w_full()
-                    .child(line)
+                    .when(bars, |c| c.child(line))
                     .child(div().mt(px(2.)).text_xs().text_color(p.text_tertiary).whitespace_nowrap().child(drive_space_text(d.total, d.free, free_numbers)))
                     .into_any_element()
             });

@@ -2720,5 +2720,7 @@
  "3610bfe5": "Piccolo, in un angolo",
  "f6a82729": "Riproduci un suono al termine delle operazioni lunghe",
  "b2ccb7d9": "Quando termina una copia, uno spostamento o una compressione durati più di 10 secondi, viene riprodotto il suono di Windows; il suono di errore se non è riuscita",
- "83c9fb4a": "Chiudi le schede duplicate"
+ "83c9fb4a": "Chiudi le schede duplicate",
+ "9951c9aa": "Barre di capacità delle unità",
+ "8a2639f6": "La barra sottile sotto il nome di ogni unità che mostra quanto è piena"
 }

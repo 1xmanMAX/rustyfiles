@@ -2720,5 +2720,7 @@
  "3610bfe5": "Mały, w rogu",
  "f6a82729": "Odtwarzaj dźwięk po zakończeniu długich operacji",
  "b2ccb7d9": "Gdy kończy się kopiowanie, przenoszenie lub kompresja trwające ponad 10 sekund, odtwarzany jest dźwięk Windows; dźwięk błędu, jeśli się nie powiodło",
- "83c9fb4a": "Zamknij zduplikowane karty"
+ "83c9fb4a": "Zamknij zduplikowane karty",
+ "9951c9aa": "Paski zapełnienia dysków",
+ "8a2639f6": "Cienki pasek pod nazwą każdego dysku, pokazujący, jak bardzo jest zapełniony"
 }

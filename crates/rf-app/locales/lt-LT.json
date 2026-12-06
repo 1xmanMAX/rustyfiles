@@ -2720,5 +2720,7 @@
  "3610bfe5": "Mažas, kampe",
  "f6a82729": "Groti garsą, kai baigiasi ilgos operacijos",
  "b2ccb7d9": "Kai baigiasi ilgiau nei 10 sekundžių trukęs kopijavimas, perkėlimas ar glaudinimas, skamba „Windows“ garsas; nepavykus – klaidos garsas",
- "83c9fb4a": "Uždaryti pasikartojančius skirtukus"
+ "83c9fb4a": "Uždaryti pasikartojančius skirtukus",
+ "9951c9aa": "Diskų užpildymo juostos",
+ "8a2639f6": "Plona juosta po kiekvieno disko pavadinimu, rodanti, kiek jis užpildytas"
 }

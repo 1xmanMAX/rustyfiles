@@ -1131,6 +1131,8 @@ pub struct Settings {
     pub hd_pinned_top: bool,
     /// Each drive in the sidebar says how much of it is used, in numbers ("238 GB / 500 GB"), under its bar. Issue 167.
     pub sidebar_drive_space: bool,
+    /// Each drive in the sidebar has its capacity bar under its name (on; discussion 830 asked for a switch to hide them).
+    pub sidebar_drive_bars: bool,
     /// With the numbers on: they say the free space of the total ("120 GB boş / 500 GB", as Home's drive cards and File Explorer do)
     /// instead of the used one (off; discussion 1215).
     pub sidebar_drive_free: bool,
@@ -1642,6 +1644,7 @@ impl Default for Settings {
             show_libraries: false,
             hd_pinned_top: false,
             sidebar_drive_space: false,
+            sidebar_drive_bars: true,
             sidebar_drive_free: false,
             sidebar_network_drives_apart: false,
             sidebar_tree: false,

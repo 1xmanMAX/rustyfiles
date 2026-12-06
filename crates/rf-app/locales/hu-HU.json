@@ -2720,5 +2720,7 @@
  "3610bfe5": "Kicsi, a sarokban",
  "f6a82729": "Hang lejátszása hosszú műveletek végén",
  "b2ccb7d9": "Ha egy 10 másodpercnél tovább tartó másolás, áthelyezés vagy tömörítés véget ér, megszólal a Windows hangja; hiba esetén a hibahang",
- "83c9fb4a": "Ismétlődő lapok bezárása"
+ "83c9fb4a": "Ismétlődő lapok bezárása",
+ "9951c9aa": "Meghajtók telítettségi sávjai",
+ "8a2639f6": "A meghajtók neve alatti vékony sáv, amely mutatja, mennyire teli"
 }

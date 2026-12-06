@@ -2720,5 +2720,7 @@
  "3610bfe5": "Maza, stūrī",
  "f6a82729": "Atskaņot skaņu, kad garas darbības beidzas",
  "b2ccb7d9": "Kad beidzas kopēšana, pārvietošana vai saspiešana, kas ilgusi vairāk nekā 10 sekundes, atskan Windows skaņa; ja neizdevās — kļūdas skaņa",
- "83c9fb4a": "Aizvērt dublētās cilnes"
+ "83c9fb4a": "Aizvērt dublētās cilnes",
+ "9951c9aa": "Disku aizpildījuma joslas",
+ "8a2639f6": "Plānā josla zem katra diska nosaukuma, kas rāda, cik tas ir pilns"
 }

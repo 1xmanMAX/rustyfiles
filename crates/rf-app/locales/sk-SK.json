@@ -2720,5 +2720,7 @@
  "3610bfe5": "Malá, v rohu",
  "f6a82729": "Prehrať zvuk po dokončení dlhých operácií",
  "b2ccb7d9": "Keď skončí kopírovanie, presun alebo kompresia dlhšia ako 10 sekúnd, zaznie zvuk Windows; pri zlyhaní zvuk chyby",
- "83c9fb4a": "Zavrieť duplicitné karty"
+ "83c9fb4a": "Zavrieť duplicitné karty",
+ "9951c9aa": "Pruhy zaplnenia jednotiek",
+ "8a2639f6": "Tenký pruh pod názvom každej jednotky, ktorý ukazuje, ako je zaplnená"
 }

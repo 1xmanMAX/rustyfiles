@@ -2720,5 +2720,7 @@
  "3610bfe5": "Pieni, kulmassa",
  "f6a82729": "Toista ääni, kun pitkät toiminnot päättyvät",
  "b2ccb7d9": "Kun yli 10 sekuntia kestänyt kopiointi, siirto tai pakkaus päättyy, kuuluu Windowsin ääni; virheääni, jos se epäonnistui",
- "83c9fb4a": "Sulje päällekkäiset välilehdet"
+ "83c9fb4a": "Sulje päällekkäiset välilehdet",
+ "9951c9aa": "Asemien täyttöpalkit",
+ "8a2639f6": "Ohut palkki kunkin aseman nimen alla, joka näyttää, kuinka täynnä se on"
 }
