@@ -2726,5 +2726,9 @@
  "46715048": "Select the same type",
  "9de6b920": "Size all columns to fit",
  "b7b50f14": "Folder size only on request",
- "e71b56f2": "The preview does not measure a selected folder by itself; it does when its Calculate size button is pressed"
+ "e71b56f2": "The preview does not measure a selected folder by itself; it does when its Calculate size button is pressed",
+ "ff479083": "Sidebar rows",
+ "bae5830e": "The thinner the rows, the more places show without scrolling",
+ "a870ef3e": "Medium",
+ "fda07c9f": "Compact"
 }

@@ -4870,14 +4870,14 @@ impl Workspace {
             (b.len() <= 3 && b.len() >= 2 && b[1] == b':' && b[0].is_ascii_alphabetic()).then(|| (b[0] as char).to_ascii_uppercase())
         });
         let windows_theme = cx.global::<crate::settings::Settings>().windows_file_explorer_theme;
-        let (compact, text_percent) = {
+        let (compact, medium, text_percent) = {
             let s = cx.global::<crate::settings::Settings>();
-            (s.sidebar_compact, s.sidebar_text_percent)
+            (s.sidebar_compact, s.sidebar_medium && !s.sidebar_compact, s.sidebar_text_percent)
         };
         // the sidebar's own text size as a scale (1 when it follows the window's), for the text and the pin button beside it
         let text_scale = if text_percent == 0 { 1. } else { f32::from(text_percent.clamp(75, 125)) / 100. };
         // (Explorer's measures: its navigation pane's rows 32 px apart; 8 px less in a compact sidebar)
-        let row_h = sidebar_row_height(if metrics && !rail { 32. } else if windows_theme || rail { 36. } else { 32. }, compact);
+        let row_h = sidebar_row_height(if metrics && !rail { 32. } else if windows_theme || rail { 36. } else { 32. }, compact, medium);
         let pin_target = if pin_indicator && !rail && windows_theme {
             target.path().map(Path::to_path_buf)
         } else {
@@ -4889,7 +4889,7 @@ impl Workspace {
         // stood 8 px in). Even sizes keep the button and its icon on whole pixels when they are centred (odd ones landed on half
         // pixels and looked shifted).
         let even = |v: f32| (v / 2.).round() * 2.;
-        let pin_box = even(if metrics { 24. } else { 28. } * text_scale).min(row_h - if compact { 4. } else { 8. });
+        let pin_box = even(if metrics { 24. } else { 28. } * text_scale).min(row_h - if compact { 4. } else if medium { 6. } else { 8. });
         let pin_gap = (row_h - pin_box) / 2.;
         let pin_icon = even(16. * text_scale);
         let pin_at_edge = pin_target.is_some();
@@ -4948,7 +4948,8 @@ impl Workspace {
             .min_h(px(row_h))
             .when(windows_theme, |d| d.pl(if rail { px(8.) } else { px(24.) }).pr(if pin_at_edge { px(pin_gap) } else { px(8.) }))
             .when(!windows_theme, |d| d.px_2())
-            .when(!compact, |d| d.py_1())
+            .when(!compact && !medium, |d| d.py_1())
+            .when(medium, |d| d.py(px(2.)))
             .gap(if windows_theme { px(4.) } else { px(8.) })
             .items_center()
             .when(rail, |d| d.justify_center())
@@ -5161,8 +5162,11 @@ impl Workspace {
         let explorer_look = cx.global::<crate::settings::Settings>().windows_file_explorer_theme;
         // the compact sidebar (Settings > Appearance) also closes up the room under a section's divider and above its heading: the
         // heading's small grey text reads as farther off than it is, so the line keeps no room of its own under it
-        let compact = cx.global::<crate::settings::Settings>().sidebar_compact;
-        let below_divider = if compact { px(0.) } else { px(8.) };
+        let (compact, medium) = {
+            let s = cx.global::<crate::settings::Settings>();
+            (s.sidebar_compact, s.sidebar_medium)
+        };
+        let below_divider = if compact { px(0.) } else if medium { px(4.) } else { px(8.) };
         let section_divider = if p.dark || self.glass_shown || theme::light_explorer_uses_material() {
             p.divider
         } else {
@@ -5965,8 +5969,10 @@ mod pin_insert_tests {
 const SIDEBAR_BAR_ROOM: f32 = 20.;
 
 /// The least height of a sidebar row: the look's own (`base`), 8 px less when compact (Settings > Appearance, issue 266).
-fn sidebar_row_height(base: f32, compact: bool) -> f32 {
-    base - if compact { 8. } else { 0. }
+/// A sidebar row's height: `base`, 8 px less in a compact sidebar, 4 px less in a medium one (discussion 879: compact "can feel too
+/// tight", the default uses more room than needed).
+fn sidebar_row_height(base: f32, compact: bool, medium: bool) -> f32 {
+    base - if compact { 8. } else if medium { 4. } else { 0. }
 }
 /// The icons-only sidebar, and the width below which a drag collapses to it.
 const RAIL_W: f32 = 56.;

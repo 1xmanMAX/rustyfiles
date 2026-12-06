@@ -16511,5 +16511,29 @@
   "key": "Önizleme seçilen klasörün boyutunu kendiliğinden hesaplamaz; altındaki Boyutu hesapla düğmesine basılınca hesaplar",
   "tr": "Önizleme seçilen klasörün boyutunu kendiliğinden hesaplamaz; altındaki Boyutu hesapla düğmesine basılınca hesaplar",
   "en": "The preview does not measure a selected folder by itself; it does when its Calculate size button is pressed"
+ },
+ {
+  "id": "ff479083",
+  "key": "Kenar çubuğu satırları",
+  "tr": "Kenar çubuğu satırları",
+  "en": "Sidebar rows"
+ },
+ {
+  "id": "bae5830e",
+  "key": "Satırlar inceldikçe kaydırmadan daha çok yer görünür",
+  "tr": "Satırlar inceldikçe kaydırmadan daha çok yer görünür",
+  "en": "The thinner the rows, the more places show without scrolling"
+ },
+ {
+  "id": "a870ef3e",
+  "key": "Orta yoğunlukta",
+  "tr": "Orta yoğunlukta",
+  "en": "Medium"
+ },
+ {
+  "id": "fda07c9f",
+  "key": "Sıkışık",
+  "tr": "Sıkışık",
+  "en": "Compact"
  }
 ]

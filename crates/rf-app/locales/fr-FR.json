@@ -2726,5 +2726,9 @@
  "46715048": "Sélectionner le même type",
  "9de6b920": "Ajuster toutes les colonnes",
  "b7b50f14": "Taille du dossier seulement sur demande",
- "e71b56f2": "L’aperçu ne mesure pas seul le dossier sélectionné ; il le fait quand on appuie sur son bouton Calculer la taille"
+ "e71b56f2": "L’aperçu ne mesure pas seul le dossier sélectionné ; il le fait quand on appuie sur son bouton Calculer la taille",
+ "ff479083": "Lignes de la barre latérale",
+ "bae5830e": "Plus les lignes sont fines, plus d’emplacements s’affichent sans défiler",
+ "a870ef3e": "Moyen",
+ "fda07c9f": "Compact"
 }

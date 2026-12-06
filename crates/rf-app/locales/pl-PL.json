@@ -2726,5 +2726,9 @@
  "46715048": "Zaznacz ten sam typ",
  "9de6b920": "Dopasuj wszystkie kolumny",
  "b7b50f14": "Rozmiar folderu tylko na żądanie",
- "e71b56f2": "Podgląd nie mierzy sam zaznaczonego folderu; robi to po naciśnięciu przycisku Oblicz rozmiar"
+ "e71b56f2": "Podgląd nie mierzy sam zaznaczonego folderu; robi to po naciśnięciu przycisku Oblicz rozmiar",
+ "ff479083": "Wiersze paska bocznego",
+ "bae5830e": "Im cieńsze wiersze, tym więcej miejsc widać bez przewijania",
+ "a870ef3e": "Średnio",
+ "fda07c9f": "Zwarto"
 }

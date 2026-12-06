@@ -2726,5 +2726,9 @@
  "46715048": "Valitse samantyyppiset",
  "9de6b920": "Sovita kaikki sarakkeet",
  "b7b50f14": "Kansion koko vain pyydettäessä",
- "e71b56f2": "Esikatselu ei mittaa valittua kansiota itsestään, vaan vasta kun sen Laske koko -painiketta painetaan"
+ "e71b56f2": "Esikatselu ei mittaa valittua kansiota itsestään, vaan vasta kun sen Laske koko -painiketta painetaan",
+ "ff479083": "Sivupalkin rivit",
+ "bae5830e": "Mitä ohuemmat rivit, sitä useampi paikka näkyy vierittämättä",
+ "a870ef3e": "Keskitaso",
+ "fda07c9f": "Tiivis"
 }

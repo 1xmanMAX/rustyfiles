@@ -2196,9 +2196,19 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         (AppearanceGroup::Sidebar, card(
             p,
             L::Rows3,
-            t!("Sıkışık kenar çubuğu"),
-            Some(t!("Kenar çubuğunun satırları incelir, kaydırmadan daha çok yer görünür")),
-            sw("sidebar-compact", p, s.sidebar_compact, |s, v| s.sidebar_compact = v),
+            t!("Kenar çubuğu satırları"),
+            Some(t!("Satırlar inceldikçe kaydırmadan daha çok yer görünür")),
+            // (two switches as one choice: normal, medium, compact; discussion 879)
+            dropdown(
+                "sidebar-compact",
+                p,
+                if s.sidebar_compact { 2u8 } else if s.sidebar_medium { 1 } else { 0 },
+                vec![(0u8, t!("Normal").to_string()), (1, t!("Orta yoğunlukta").to_string()), (2, t!("Sıkışık").to_string())],
+                |s, v| {
+                    s.sidebar_compact = v == 2;
+                    s.sidebar_medium = v == 1;
+                },
+            ),
         )),
         (AppearanceGroup::Sidebar, card(
             p,

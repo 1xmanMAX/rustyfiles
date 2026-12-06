@@ -2726,5 +2726,9 @@
  "46715048": "Azonos típusúak kijelölése",
  "9de6b920": "Összes oszlop méretezése",
  "b7b50f14": "Mappaméret csak kérésre",
- "e71b56f2": "Az előnézet nem méri meg magától a kijelölt mappát, csak ha megnyomják a Méret kiszámítása gombot"
+ "e71b56f2": "Az előnézet nem méri meg magától a kijelölt mappát, csak ha megnyomják a Méret kiszámítása gombot",
+ "ff479083": "Az oldalsáv sorai",
+ "bae5830e": "Minél vékonyabbak a sorok, annál több hely látszik görgetés nélkül",
+ "a870ef3e": "Közepes",
+ "fda07c9f": "Tömör"
 }
