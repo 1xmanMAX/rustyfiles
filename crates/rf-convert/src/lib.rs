@@ -13,6 +13,10 @@
 //!   the picture upright, so nothing ends up turned);
 //! * WebP is written without loss only: there is no lossy WebP encoder in pure Rust.
 
+pub mod text;
+
+pub use text::{TextFormat, convert_text_file, text_targets};
+
 use std::io::{Cursor, Write};
 use std::path::{Path, PathBuf};
 

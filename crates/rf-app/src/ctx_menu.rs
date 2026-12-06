@@ -647,6 +647,12 @@ impl FolderView {
             } else if !archive_targets.is_empty() {
                 // archives: into another archive format, each beside itself (the converter's step 1e)
                 v.push(Item::sub(t!("Dönüştür"), icon(L::Replace), archive_convert_menu(items, &archive_targets)));
+            } else {
+                // text files: plain text, Markdown and HTML into one another
+                let text_targets = text_convert_targets(items);
+                if !text_targets.is_empty() {
+                    v.push(Item::sub(t!("Dönüştür"), icon(L::Replace), text_convert_menu(items, &text_targets)));
+                }
             }
         }
         // a .torrent file, with HyperDownload installed: downloaded next to it
@@ -1240,6 +1246,23 @@ fn archive_convert_targets(items: &[PathBuf]) -> Vec<rf_archive::Format> {
     }
     let is = |p: &PathBuf, f: Format| p.to_string_lossy().to_lowercase().ends_with(&format!(".{}", f.extension()));
     [Format::Zip, Format::SevenZ, Format::TarZst].into_iter().filter(|&f| !items.iter().all(|p| is(p, f))).collect()
+}
+
+/// The text formats the selection `items` can be turned into (`rf_convert::text_targets`); empty when one of them is no text file
+/// of those formats.
+fn text_convert_targets(items: &[PathBuf]) -> Vec<rf_convert::TextFormat> {
+    let exts: Vec<String> = items.iter().map(|p| rf_convert::ext_of(p)).collect();
+    rf_convert::text_targets(exts.iter().map(String::as_str))
+}
+
+fn text_convert_menu(items: &[PathBuf], targets: &[rf_convert::TextFormat]) -> Vec<Item> {
+    targets
+        .iter()
+        .map(|&format| {
+            let items = items.to_vec();
+            Item::action(format.label().to_string(), icon(L::FileText), move |_, cx| crate::status_center::convert_texts(cx, items.clone(), format))
+        })
+        .collect()
 }
 
 fn archive_convert_menu(items: &[PathBuf], targets: &[rf_archive::Format]) -> Vec<Item> {

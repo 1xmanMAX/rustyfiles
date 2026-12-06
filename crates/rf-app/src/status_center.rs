@@ -1556,6 +1556,33 @@ pub fn convert_archives(cx: &mut App, sources: Vec<std::path::PathBuf>, format: 
     });
 }
 
+/// Text files (plain text, Markdown, HTML) into another of those formats, each beside itself (`rf_convert::convert_text_file`). One
+/// after another in one Status Center entry; the files that could not be converted are said at the end, as for pictures.
+pub fn convert_texts(cx: &mut App, sources: Vec<std::path::PathBuf>, format: rf_convert::TextFormat) {
+    let title = format!("{} {} → {}", t!("Dönüştürülüyor:"), named(&sources), format.label());
+    start(cx, title, move |t| {
+        let mut failed: Vec<(String, String)> = Vec::new();
+        let n = sources.len() as u32;
+        for (i, source) in sources.iter().enumerate() {
+            if t.cancel.load(Ordering::Relaxed) {
+                return Ok(false);
+            }
+            (t.on_progress)(n, i as u32, Some(rf_core::history::display_name(source)));
+            if let Err(e) = rf_convert::convert_text_file(source, format) {
+                log::warn!("convert to {}: {}: {e:#}", format.label(), source.display());
+                failed.push((rf_core::history::display_name(source), format!("{e:#}")));
+            }
+        }
+        match failed.first() {
+            Some((name, why)) => anyhow::bail!(
+                "{}",
+                t!("{n} dosya dönüştürülemedi. İlki: {name}: {why}").replace("{n}", &failed.len().to_string()).replace("{name}", name).replace("{why}", why)
+            ),
+            None => Ok(true),
+        }
+    });
+}
+
 /// A place only Windows' own engine reaches: an item of a shell folder (a phone's, `::{...}`) or of an FTP server.
 fn is_shell_name(p: &std::path::Path) -> bool {
     p.to_string_lossy().starts_with("::") || rf_win::ftp::is_ftp(p)

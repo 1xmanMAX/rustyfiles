@@ -6726,6 +6726,7 @@ dependencies = [
  "anyhow",
  "image",
  "jxl-oxide",
+ "markdown",
  "rf-jxl",
 ]
 
