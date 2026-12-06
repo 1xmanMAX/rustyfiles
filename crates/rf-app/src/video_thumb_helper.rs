@@ -35,6 +35,10 @@ pub fn is_arg(first: Option<&str>) -> bool {
 
 /// Runs the helper; the exit code of the process.
 pub fn run() -> i32 {
+    // The helper's work waits for everything else (the user, 2026-12-06: "the PC stutters" while a folder of
+    // 4K clips got its first thumbnails, until they were cached): the process's CPU, disk and memory priority go to background, and
+    // each GPU device it uses is given the lowest GPU priority (`low_gpu_priority`), so the compositor and a game come first.
+    background_priority();
     let (tx, rx) = std::sync::mpsc::channel();
     let reader = std::thread::Builder::new().name("rf-thumb-helper-in".into()).spawn(move || {
         let mut stdin = std::io::BufReader::new(std::io::stdin());
@@ -88,7 +92,11 @@ fn make(converters: &mut HashMap<usize, Converter>, path: &Path, size: u32) -> O
     let key = windows::core::Interface::as_raw(&gpu.device) as usize;
     let mut conv = match converters.remove(&key) {
         Some(c) => c,
-        None => Converter::new(&gpu.device, &gpu.context).ok()?,
+        None => {
+            // (the first use of this device: from now on its work waits for the other programs' GPU work)
+            low_gpu_priority(&gpu.device);
+            Converter::new(&gpu.device, &gpu.context).ok()?
+        }
     };
     let r = conv.thumbnail(&Source::from_frame(&frame), &params, size);
     // (kept for the next picture on this device: only a converter that worked is)
@@ -104,6 +112,23 @@ fn make(converters: &mut HashMap<usize, Converter>, path: &Path, size: u32) -> O
         p[3] = 255;
     }
     Some(Bgra { width: w, height: h, data })
+}
+
+/// This process's CPU, disk and memory priority to Windows' background mode (see `run`). Nothing happens when Windows refuses.
+fn background_priority() {
+    use windows::Win32::System::Threading::{GetCurrentProcess, PROCESS_MODE_BACKGROUND_BEGIN, SetPriorityClass};
+    unsafe {
+        let _ = SetPriorityClass(GetCurrentProcess(), PROCESS_MODE_BACKGROUND_BEGIN);
+    }
+}
+
+/// The lowest GPU scheduling priority (-7) for `device`'s work: the desktop's compositor and the game in front are served first.
+fn low_gpu_priority(device: &windows::Win32::Graphics::Direct3D11::ID3D11Device) {
+    use windows::Win32::Graphics::Dxgi::IDXGIDevice;
+    use windows::core::Interface;
+    if let Ok(dxgi) = device.cast::<IDXGIDevice>() {
+        let _ = unsafe { dxgi.SetGPUThreadPriority(-7) };
+    }
 }
 
 /// Whether BGRA pixels are (nearly) black: the mean of the blue, green and red values below `BLACK`. Every 7th pixel is looked at.

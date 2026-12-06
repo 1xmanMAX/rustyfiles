@@ -41,8 +41,10 @@ use rf_win::thumbs::Bgra;
 
 /// How long a caller waits for a helper's answer; a clip on a slow share or a hung driver ends here and the helper is killed.
 const LIMIT: Duration = Duration::from_secs(5);
-/// How many helpers (so how many pictures at once).
-const PERMITS: usize = 2;
+/// How many helpers (so how many pictures at once). One: each picture opens the card's video decoder with a set of large frames, and
+/// two at once made the whole PC stutter on a folder of 4K clips the first time (the user, 2026-12-06); one at a time, at background
+/// priority, is still a few seconds for a screenful.
+const PERMITS: usize = 1;
 /// After this many failures in a row the video path stops until the program is started again.
 const GIVE_UP_AFTER: u32 = 3;
 /// A helper not used for this long is closed from here (the helper's own `IDLE_EXIT` is longer: only a backstop). The GPU memory
