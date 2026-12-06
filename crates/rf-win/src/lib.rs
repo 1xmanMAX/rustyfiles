@@ -126,6 +126,7 @@ pub mod holders;
 pub mod removal;
 pub mod pane_picture;
 pub mod rotate;
+pub mod thumb_disk;
 pub mod thumbs;
 pub mod tray;
 pub mod tray_wire;

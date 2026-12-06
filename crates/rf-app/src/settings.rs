@@ -1096,6 +1096,12 @@ pub struct Settings {
     pub status_clear_hours: u32,
     /// The thumbnail cache's limit in MB (the cache is in memory); `None` = the default, 64 MB, and no key in the file.
     pub thumb_cache_mb: Option<u32>,
+    /// Thumbnails are also kept in files of our own under the data folder, so that a folder opened a second time (or after a restart)
+    /// reads them instead of making them again (`rf_win::thumb_disk`). On by default: it changes nothing that can be seen but speed,
+    /// and the files are bounded (`thumb_disk_mb`) and can be cleared from Settings.
+    pub thumb_disk_cache: bool,
+    /// The limit of those files in MB; `None` = the default, 512 MB, and no key in the file.
+    pub thumb_disk_mb: Option<u32>,
     pub show_libraries: bool,
     /// HyperDownload's row stands with the pinned folders, at the top of the sidebar, instead of above the Recycle Bin.
     pub hd_pinned_top: bool,
@@ -1583,6 +1589,8 @@ impl Default for Settings {
             status_clear_hours: 0,
             transfer_progress: TransferProgress::StatusBar,
             thumb_cache_mb: None,
+            thumb_disk_cache: true,
+            thumb_disk_mb: None,
             show_libraries: false,
             hd_pinned_top: false,
             sidebar_drive_space: false,
@@ -2111,6 +2119,11 @@ impl Settings {
         crate::background::sync_tray(self.run_in_background);
         crate::background::sync_explorer_catch(self.catch_explorer_windows);
         crate::themes::set(&self.theme_folder);
+        rf_win::thumb_disk::configure(
+            local_data_dir().map(|d| d.join("thumbcache")),
+            self.thumb_disk_cache,
+            rf_core::thumbcache::disk_limit_mb(self.thumb_disk_mb) as u64,
+        );
         crate::quick_search::sync(self);
         // (the system's own short date and time for the "System" style and older dates, issue 59; set once)
         rf_core::format::set_system_format(rf_win::datefmt::short_date_time);
