@@ -82,13 +82,12 @@ mod status_center;
 mod transfer_view;
 mod tags;
 mod undo;
-mod preview;
-mod preview_trace;
 mod program_launch;
 mod properties_view;
 mod quick_commands;
 mod quick_search;
-mod quicklook;
+mod pindesk;
+mod item_props;
 mod run_names;
 mod settings_rows;
 mod search_kinds;
@@ -1181,9 +1180,14 @@ pub fn main() {
         if std::env::var_os("RUSTYFILES_MULTI_INSTANCE").is_none() && !bar_preview {
             let _ = std::thread::Builder::new().name("hd-host".into()).spawn(hyperdownload::refresh_host_if_stale);
         }
-        // DirectLook ayrı süreç: önceden başlatılır ki ilk Boşluk beklemesin (testlerde değil)
-        if cx.global::<settings::Settings>().directlook_enabled && std::env::var_os("RUSTYFILES_MULTI_INSTANCE").is_none() && !bar_preview {
-            look::ipc::send(look::ipc::Msg::Wake, true);
+        // PinDesk took DirectLook's place (Space shows files there): a DirectLook started with Windows for Space in Explorer would
+        // answer the same key as PinDesk, so its start entry goes and a running one is told to leave (once per start; cheap when
+        // there is nothing to undo)
+        if std::env::var_os("RUSTYFILES_MULTI_INSTANCE").is_none() && !bar_preview {
+            let _ = std::thread::Builder::new().name("directlook-off".into()).spawn(|| {
+                let _ = rf_win::dialogs::set_start_with_windows_as("DirectLook", std::path::Path::new(""), &[], false);
+                rf_win::single_instance::send_to(&look::ipc::app_name(), &look::ipc::Msg::Quit.encode());
+            });
         }
         // "Safely remove" / eject: let go of a drive when Windows asks (see rf_win::removal)
         {

@@ -19,7 +19,6 @@ use crate::settings::{
     ThemePref,
 };
 use crate::t;
-use crate::look::config::LookSettings;
 use crate::theme::{self, Palette};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -33,7 +32,7 @@ pub enum Page {
     FileTypes,
     Actions,
     Tags,
-    Look,
+    PinDesk,
     Ferry,
     Search,
     Addons,
@@ -53,7 +52,7 @@ const PAGES: [(Page, L, &str); 17] = [
     (Page::FileTypes, L::FileType, "Dosya türleri"),
     (Page::Actions, L::Keyboard, "Eylemler"),
     (Page::Tags, L::Tag, "Etiketler"),
-    (Page::Look, L::Eye, "DirectLook"),
+    (Page::PinDesk, L::Pin, "PinDesk"),
     (Page::Search, L::Search, "HyperSearch"),
     (Page::Ferry, L::Send, "Ferry"),
     (Page::Addons, L::Package, "Eklentiler"),
@@ -228,7 +227,7 @@ fn build_page(page: Page, p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyEle
         Page::FileTypes => crate::open_rules_page::page(p, s),
         Page::Actions => actions(p, s, cx),
         Page::Tags => tags(p, cx),
-        Page::Look => look(p, s, cx),
+        Page::PinDesk => pindesk_page(p, s),
         Page::Ferry => crate::ferry::page(p, s, cx),
         Page::Search => quick_search_cards(p, s, cx),
         Page::Addons => crate::addons_page::page(p, cx),
@@ -248,7 +247,7 @@ fn build_page(page: Page, p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyEle
 /// The message a second launch with `--settings=<page>` sends to the running copy: this, then the page's name.
 pub const OPEN_PAGE_PREFIX: &str = "rustyfiles-settings-page:";
 
-/// The page `--settings=<name>` asks for (an unknown name: DirectLook's, what the argument was first made for).
+/// The page `--settings=<name>` asks for (an unknown name: PinDesk's, which took DirectLook's place).
 pub fn page_from_arg(name: &str) -> Page {
     match name {
         "speed" => Page::Speed,
@@ -260,7 +259,7 @@ pub fn page_from_arg(name: &str) -> Page {
         "advanced" => Page::Advanced,
         "addons" => Page::Addons,
         "about" => Page::About,
-        _ => Page::Look,
+        _ => Page::PinDesk,
     }
 }
 
@@ -2459,34 +2458,6 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         ),
     )));
     v.push((AppearanceGroup::Window, card(p, L::PanelBottom, t!("Durum çubuğunu göster"), None, sw("statusbar", p, s.show_statusbar, |s, v| s.show_statusbar = v))));
-    v.push((AppearanceGroup::Preview, card(p, L::PanelRight, t!("Önizleme paneli"), Some("Alt+P"), sw("preview", p, s.preview_open, |s, v| s.preview_open = v))));
-    v.push((AppearanceGroup::Preview, card(
-        p,
-        L::PanelBottom,
-        t!("Önizleme paneli yeri"),
-        Some(t!("Sağda: dosya listesinin yanında. Altta: listenin altında, tüm genişlikte; yüksekliği üst kenarından sürükleyerek ayarlanır")),
-        dropdown(
-            "preview-position",
-            p,
-            s.preview_position,
-            vec![(rf_core::previewpane::PreviewPos::Right, t!("Sağda").into()), (rf_core::previewpane::PreviewPos::Bottom, t!("Altta").into())],
-            |s, v| s.preview_position = v,
-        ),
-    )));
-    v.push((AppearanceGroup::Preview, card(
-        p,
-        L::Info,
-        t!("Önizlemede dosya bilgileri"),
-        Some(t!("Önizlemenin altında türü, boyutu, tarihleri ve konumu gösterir")),
-        sw("preview-details", p, s.preview_details, |s, v| s.preview_details = v),
-    )));
-    v.push((AppearanceGroup::Preview, card(
-        p,
-        L::FolderSearch,
-        t!("Klasör boyutu yalnızca istenince"),
-        Some(t!("Önizleme seçilen klasörün boyutunu kendiliğinden hesaplamaz; altındaki Boyutu hesapla düğmesine basılınca hesaplar")),
-        sw("preview-folder-size", p, s.preview_folder_size_on_request, |s, v| s.preview_folder_size_on_request = v),
-    )));
     let hidden = s.sidebar_hidden.clone();
     let libs = s.show_libraries;
     let space = s.sidebar_drive_space;
@@ -2600,7 +2571,7 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                 ("filter", "tb-filter", "Filtrele", false),
                 ("sort", "tb-sort", "Sırala ve gruplandır", false),
                 ("view", "tb-view", "Görünüm", false),
-                ("preview", "tb-preview", "Önizleme paneli", false),
+                ("preview", "tb-preview", "PinDesk'te göster  (Boşluk)", false),
                 ("settings", "tb-settings", "Ayarlar", true),
             ];
             let button_of = |key: &str| BUTTONS.iter().find(|b| b.0 == key).copied();
@@ -2806,7 +2777,8 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         None,
         None,
         move || {
-            const SECTIONS: [(&str, &str, &str); 6] = [
+            const SECTIONS: [(&str, &str, &str); 7] = [
+                ("pindesk", "hm-pindesk", "PinDesk"),
                 ("quick", "hm-quick", "Hızlı Erişim"),
                 ("drives", "hm-drives", "Sürücüler"),
                 ("devices", "hm-devices", "Cihazlar"),
@@ -2863,12 +2835,11 @@ enum AppearanceGroup {
     Toolbar,
     Sidebar,
     Files,
-    Preview,
     Home,
 }
 
 impl AppearanceGroup {
-    const ALL: [AppearanceGroup; 9] = [Self::Theme, Self::Text, Self::Window, Self::Tabs, Self::Toolbar, Self::Sidebar, Self::Files, Self::Preview, Self::Home];
+    const ALL: [AppearanceGroup; 8] = [Self::Theme, Self::Text, Self::Window, Self::Tabs, Self::Toolbar, Self::Sidebar, Self::Files, Self::Home];
 
     fn title(self) -> &'static str {
         match self {
@@ -2879,7 +2850,6 @@ impl AppearanceGroup {
             Self::Toolbar => t!("Araç çubuğu"),
             Self::Sidebar => t!("Kenar çubuğu"),
             Self::Files => t!("Dosya listesi"),
-            Self::Preview => t!("Önizleme paneli"),
             Self::Home => t!("Ana sayfa"),
         }
     }
@@ -3091,35 +3061,12 @@ fn files(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             (PlaceholderIconsPref::All, t!("Dosyalar ve klasörler").into()),
         ]
     };
-    let preview_placeholder = s.windows_preview_icons;
-    v.push(expander(
-        "win-icons",
+    v.push(card(
         p,
         L::Image,
         t!("Yüklenirken Windows simgeleri"),
-        Some(t!("Bir öğenin kendi resmi gelene kadar ve önizleme bölmesinde, rustyfiles'ın simgeleri yerine Windows'un o türün simgesi gösterilir (klasörün, dosya türünün, kişiselleştirilmiş simgenin)")),
-        Some(dropdown("win-icons", p, s.windows_placeholder_icons, placeholder_choices(), |s, v| s.windows_placeholder_icons = v)),
-        move || {
-            vec![sub(
-                &pp,
-                t!("Önizleme paneli"),
-                Some(t!("Önizleme panelinde küçük resmi olmayan öğeler için Windows simgeleri")),
-                dropdown(
-                    "win-preview-icons",
-                    &pp,
-                    preview_placeholder,
-                    vec![
-                        (None, t!("Yukarıdakiyle aynı").into()),
-                        (Some(PlaceholderIconsPref::Off), t!("Kapalı").into()),
-                        (Some(PlaceholderIconsPref::Folders), t!("Yalnızca klasörler").into()),
-                        (Some(PlaceholderIconsPref::Files), t!("Yalnızca dosyalar").into()),
-                        (Some(PlaceholderIconsPref::All), t!("Dosyalar ve klasörler").into()),
-                    ],
-                    |s, v| s.windows_preview_icons = v,
-                ),
-            )]
-        },
-        cx,
+        Some(t!("Bir öğenin kendi resmi gelene kadar rustyfiles'ın simgeleri yerine Windows'un o türün simgesi gösterilir (klasörün, dosya türünün, kişiselleştirilmiş simgenin)")),
+        dropdown("win-icons", p, s.windows_placeholder_icons, placeholder_choices(), |s, v| s.windows_placeholder_icons = v),
     ));
     v.push(card(
         p,
@@ -3873,235 +3820,43 @@ fn terminal_card(p: &Palette, s: &Settings) -> AnyElement {
     )
 }
 
-/// DirectLook ayarı anahtarı (ayrı dosya `directlook.toml`; değişince DirectLook'a haber verilir).
-fn lsw(id: &'static str, p: &Palette, on: bool, set: fn(&mut LookSettings, bool)) -> AnyElement {
-    switch(id, p, on, move |_, cx| look_update(cx, |s| set(s, !on)))
-}
-
-fn look_update(cx: &mut App, f: impl FnOnce(&mut LookSettings)) {
-    crate::look::config::update(cx, f);
-    crate::look::ipc::send(crate::look::ipc::Msg::Reload, false);
-}
-
-fn ldropdown<T: Copy + PartialEq + 'static>(id: &'static str, p: &Palette, current: T, options: Vec<(T, String)>, set: fn(&mut LookSettings, T)) -> AnyElement {
-    let label = options.iter().find(|(v, _)| *v == current).map(|(_, l)| l.clone()).unwrap_or_default();
-    select_box(id, p, label, move |_| {
-        options.iter().map(|(v, l)| {
-            let v = *v;
-            Choice::new(l.clone(), v == current, move |_, cx| look_update(cx, |s| set(s, v)))
-        }).collect()
-    })
-}
-
-/// DirectLook (Hızlı Bakış, ayrı program) ayarları.
-fn look(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
-    use crate::settings::{LookBackdrop, LookImageTheme};
-    // DirectLook da yazabilir: sayfa her açılışta dosyadan okunur
-    let l = LookSettings::load();
-    let enabled = s.directlook_enabled;
-    let mut v = vec![card(
-        p,
-        L::Eye,
-        t!("DirectLook'u kullan"),
-        Some(t!("Boşluk ile önizleme. Ayrı bir program olarak çalışır: rustyfiles'ı yavaşlatmaz, biri kapanınca öteki etkilenmez.")),
-        switch("dl-enabled", p, enabled, move |_, cx| {
-            settings::update(cx, |s| s.directlook_enabled = !enabled);
-            if enabled {
-                crate::look::ipc::send(crate::look::ipc::Msg::Quit, false);
+/// PinDesk: Space shows files there (it replaced the preview pane and DirectLook), and the Home page shows its tasks and chats.
+fn pindesk_page(p: &Palette, s: &Settings) -> Vec<AnyElement> {
+    let installed = rf_core::pindesk::installed();
+    let mut v = vec![
+        section(p, "PinDesk"),
+        card(
+            p,
+            L::Pin,
+            if installed { t!("PinDesk kurulu") } else { t!("PinDesk kurulu değil") },
+            Some(if installed {
+                t!("Boşluk odaktaki öğeyi PinDesk'te gösterir; bağlam menüsü dosyaları sabitler, ana sayfa görevlerinizi gösterir.")
             } else {
-                crate::look::ipc::send(crate::look::ipc::Msg::Wake, true);
-            }
-        }),
-    )];
-    // QuickLook instead (asked on Discord): shown with DirectLook off too, as that is how it is meant to be used
-    let ql = s.space_quicklook;
-    v.push(card(
-        p,
-        L::ScanEye,
-        t!("Boşluk QuickLook'u açsın"),
-        Some(if crate::quicklook::installed() {
-            t!("Dosyalar QuickLook'a gönderilir ve açık önizleme seçimi izler. DirectLook'u yukarıdan kapatabilirsiniz.")
-        } else {
-            t!("QuickLook kurulu değil: Microsoft Store'dan ya da GitHub'dan (QL-Win/QuickLook) kurulabilir.")
-        }),
-        switch("space-ql", p, ql, move |_, cx| settings::update(cx, |s| s.space_quicklook = !ql)),
-    ));
-    if !enabled {
-        return v;
-    }
-    v.push(card(
-        p,
-        L::Monitor,
-        t!("Explorer ve masaüstünde de Boşluk ile önizle"),
-        Some(t!("DirectLook arka planda çalışır ve Windows başladığında açılır (bildirim alanında simge); rustyfiles kapalıyken de")),
-        switch("look-wide", p, l.look_system_wide, {
-            let on = l.look_system_wide;
-            move |_, cx| {
-                look_update(cx, |s| s.look_system_wide = !on);
-                if let Some(exe) = crate::look::ipc::exe() {
-                    if let Err(e) = rf_win::dialogs::set_start_with_windows_as("DirectLook", &exe, &["--background"], !on) {
-                        log::warn!("DirectLook start with Windows: {e}");
-                    }
-                }
-                crate::look::ipc::send(crate::look::ipc::Msg::Wake, true);
-            }
-        }),
-    ));
-    if l.look_system_wide && !l.look_ignore_quicklook && crate::look::system::quicklook_running() {
-        v.push(card(
-            p,
-            L::TriangleAlert,
-            t!("QuickLook çalışıyor"),
-            Some(t!("İki uygulama aynı tuşu dinlemesin diye sistem geneli kısayol başlatılmadı")),
-            button("look-force", p, t!("Yine de aç"), |window, cx| {
-                look_update(cx, |s| s.look_ignore_quicklook = true);
-                window.refresh();
+                t!("Boşluk, dosyaları göstermek için PinDesk'i kullanır. PinDesk'i kurun (github.com/1xmanMAX/PINDESK-).")
             }),
-        ));
-    }
-    let _ = cx;
-    v.extend([
-        section(p, t!("Pencere")),
+            button("pindesk-open", p, t!("PinDesk'i aç"), |window, cx| crate::pindesk::send(rf_core::pindesk::main_window(), window, cx)),
+        ),
         card(
             p,
-            L::Layers,
-            t!("Arka plan"),
-            None,
-            ldropdown(
-                "look-backdrop",
-                p,
-                l.look_backdrop,
-                vec![
-                    (LookBackdrop::Mica, "Mica".into()),
-                    (LookBackdrop::Acrylic, "Acrylic".into()),
-                    (LookBackdrop::Tabbed, t!("Mica (sekmeli)").into()),
-                    (LookBackdrop::None, t!("Düz renk").into()),
-                ],
-                |s, v| s.look_backdrop = v,
-            ),
+            L::ListTodo,
+            t!("Ana sayfada PinDesk"),
+            Some(t!("Açık görevler, son sohbetler ve hızlı eylemler (yakala, not, görev) ana sayfada durur")),
+            sw("home-pindesk", p, !s.home_hidden.iter().any(|k| k == "pindesk"), |s, on| {
+                s.home_hidden.retain(|k| k != "pindesk");
+                if !on {
+                    s.home_hidden.push("pindesk".into());
+                }
+            }),
         ),
-        card(p, L::PictureInPicture, t!("Her zaman üstte"), None, lsw("look-top", p, l.look_topmost, |s, v| s.look_topmost = v)),
-        card(p, L::PanelBottom, t!("Görev çubuğunda göster"), None, lsw("look-taskbar", p, l.look_show_in_taskbar, |s, v| s.look_show_in_taskbar = v)),
-        card(
-            p,
-            L::AppWindow,
-            t!("Bildirim alanında DirectLook simgesi"),
-            Some(t!("rustyfiles arka planda çalışırken gösterilmez: tek simge rustyfiles'ınkidir")),
-            lsw("look-tray", p, l.look_tray_icon, |s, v| s.look_tray_icon = v),
-        ),
-        card(p, L::MousePointerClick, t!("Açılınca pencereyi odakla"), Some(t!("Kapalıyken klavye Explorer'da kalır: oklarla dosyalar arasında gezinilir")), lsw("look-focus", p, l.look_focus_on_open, |s, v| s.look_focus_on_open = v)),
-        card(p, L::CircleX, t!("Başka pencereye geçince kapat"), Some(t!("Sabitlenmiş pencereler açık kalır")), lsw("look-lostfocus", p, l.look_close_on_lost_focus, |s, v| s.look_close_on_lost_focus = v)),
-        card(p, L::Zap, t!("Geçiş animasyonu"), None, lsw("look-transition", p, l.look_transition, |s, v| s.look_transition = v)),
-        card(p, L::RefreshCw, t!("Yeniden yükle düğmesi"), None, lsw("look-reload", p, l.look_show_reload, |s, v| s.look_show_reload = v)),
-        card(p, L::FolderSync, t!("Dosya değişince yeniden yükle"), None, lsw("look-autoreload", p, l.look_auto_reload, |s, v| s.look_auto_reload = v)),
-        section(p, t!("İçerik")),
-        card(
-            p,
-            L::Image,
-            t!("Resim zemini"),
-            None,
-            ldropdown(
-                "look-imgtheme",
-                p,
-                l.look_image_theme,
-                vec![(LookImageTheme::Dark, t!("Koyu").into()), (LookImageTheme::Light, t!("Açık").into())],
-                |s, v| s.look_image_theme = v,
-            ),
-        ),
-        card(p, L::RotateCw, t!("Videoları döngüde oynat"), None, lsw("look-loop", p, l.look_loop, |s, v| s.look_loop = v)),
-        card(p, L::List, t!("Metinde satır numaraları"), Some(t!("Önizlemede Alt+L")), lsw("look-lines", p, l.look_text_line_numbers, |s, v| s.look_text_line_numbers = v)),
-        card(p, L::TextAlignJustify, t!("Metinde sözcük kaydırma"), Some(t!("Önizlemede Alt+Z")), lsw("look-wrap", p, l.look_text_wrap, |s, v| s.look_text_wrap = v)),
-    ]);
-    // text font and size
-    let font_label = if l.look_text_font.is_empty() { t!("Varsayılan").to_string() } else { l.look_text_font.clone() };
-    let cur_font = l.look_text_font.clone();
+    ];
     v.push(card(
         p,
-        L::Type,
-        t!("Metin yazı tipi"),
-        None,
-        select_box("look-font", p, font_label, move |cx| {
-            std::iter::once(String::new())
-                .chain(font_choices(cx))
-                .map(|f| {
-                    let label = if f.is_empty() { t!("Varsayılan").to_string() } else { f.clone() };
-                    let sel = f == cur_font;
-                    Choice::new(label, sel, move |_, cx| {
-                        let f = f.clone();
-                        look_update(cx, |s| s.look_text_font = f)
-                    })
-                })
-                .collect()
-        }),
-    ));
-    let cur_size = l.look_text_font_size.round() as u32;
-    v.push(card(
-        p,
-        L::ALargeSmall,
-        t!("Metin boyutu"),
-        None,
-        select_box("look-font-size", p, format!("{cur_size} px"), move |_| {
-            [11u32, 12, 13, 14, 15, 16, 18, 20, 24]
-                .into_iter()
-                .map(|n| Choice::new(format!("{n} px"), n == cur_size, move |_, cx| look_update(cx, |s| s.look_text_font_size = n as f32)))
-                .collect()
-        }),
-    ));
-    // which file types DirectLook previews
-    v.push(card(
-        p,
-        L::ListFilter,
-        t!("Önizlenecek dosyalar"),
-        None,
-        ldropdown(
-            "look-ext-mode",
-            p,
-            l.look_ext_allow_mode,
-            vec![(false, t!("Hepsi, listedekiler hariç").to_string()), (true, t!("Yalnızca listedekiler").to_string())],
-            |s, v| s.look_ext_allow_mode = v,
-        ),
-    ));
-    let allow = l.look_ext_allow_mode;
-    let list = if allow { l.look_ext_allowlist.clone() } else { l.look_ext_blocklist.clone() };
-    let shown = if list.trim().is_empty() { "—".to_string() } else { list.clone() };
-    v.push(card(
-        p,
-        L::CircleSlash,
-        if allow { t!("Önizlenecek uzantılar") } else { t!("Önizlenmeyecek uzantılar") },
-        Some(&shown),
-        button("look-ext-edit", p, t!("Düzenle…"), move |window, cx| {
-            let ok = crate::prompt::Button::new(t!("Kaydet"), crate::prompt::Kind::Primary, move |text, _, cx| {
-                let text = normalize_exts(&text.unwrap_or_default());
-                look_update(cx, |s| if allow { s.look_ext_allowlist = text } else { s.look_ext_blocklist = text });
-                Ok(())
-            });
-            crate::prompt::show(
-                if allow { t!("Önizlenecek uzantılar") } else { t!("Önizlenmeyecek uzantılar") },
-                Some(t!("Noktalı virgülle ayırın, örneğin: .iso; .insv; .psd").to_string()),
-                Some((list.clone(), ".iso; .insv".to_string())),
-                vec![ok, crate::prompt::Button::cancel()],
-                window,
-                cx,
-            );
-        }),
+        L::Columns3,
+        t!("Sütun görünümü üç katmanda"),
+        Some(t!("Sütun görünümünde pencere en çok üç eşit sütuna bölünür: açtığınız klasör, seçtiğiniz alt klasör ve onun içi")),
+        sw("columns-three", p, s.columns_three, |s, v| s.columns_three = v),
     ));
     v
-}
-
-/// "iso, .PSD ;; insv" → ".iso;.psd;.insv": dots added, lowercase, no duplicates.
-fn normalize_exts(text: &str) -> String {
-    let mut out: Vec<String> = Vec::new();
-    for part in text.split([';', ',', ' ']) {
-        let p = part.trim().trim_start_matches('*').to_lowercase();
-        if p.is_empty() || p == "." {
-            continue;
-        }
-        let e = if p.starts_with('.') { p } else { format!(".{p}") };
-        if !out.contains(&e) {
-            out.push(e);
-        }
-    }
-    out.join(";")
 }
 
 #[cfg(test)]
@@ -4111,14 +3866,9 @@ mod ext_tests {
     fn a_settings_page_is_known_by_its_argument() {
         assert_eq!(super::page_from_arg("dock"), super::Page::Dock);
         assert_eq!(super::page_from_arg("addons"), super::Page::Addons);
-        assert_eq!(super::page_from_arg(""), super::Page::Look);
+        assert_eq!(super::page_from_arg(""), super::Page::PinDesk);
     }
 
-    #[test]
-    fn extension_lists_are_normalized() {
-        assert_eq!(super::normalize_exts("iso, .PSD ;; insv *.Mkv .iso"), ".iso;.psd;.insv;.mkv");
-        assert_eq!(super::normalize_exts("  "), "");
-    }
 }
 
 fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {

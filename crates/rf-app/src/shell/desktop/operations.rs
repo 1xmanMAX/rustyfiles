@@ -189,14 +189,11 @@ impl DesktopView {
         }
     }
 
-    /// Space: the previewer (DirectLook), as in the file list.
-    pub(super) fn preview_toggle(&mut self, cx: &mut Context<Self>) {
-        if !cx.global::<crate::settings::Settings>().directlook_enabled {
-            return;
-        }
+    /// Space: PinDesk shows the item, as in the file list.
+    pub(super) fn preview_toggle(&mut self, _cx: &mut Context<Self>) {
         let target = self.sel.cursor.clone().and_then(|c| self.path_of(&c));
         if let Some(path) = target {
-            crate::look::ipc::send(crate::look::ipc::Msg::Toggle(path), true);
+            crate::pindesk::show_quietly(path);
         }
     }
 

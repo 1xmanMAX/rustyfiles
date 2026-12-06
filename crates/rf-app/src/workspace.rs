@@ -14,16 +14,12 @@ use rf_core::{Location, format};
 use crate::actions::*;
 use crate::folder_view::{FolderEvent, FolderView, ViewMode};
 use crate::image_cache::ImageCache;
-use crate::preview::Preview;
 use crate::places::{self, Places};
 use crate::theme::{self, Palette};
 
 // the sidebar's folder tree (setting `sidebar_tree`): the view and the window's hooks for it
 #[path = "sidebar_tree.rs"]
 pub(crate) mod sidebar_tree;
-// the preview pane under the file list (setting `preview_position` = bottom)
-#[path = "preview_dock.rs"]
-mod preview_dock;
 // commands typed into the address field (setting `address_commands`): what the Enter handler does with text that is not a place
 #[path = "address_cmd.rs"]
 mod address_cmd;
@@ -128,10 +124,6 @@ pub struct Workspace {
     places: Entity<Places>,
     images: Entity<ImageCache>,
     ops: Entity<crate::status_center::Ops>,
-    preview: Entity<Preview>,
-    preview_open: bool,
-    /// Space: big preview of the focused item over the file list.
-    quick_look: Option<Entity<Preview>>,
     shelf: Entity<crate::shelf_view::ShelfView>,
     shelf_open: bool,
     address: Entity<InputState>,
@@ -195,9 +187,6 @@ pub struct Workspace {
     rail_peek_open: bool,
     rail_peek_closing: bool,
     rail_peek_serial: u64,
-    preview_w: f32,
-    /// The preview pane at the bottom: its height, the measured row and the debounced write (idle while the pane is at the right).
-    preview_dock: preview_dock::Dock,
     /// Debounced settings write after a pane resize.
     _width_save: Option<Task<()>>,
     /// The saved session this window holds (opened from it, or saved under it): its name stands at the far left of the tabs, so the
@@ -612,35 +601,6 @@ pub fn parse_launch(msg: &str) -> (Location, Option<String>) {
     if m.is_empty() { (Location::Home, None) } else { (Location::Path(PathBuf::from(m)), None) }
 }
 
-/// DirectLook asked for the next or the previous item (an arrow key in its window): the list of the newest window moves its
-/// selection by one and DirectLook is sent the item now selected. Only while DirectLook was opened from our list.
-fn step_quick_look(forward: bool, cx: &mut App) {
-    if !crate::folder_view::QUICK_LOOK_OPEN.load(std::sync::atomic::Ordering::Relaxed) {
-        return;
-    }
-    let list = cx.try_global::<OpenWorkspaces>().map(|g| g.0.clone()).unwrap_or_default();
-    for (handle, ws) in list.into_iter().rev() {
-        let Some(ws) = ws.upgrade() else { continue };
-        if ws.read(cx).picker.is_some() {
-            continue;
-        }
-        let done = handle
-            .update(cx, |_, _, cx| {
-                let view = ws.read(cx).active_tab().clone();
-                view.update(cx, |v, cx| v.step_selection(forward, cx));
-                view.read(cx).preview_target()
-            })
-            .ok();
-        if let Some(target) = done {
-            if let Some((path, e)) = target {
-                *LOOK_FOLLOWED.lock().unwrap() = Some(path.clone());
-                crate::archive_view::look_send(path, e.size, true);
-            }
-            return;
-        }
-    }
-}
-
 /// Writes every open main window's session and placement into the settings, as closing a window does (a restart quits without
 /// closing them, and the new process opened at the place the window had at its LAST close: seen in a test copy).
 /// The open windows of the file manager, each with its workspace (the state API reads them, issue 690).
@@ -727,9 +687,6 @@ fn select_in_open_folder(file: &std::path::Path, cx: &mut App) -> bool {
 /// The `/select,` file of the first launch, picked up by the first window.
 pub static START_SELECT: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
 
-/// DirectLook'a en son gönderilen dosya (seçim değişince yalnız yenisi gider).
-static LOOK_FOLLOWED: std::sync::Mutex<Option<PathBuf>> = std::sync::Mutex::new(None);
-
 /// Whether any non-picker main browser window is currently open.
 fn has_browser_window(cx: &App) -> bool {
     let open = cx.windows();
@@ -767,22 +724,6 @@ pub fn route_ipc_shown(msg: String, cx: &mut App) -> bool {
     if let Some(pipe) = msg.strip_prefix(crate::picker::PICK_PREFIX) {
         crate::picker::begin(pipe.to_string(), cx);
         return true;
-    }
-    match crate::look::ipc::ToApp::decode(&msg) {
-        Some(crate::look::ipc::ToApp::LookClosed) => {
-            crate::folder_view::QUICK_LOOK_OPEN.store(false, std::sync::atomic::Ordering::Relaxed);
-            *LOOK_FOLLOWED.lock().unwrap() = None;
-            return true;
-        }
-        Some(crate::look::ipc::ToApp::Step(forward)) => {
-            step_quick_look(forward, cx);
-            return true;
-        }
-        Some(crate::look::ipc::ToApp::OpenSettings) => {
-            crate::settings_view::open_page(crate::settings_view::Page::Look, cx);
-            return show_settings(cx);
-        }
-        None => {}
     }
     // `rustyfiles --settings=<page>` while rustyfiles runs (the Dock's "Dock settings", its control centre)
     if let Some(page) = msg.strip_prefix(crate::settings_view::OPEN_PAGE_PREFIX) {
@@ -989,10 +930,6 @@ impl Workspace {
         cx.observe(&images, |_, _, cx| cx.notify()).detach();
         let ops = cx.global::<crate::status_center::OpsGlobal>().0.clone();
         cx.observe(&ops, |_, _, cx| cx.notify()).detach();
-        let preview = {
-            let images = images.clone();
-            cx.new(|cx| Preview::new(images, cx))
-        };
         cx.observe(&places, |_, places, cx| {
             update_jump_list(places.read(cx));
             cx.notify()
@@ -1096,12 +1033,8 @@ impl Workspace {
         cx.observe_global::<crate::settings::Settings>(|this, cx| {
             // the language may have changed: the jump list follows
             update_jump_list(this.places.read(cx));
-            // another window may have dragged the preview pane's height
-            this.sync_preview_height(cx);
             let s = cx.global::<crate::settings::Settings>();
-            // a file dialog keeps its own preview state (`picker_preview_open`)
             if this.picker.is_none() {
-                this.preview_open = s.preview_open;
                 if this.sidebar_rail != s.sidebar_rail {
                     this.sidebar_rail = s.sidebar_rail;
                     this.rail_peek = [false; 2];
@@ -1144,7 +1077,6 @@ impl Workspace {
             if this.picker.is_none() {
                 remember_placement(window, cx);
             }
-            this.preview.update(cx, |pv, _| pv.invalidate_host());
             cx.notify();
         })
         .detach();
@@ -1153,7 +1085,6 @@ impl Workspace {
             if let Some(ws) = ws.upgrade() {
                 ws.update(cx, |w, cx| w.save_session(window, cx));
             }
-            Self::release_preview_host(window);
             true
         });
         let prefs = cx.global::<crate::settings::Settings>().clone();
@@ -1173,9 +1104,6 @@ impl Workspace {
             places,
             images,
             ops,
-            preview,
-            quick_look: None,
-            preview_open: prefs.preview_open,
             shelf,
             shelf_open: false,
             address,
@@ -1217,8 +1145,6 @@ impl Workspace {
             rail_peek_open: false,
             rail_peek_closing: false,
             rail_peek_serial: 0,
-            preview_w: prefs.preview_width.clamp(PREVIEW_MIN, PREVIEW_MAX),
-            preview_dock: preview_dock::Dock::new(prefs.preview_height),
             _width_save: None,
             session_name: None,
             palette: None,
@@ -1302,18 +1228,6 @@ impl Workspace {
     }
 
     /// Open/Save dialog window: its answer, filter and session (see `picker`).
-    /// The preview pane on/off: the saved setting, or only this window when it is a file dialog.
-    fn toggle_preview(&mut self, cx: &mut Context<Self>) {
-        let v = !self.preview_open;
-        if self.picker.is_some() {
-            self.preview_open = v;
-            crate::settings::update(cx, |s| s.picker_preview_open = v);
-            cx.notify();
-        } else {
-            crate::settings::update(cx, |s| s.preview_open = v);
-        }
-    }
-
     pub(crate) fn set_picker(&mut self, session: std::rc::Rc<crate::picker::PickSession>, window: &mut Window, cx: &mut Context<Self>) {
         let (patterns, folders_only) = (session.patterns(), session.folders_only());
         for t in &self.tabs {
@@ -1340,17 +1254,14 @@ impl Workspace {
             .detach();
         })
         .detach();
-        // the preview pane helps picking (Windows' dialogs have one too): on until it is closed in a dialog, which the next dialogs
-        // remember (issue 87); the sidebar starts as a strip of icons (it opens over the list while hovered)
-        self.preview_open = cx.global::<crate::settings::Settings>().picker_preview_open;
+        // the sidebar starts as a strip of icons (it opens over the list while hovered)
         self.sidebar_rail = cx.global::<crate::settings::Settings>().picker_sidebar_rail;
         // closing the window (X, Alt+F4) cancels; it is not the user's session
         let ws = cx.entity().downgrade();
-        window.on_window_should_close(cx, move |window, cx| {
+        window.on_window_should_close(cx, move |_window, cx| {
             if let Some(ws) = ws.upgrade() {
                 ws.update(cx, |ws, _| crate::picker::answer_cancel(ws));
             }
-            Self::release_preview_host(window);
             true
         });
         cx.notify();
@@ -1567,7 +1478,7 @@ impl Workspace {
                     crate::open_main_window_in_front_at(Some(loc), Some(WindowBounds::Windowed(b)), cx);
                 });
             }
-            FolderEvent::QuickLook => this.toggle_quick_look(cx),
+            FolderEvent::QuickLook => this.show_in_pindesk(window, cx),
             // (Windows' own Open / Save dialog closes on Escape: ours too, issue 389)
             FolderEvent::Escape => {
                 if this.picker.is_some() {
@@ -1838,7 +1749,6 @@ impl Workspace {
                 return;
             }
             self.save_session(window, cx);
-            Self::release_preview_host(window);
             window.remove_window();
             return;
         }
@@ -2153,37 +2063,13 @@ impl Workspace {
         .detach();
     }
 
-    /// Boşluk: DirectLook'a (ayrı süreç) aç/kapat iletisi. DirectLook kapalıyken bir şey yapmaz.
-    fn toggle_quick_look(&mut self, cx: &mut Context<Self>) {
-        use std::sync::atomic::Ordering;
-        // Settings › DirectLook › "Space opens QuickLook": the file goes to QuickLook (a file inside an archive has no path it can open)
-        if cx.global::<crate::settings::Settings>().space_quicklook {
-            match self.active_tab().read(cx).preview_target() {
-                Some((path, _)) if crate::archive_view::split_inside(&path).is_none() => crate::quicklook::space(path),
-                target => log::info!("quicklook: Space with nothing QuickLook can open ({:?})", target.map(|(p, _)| p)),
-            }
-            return;
+    /// Space (and the command bar's PinDesk button): PinDesk shows the focused item (it replaced the preview pane, the Quick Look
+    /// overlay and DirectLook). With nothing focused, PinDesk's own window comes forward.
+    fn show_in_pindesk(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        match self.active_tab().read(cx).preview_target() {
+            Some((path, _)) => crate::pindesk::show(path, window, cx),
+            None => crate::pindesk::send(rf_core::pindesk::main_window(), window, cx),
         }
-        if !cx.global::<crate::settings::Settings>().directlook_enabled {
-            return;
-        }
-        let open = crate::folder_view::QUICK_LOOK_OPEN.load(Ordering::Relaxed);
-        let target = self.active_tab().read(cx).preview_target().map(|(p, e)| (p, e.size));
-        match (open, target) {
-            (true, _) => {
-                crate::look::ipc::send(crate::look::ipc::Msg::Close, false);
-                crate::folder_view::QUICK_LOOK_OPEN.store(false, Ordering::Relaxed);
-                *LOOK_FOLLOWED.lock().unwrap() = None;
-            }
-            (false, Some((path, size))) => {
-                *LOOK_FOLLOWED.lock().unwrap() = Some(path.clone());
-                // an item inside an archive is extracted first
-                crate::archive_view::look_send(path, size, false);
-                crate::folder_view::QUICK_LOOK_OPEN.store(true, Ordering::Relaxed);
-            }
-            (false, None) => {}
-        }
-        cx.notify();
     }
 
     fn release_paths(&mut self, paths: &[PathBuf], cx: &mut Context<Self>) {
@@ -2217,25 +2103,14 @@ impl Workspace {
                 moved = true;
             }
         }
-        self.close_quick_look(cx);
         // the sidebar's folder tree lets go of the drive's open folders too: their watchers kept it "in use" (issue 1212)
         if let Some(tree) = self.side_tree.view() {
             tree.update(cx, |t, cx| t.release_drive(letter, cx));
         }
-        self.preview.update(cx, |pv, cx| pv.release_drive(letter, cx));
         self.images.update(cx, |c, _| c.cancel_pending());
         if moved {
             log::info!("{letter}: is being removed; its panes went Home");
         }
-        cx.notify();
-    }
-
-    fn close_quick_look(&mut self, cx: &mut Context<Self>) {
-        if let Some(ql) = self.quick_look.take() {
-            // release the hosted preview window before the pane takes it back
-            ql.update(cx, |pv, _| pv.set_occluded(true));
-        }
-        crate::folder_view::QUICK_LOOK_OPEN.store(false, std::sync::atomic::Ordering::Relaxed);
         cx.notify();
     }
 
@@ -2512,13 +2387,6 @@ impl Workspace {
         );
         let tree_on = cx.global::<crate::settings::Settings>().sidebar_tree;
         items.push(Item::action(t!("Klasör ağacı"), MenuIcon::Lucide(L::FolderTree), |_, cx| crate::settings::update(cx, |s| s.sidebar_tree = !s.sidebar_tree)).checked(tree_on));
-        // where the preview pane sits (Alt+P shows and hides it); a file dialog's window keeps it at the right, so it has no choice to offer
-        if self.picker.is_none() {
-            let preview_pos = cx.global::<crate::settings::Settings>().preview_position;
-            for (pos, label, icon) in [(rf_core::previewpane::PreviewPos::Right, t!("Önizleme sağda"), L::PanelRight), (rf_core::previewpane::PreviewPos::Bottom, t!("Önizleme altta"), L::PanelBottom)] {
-                items.push(Item::action(label, MenuIcon::Lucide(icon), move |_, cx| preview_dock::set_preview_position(cx, pos)).checked(preview_pos == pos));
-            }
-        }
         let pos = point(px(6.), theme::titlebar_h());
         crate::fluent_menu::show_context(
             Menu {
@@ -2554,16 +2422,6 @@ impl Workspace {
         t.left.update(cx, |v, _| v.dual = false);
         self.focus_active(window, cx);
         cx.notify();
-    }
-
-    /// The preview pane shows documents in a window of the shell thread that this window owns. Destroying this window would wait
-    /// for that thread to destroy it: the picker of an app's Open dialog hung on the screen with the PDF it previewed (issue 146).
-    /// So the host is let go first, whenever this window is about to close.
-    pub(crate) fn release_preview_host(window: &Window) {
-        if let Some(owner) = Self::hwnd(window) {
-            // (without waiting for the shell thread: it may be the one that is busy, see `detach_from`)
-            rf_win::preview_host::detach_from(owner);
-        }
     }
 
     fn hwnd(window: &Window) -> Option<isize> {
@@ -3322,8 +3180,8 @@ impl Workspace {
     }
 
     /// Live pane resize; the width is kept in settings (written with the next session save).
-    fn set_pane_width(&mut self, sidebar: bool, w: f32, cx: &mut Context<Self>) {
-        if sidebar {
+    fn set_sidebar_width(&mut self, w: f32, cx: &mut Context<Self>) {
+        {
             let rail = if self.sidebar_rail { w < RAIL_SNAP + 30. } else { w < RAIL_SNAP };
             if rail != self.sidebar_rail {
                 self.sidebar_rail = rail;
@@ -3339,29 +3197,18 @@ impl Workspace {
                 return;
             }
         }
-        let w = if sidebar {
-            w.clamp(SIDEBAR_MIN, SIDEBAR_MAX)
-        } else {
-            // (the list keeps its minimum width beside the pane and the sidebar)
-            let side = if !self.sidebar_open { 0. } else if self.sidebar_rail { RAIL_W } else { self.sidebar_w };
-            let room = (self.viewport_w - side - rf_core::previewpane::LIST_MIN_W).max(PREVIEW_MIN);
-            w.clamp(PREVIEW_MIN, room.min(PREVIEW_MAX))
-        };
-        let cur = if sidebar { &mut self.sidebar_w } else { &mut self.preview_w };
+        let w = w.clamp(SIDEBAR_MIN, SIDEBAR_MAX);
+        let cur = &mut self.sidebar_w;
         if (*cur - w).abs() < 0.5 {
             return;
         }
         *cur = w;
         let explorer_width = self.sidebar_width_explorer_mode;
         cx.update_global::<crate::settings::Settings, _>(|s, _| {
-            if sidebar {
-                if explorer_width {
-                    s.explorer_sidebar_width = Some(w);
-                } else {
-                    s.sidebar_width = w;
-                }
+            if explorer_width {
+                s.explorer_sidebar_width = Some(w);
             } else {
-                s.preview_width = w;
+                s.sidebar_width = w;
             }
         });
         // write once the drag has settled
@@ -4251,7 +4098,6 @@ impl Workspace {
         let in_shell = matches!(tab.location(), Location::Shell { .. });
         let writable_sel = has_sel;
         let renamable_sel = has_sel && !in_shell;
-        let preview_open = self.preview_open;
         let windows_theme = cx.global::<crate::settings::Settings>().windows_file_explorer_theme;
         let command_width = if windows_theme && self.viewport_w >= 1200. { px(46.) } else { px(36.) };
         let sort_label = (windows_theme && self.viewport_w >= 1200.).then(|| crate::i18n::tx("Sırala", "Sort"));
@@ -4637,12 +4483,12 @@ impl Workspace {
                     .items_center()
                     .justify_center()
                     .rounded(theme::RADIUS_SM)
-                    .tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new(t!("Önizleme bölmesi  (Alt+P)")).build(w, cx))
-                    .when(preview_open, |d| d.bg(p.selection).text_color(p.accent))
-                    .when(!preview_open, |d| d.hover(|s| s.bg(p.hover)))
-                    .child(div().flex().when(accent_icons, |d| d.text_color(p.accent)).child(toolbar_icon(L::PanelRight)))
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.toggle_preview(cx);
+                    // (the preview pane's place: PinDesk shows the focused item now)
+                    .tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new(t!("PinDesk'te göster  (Boşluk)")).build(w, cx))
+                    .hover(|s| s.bg(p.hover))
+                    .child(div().flex().when(accent_icons, |d| d.text_color(p.accent)).child(toolbar_icon(L::Pin)))
+                    .on_click(cx.listener(|this, _, window, cx| {
+                        this.show_in_pindesk(window, cx);
                     }))
                         }).into_any_element()),
                         _ => None,
@@ -6081,16 +5927,10 @@ fn rail_peek_bg_color(glass_on: bool, sampled: Option<Hsla>, content_bg: Hsla) -
 }
 const RAIL_SNAP: f32 = 120.;
 const SIDEBAR_MAX: f32 = 420.;
-const PREVIEW_MIN: f32 = 220.;
-/// The widest a saved preview width is taken. While it is dragged the pane may grow as far as the list keeps its own minimum width
-/// (720 px used to be the end: too narrow to read a whole PDF page, a user asked on Threads, 2026-11-18).
-const PREVIEW_MAX: f32 = 2400.;
 
 /// Drag payloads for the pane edges.
 #[derive(Clone)]
 struct ResizeSidebar;
-#[derive(Clone)]
-struct ResizePreview;
 /// The divider between the two panes of a split tab.
 #[derive(Clone)]
 struct ResizeSplit;
@@ -6173,7 +6013,7 @@ fn tooltip_text(id: &str) -> &'static str {
         "v-grid" => t!("Izgara  (Ctrl+Shift+2)"),
         "v-cols" => t!("Sütunlar  (Ctrl+Shift+3)"),
         "v-dual" => t!("Çift panel  (Ctrl+Shift+D)"),
-        "v-preview" => t!("Önizleme paneli  (Alt+P)"),
+        "v-preview" => t!("PinDesk'te göster  (Boşluk)"),
         "v-shelf" => t!("Raf"),
         _ => "",
     }
@@ -6877,19 +6717,14 @@ impl Render for Workspace {
         let (top_commandbar, content_commandbar) = if windows_theme && !over_list { (commandbar, None) } else { (None, commandbar) };
         let filter_strip = self.render_filter_bar(&p, window, cx);
         // Adaptive layout (as Files does): a narrow window gives the list its room first by
-        // hiding the preview, then the sidebar. The settings themselves are not changed.
+        // hiding the sidebar. The settings themselves are not changed.
         const LIST_MIN: f32 = 380.;
         let side_w = if self.sidebar_rail { RAIL_W } else { self.sidebar_w };
         let show_sidebar = self.sidebar_open && self.compact.is_none() && self.viewport_w >= side_w + LIST_MIN;
-        // (at the right this is the old rule, `viewport_w >= preview_w + LIST_MIN + sidebar`; at the bottom the height decides)
-        let preview_bottom = self.preview_at_bottom(cx);
         let side_used = if show_sidebar { side_w } else { 0. };
         // The content card keeps its outer margin on both sides when there is no sidebar.
         let left_inset = if !windows_theme && !compact && !show_sidebar { 8. } else { 0. };
         let content_side_used = side_used + left_inset;
-        // (the height and the split's shape matter only to the bottom position: the right one reads nothing else)
-        let (viewport_h, preview_stacked) = if preview_bottom { (f32::from(window.viewport_size().height), self.preview_stacked(cx)) } else { (0., false) };
-        let room_for_preview = self.preview_room(preview_bottom, preview_stacked, content_side_used, viewport_h);
         // Lenses (the selection pills of the sidebar and of the settings list) exist only while this window shows glass. The sidebar's
         // selected row claims its lens while it is built; a frame without a claim (no selected row, hidden sidebar, the rail) takes it
         // out. The settings lens belongs to the focused pane when that shows Settings: a split tab with Settings in both panes would
@@ -7197,95 +7032,10 @@ impl Render for Workspace {
                 .border_color(p.divider)
                 .child(self.shelf.clone())
         });
-        let pane_shown = self.preview_open && self.compact.is_none() && room_for_preview && self.active_tab().read(cx).location().path().is_some();
-        // the hosted preview handler is a separate window: hide it whenever something of ours
-        // could be under it (pane closed, a dialog or the Status Center open, palette, bulk rename)
-        let overlay_open = crate::prompt::current(window, cx).is_some() || crate::conflict_dialog::current(window, cx).is_some() || self.ops.read(cx).open || self.palette.is_some() || self.bulk.is_some() || crate::organizer::is_open(window, cx) || crate::prop_chooser::is_open(window, cx) || crate::torrent_choice::is_open(window, cx);
-        let covered = !pane_shown || overlay_open || self.quick_look.is_some();
-        self.preview.update(cx, |pv, _| pv.set_occluded(covered));
         // the window the shell engine's questions belong to (issue 187: they opened behind it)
         if window.is_window_active() {
             rf_win::fileops::set_dialog_owner(crate::look::window::hwnd_of(window));
         }
-        // an open QuickLook preview follows the focused item too (`quicklook::selection_is` sends only what changed)
-        if cx.global::<crate::settings::Settings>().space_quicklook
-            && window.is_window_active()
-            && let Some((path, _)) = self.active_tab().read(cx).preview_target()
-        {
-            crate::quicklook::selection_is(&path);
-        }
-        // Hızlı Bakış penceresi uygulamadan açıldıysa odaktaki öğeyi izler (oklar burada çalışır)
-        let look_open = crate::folder_view::QUICK_LOOK_OPEN.load(std::sync::atomic::Ordering::Relaxed);
-        if look_open && window.is_window_active() {
-            if let Some((path, e)) = self.active_tab().read(cx).preview_target() {
-                let mut last = LOOK_FOLLOWED.lock().unwrap();
-                if last.as_ref() != Some(&path) {
-                    *last = Some(path.clone());
-                    crate::archive_view::look_send(path, e.size, true);
-                }
-            }
-        }
-        // Quick Look follows the focused item (arrow keys keep working underneath)
-        let ql_target = self.quick_look.as_ref().and_then(|_| self.active_tab().read(cx).preview_target());
-        if self.quick_look.is_some() && ql_target.is_none() {
-            self.close_quick_look(cx);
-        }
-        let quick_look_layer = self.quick_look.clone().map(|ql| {
-            ql.update(cx, |pv, cx| {
-                pv.set_occluded(overlay_open);
-                pv.set_target(ql_target, cx);
-            });
-            div()
-                .id("quick-look")
-                .absolute()
-                .inset_0()
-                .flex()
-                .items_center()
-                .justify_center()
-                .bg(hsla(0., 0., 0., 0.45))
-                .on_mouse_down(MouseButton::Left, cx.listener(|this, _, _, cx| this.close_quick_look(cx)))
-                .child(
-                    div()
-                        .id("quick-look-card")
-                        .w(relative(0.8))
-                        .h(relative(0.82))
-                        .p_4()
-                        .rounded(theme::RADIUS)
-                        .bg(p.card_bg)
-                        .border_1()
-                        .border_color(p.border)
-                        .shadow_lg()
-                        .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                        .child(ql)
-                        .with_animation("ql-in", Animation::new(std::time::Duration::from_millis(140)).with_easing(ease_out_quint()), |el, t| {
-                            el.opacity(t)
-                        }),
-                )
-        });
-        let preview = if pane_shown && !preview_bottom {
-            // The pane keeps what it shows while a name is edited: a preview handler loading the next item (Tab goes on to its
-            // name) takes the keyboard, and the rename box closed (issue 653: Tab renaming stopped with the preview pane open). It
-            // follows once the rename ends.
-            if self.active_tab().read(cx).renaming.is_none() {
-                let target = self.active_tab().read(cx).preview_target();
-                self.preview.update(cx, |pv, cx| pv.set_target(target, cx));
-            }
-            Some(
-                div()
-                    .w(px(self.preview_w))
-                    .flex_shrink_0()
-                    .h_full()
-                    .relative()
-                    .border_l_1()
-                    .border_color(p.divider)
-                    .child(self.preview.clone())
-                    .child(resize_handle("preview-resize", ResizePreview, true)),
-            )
-        } else {
-            None
-        };
-        let bottom_pane = self.preview_bottom_pane(preview_dock::BottomFrame { bottom: preview_bottom, shown: pane_shown, stacked: preview_stacked, side_w: content_side_used, viewport_h }, &p, cx);
-        // the file list's slot, and the row that holds it with the shelf and the preview pane (at the right, or under them)
         let list_slot = div()
             .flex_1()
             .min_w_0()
@@ -7295,11 +7045,7 @@ impl Render for Workspace {
             .drag_over::<TabDrag>(move |s, _, _, _| s.bg(p.selection))
             .on_drop(cx.listener(|this, d: &TabDrag, window, cx| this.detach_tab(d.ix, window, cx)))
             .child(content);
-        let main_row: AnyElement = if preview_bottom {
-            self.preview_bottom_row(list_slot, shelf, bottom_pane, cx)
-        } else {
-            h_flex().flex_1().min_h_0().child(list_slot).children(shelf).children(preview).into_any_element()
-        };
+        let main_row: AnyElement = h_flex().flex_1().min_h_0().child(list_slot).children(shelf).into_any_element();
 
         v_flex()
             .id("workspace")
@@ -7378,9 +7124,14 @@ impl Render for Workspace {
             .on_action(cx.listener(|this, _: &FocusAddress, window, cx| this.begin_address_edit(window, cx)))
             .on_action(cx.listener(|this, _: &FocusNextPane, window, cx| this.cycle_focus(true, window, cx)))
             .on_action(cx.listener(|this, _: &FocusPrevPane, window, cx| this.cycle_focus(false, window, cx)))
-            .on_action(cx.listener(|this, _: &TogglePreview, _, cx| {
-                this.toggle_preview(cx);
+            .on_action(cx.listener(|this, _: &TogglePreview, window, cx| {
+                this.show_in_pindesk(window, cx);
             }))
+            .on_action(|_: &PinDeskCapture, window, cx| crate::pindesk::send(rf_core::pindesk::capture(), window, cx))
+            .on_action(|_: &PinDeskNewTask, window, cx| crate::pindesk::ask(true, window, cx))
+            .on_action(|_: &PinDeskNewNote, window, cx| crate::pindesk::ask(false, window, cx))
+            .on_action(|_: &PinDeskTasks, window, cx| crate::pindesk::send(rf_core::pindesk::window("tareas"), window, cx))
+            .on_action(|_: &PinDeskOpen, window, cx| crate::pindesk::send(rf_core::pindesk::main_window(), window, cx))
             .on_action(cx.listener(|this, _: &DuplicateTab, window, cx| {
                 let loc = this.active_tab().read(cx).location().clone();
                 this.open_tab(loc, window, cx);
@@ -7500,16 +7251,9 @@ impl Render for Workspace {
                 h_flex()
                     .flex_1()
                     .min_h_0()
-                    .on_drag_move(cx.listener(|this, e: &DragMoveEvent<ResizePreview>, _, cx| {
-                        let s = cx.global::<crate::settings::Settings>();
-                        // (the content card's right margin and border: none in the Explorer look, none at the right when compact)
-                        let margin = if s.windows_file_explorer_theme || s.compact_window { 0. } else { 9. };
-                        let w = f32::from(e.bounds.right() - e.event.position.x) - margin;
-                        this.set_pane_width(false, w, cx);
-                    }))
                     .on_drag_move(cx.listener(|this, e: &DragMoveEvent<ResizeSidebar>, _, cx| {
                         let w = f32::from(e.event.position.x - e.bounds.left());
-                        this.set_pane_width(true, w, cx);
+                        this.set_sidebar_width(w, cx);
                     }))
                     .children(sidebar.map(|s| {
                         div()
@@ -7670,7 +7414,6 @@ impl Render for Workspace {
                 cx,
             ))
             .children(crate::status_center::update_toast(&p, self.picker.is_some()))
-            .children(quick_look_layer)
             .children(self.palette.clone())
             .children(crate::fluent_menu::current(window, cx))
             .children(crate::prompt::current(window, cx))

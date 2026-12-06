@@ -710,6 +710,18 @@ impl FolderView {
             let shelf_items = items.to_vec();
             v.push(Item::action(t!("Rafa ekle"), icon(L::Inbox), act(me, move |_, _, cx| cx.emit(FolderEvent::AddToShelf(shelf_items.clone())))).hint(crate::keymap_editor::menu_keys("Ctrl+Shift+S", cx)));
         }
+        // PinDesk: show the item there (as Space does), pin files on top of every window, or add them to its chats
+        if !in_archive && crate::pindesk::installed_cached() {
+            let first = items.first().cloned();
+            let files: Vec<PathBuf> = items.to_vec();
+            let mut sub = Vec::new();
+            if let Some(first) = first {
+                sub.push(Item::action(t!("PinDesk'te göster"), icon(L::Eye), move |w, cx| crate::pindesk::show(first.clone(), w, cx)).hint("Space"));
+            }
+            sub.push(Item::action(t!("Ekranda sabitle"), icon(L::Pin), move |w, cx| crate::pindesk::pin(&files, w, cx)));
+            sub.push(Item::action(t!("Bırakma kutusu"), icon(L::Inbox), |w, cx| crate::pindesk::send(rf_core::pindesk::drop_box(), w, cx)));
+            v.push(Item::sub("PinDesk", icon(L::Pin), sub));
+        }
         if !in_archive && crate::ferry::running(cx) {
             v.push(Item::sub(t!("Ferry ile gönder"), icon(L::Send), crate::ferry::menu_items(items, cx)));
         }

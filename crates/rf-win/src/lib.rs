@@ -81,6 +81,7 @@ pub mod usn;
 pub mod ethernet;
 pub mod network;
 pub mod pe;
+pub mod pindesk;
 pub mod security;
 pub mod signature;
 pub mod shell_switch;
