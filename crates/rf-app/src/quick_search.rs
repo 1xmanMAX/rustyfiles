@@ -840,6 +840,15 @@ pub(crate) struct FilesFound {
 
 /// Files and folders from the name index, every indexed drive, ranked (blocks: off the UI thread). Needs the index, which only the
 /// main app loads. `query` must not be blank.
+/// Whether HyperSearch finds hidden items too: the file manager's "Show hidden items" (`Settings::show_hidden`), set with the
+/// settings. Off, everything under a hidden folder was left out, AppData with it: issue 1230 could not find the Bluetooth
+/// shortcut of SendTo (`%APPDATA%\Microsoft\Windows\SendTo`) that Everything finds.
+static INCLUDE_HIDDEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub(crate) fn set_include_hidden(on: bool) {
+    INCLUDE_HIDDEN.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
 pub(crate) fn search_files(query: &str, index_on: bool) -> FilesFound {
     let q = fold(query.trim());
     let (used, lift) = lifts(query);
@@ -877,7 +886,8 @@ pub(crate) fn search_files(query: &str, index_on: bool) -> FilesFound {
         // the best names first, whatever their place in the index (a common fragment matches
         // tens of thousands of files)
         let rank = |name: &str| if glob { Some(500) } else { score(name, &q) };
-        if let Some(found) = rf_win::indexer::search_ranked(query.trim(), &root, false, 60, &rank) {
+        let hidden = INCLUDE_HIDDEN.load(std::sync::atomic::Ordering::Relaxed);
+        if let Some(found) = rf_win::indexer::search_ranked(query.trim(), &root, hidden, 60, &rank) {
             for (_, p) in found {
                 add(p, &mut hits);
             }
