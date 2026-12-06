@@ -710,7 +710,7 @@ pub fn main() {
     // Velopack (installer / updater): first, it may run an install hook and exit
     installer::startup();
     // the id Velopack gives the Start menu / taskbar shortcuts: a pin survives updates
-    rf_win::window::set_app_id(installer::APP_ID);
+    rf_win::window::set_app_id(installer::window_app_id());
     install_panic_log();
     rf_win::shell::suppress_critical_error_dialogs();
     // before any shell icon/thumbnail work: see keep_gdiplus_alive (loader-lock deadlock)
@@ -894,7 +894,10 @@ pub fn main() {
     // the dialog DLL started (a test build too) must not re-point the user's registrations.
     // The dock is a side process that only reads: it neither re-points the registrations nor cleans the main app's temp copies.
     // (nor from the switcher preview, a try-out of one window: it re-points nothing in the registry, config directory or not)
-    let registers = pick.is_none() && !dock && !switcher_preview && std::env::var_os("RUSTYFILES_CONFIG_DIR").is_none();
+    // (nor from a portable copy while the installed one is there: those registrations are the installed copy's, discussion 1208)
+    let portable_beside_installed = rf_win::portable::data_dir().is_some()
+        && std::env::var_os("LOCALAPPDATA").is_some_and(|d| std::path::Path::new(&d).join(r"rustyfiles\current\rustyfiles.exe").is_file());
+    let registers = pick.is_none() && !dock && !switcher_preview && std::env::var_os("RUSTYFILES_CONFIG_DIR").is_none() && !portable_beside_installed;
     std::thread::spawn(move || {
         // copies opened/copied out of archives days ago, and drops from archivers a transfer never finished with
         if !dock {
