@@ -1129,8 +1129,33 @@ impl QuickSearch {
                     crate::fluent_menu::on_dismiss_for(wid, close, cx);
                     return;
                 }
-                log::info!("quick search: the window lost the foreground and closes");
-                cx.defer(close);
+                // Issue 1283 ("HyperSearch intermittently closes while I am typing"): the foreground is looked at again a moment later.
+                // It may have come back (a window of the system passing through, or none at all for an instant), and then the search
+                // stays; otherwise it closes, and the log says which window took the foreground, so that the next report names it.
+                let me = crate::look::window::hwnd_of(window);
+                cx.spawn(async move |_, cx| {
+                    // (up to half a second: the foreground back to the search keeps it; another window's closes it; nobody's waits)
+                    let mut front = 0;
+                    for _ in 0..4 {
+                        cx.background_executor().timer(Duration::from_millis(120)).await;
+                        front = rf_win::window::foreground();
+                        if front != 0 {
+                            break;
+                        }
+                    }
+                    if stays_open(me, front) {
+                        log::info!("quick search: the foreground went away for a moment and came back: the window stays");
+                        return;
+                    }
+                    log::info!("quick search: the window lost the foreground to {} and closes", window_owner(front));
+                    // (only this window: one closed and opened again in the meantime is a new one, and stays)
+                    cx.update(|cx| {
+                        if host(cx).window.is_some_and(|w| w.window_id() == wid) {
+                            close(cx);
+                        }
+                    });
+                })
+                .detach();
             }
         }));
         subs.push(cx.observe(&images, |_, _, cx| cx.notify()));
@@ -1275,6 +1300,29 @@ fn open_url(url: String) {
             log::warn!("quick search: open url: {e:#}");
         }
     });
+}
+
+/// Whether the search window stays after losing the foreground: it has it again (`front`, the window in front after the wait, is
+/// itself). No window in front at all after the wait closes it too: a search without the keyboard is no use.
+fn stays_open(me: isize, front: isize) -> bool {
+    front == me && me != 0
+}
+
+/// The class and the program of a window, for the log: "Chrome_WidgetWin_1 of chrome.exe".
+fn window_owner(hwnd: isize) -> String {
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::UI::WindowsAndMessaging::{GetClassNameW, GetWindowThreadProcessId};
+    if hwnd == 0 {
+        return "no window".into();
+    }
+    let h = HWND(hwnd as *mut _);
+    let mut buf = [0u16; 128];
+    let n = unsafe { GetClassNameW(h, &mut buf) }.max(0) as usize;
+    let class = String::from_utf16_lossy(&buf[..n.min(buf.len())]);
+    let mut pid = 0u32;
+    unsafe { GetWindowThreadProcessId(h, Some(&mut pid)) };
+    let exe = rf_win::switcher::source::exe_of(pid).and_then(|p| p.file_name().map(|f| f.to_string_lossy().into_owned())).unwrap_or_else(|| format!("pid {pid}"));
+    format!("{class} of {exe}")
 }
 
 fn close_later<T>(cx: &mut Context<T>) {
@@ -1756,6 +1804,14 @@ mod pick_tests {
 
 #[cfg(test)]
 mod installed_tests {
+    #[test]
+    fn the_search_stays_only_when_the_foreground_came_back_to_it() {
+        assert!(super::stays_open(42, 42));
+        assert!(!super::stays_open(42, 7), "another window took it");
+        assert!(!super::stays_open(42, 0), "nobody has it after the wait");
+        assert!(!super::stays_open(0, 0));
+    }
+
     use super::still_installed;
 
     #[test]
