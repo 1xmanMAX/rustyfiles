@@ -2736,5 +2736,7 @@
  "25899c1e": "The left one",
  "32ac27bf": "The one not in use",
  "bdef47fe": "Size under the name in the grid",
- "ccae2600": "Each item's size under it; a folder's when its size is known"
+ "ccae2600": "Each item's size under it; a folder's when its size is known",
+ "b40390eb": "Restore the last deleted item",
+ "2ed81140": "Empty the Recycle Bin"
 }

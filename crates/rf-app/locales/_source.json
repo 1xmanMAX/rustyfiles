@@ -16571,5 +16571,17 @@
   "key": "Her öğenin altında boyutu yazar; klasörlerinki, boyutu biliniyorsa",
   "tr": "Her öğenin altında boyutu yazar; klasörlerinki, boyutu biliniyorsa",
   "en": "Each item's size under it; a folder's when its size is known"
+ },
+ {
+  "id": "b40390eb",
+  "key": "Son silineni geri yükle",
+  "tr": "Son silineni geri yükle",
+  "en": "Restore the last deleted item"
+ },
+ {
+  "id": "2ed81140",
+  "key": "Geri Dönüşüm Kutusunu boşalt",
+  "tr": "Geri Dönüşüm Kutusunu boşalt",
+  "en": "Empty the Recycle Bin"
  }
 ]

@@ -2736,5 +2736,7 @@
  "25899c1e": "Lewy",
  "32ac27bf": "Nieużywany",
  "bdef47fe": "Rozmiar pod nazwą w siatce",
- "ccae2600": "Rozmiar każdego elementu pod nim; folderu, gdy jest znany"
+ "ccae2600": "Rozmiar każdego elementu pod nim; folderu, gdy jest znany",
+ "b40390eb": "Przywróć ostatnio usunięty element",
+ "2ed81140": "Opróżnij Kosz"
 }
