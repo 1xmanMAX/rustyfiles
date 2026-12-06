@@ -2401,6 +2401,7 @@ pub const EN: &[(&str, &str)] = &[
     ("Her ekranda hepsi: her dock sabitlenmiş uygulamaları ve çalışan tüm uygulamaları gösterir. Pencerenin olduğu ekranda: sabitlenmiş uygulamalar her dock'ta durur; sabitlenmemiş çalışan bir uygulama yalnızca penceresinin olduğu ekranın dock'unda görünür, sabitlenmiş bir uygulamanın çalışıyor işareti de yalnızca orada olur. Bir pencere başka ekrana taşınınca uygulaması, görev listesinin bir sonraki değişiminde onunla gider. Yalnızca birden çok ekranda ve \"Dock'u her ekranda göster\" açıkken bir şey değiştirir.", "Every app on every monitor: each dock shows the pinned apps and every running app. On the monitor the window is on: pinned apps stay on every dock; a running app that is not pinned shows only on the dock of the monitor its window is on, and a pinned app's running mark shows only there. When a window moves to another monitor its app goes with it at the next change of the task list. It only changes anything with more than one monitor and \"Show the dock on every monitor\" on."),
     ("Her ekranda hepsi", "Every app on every monitor"),
     ("Pencerenin olduğu ekranda", "On the monitor the window is on"),
+    ("Ana ekranda hepsi, diğerlerinde pencereninki", "All on the main screen, each window's on the others"),
     ("Yüklü uygulamalar", "Installed apps"),
     ("Güç seçenekleri", "Power options"),
     ("Aygıt Yöneticisi", "Device Manager"),

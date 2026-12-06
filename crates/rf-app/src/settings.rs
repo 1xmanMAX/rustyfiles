@@ -210,15 +210,24 @@ pub enum DockAppsWhere {
     /// The pins are on every dock; a running app that is not pinned is only on the dock of the monitor its window is on, and a pinned
     /// app's running mark only there.
     Window,
+    /// The main screen's dock shows every running app, the other screens' docks only the apps whose windows are on them (pins on
+    /// every dock), as Windows' taskbar can do (issue 907).
+    Main,
 }
 
 impl DockAppsWhere {
-    /// The rule `rf_win::dock::monitors` works with.
-    pub fn rule(self) -> rf_win::dock::monitors::AppsWhere {
+    /// The rule `rf_win::dock::monitors` works with, on the main screen's dock (`home`) or another's.
+    pub fn rule_on(self, home: bool) -> rf_win::dock::monitors::AppsWhere {
         match self {
             DockAppsWhere::All => rf_win::dock::monitors::AppsWhere::Everywhere,
-            DockAppsWhere::Window => rf_win::dock::monitors::AppsWhere::WindowMonitor,
+            DockAppsWhere::Main if home => rf_win::dock::monitors::AppsWhere::Everywhere,
+            DockAppsWhere::Window | DockAppsWhere::Main => rf_win::dock::monitors::AppsWhere::WindowMonitor,
         }
+    }
+
+    /// The rule on a screen that is not the main one.
+    pub fn rule(self) -> rf_win::dock::monitors::AppsWhere {
+        self.rule_on(false)
     }
 }
 

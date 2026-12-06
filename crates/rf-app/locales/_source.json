@@ -16343,5 +16343,11 @@
   "key": "Listeden kaldır (Shift+Delete)",
   "tr": "Listeden kaldır (Shift+Delete)",
   "en": "Remove from the list (Shift+Delete)"
+ },
+ {
+  "id": "3f76cdf1",
+  "key": "Ana ekranda hepsi, diğerlerinde pencereninki",
+  "tr": "Ana ekranda hepsi, diğerlerinde pencereninki",
+  "en": "All on the main screen, each window's on the others"
  }
 ]

@@ -717,7 +717,7 @@ fn note_line(p: &Palette, text: impl Into<SharedString>, warning: bool) -> Div {
 }
 
 fn apps_where_choices() -> Vec<(DockAppsWhere, String)> {
-    vec![(DockAppsWhere::All, t!("Her ekranda hepsi").into()), (DockAppsWhere::Window, t!("Pencerenin olduğu ekranda").into())]
+    vec![(DockAppsWhere::All, t!("Her ekranda hepsi").into()), (DockAppsWhere::Window, t!("Pencerenin olduğu ekranda").into()), (DockAppsWhere::Main, t!("Ana ekranda hepsi, diğerlerinde pencereninki").into())]
 }
 
 fn search_choices() -> Vec<(crate::settings::DockSearch, String)> {
