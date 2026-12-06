@@ -9523,12 +9523,48 @@ impl FolderView {
         cx.notify();
     }
 
+    /// The shown items of the selected items' types become the selection: the same extensions (in any case), and the folders when
+    /// a folder is selected (discussion 906: "selecting the files of the same type").
+    pub(crate) fn select_same_type(&mut self, cx: &mut Context<Self>) {
+        let key = |e: &rf_core::entry::Entry| same_type_key(&e.name, e.is_dir());
+        let kinds: HashSet<Option<String>> = self.selected.iter().filter_map(|&i| self.entries.get(i as usize)).map(key).collect();
+        if kinds.is_empty() {
+            return;
+        }
+        self.selected = self.visible.iter().copied().filter(|&i| self.entries.get(i as usize).is_some_and(|e| kinds.contains(&key(e)))).collect();
+        self.focus_walk = false;
+        cx.notify();
+    }
+
     /// The shown items that were not selected become the selection.
     pub(crate) fn invert_selected_items(&mut self, cx: &mut Context<Self>) {
         let next: HashSet<u32> = self.visible.iter().copied().filter(|i| !self.selected.contains(i)).collect();
         self.selected = next;
         self.focus_walk = false;
         cx.notify();
+    }
+}
+
+/// What counts as "the same type" for [`FolderView::select_same_type`]: a folder is `None`, a file its extension in lower case ("" for
+/// none).
+fn same_type_key(name: &str, is_dir: bool) -> Option<String> {
+    if is_dir {
+        return None;
+    }
+    Some(std::path::Path::new(name).extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default())
+}
+
+#[cfg(test)]
+mod same_type_tests {
+    use super::same_type_key;
+
+    #[test]
+    fn the_same_type_is_the_extension_in_any_case_and_folders_are_one_kind() {
+        assert_eq!(same_type_key("a.JPG", false), same_type_key("b.jpg", false));
+        assert_ne!(same_type_key("a.jpg", false), same_type_key("a.jpeg", false));
+        assert_eq!(same_type_key("Makefile", false), Some(String::new()));
+        assert_eq!(same_type_key("photos.2024", true), None, "a folder's dot is no extension");
+        assert_eq!(same_type_key("archive.tar.gz", false), Some("gz".into()));
     }
 }
 

@@ -2259,6 +2259,7 @@ pub const EN: &[(&str, &str)] = &[
     ("Izgarada videoların küçük resminin üstünde, resimlerden ayırt edilsin diye", "On a video's thumbnail in the grid, to tell it from a picture"),
     ("Ortada", "In the middle"),
     ("Yinelenen sekmeleri kapat", "Close duplicate tabs"),
+    ("Aynı türdekileri seç", "Select the same type"),
     ("Sürücülerin doluluk çubuğu", "Drives' capacity bars"),
     ("Her sürücünün adının altında ne kadarının dolu olduğunu gösteren ince çubuk", "The thin bar under each drive's name that shows how full it is"),
     ("Uzun işlemler bitince ses çal", "Play a sound when long operations finish"),

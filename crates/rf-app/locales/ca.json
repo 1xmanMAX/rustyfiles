@@ -2722,5 +2722,6 @@
  "b2ccb7d9": "Quan acaba una còpia, un trasllat o una compressió de més de 10 segons, sona el so de Windows; el so d'error si ha fallat",
  "83c9fb4a": "Tanca les pestanyes duplicades",
  "9951c9aa": "Barres de capacitat de les unitats",
- "8a2639f6": "La barra fina sota el nom de cada unitat que mostra com és de plena"
+ "8a2639f6": "La barra fina sota el nom de cada unitat que mostra com és de plena",
+ "46715048": "Selecciona el mateix tipus"
 }

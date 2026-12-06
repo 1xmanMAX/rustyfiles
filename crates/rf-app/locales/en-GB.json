@@ -2722,5 +2722,6 @@
  "b2ccb7d9": "When a copy, move or compression that took longer than 10 seconds finishes, Windows' sound plays; the error sound if it failed",
  "83c9fb4a": "Close duplicate tabs",
  "9951c9aa": "Drives' capacity bars",
- "8a2639f6": "The thin bar under each drive's name that shows how full it is"
+ "8a2639f6": "The thin bar under each drive's name that shows how full it is",
+ "46715048": "Select the same type"
 }

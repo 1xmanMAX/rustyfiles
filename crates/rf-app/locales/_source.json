@@ -16487,5 +16487,11 @@
   "key": "Her sürücünün adının altında ne kadarının dolu olduğunu gösteren ince çubuk",
   "tr": "Her sürücünün adının altında ne kadarının dolu olduğunu gösteren ince çubuk",
   "en": "The thin bar under each drive's name that shows how full it is"
+ },
+ {
+  "id": "46715048",
+  "key": "Aynı türdekileri seç",
+  "tr": "Aynı türdekileri seç",
+  "en": "Select the same type"
  }
 ]

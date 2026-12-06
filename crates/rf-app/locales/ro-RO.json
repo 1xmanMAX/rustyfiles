@@ -2722,5 +2722,6 @@
  "b2ccb7d9": "Când se termină o copiere, mutare sau comprimare care a durat peste 10 secunde, se aude sunetul Windows; sunetul de eroare dacă a eșuat",
  "83c9fb4a": "Închide filele duplicate",
  "9951c9aa": "Barele de ocupare ale unităților",
- "8a2639f6": "Bara subțire de sub numele fiecărei unități, care arată cât de plină este"
+ "8a2639f6": "Bara subțire de sub numele fiecărei unități, care arată cât de plină este",
+ "46715048": "Selectează același tip"
 }
