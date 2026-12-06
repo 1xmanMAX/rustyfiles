@@ -1282,6 +1282,22 @@ fn general(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
 
     v.push(section(p, t!("Çift bölme")));
     v.push(card(p, L::Columns2, t!("Yeni sekmeleri çift bölmeyle aç"), None, sw("dual-new", p, s.dual_pane_new_tabs, |s, v| s.dual_pane_new_tabs = v)));
+    {
+        use crate::settings::DualPaneClose as C;
+        v.push(card(
+            p,
+            L::PanelRightClose,
+            t!("Çift bölme kapanınca kapanan bölme"),
+            None,
+            dropdown(
+                "dual-close",
+                p,
+                s.dual_pane_close,
+                vec![(C::Right, t!("Sağdaki").to_string()), (C::Left, t!("Soldaki").to_string()), (C::Inactive, t!("Kullanılmayan").to_string())],
+                |s, v| s.dual_pane_close = v,
+            ),
+        ));
+    }
     if s.dual_pane_new_tabs {
         v.push(card(
             p,

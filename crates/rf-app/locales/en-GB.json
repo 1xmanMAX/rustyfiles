@@ -2730,5 +2730,9 @@
  "ff479083": "Sidebar rows",
  "bae5830e": "The thinner the rows, the more places show without scrolling",
  "a870ef3e": "Medium",
- "fda07c9f": "Compact"
+ "fda07c9f": "Compact",
+ "4bc9017a": "Pane that closes when dual pane is switched off",
+ "6ebd4d4f": "The right one",
+ "25899c1e": "The left one",
+ "32ac27bf": "The one not in use"
 }

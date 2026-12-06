@@ -34,6 +34,18 @@ pub enum IconThemePref {
     Legacy,
 }
 
+/// Which pane goes when dual pane is switched off (discussion 970: "the right column is always closed").
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum DualPaneClose {
+    /// The right (or lower) pane, as always.
+    #[default]
+    Right,
+    Left,
+    /// The pane that is not in use: the one with the focus stays.
+    Inactive,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum DefaultView {
@@ -908,6 +920,8 @@ pub struct Settings {
     /// With `dual_pane_new_tabs` on: a file another program asks to be shown in its folder ("Show in folder" in a browser's
     /// downloads) opens in a single pane, where its selection is easy to see (off). Discussion 1244.
     pub reveal_single_pane: bool,
+    /// Which pane closes when dual pane is switched off (the right one by default).
+    pub dual_pane_close: DualPaneClose,
     /// Dual pane side by side (true) or stacked (false).
     pub dual_pane_vertical: bool,
     /// In dual pane, each pane shows its own folder's path above it (on): the address bar shows only the active pane's, and to see
@@ -1548,6 +1562,7 @@ impl Default for Settings {
             sessions_in_this_window: false,
             dual_pane_new_tabs: false,
             reveal_single_pane: false,
+            dual_pane_close: DualPaneClose::Right,
             dual_pane_vertical: true,
             dual_pane_paths: true,
             dual_pane_tab_titles: false,

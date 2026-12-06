@@ -16535,5 +16535,29 @@
   "key": "Sıkışık",
   "tr": "Sıkışık",
   "en": "Compact"
+ },
+ {
+  "id": "4bc9017a",
+  "key": "Çift bölme kapanınca kapanan bölme",
+  "tr": "Çift bölme kapanınca kapanan bölme",
+  "en": "Pane that closes when dual pane is switched off"
+ },
+ {
+  "id": "6ebd4d4f",
+  "key": "Sağdaki",
+  "tr": "Sağdaki",
+  "en": "The right one"
+ },
+ {
+  "id": "25899c1e",
+  "key": "Soldaki",
+  "tr": "Soldaki",
+  "en": "The left one"
+ },
+ {
+  "id": "32ac27bf",
+  "key": "Kullanılmayan",
+  "tr": "Kullanılmayan",
+  "en": "The one not in use"
  }
 ]
