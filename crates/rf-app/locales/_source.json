@@ -15566,7 +15566,8 @@
   "id": "50ba2341",
   "key": "Tar bağlantısı okunamadı",
   "tr": "Tar bağlantısı okunamadı",
-  "en": "Could not read a tar link"
+  "en": "Could not read a tar link",
+  "note": "a symbolic link stored inside a .tar archive"
  },
  {
   "id": "457cd9e5",
@@ -15878,7 +15879,8 @@
   "id": "9a928293",
   "key": "RAR arşivi kilitli",
   "tr": "RAR arşivi kilitli",
-  "en": "The RAR archive is locked"
+  "en": "The RAR archive is locked",
+  "note": "WinRAR's 'lock archive' state: the archive can't be changed"
  },
  {
   "id": "20fa783a",
@@ -15962,7 +15964,8 @@
   "id": "ff9f9c69",
   "key": "Arama: {query}",
   "tr": "Arama: {query}",
-  "en": "Search: {query}"
+  "en": "Search: {query}",
+  "note": "tab title of a search; {query} is what was searched for"
  },
  {
   "id": "0794fdf3",
@@ -16004,7 +16007,8 @@
   "id": "2f9e2633",
   "key": "FTP silme",
   "tr": "FTP silme",
-  "en": "FTP delete"
+  "en": "FTP delete",
+  "note": "name of a failed FTP operation, shown before its error"
  },
  {
   "id": "06596082",
@@ -16016,19 +16020,22 @@
   "id": "330aaf4e",
   "key": "FTP yeniden adlandırma",
   "tr": "FTP yeniden adlandırma",
-  "en": "FTP rename"
+  "en": "FTP rename",
+  "note": "name of a failed FTP operation, shown before its error"
  },
  {
   "id": "4277b3fc",
   "key": "FTP klasör oluşturma",
   "tr": "FTP klasör oluşturma",
-  "en": "FTP create folder"
+  "en": "FTP create folder",
+  "note": "name of a failed FTP operation, shown before its error"
  },
  {
   "id": "b26902c5",
   "key": "FTP indirme",
   "tr": "FTP indirme",
-  "en": "FTP download"
+  "en": "FTP download",
+  "note": "name of a failed FTP operation, shown before its error"
  },
  {
   "id": "d70b7824",
@@ -16088,19 +16095,22 @@
   "id": "4e2face5",
   "key": "Dallar listelenemedi",
   "tr": "Dallar listelenemedi",
-  "en": "Couldn't list the branches"
+  "en": "Couldn't list the branches",
+  "note": "git: the repository's branches"
  },
  {
   "id": "c94d1924",
   "key": "Geçersiz dal adı: {name}",
   "tr": "Geçersiz dal adı: {name}",
-  "en": "Invalid branch name: {name}"
+  "en": "Invalid branch name: {name}",
+  "note": "git branch name"
  },
  {
   "id": "5a728ff0",
   "key": "Dal bulunamadı: {branch}",
   "tr": "Dal bulunamadı: {branch}",
-  "en": "Branch not found: {branch}"
+  "en": "Branch not found: {branch}",
+  "note": "git branch"
  },
  {
   "id": "43a33dff",
@@ -16118,7 +16128,8 @@
   "id": "90c19fd4",
   "key": "Değişiklikler stash'e alınamadı",
   "tr": "Değişiklikler stash'e alınamadı",
-  "en": "Couldn't stash the changes"
+  "en": "Couldn't stash the changes",
+  "note": "git stash: set uncommitted changes aside"
  },
  {
   "id": "6656d3a0",
@@ -16142,13 +16153,15 @@
   "id": "077789a3",
   "key": "{what} başarısız: {msg}",
   "tr": "{what} başarısız: {msg}",
-  "en": "{what} failed: {msg}"
+  "en": "{what} failed: {msg}",
+  "note": "{what} is a git command name"
  },
  {
   "id": "930df52d",
   "key": "Uzak depo tanımlı değil",
   "tr": "Uzak depo tanımlı değil",
-  "en": "No remote is set up"
+  "en": "No remote is set up",
+  "note": "git: no remote repository is configured"
  },
  {
   "id": "f85471d2",
@@ -16232,6 +16245,7 @@
   "id": "d4606884",
   "key": "Uzak depolar okunamadı",
   "tr": "Uzak depolar okunamadı",
-  "en": "Couldn't read the remotes"
+  "en": "Couldn't read the remotes",
+  "note": "git: the remote repositories"
  }
 ]
