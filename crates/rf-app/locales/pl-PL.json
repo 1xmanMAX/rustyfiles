@@ -1439,7 +1439,6 @@
  "8d2a25b1": "obrazów",
  "5e78f382": "Ostatnie czyszczenie",
  "095b29d4": "Wyczyść pamięć podręczną",
- "9643a703": "Miniatury i ikony są przechowywane tylko w pamięci; limit dotyczy pamięci podręcznej każdego okna, a po jego przekroczeniu usuwane są najdawniej używane. Własna pamięć podręczna miniatur systemu Windows pozostaje bez zmian.",
  "0a574c8d": "pamięci podręcznych łącznie",
  "54142fe2": "Zalecane",
  "26b3001c": "Wszystkie",
@@ -2682,5 +2681,12 @@
  "986ac058": "Nie można zmienić obrazu: {error}",
  "fbb814d7": "Nieprawidłowa litera dysku",
  "6d903d76": "Nie można wysunąć dysku {letter}:",
- "d4606884": "Nie można odczytać zdalnych repozytoriów"
+ "d4606884": "Nie można odczytać zdalnych repozytoriów",
+ "0687aac1": "Na razie: na dyskach twardych (HDD) Użycie dysku odczytuje tablicę plików dysku, co jest znacznie szybsze niż przechodzenie przez każdy folder.",
+ "42807cf6": "Miniatury i ikony są trzymane w pamięci; limit dotyczy pamięci podręcznej każdego okna, a po jego przekroczeniu usuwane są najdawniej używane. Własna pamięć podręczna miniatur systemu Windows pozostaje nietknięta.",
+ "2eeff08a": "Zapisuj miniatury także na dysku",
+ "7d9fa33a": "Utworzone miniatury są też zapisywane we własnym folderze rustyfiles; folder otwarty po raz drugi lub po ponownym uruchomieniu odczytuje je stamtąd. Zmieniony plik jest tworzony od nowa. Zmienia się tylko szybkość.",
+ "530d74a1": "Limit miniatur na dysku",
+ "334adea8": "Po jego przekroczeniu usuwane są najdawniej używane pliki.",
+ "7399072f": "Na dysku"
 }

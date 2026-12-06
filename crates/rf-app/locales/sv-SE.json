@@ -1439,7 +1439,6 @@
  "8d2a25b1": "bilder",
  "5e78f382": "Senast rensad",
  "095b29d4": "Rensa cache",
- "9643a703": "Miniatyrer och ikoner lagras bara i minnet. Gränsen gäller varje fönsters egen cache och när den nås tas de som använts längst tillbaka bort. Windows egen miniatyrcache berörs inte.",
  "0a574c8d": "cacher totalt",
  "54142fe2": "Rekommenderade",
  "26b3001c": "Alla",
@@ -2682,5 +2681,12 @@
  "986ac058": "Kunde inte ändra bilden: {error}",
  "fbb814d7": "Ogiltig enhetsbokstav",
  "6d903d76": "Enhet {letter}: kan inte matas ut",
- "d4606884": "Kunde inte läsa fjärrarna"
+ "d4606884": "Kunde inte läsa fjärrarna",
+ "0687aac1": "Tills vidare: på hårddiskar (HDD) läser Diskanvändning enhetens filtabell, vilket är mycket snabbare än att gå igenom varje mapp.",
+ "42807cf6": "Miniatyrer och ikoner hålls i minnet; gränsen gäller varje fönsters egen cache, och när den överskrids försvinner de som använts minst nyligen. Windows egen miniatyrcache rörs inte.",
+ "2eeff08a": "Spara miniatyrer även på disken",
+ "7d9fa33a": "Miniatyrer som skapas skrivs även till rustyfiles egen mapp; en mapp som öppnas en andra gång, eller efter en omstart, läser dem därifrån. En ändrad fil skapas på nytt. Bara hastigheten ändras.",
+ "530d74a1": "Gräns för miniatyrer på disken",
+ "334adea8": "När den överskrids tas de filer bort som använts minst nyligen.",
+ "7399072f": "På disken"
 }

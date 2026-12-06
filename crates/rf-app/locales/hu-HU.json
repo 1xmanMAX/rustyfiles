@@ -1439,7 +1439,6 @@
  "8d2a25b1": "kép",
  "5e78f382": "Utolsó törlés",
  "095b29d4": "Gyorsítótár törlése",
- "9643a703": "A miniatűrök és ikonok csak a memóriában vannak; a korlát minden ablak saját gyorsítótárára vonatkozik, és túllépésekor a legrégebben használtak törlődnek. A Windows saját miniatűr-gyorsítótára érintetlen marad.",
  "0a574c8d": "gyorsítótár összesen",
  "54142fe2": "Ajánlott",
  "26b3001c": "Összes",
@@ -2682,5 +2681,12 @@
  "986ac058": "Nem sikerült módosítani a képet: {error}",
  "fbb814d7": "Érvénytelen meghajtóbetű",
  "6d903d76": "A {letter}: meghajtó nem távolítható el biztonságosan",
- "d4606884": "Nem sikerült beolvasni a távoli tárolókat"
+ "d4606884": "Nem sikerült beolvasni a távoli tárolókat",
+ "0687aac1": "Egyelőre: merevlemezeken (HDD) a Lemezhasználat a meghajtó fájltábláját olvassa, ami sokkal gyorsabb, mint minden mappát bejárni.",
+ "42807cf6": "A miniatűrök és az ikonok a memóriában maradnak; a korlát minden ablak saját gyorsítótárára vonatkozik, és ha túllépik, a legrégebben használtak kikerülnek. A Windows saját miniatűr-gyorsítótára érintetlen marad.",
+ "2eeff08a": "Miniatűrök tárolása a lemezen is",
+ "7d9fa33a": "Az elkészült miniatűrök a rustyfiles saját mappájába is kiíródnak; a második alkalommal vagy újraindítás után megnyitott mappa onnan olvassa be őket. A megváltozott fájl újra elkészül. Csak a sebesség változik.",
+ "530d74a1": "Miniatűrök korlátja a lemezen",
+ "334adea8": "Ha túllépik, a legrégebben használt fájlok törlődnek.",
+ "7399072f": "A lemezen"
 }

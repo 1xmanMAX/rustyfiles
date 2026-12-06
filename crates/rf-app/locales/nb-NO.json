@@ -1439,7 +1439,6 @@
  "8d2a25b1": "bilder",
  "5e78f382": "Sist tømt",
  "095b29d4": "Tøm hurtigbufferen",
- "9643a703": "Miniatyrbilder og ikoner holdes bare i minnet. Grensen gjelder hvert vindus egen hurtigbuffer, og når den nås, fjernes de som er brukt lengst siden. Windows' egen miniatyrbuffer berøres ikke.",
  "0a574c8d": "hurtigbuffere totalt",
  "54142fe2": "Anbefalt",
  "26b3001c": "Alle",
@@ -2682,5 +2681,12 @@
  "986ac058": "Kunne ikke endre bildet: {error}",
  "fbb814d7": "Ugyldig stasjonsbokstav",
  "6d903d76": "Stasjon {letter}: kan ikke løses ut",
- "d4606884": "Kunne ikke lese de eksterne"
+ "d4606884": "Kunne ikke lese de eksterne",
+ "0687aac1": "Foreløpig: på harddisker (HDD) leser Diskbruk stasjonens filtabell, noe som er mye raskere enn å gå gjennom hver mappe.",
+ "42807cf6": "Miniatyrbilder og ikoner holdes i minnet; grensen gjelder hvert vindus egen buffer, og når den overskrides, fjernes de som er minst nylig brukt. Windows' egen miniatyrbuffer røres ikke.",
+ "2eeff08a": "Lagre miniatyrbilder også på disken",
+ "7d9fa33a": "Miniatyrbilder som lages, skrives også til rustyfiles' egen mappe; en mappe som åpnes for andre gang, eller etter en omstart, leser dem derfra. En endret fil lages på nytt. Bare hastigheten endres.",
+ "530d74a1": "Grense for miniatyrbilder på disken",
+ "334adea8": "Når den overskrides, slettes filene som er minst nylig brukt.",
+ "7399072f": "På disken"
 }

@@ -1439,7 +1439,6 @@
  "8d2a25b1": "kuvaa",
  "5e78f382": "Viimeksi tyhjennetty",
  "095b29d4": "Tyhjennä välimuisti",
- "9643a703": "Pikkukuvat ja kuvakkeet pidetään vain muistissa; raja koskee kunkin ikkunan omaa välimuistia, ja sen ylittyessä vähiten viimeksi käytetyt poistetaan. Windowsin omaan pikkukuvien välimuistiin ei kosketa.",
  "0a574c8d": "välimuistia yhteensä",
  "54142fe2": "Suositellut",
  "26b3001c": "Kaikki",
@@ -2682,5 +2681,12 @@
  "986ac058": "Kuvaa ei voitu muuttaa: {error}",
  "fbb814d7": "Virheellinen asemakirjain",
  "6d903d76": "Asemaa {letter}: ei voi poistaa turvallisesti",
- "d4606884": "Etäarkistoja ei voitu lukea"
+ "d4606884": "Etäarkistoja ei voitu lukea",
+ "0687aac1": "Toistaiseksi: kiintolevyillä (HDD) Levyn käyttö lukee aseman tiedostotaulun, mikä on paljon nopeampaa kuin jokaisen kansion läpikäynti.",
+ "42807cf6": "Pikkukuvat ja kuvakkeet pidetään muistissa; raja koskee kunkin ikkunan omaa välimuistia, ja kun se ylittyy, pisimpään käyttämättä olleet poistuvat. Windowsin omaan pikkukuvavälimuistiin ei kosketa.",
+ "2eeff08a": "Tallenna pikkukuvat myös levylle",
+ "7d9fa33a": "Tehdyt pikkukuvat kirjoitetaan myös rustyfilesin omaan kansioon; toisen kerran tai uudelleenkäynnistyksen jälkeen avattu kansio lukee ne sieltä. Muuttunut tiedosto tehdään uudelleen. Vain nopeus muuttuu.",
+ "530d74a1": "Levyllä olevien pikkukuvien raja",
+ "334adea8": "Kun se ylittyy, pisimpään käyttämättä olleet tiedostot poistetaan.",
+ "7399072f": "Levyllä"
 }

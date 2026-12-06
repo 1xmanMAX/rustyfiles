@@ -1439,7 +1439,6 @@
  "8d2a25b1": "imágenes",
  "5e78f382": "Última limpieza",
  "095b29d4": "Borrar caché",
- "9643a703": "Las miniaturas y los íconos se guardan solo en memoria; el límite es para la caché de cada ventana y, cuando se supera, se descartan los usados hace más tiempo. La caché de miniaturas de Windows no se modifica.",
  "0a574c8d": "cachés en total",
  "54142fe2": "Recomendado",
  "26b3001c": "Todo",
@@ -2682,5 +2681,12 @@
  "986ac058": "No se pudo cambiar la imagen: {error}",
  "fbb814d7": "Letra de unidad no válida",
  "6d903d76": "La unidad {letter}: no se puede expulsar",
- "d4606884": "No se pudieron leer los remotos"
+ "d4606884": "No se pudieron leer los remotos",
+ "0687aac1": "Por ahora: en discos duros (HDD), Uso del disco lee la tabla de archivos de la unidad, lo que es mucho más rápido que recorrer cada carpeta.",
+ "42807cf6": "Las miniaturas y los íconos se guardan en memoria; el límite es para la caché propia de cada ventana y, cuando se supera, se quitan las usadas hace más tiempo. La caché de miniaturas de Windows no se toca.",
+ "2eeff08a": "Guardar también las miniaturas en el disco",
+ "7d9fa33a": "Las miniaturas que se crean también se escriben en la carpeta propia de rustyfiles; una carpeta abierta por segunda vez, o después de reiniciar, las lee de ahí. Un archivo modificado se vuelve a crear. Solo cambia la velocidad.",
+ "530d74a1": "Límite de miniaturas en el disco",
+ "334adea8": "Cuando se supera, se eliminan los archivos usados hace más tiempo.",
+ "7399072f": "En el disco"
 }

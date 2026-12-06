@@ -1439,7 +1439,6 @@
  "8d2a25b1": "gambar",
  "5e78f382": "Pengosongan terakhir",
  "095b29d4": "Kosongkan cache",
- "9643a703": "Lakaran kecil dan ikon hanya disimpan dalam memori; had ini untuk cache setiap tetingkap dan apabila dilepasi, yang paling lama tidak digunakan dibuang. Cache lakaran kecil Windows sendiri tidak diusik.",
  "0a574c8d": "cache keseluruhan",
  "54142fe2": "Disyorkan",
  "26b3001c": "Semua",
@@ -2682,5 +2681,12 @@
  "986ac058": "Tidak dapat menukar gambar: {error}",
  "fbb814d7": "Huruf pemacu tidak sah",
  "6d903d76": "Pemacu {letter}: tidak boleh dikeluarkan",
- "d4606884": "Tidak dapat membaca remote"
+ "d4606884": "Tidak dapat membaca remote",
+ "0687aac1": "Buat masa ini: pada cakera keras (HDD), Penggunaan cakera membaca jadual fail pemacu, yang jauh lebih pantas daripada melalui setiap folder.",
+ "42807cf6": "Lakaran kecil dan ikon disimpan dalam memori; had ini untuk cache setiap tetingkap, dan apabila melebihi, yang paling lama tidak digunakan dibuang. Cache lakaran kecil Windows sendiri tidak disentuh.",
+ "2eeff08a": "Simpan juga lakaran kecil pada cakera",
+ "7d9fa33a": "Lakaran kecil yang dibuat juga ditulis ke folder rustyfiles sendiri; folder yang dibuka kali kedua, atau selepas mula semula, membacanya dari situ. Fail yang berubah dibuat semula. Hanya kelajuan yang berubah.",
+ "530d74a1": "Had lakaran kecil pada cakera",
+ "334adea8": "Apabila melebihi, fail yang paling lama tidak digunakan dipadam.",
+ "7399072f": "Pada cakera"
 }

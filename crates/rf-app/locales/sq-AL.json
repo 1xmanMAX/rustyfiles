@@ -1439,7 +1439,6 @@
  "8d2a25b1": "imazhe",
  "5e78f382": "Pastrimi i fundit",
  "095b29d4": "Pastro cache-in",
- "9643a703": "Miniaturat dhe ikonat ruhen vetëm në kujtesë; kufiri vlen për cache-in e secilës dritare dhe kur kalohet, hiqen ato të përdorura më e hershme. Cache-i i vetë Windows për miniaturat nuk preket.",
  "0a574c8d": "cache gjithsej",
  "54142fe2": "Të rekomanduara",
  "26b3001c": "Të gjitha",
@@ -2682,5 +2681,12 @@
  "986ac058": "Imazhi nuk mund të ndryshohet: {error}",
  "fbb814d7": "Shkronjë disku e pavlefshme",
  "6d903d76": "Disku {letter}: nuk mund të nxirret",
- "d4606884": "Depot e largëta nuk mund të lexohen"
+ "d4606884": "Depot e largëta nuk mund të lexohen",
+ "0687aac1": "Për tani: në disqet e ngurta (HDD), Përdorimi i diskut lexon tabelën e skedarëve të diskut, gjë që është shumë më e shpejtë se kalimi nëpër çdo dosje.",
+ "42807cf6": "Miniaturat dhe ikonat mbahen në memorie; kufiri vlen për memorien e përkohshme të çdo dritareje dhe, kur kapërcehet, largohen ato të përdorura më herët. Memoria e përkohshme e miniaturave të Windows nuk preket.",
+ "2eeff08a": "Ruaj miniaturat edhe në disk",
+ "7d9fa33a": "Miniaturat e krijuara shkruhen edhe në dosjen e rustyfiles; një dosje e hapur për herë të dytë, ose pas rinisjes, i lexon prej andej. Një skedar i ndryshuar krijohet sërish. Ndryshon vetëm shpejtësia.",
+ "530d74a1": "Kufiri i miniaturave në disk",
+ "334adea8": "Kur kapërcehet, fshihen skedarët e përdorur më herët.",
+ "7399072f": "Në disk"
 }

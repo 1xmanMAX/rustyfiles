@@ -1439,7 +1439,6 @@
  "8d2a25b1": "ảnh",
  "5e78f382": "Lần xóa cuối",
  "095b29d4": "Xóa bộ nhớ đệm",
- "9643a703": "Hình thu nhỏ và biểu tượng chỉ được giữ trong bộ nhớ; giới hạn áp dụng cho bộ nhớ đệm của từng cửa sổ và khi vượt quá, mục ít dùng gần đây nhất sẽ bị bỏ. Bộ nhớ đệm hình thu nhỏ của Windows được để nguyên.",
  "0a574c8d": "bộ nhớ đệm tổng cộng",
  "54142fe2": "Đề xuất",
  "26b3001c": "Tất cả",
@@ -2682,5 +2681,12 @@
  "986ac058": "Không thể thay đổi ảnh: {error}",
  "fbb814d7": "Ký tự ổ đĩa không hợp lệ",
  "6d903d76": "Không thể đẩy ổ {letter}: ra",
- "d4606884": "Không thể đọc danh sách remote"
+ "d4606884": "Không thể đọc danh sách remote",
+ "0687aac1": "Hiện tại: trên ổ cứng (HDD), Dung lượng đĩa đọc bảng tệp của ổ đĩa, nhanh hơn nhiều so với việc duyệt qua từng thư mục.",
+ "42807cf6": "Hình thu nhỏ và biểu tượng được giữ trong bộ nhớ; giới hạn áp dụng cho bộ nhớ đệm riêng của mỗi cửa sổ, và khi vượt quá, những mục lâu không dùng nhất sẽ bị loại. Bộ nhớ đệm hình thu nhỏ của chính Windows không bị đụng tới.",
+ "2eeff08a": "Lưu hình thu nhỏ cả trên đĩa",
+ "7d9fa33a": "Hình thu nhỏ được tạo cũng được ghi vào thư mục riêng của rustyfiles; thư mục mở lần thứ hai, hoặc sau khi khởi động lại, sẽ đọc chúng từ đó. Tệp đã thay đổi sẽ được tạo lại. Chỉ tốc độ thay đổi.",
+ "530d74a1": "Giới hạn hình thu nhỏ trên đĩa",
+ "334adea8": "Khi vượt quá, các tệp lâu không dùng nhất sẽ bị xóa.",
+ "7399072f": "Trên đĩa"
 }

@@ -1439,7 +1439,6 @@
  "8d2a25b1": "gambar",
  "5e78f382": "Pembersihan terakhir",
  "095b29d4": "Bersihkan cache",
- "9643a703": "Gambar mini dan ikon hanya disimpan di memori; batas berlaku untuk cache tiap jendela dan jika terlampaui, yang paling lama tidak dipakai dibuang. Cache gambar mini Windows tidak diubah.",
  "0a574c8d": "cache secara total",
  "54142fe2": "Direkomendasikan",
  "26b3001c": "Semua",
@@ -2682,5 +2681,12 @@
  "986ac058": "Tidak dapat mengubah gambar: {error}",
  "fbb814d7": "Huruf drive tidak valid",
  "6d903d76": "Drive {letter}: tidak dapat dikeluarkan",
- "d4606884": "Tidak dapat membaca remote"
+ "d4606884": "Tidak dapat membaca remote",
+ "0687aac1": "Untuk saat ini: pada hard disk (HDD), Penggunaan disk membaca tabel file drive, yang jauh lebih cepat daripada menelusuri setiap folder.",
+ "42807cf6": "Thumbnail dan ikon disimpan di memori; batas ini berlaku untuk cache masing-masing jendela, dan bila terlampaui, yang paling lama tidak dipakai dibuang. Cache thumbnail milik Windows tidak disentuh.",
+ "2eeff08a": "Simpan juga thumbnail di disk",
+ "7d9fa33a": "Thumbnail yang dibuat juga ditulis ke folder milik rustyfiles; folder yang dibuka untuk kedua kalinya, atau setelah mulai ulang, membacanya dari sana. File yang berubah dibuat ulang. Hanya kecepatan yang berubah.",
+ "530d74a1": "Batas thumbnail di disk",
+ "334adea8": "Bila terlampaui, file yang paling lama tidak dipakai dihapus.",
+ "7399072f": "Di disk"
 }

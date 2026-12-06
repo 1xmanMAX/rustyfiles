@@ -1439,7 +1439,6 @@
  "8d2a25b1": "imagini",
  "5e78f382": "Ultima golire",
  "095b29d4": "Golire cache",
- "9643a703": "Miniaturile și pictogramele sunt păstrate doar în memorie; limita este pentru cache-ul fiecărei ferestre și, când este depășită, se elimină cele mai puțin recent folosite. Cache-ul de miniaturi al Windows nu este atins.",
  "0a574c8d": "cache-uri în total",
  "54142fe2": "Recomandate",
  "26b3001c": "Toate",
@@ -2682,5 +2681,12 @@
  "986ac058": "Nu s-a putut modifica imaginea: {error}",
  "fbb814d7": "Literă de unitate nevalidă",
  "6d903d76": "Unitatea {letter}: nu poate fi scoasă",
- "d4606884": "Nu s-au putut citi depozitele la distanță"
+ "d4606884": "Nu s-au putut citi depozitele la distanță",
+ "0687aac1": "Deocamdată: pe hard diskuri (HDD), Utilizarea discului citește tabela de fișiere a unității, ceea ce este mult mai rapid decât parcurgerea fiecărui folder.",
+ "42807cf6": "Miniaturile și pictogramele sunt păstrate în memorie; limita se aplică memoriei cache a fiecărei ferestre, iar când este depășită, pleacă cele folosite cel mai demult. Memoria cache de miniaturi a Windows nu este atinsă.",
+ "2eeff08a": "Păstrează miniaturile și pe disc",
+ "7d9fa33a": "Miniaturile create sunt scrise și în folderul propriu al rustyfiles; un folder deschis a doua oară sau după repornire le citește de acolo. Un fișier modificat este creat din nou. Se schimbă doar viteza.",
+ "530d74a1": "Limita miniaturilor pe disc",
+ "334adea8": "Când este depășită, sunt șterse fișierele folosite cel mai demult.",
+ "7399072f": "Pe disc"
 }

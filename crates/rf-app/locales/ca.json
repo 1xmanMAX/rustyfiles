@@ -1439,7 +1439,6 @@
  "8d2a25b1": "imatges",
  "5e78f382": "Darrera neteja",
  "095b29d4": "Buida la memòria cau",
- "9643a703": "Les miniatures i les icones només es guarden a la memòria; el límit és per a la memòria cau de cada finestra i, quan se supera, s’eliminen les menys utilitzades. La memòria cau de miniatures del Windows no es toca.",
  "0a574c8d": "memòries cau en total",
  "54142fe2": "Recomanat",
  "26b3001c": "Tot",
@@ -2682,5 +2681,12 @@
  "986ac058": "No s'ha pogut canviar la imatge: {error}",
  "fbb814d7": "Lletra d'unitat no vàlida",
  "6d903d76": "No es pot expulsar la unitat {letter}:",
- "d4606884": "No s'han pogut llegir els remots"
+ "d4606884": "No s'han pogut llegir els remots",
+ "0687aac1": "Per ara: als discos durs (HDD), Ús del disc llegeix la taula de fitxers de la unitat, que és molt més ràpid que recórrer cada carpeta.",
+ "42807cf6": "Les miniatures i les icones es guarden a la memòria; el límit és per a la memòria cau de cada finestra i, quan se supera, s'eliminen les menys usades recentment. La memòria cau de miniatures de Windows no es toca.",
+ "2eeff08a": "Desa també les miniatures al disc",
+ "7d9fa33a": "Les miniatures que es fan també s'escriuen a la carpeta pròpia de rustyfiles; una carpeta oberta per segona vegada, o després de reiniciar, les llegeix d'allà. Un fitxer canviat es torna a fer. Només canvia la velocitat.",
+ "530d74a1": "Límit de miniatures al disc",
+ "334adea8": "Quan se supera, s'eliminen els fitxers menys usats recentment.",
+ "7399072f": "Al disc"
 }

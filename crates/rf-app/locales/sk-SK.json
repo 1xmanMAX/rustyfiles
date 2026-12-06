@@ -1439,7 +1439,6 @@
  "8d2a25b1": "obrázkov",
  "5e78f382": "Posledné vymazanie",
  "095b29d4": "Vymazať vyrovnávaciu pamäť",
- "9643a703": "Miniatúry a ikony sa uchovávajú iba v pamäti; limit platí pre vyrovnávaciu pamäť každého okna a po jeho prekročení sa odstránia najdlhšie nepoužité. Vlastná vyrovnávacia pamäť miniatúr Windowsu zostane nezmenená.",
  "0a574c8d": "vyrovnávacích pamätí celkom",
  "54142fe2": "Odporúčané",
  "26b3001c": "Všetky",
@@ -2682,5 +2681,12 @@
  "986ac058": "Obrázok sa nepodarilo zmeniť: {error}",
  "fbb814d7": "Neplatné písmeno jednotky",
  "6d903d76": "Jednotku {letter}: nie je možné vysunúť",
- "d4606884": "Vzdialené repozitáre sa nepodarilo prečítať"
+ "d4606884": "Vzdialené repozitáre sa nepodarilo prečítať",
+ "0687aac1": "Zatiaľ: na pevných diskoch (HDD) číta Využitie disku tabuľku súborov jednotky, čo je oveľa rýchlejšie ako prechádzať každý priečinok.",
+ "42807cf6": "Miniatúry a ikony sa uchovávajú v pamäti; limit platí pre vlastnú vyrovnávaciu pamäť každého okna a po jeho prekročení sa odstránia najdlhšie nepoužité. Vlastná vyrovnávacia pamäť miniatúr systému Windows zostane nedotknutá.",
+ "2eeff08a": "Ukladať miniatúry aj na disk",
+ "7d9fa33a": "Vytvorené miniatúry sa zapisujú aj do vlastného priečinka rustyfiles; priečinok otvorený druhýkrát alebo po reštarte ich číta odtiaľ. Zmenený súbor sa vytvorí znova. Mení sa len rýchlosť.",
+ "530d74a1": "Limit miniatúr na disku",
+ "334adea8": "Po jeho prekročení sa odstránia najdlhšie nepoužité súbory.",
+ "7399072f": "Na disku"
 }

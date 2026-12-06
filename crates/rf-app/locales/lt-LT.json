@@ -1439,7 +1439,6 @@
  "8d2a25b1": "paveikslėlių",
  "5e78f382": "Paskutinis valymas",
  "095b29d4": "Išvalyti talpyklą",
- "9643a703": "Miniatiūros ir piktogramos laikomos tik atmintyje; riba taikoma kiekvieno lango talpyklai, ją viršijus seniausiai naudoti pašalinami. „Windows“ miniatiūrų talpykla nepaliečiama.",
  "0a574c8d": "talpyklų iš viso",
  "54142fe2": "Rekomenduojama",
  "26b3001c": "Visi",
@@ -2682,5 +2681,12 @@
  "986ac058": "Nepavyko pakeisti paveikslėlio: {error}",
  "fbb814d7": "Neteisinga disko raidė",
  "6d903d76": "Disko {letter}: negalima išimti",
- "d4606884": "Nepavyko perskaityti nuotolinių saugyklų"
+ "d4606884": "Nepavyko perskaityti nuotolinių saugyklų",
+ "0687aac1": "Kol kas: kietuosiuose diskuose (HDD) Disko naudojimas skaito disko failų lentelę – tai daug greičiau nei pereiti kiekvieną aplanką.",
+ "42807cf6": "Miniatiūros ir piktogramos laikomos atmintyje; riba taikoma kiekvieno lango podėliui, o ją viršijus pašalinamos seniausiai naudotos. „Windows“ miniatiūrų podėlis neliečiamas.",
+ "2eeff08a": "Miniatiūras laikyti ir diske",
+ "7d9fa33a": "Sukurtos miniatiūros taip pat įrašomos į paties rustyfiles aplanką; antrą kartą arba po paleidimo iš naujo atidarytas aplankas jas skaito iš ten. Pakeistas failas sukuriamas iš naujo. Keičiasi tik greitis.",
+ "530d74a1": "Miniatiūrų riba diske",
+ "334adea8": "Ją viršijus ištrinami seniausiai naudoti failai.",
+ "7399072f": "Diske"
 }

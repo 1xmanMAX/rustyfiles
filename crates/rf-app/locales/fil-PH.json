@@ -1439,7 +1439,6 @@
  "8d2a25b1": "mga larawan",
  "5e78f382": "Huling paglinis",
  "095b29d4": "Linisin ang cache",
- "9643a703": "Sa memorya lang iniimbak ang mga thumbnail at icon; para sa sariling cache ng bawat window ang limitasyon at kapag nalampasan ito, tinatanggal ang pinakamatagal nang hindi nagagamit. Hindi ginagalaw ang sariling thumbnail cache ng Windows.",
  "0a574c8d": "kabuuang mga cache",
  "54142fe2": "Inirerekomenda",
  "26b3001c": "Lahat",
@@ -2682,5 +2681,12 @@
  "986ac058": "Hindi mabago ang larawan: {error}",
  "fbb814d7": "Hindi wastong letra ng drive",
  "6d903d76": "Hindi maaaring i-eject ang drive {letter}:",
- "d4606884": "Hindi mabasa ang mga remote"
+ "d4606884": "Hindi mabasa ang mga remote",
+ "0687aac1": "Sa ngayon: sa mga hard disk (HDD), binabasa ng Paggamit ng disk ang file table ng drive, na mas mabilis kaysa isa-isahin ang bawat folder.",
+ "42807cf6": "Itinatago sa memory ang mga thumbnail at icon; ang limitasyon ay para sa sariling cache ng bawat window, at kapag nalampasan ito, inaalis ang mga pinakamatagal nang hindi nagamit. Hindi ginagalaw ang sariling thumbnail cache ng Windows.",
+ "2eeff08a": "Itago rin ang mga thumbnail sa disk",
+ "7d9fa33a": "Isinusulat din ang mga ginawang thumbnail sa sariling folder ng rustyfiles; ang folder na binuksan sa ikalawang pagkakataon, o pagkatapos mag-restart, ay kumukuha ng mga ito roon. Ginagawa muli ang file na nagbago. Bilis lang ang nagbabago.",
+ "530d74a1": "Limitasyon ng mga thumbnail sa disk",
+ "334adea8": "Kapag nalampasan ito, binubura ang mga file na pinakamatagal nang hindi nagamit.",
+ "7399072f": "Sa disk"
 }

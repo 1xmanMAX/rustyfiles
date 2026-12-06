@@ -1439,7 +1439,6 @@
  "8d2a25b1": "slika",
  "5e78f382": "Zadnje čišćenje",
  "095b29d4": "Očisti predmemoriju",
- "9643a703": "Sličice i ikone čuvaju se samo u memoriji; ograničenje vrijedi za predmemoriju svakog prozora, a kad se premaši, odbacuju se najdavnije korištene. Windowsova vlastita predmemorija sličica ostaje nedirnuta.",
  "0a574c8d": "predmemorija ukupno",
  "54142fe2": "Preporučeno",
  "26b3001c": "Sve",
@@ -2682,5 +2681,12 @@
  "986ac058": "Sliku nije bilo moguće promijeniti: {error}",
  "fbb814d7": "Neispravno slovo pogona",
  "6d903d76": "Pogon {letter}: ne može se izbaciti",
- "d4606884": "Udaljene spremnike nije bilo moguće pročitati"
+ "d4606884": "Udaljene spremnike nije bilo moguće pročitati",
+ "0687aac1": "Za sada: na tvrdim diskovima (HDD) Korištenje diska čita tablicu datoteka pogona, što je mnogo brže od prolaska kroz svaku mapu.",
+ "42807cf6": "Minijature i ikone čuvaju se u memoriji; ograničenje vrijedi za vlastitu predmemoriju svakog prozora, a kad se prijeđe, uklanjaju se one najdulje nekorištene. Vlastita predmemorija minijatura sustava Windows ostaje netaknuta.",
+ "2eeff08a": "Čuvaj minijature i na disku",
+ "7d9fa33a": "Izrađene minijature zapisuju se i u vlastitu mapu programa rustyfiles; mapa otvorena drugi put ili nakon ponovnog pokretanja čita ih odande. Promijenjena datoteka izrađuje se ponovno. Mijenja se samo brzina.",
+ "530d74a1": "Ograničenje minijatura na disku",
+ "334adea8": "Kad se prijeđe, brišu se najdulje nekorištene datoteke.",
+ "7399072f": "Na disku"
 }

@@ -1439,7 +1439,6 @@
  "8d2a25b1": "imagens",
  "5e78f382": "Última limpeza",
  "095b29d4": "Limpar cache",
- "9643a703": "As miniaturas e os ícones são mantidos apenas na memória; o limite aplica-se à cache de cada janela e, quando é ultrapassado, os menos usados recentemente saem. A cache de miniaturas do próprio Windows não é alterada.",
  "0a574c8d": "caches no total",
  "54142fe2": "Recomendado",
  "26b3001c": "Todos",
@@ -2682,5 +2681,12 @@
  "986ac058": "Não foi possível alterar a imagem: {error}",
  "fbb814d7": "Letra de unidade inválida",
  "6d903d76": "Não é possível ejetar a unidade {letter}:",
- "d4606884": "Não foi possível ler os remotos"
+ "d4606884": "Não foi possível ler os remotos",
+ "0687aac1": "Por agora: em discos rígidos (HDD), Utilização do disco lê a tabela de ficheiros da unidade, o que é muito mais rápido do que percorrer cada pasta.",
+ "42807cf6": "As miniaturas e os ícones são mantidos na memória; o limite aplica-se à cache de cada janela e, quando é ultrapassado, saem os usados há mais tempo. A cache de miniaturas do próprio Windows não é tocada.",
+ "2eeff08a": "Guardar também as miniaturas no disco",
+ "7d9fa33a": "As miniaturas criadas também são escritas na pasta do rustyfiles; uma pasta aberta pela segunda vez, ou após reiniciar, lê-as daí. Um ficheiro alterado é criado de novo. Só a velocidade muda.",
+ "530d74a1": "Limite de miniaturas no disco",
+ "334adea8": "Quando é ultrapassado, os ficheiros usados há mais tempo são eliminados.",
+ "7399072f": "No disco"
 }

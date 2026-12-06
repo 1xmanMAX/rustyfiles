@@ -1439,7 +1439,6 @@
  "8d2a25b1": "afbeeldingen",
  "5e78f382": "Laatst gewist",
  "095b29d4": "Cache wissen",
- "9643a703": "Miniaturen en pictogrammen worden alleen in het geheugen bewaard; de limiet geldt voor de eigen cache van elk venster en als die wordt overschreden, gaan de minst recent gebruikte items eruit. De eigen miniaturencache van Windows blijft ongemoeid.",
  "0a574c8d": "caches in totaal",
  "54142fe2": "Aanbevolen",
  "26b3001c": "Alle",
@@ -2682,5 +2681,12 @@
  "986ac058": "Kan de afbeelding niet wijzigen: {error}",
  "fbb814d7": "Ongeldige stationsletter",
  "6d903d76": "Station {letter}: kan niet worden uitgeworpen",
- "d4606884": "Kan de externe repositories niet lezen"
+ "d4606884": "Kan de externe repositories niet lezen",
+ "0687aac1": "Voorlopig: op harde schijven (HDD) leest Schijfgebruik de bestandstabel van het station, wat veel sneller is dan elke map doorlopen.",
+ "42807cf6": "Miniaturen en pictogrammen worden in het geheugen bewaard; de limiet geldt voor de eigen cache van elk venster en als die wordt overschreden, verdwijnen de minst recent gebruikte. De eigen miniatuurcache van Windows blijft ongemoeid.",
+ "2eeff08a": "Miniaturen ook op schijf bewaren",
+ "7d9fa33a": "Gemaakte miniaturen worden ook in de eigen map van rustyfiles geschreven; een map die een tweede keer of na een herstart wordt geopend, leest ze daar. Een gewijzigd bestand wordt opnieuw gemaakt. Alleen de snelheid verandert.",
+ "530d74a1": "Limiet voor miniaturen op schijf",
+ "334adea8": "Als die wordt overschreden, worden de minst recent gebruikte bestanden verwijderd.",
+ "7399072f": "Op schijf"
 }

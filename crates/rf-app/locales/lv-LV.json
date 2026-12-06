@@ -1439,7 +1439,6 @@
  "8d2a25b1": "attēli",
  "5e78f382": "Pēdējā notīrīšana",
  "095b29d4": "Notīrīt kešatmiņu",
- "9643a703": "Sīktēli un ikonas tiek glabāti tikai atmiņā; ierobežojums attiecas uz katra loga kešatmiņu, un, to pārsniedzot, tiek dzēsti vecākie neizmantotie. Windows paša sīktēlu kešatmiņa netiek skarta.",
  "0a574c8d": "kešatmiņas kopā",
  "54142fe2": "Ieteiktie",
  "26b3001c": "Visi",
@@ -2682,5 +2681,12 @@
  "986ac058": "Nevarēja mainīt attēlu: {error}",
  "fbb814d7": "Nederīgs diska burts",
  "6d903d76": "Disku {letter}: nevar izgrūst",
- "d4606884": "Nevarēja nolasīt attālos repozitorijus"
+ "d4606884": "Nevarēja nolasīt attālos repozitorijus",
+ "0687aac1": "Pagaidām: cietajos diskos (HDD) Diska lietojums nolasa diskdziņa failu tabulu, kas ir daudz ātrāk nekā iziet cauri katrai mapei.",
+ "42807cf6": "Sīktēli un ikonas tiek glabāti atmiņā; ierobežojums attiecas uz katra loga kešatmiņu, un, kad tas tiek pārsniegts, tiek izņemti visilgāk neizmantotie. Windows sīktēlu kešatmiņa netiek aizskarta.",
+ "2eeff08a": "Glabāt sīktēlus arī diskā",
+ "7d9fa33a": "Izveidotie sīktēli tiek ierakstīti arī rustyfiles mapē; mape, kas atvērta otro reizi vai pēc restartēšanas, tos nolasa no turienes. Mainīts fails tiek izveidots no jauna. Mainās tikai ātrums.",
+ "530d74a1": "Sīktēlu ierobežojums diskā",
+ "334adea8": "Kad tas tiek pārsniegts, tiek dzēsti visilgāk neizmantotie faili.",
+ "7399072f": "Diskā"
 }

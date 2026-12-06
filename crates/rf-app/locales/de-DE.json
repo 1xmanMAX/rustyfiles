@@ -1439,7 +1439,6 @@
  "8d2a25b1": "Bilder",
  "5e78f382": "Zuletzt geleert",
  "095b29d4": "Cache leeren",
- "9643a703": "Miniaturansichten und Symbole werden nur im Arbeitsspeicher gehalten; das Limit gilt für den eigenen Cache jedes Fensters, und bei Überschreitung werden die am längsten ungenutzten entfernt. Der eigene Miniaturansichten-Cache von Windows bleibt unberührt.",
  "0a574c8d": "Caches insgesamt",
  "54142fe2": "Empfohlen",
  "26b3001c": "Alle",
@@ -2682,5 +2681,12 @@
  "986ac058": "Das Bild konnte nicht geändert werden: {error}",
  "fbb814d7": "Ungültiger Laufwerksbuchstabe",
  "6d903d76": "Laufwerk {letter}: kann nicht ausgeworfen werden",
- "d4606884": "Remotes konnten nicht gelesen werden"
+ "d4606884": "Remotes konnten nicht gelesen werden",
+ "0687aac1": "Derzeit: Auf Festplatten (HDD) liest die Datenträgerbelegung die Dateitabelle des Laufwerks, was viel schneller ist, als jeden Ordner zu durchlaufen.",
+ "42807cf6": "Miniaturansichten und Symbole werden im Arbeitsspeicher gehalten; das Limit gilt für den eigenen Cache jedes Fensters, und wird es überschritten, fallen die am längsten nicht genutzten heraus. Der eigene Miniaturansichten-Cache von Windows bleibt unberührt.",
+ "2eeff08a": "Miniaturansichten auch auf dem Datenträger speichern",
+ "7d9fa33a": "Erstellte Miniaturansichten werden auch in den eigenen Ordner von rustyfiles geschrieben; ein Ordner, der ein zweites Mal oder nach einem Neustart geöffnet wird, liest sie von dort. Eine geänderte Datei wird neu erstellt. Nur die Geschwindigkeit ändert sich.",
+ "530d74a1": "Limit für Miniaturansichten auf dem Datenträger",
+ "334adea8": "Wird es überschritten, werden die am längsten nicht genutzten Dateien gelöscht.",
+ "7399072f": "Auf dem Datenträger"
 }

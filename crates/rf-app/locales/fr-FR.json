@@ -1439,7 +1439,6 @@
  "8d2a25b1": "images",
  "5e78f382": "Dernier effacement",
  "095b29d4": "Vider le cache",
- "9643a703": "Les miniatures et les icônes ne sont conservées qu'en mémoire ; la limite s'applique au cache de chaque fenêtre et, une fois atteinte, les moins récemment utilisées sont retirées. Le cache de miniatures de Windows n'est pas touché.",
  "0a574c8d": "caches au total",
  "54142fe2": "Recommandé",
  "26b3001c": "Tout",
@@ -2682,5 +2681,12 @@
  "986ac058": "Impossible de modifier l'image : {error}",
  "fbb814d7": "Lettre de lecteur non valide",
  "6d903d76": "Le lecteur {letter}: ne peut pas être éjecté",
- "d4606884": "Impossible de lire les dépôts distants"
+ "d4606884": "Impossible de lire les dépôts distants",
+ "0687aac1": "Pour l'instant : sur les disques durs (HDD), Utilisation du disque lit la table des fichiers du lecteur, ce qui est bien plus rapide que de parcourir chaque dossier.",
+ "42807cf6": "Les miniatures et les icônes sont gardées en mémoire ; la limite vaut pour le cache propre à chaque fenêtre et, une fois dépassée, les moins récemment utilisées partent. Le cache de miniatures de Windows n'est pas touché.",
+ "2eeff08a": "Garder aussi les miniatures sur le disque",
+ "7d9fa33a": "Les miniatures créées sont aussi écrites dans le dossier de rustyfiles ; un dossier ouvert une deuxième fois, ou après un redémarrage, les y relit. Un fichier modifié est recréé. Seule la vitesse change.",
+ "530d74a1": "Limite des miniatures sur le disque",
+ "334adea8": "Une fois dépassée, les fichiers les moins récemment utilisés sont supprimés.",
+ "7399072f": "Sur le disque"
 }

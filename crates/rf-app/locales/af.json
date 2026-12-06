@@ -1439,7 +1439,6 @@
  "8d2a25b1": "prente",
  "5e78f382": "Laaste skoonmaak",
  "095b29d4": "Maak kas skoon",
- "9643a703": "Duimnaels en ikone word slegs in die geheue gehou; die limiet geld vir elke venster se eie kas en as dit oorskry word, gaan die minste onlangs gebruikte weg. Windows se eie duimnaelkas word met rus gelaat.",
  "0a574c8d": "kasse in totaal",
  "54142fe2": "Aanbeveel",
  "26b3001c": "Almal",
@@ -2682,5 +2681,12 @@
  "986ac058": "Kon nie die prent verander nie: {error}",
  "fbb814d7": "Ongeldige stasionletter",
  "6d903d76": "Stasie {letter}: kan nie uitgewerp word nie",
- "d4606884": "Kon nie die afstandbeheerders lees nie"
+ "d4606884": "Kon nie die afstandbeheerders lees nie",
+ "0687aac1": "Tans: op hardeskywe (HDD) lees Skyfgebruik die skyf se lêertabel, wat baie vinniger is as om elke vouer deur te gaan.",
+ "42807cf6": "Duimnaels en ikone word in die geheue gehou; die limiet geld vir elke venster se eie kas en wanneer dit oorskry word, gaan die minste onlangs gebruikte uit. Windows se eie duimnaelkas word nie aangeraak nie.",
+ "2eeff08a": "Hou duimnaels ook op die skyf",
+ "7d9fa33a": "Duimnaels wat gemaak word, word ook in rustyfiles se eie vouer geskryf; 'n vouer wat 'n tweede keer of ná 'n herbegin oopgemaak word, lees hulle daarvandaan. 'n Gewysigde lêer word weer gemaak. Net die spoed verander.",
+ "530d74a1": "Limiet van duimnaels op die skyf",
+ "334adea8": "Wanneer dit oorskry word, word die minste onlangs gebruikte lêers geskrap.",
+ "7399072f": "Op die skyf"
 }
