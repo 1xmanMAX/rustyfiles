@@ -62,25 +62,36 @@ impl RenameSpec {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RenameError {
-    #[error("Ad boş olamaz")]
     Empty,
-    #[error("Geçersiz karakter: < > : \" / \\ | ? * veya denetim karakteri")]
     InvalidChars,
-    #[error("Ad nokta veya boşlukla bitemez")]
     TrailingDotSpace,
-    #[error("Ayrılmış Windows adı")]
     Reserved,
-    #[error("Ad çok uzun")]
     TooLong,
-    #[error("Aynı ada çıkan başka bir öğe var")]
     Duplicate,
-    #[error("Klasörde bu ada sahip başka bir öğe var")]
     Exists,
-    #[error("Geçersiz düzenli ifade: {0}")]
     BadRegex(String),
 }
+
+// Written by hand, not with thiserror, so that each text goes through the user's language (issue 1225).
+impl std::fmt::Display for RenameError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        use crate::tr::tr;
+        match self {
+            RenameError::Empty => f.write_str(tr("Ad boş olamaz")),
+            RenameError::InvalidChars => f.write_str(tr("Geçersiz karakter: < > : \" / \\ | ? * veya denetim karakteri")),
+            RenameError::TrailingDotSpace => f.write_str(tr("Ad nokta veya boşlukla bitemez")),
+            RenameError::Reserved => f.write_str(tr("Ayrılmış Windows adı")),
+            RenameError::TooLong => f.write_str(tr("Ad çok uzun")),
+            RenameError::Duplicate => f.write_str(tr("Aynı ada çıkan başka bir öğe var")),
+            RenameError::Exists => f.write_str(tr("Klasörde bu ada sahip başka bir öğe var")),
+            RenameError::BadRegex(e) => f.write_str(&tr("Geçersiz düzenli ifade: {error}").replace("{error}", e)),
+        }
+    }
+}
+
+impl std::error::Error for RenameError {}
 
 /// (stem, ext-with-dot). A leading dot alone (".gitignore") is not an extension.
 pub fn split_ext(name: &str, is_dir: bool) -> (&str, &str) {
