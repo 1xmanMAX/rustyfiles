@@ -1659,8 +1659,13 @@ impl Workspace {
             .detach();
         }
         self.activate(ix, window, cx);
-        // Settings → "Open new tabs in dual pane"
-        if cx.global::<crate::settings::Settings>().dual_pane_new_tabs && self.tabs[ix].left.read(cx).location().path().is_some() {
+        // Settings → "Open new tabs in dual pane": a folder's tab, and Home's too (discussion 1233: the window's first tab, at Home,
+        // stayed a single pane; Home on both sides is the start of picking a source and a destination)
+        let dual_kind = {
+            let loc = self.tabs[ix].left.read(cx).location();
+            loc.path().is_some() || matches!(loc, Location::Home)
+        };
+        if cx.global::<crate::settings::Settings>().dual_pane_new_tabs && dual_kind {
             self.toggle_dual_pane(window, cx);
         }
     }
