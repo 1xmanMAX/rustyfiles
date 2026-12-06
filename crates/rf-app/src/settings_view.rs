@@ -2420,6 +2420,7 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     let libs = s.show_libraries;
     let space = s.sidebar_drive_space;
     let free = s.sidebar_drive_free;
+    let net_apart = s.sidebar_network_drives_apart;
     let (tree_on, tree_follow) = (s.sidebar_tree, s.sidebar_tree_follow);
     let pp = *p;
     v.push((AppearanceGroup::Sidebar, expander(
@@ -2448,6 +2449,9 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                 })),
                 sub(&pp, t!("Kütüphaneler"), Some(t!("Sabitlenenlerle aynı klasörleri gösterir")), switch("sb-libs", &pp, libs, move |_, cx| {
                     settings::update(cx, |s| s.show_libraries = !libs)
+                })),
+                sub(&pp, t!("Ağ sürücüleri Ağ bölümünde"), Some(t!("Eşlenmiş ağ sürücüleri Sürücüler yerine Ağ bölümünde listelenir")), switch("sb-net-drives", &pp, net_apart, move |_, cx| {
+                    settings::update(cx, |s| s.sidebar_network_drives_apart = !net_apart)
                 })),
                 sub(&pp, t!("Ağ"), None, switch("sb-net", &pp, shown("network"), {
                     let on = shown("network");

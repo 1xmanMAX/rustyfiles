@@ -2693,5 +2693,7 @@
  "ba0cfc07": "With auto-hide on: how long the Dock waits after the pointer leaves it before it hides.",
  "60c89886": "At once",
  "b76de95b": "Show the free space",
- "847b2e54": "The numbers give the free space and the total instead of the used space"
+ "847b2e54": "The numbers give the free space and the total instead of the used space",
+ "a039a0e5": "Network drives under Network",
+ "458320e0": "Mapped network drives are listed in the Network section instead of under Drives"
 }

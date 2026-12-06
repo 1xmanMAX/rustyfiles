@@ -16313,5 +16313,17 @@
   "key": "Sayılar kullanılan yerine boş alanı ve toplamı söyler",
   "tr": "Sayılar kullanılan yerine boş alanı ve toplamı söyler",
   "en": "The numbers give the free space and the total instead of the used space"
+ },
+ {
+  "id": "a039a0e5",
+  "key": "Ağ sürücüleri Ağ bölümünde",
+  "tr": "Ağ sürücüleri Ağ bölümünde",
+  "en": "Network drives under Network"
+ },
+ {
+  "id": "458320e0",
+  "key": "Eşlenmiş ağ sürücüleri Sürücüler yerine Ağ bölümünde listelenir",
+  "tr": "Eşlenmiş ağ sürücüleri Sürücüler yerine Ağ bölümünde listelenir",
+  "en": "Mapped network drives are listed in the Network section instead of under Drives"
  }
 ]

@@ -2693,5 +2693,7 @@
  "ba0cfc07": "Bei automatischem Ausblenden: wie lange das Dock wartet, nachdem der Zeiger es verlassen hat, bevor es sich ausblendet.",
  "60c89886": "Sofort",
  "b76de95b": "Freien Speicher anzeigen",
- "847b2e54": "Die Zahlen nennen den freien Speicher und die Gesamtgröße statt des belegten Speichers"
+ "847b2e54": "Die Zahlen nennen den freien Speicher und die Gesamtgröße statt des belegten Speichers",
+ "a039a0e5": "Netzlaufwerke unter Netzwerk",
+ "458320e0": "Verbundene Netzlaufwerke werden im Abschnitt Netzwerk statt unter Laufwerke angezeigt"
 }

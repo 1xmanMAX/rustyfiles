@@ -2693,5 +2693,7 @@
  "ba0cfc07": "Com a ocultação automática ativada: quanto tempo o Dock espera depois de o ponteiro sair antes de se ocultar.",
  "60c89886": "Imediatamente",
  "b76de95b": "Mostrar o espaço livre",
- "847b2e54": "Os números mostram o espaço livre e o total em vez do espaço utilizado"
+ "847b2e54": "Os números mostram o espaço livre e o total em vez do espaço utilizado",
+ "a039a0e5": "Unidades de rede em Rede",
+ "458320e0": "As unidades de rede mapeadas aparecem na secção Rede em vez de em Unidades"
 }

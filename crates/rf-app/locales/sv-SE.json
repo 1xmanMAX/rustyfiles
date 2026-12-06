@@ -2693,5 +2693,7 @@
  "ba0cfc07": "Med automatiskt döljande på: hur länge Dock väntar efter att pekaren lämnat den innan den döljs.",
  "60c89886": "Direkt",
  "b76de95b": "Visa ledigt utrymme",
- "847b2e54": "Siffrorna visar ledigt utrymme och totalen i stället för använt utrymme"
+ "847b2e54": "Siffrorna visar ledigt utrymme och totalen i stället för använt utrymme",
+ "a039a0e5": "Nätverksenheter under Nätverk",
+ "458320e0": "Mappade nätverksenheter visas i avsnittet Nätverk i stället för under Enheter"
 }

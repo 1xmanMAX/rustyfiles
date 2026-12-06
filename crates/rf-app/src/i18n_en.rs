@@ -958,6 +958,8 @@ pub const EN: &[(&str, &str)] = &[
     ("Sürücülerin doluluğunu sayıyla göster", "Show drive space in numbers"),
     ("Her sürücünün çubuğunun altında kullanılan ve toplam alan", "Used and total space under each drive's bar"),
     ("Boş alanı göster", "Show the free space"),
+    ("Ağ sürücüleri Ağ bölümünde", "Network drives under Network"),
+    ("Eşlenmiş ağ sürücüleri Sürücüler yerine Ağ bölümünde listelenir", "Mapped network drives are listed in the Network section instead of under Drives"),
     ("Sayılar kullanılan yerine boş alanı ve toplamı söyler", "The numbers give the free space and the total instead of the used space"),
     ("Diğer programların simge işaretlerini göster", "Show other programs' icon overlays"),
     ("Google Drive, OneDrive, TortoiseGit gibi programların Gezgin'de simgelerin köşesine koyduğu durum işaretleri.", "The status marks programs such as Google Drive, OneDrive and TortoiseGit put in the corner of icons in Explorer."),
