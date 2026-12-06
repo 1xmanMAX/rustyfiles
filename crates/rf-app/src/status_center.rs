@@ -1518,6 +1518,44 @@ pub fn convert_pictures(cx: &mut App, sources: Vec<std::path::PathBuf>, format: 
     });
 }
 
+/// Archives into another archive format, each beside itself (`rf_archive::convert`; the converter's step 1e). One after another in one
+/// Status Center entry; the files that could not be converted are said at the end, as for pictures.
+pub fn convert_archives(cx: &mut App, sources: Vec<std::path::PathBuf>, format: rf_archive::Format) {
+    let title = format!("{} {} → {}", t!("Dönüştürülüyor:"), named(&sources), format.extension());
+    start(cx, title, move |t| {
+        let cancel = t.cancel.clone();
+        let mut failed: Vec<(String, String)> = Vec::new();
+        let n = sources.len() as u64;
+        for (i, source) in sources.iter().enumerate() {
+            if cancel.load(Ordering::Relaxed) {
+                return Ok(false);
+            }
+            let i = i as u64;
+            // (each archive is its share of the bar)
+            let mut prog = |p: rf_archive::Progress| {
+                let total = p.total_bytes.max(1);
+                let done = ((i * 1000 + p.done_bytes.min(total) * 1000 / total) / n.max(1)) as u32;
+                (t.on_progress)(1000, done, Some(p.current));
+            };
+            match rf_archive::convert(source, format, 5, &mut prog, &|| cancel.load(Ordering::Relaxed)) {
+                Ok(_) => {}
+                Err(e) if e.downcast_ref::<rf_archive::Cancelled>().is_some() => return Ok(false),
+                Err(e) => {
+                    log::warn!("convert to {}: {}: {e:#}", format.extension(), source.display());
+                    failed.push((rf_core::history::display_name(source), format!("{e:#}")));
+                }
+            }
+        }
+        match failed.first() {
+            Some((name, why)) => anyhow::bail!(
+                "{}",
+                t!("{n} dosya dönüştürülemedi. İlki: {name}: {why}").replace("{n}", &failed.len().to_string()).replace("{name}", name).replace("{why}", why)
+            ),
+            None => Ok(true),
+        }
+    });
+}
+
 /// A place only Windows' own engine reaches: an item of a shell folder (a phone's, `::{...}`) or of an FTP server.
 fn is_shell_name(p: &std::path::Path) -> bool {
     p.to_string_lossy().starts_with("::") || rf_win::ftp::is_ftp(p)

@@ -641,8 +641,12 @@ impl FolderView {
         // pictures: into another format, next to the originals (the converter; nothing for a selection that is not all pictures)
         if mp.convert && !in_archive {
             let targets = convert_targets(items);
+            let archive_targets = archive_convert_targets(items);
             if !targets.is_empty() {
                 v.push(Item::sub(t!("Dönüştür"), icon(L::Replace), convert_menu(items, &targets)));
+            } else if !archive_targets.is_empty() {
+                // archives: into another archive format, each beside itself (the converter's step 1e)
+                v.push(Item::sub(t!("Dönüştür"), icon(L::Replace), archive_convert_menu(items, &archive_targets)));
             }
         }
         // a .torrent file, with HyperDownload installed: downloaded next to it
@@ -1227,6 +1231,33 @@ fn convert_targets(items: &[PathBuf]) -> Vec<rf_convert::PictureFormat> {
     rf_convert::picture_targets(exts.iter().map(String::as_str))
 }
 
+/// The archive formats a selection of archives can be turned into: zip, 7z and tar.zst, less the one every item already is. Empty
+/// when an item is no archive rustyfiles reads (told by the name, as for pictures).
+fn archive_convert_targets(items: &[PathBuf]) -> Vec<rf_archive::Format> {
+    use rf_archive::Format;
+    if items.is_empty() || !items.iter().all(|p| crate::archive_view::is_browsable(p)) {
+        return Vec::new();
+    }
+    let is = |p: &PathBuf, f: Format| p.to_string_lossy().to_lowercase().ends_with(&format!(".{}", f.extension()));
+    [Format::Zip, Format::SevenZ, Format::TarZst].into_iter().filter(|&f| !items.iter().all(|p| is(p, f))).collect()
+}
+
+fn archive_convert_menu(items: &[PathBuf], targets: &[rf_archive::Format]) -> Vec<Item> {
+    targets
+        .iter()
+        .map(|&format| {
+            let items = items.to_vec();
+            let label = match format {
+                rf_archive::Format::Zip => "ZIP".to_string(),
+                other => other.extension().to_string(),
+            };
+            Item::action(label, icon(L::FileArchive), move |_, cx| {
+                crate::status_center::convert_archives(cx, items.clone(), format)
+            })
+        })
+        .collect()
+}
+
 /// The "Dönüştür" submenu: one row a target format. A click converts every selected picture, next to its original, as the
 /// options last chosen say; a click with Shift held asks for the options first (quality, size). The last row says so.
 fn convert_menu(items: &[PathBuf], targets: &[rf_convert::PictureFormat]) -> Vec<Item> {
@@ -1264,7 +1295,19 @@ fn convert_options(quality: usize, side: usize) -> rf_convert::PictureOptions {
 
 #[cfg(test)]
 mod convert_tests {
-    use super::convert_options;
+    use super::{archive_convert_targets, convert_options};
+
+    #[test]
+    fn archives_are_offered_the_other_archive_formats() {
+        use rf_archive::Format;
+        use std::path::PathBuf;
+        let p = |s: &str| PathBuf::from(s);
+        assert_eq!(archive_convert_targets(&[p("a.zip")]), [Format::SevenZ, Format::TarZst]);
+        assert_eq!(archive_convert_targets(&[p("a.RAR"), p("b.tar.gz")]), [Format::Zip, Format::SevenZ, Format::TarZst]);
+        assert_eq!(archive_convert_targets(&[p("a.zip"), p("b.7z")]), [Format::Zip, Format::SevenZ, Format::TarZst], "a mixed selection");
+        assert!(archive_convert_targets(&[p("a.zip"), p("b.txt")]).is_empty(), "not all archives");
+        assert!(archive_convert_targets(&[]).is_empty());
+    }
 
     #[test]
     fn the_options_rows_stand_for_a_quality_and_a_longest_side() {
