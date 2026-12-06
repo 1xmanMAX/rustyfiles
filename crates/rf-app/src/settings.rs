@@ -945,6 +945,10 @@ pub struct Settings {
     /// The command bar stays on Home too, greyed out, in every look (the Windows look always keeps it, issue 229): with Home in one
     /// pane and a folder in the other, focusing one or the other no longer moves both lists up and down (off; discussion 1234).
     pub commandbar_on_home: bool,
+    /// The search of an Open/Save dialog starts over every indexed drive (the globe as it was last left in a dialog; discussion
+    /// 1231). Not a choice of Settings: where the user left the globe.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub picker_search_everywhere: bool,
     /// The command bar's height in pixels: 0 the look's own (58 with the Windows look, 44 without, 38 in a compact window), or 48,
     /// 44 or 36 (its buttons 28 high then) (issue 693).
     pub command_bar_height: u8,
@@ -1540,6 +1544,7 @@ impl Default for Settings {
             compact_menus: false,
             commandbar_over_list: false,
             commandbar_on_home: false,
+            picker_search_everywhere: false,
             command_bar_height: 0,
             compact_items: false,
             alternating_rows: false,
