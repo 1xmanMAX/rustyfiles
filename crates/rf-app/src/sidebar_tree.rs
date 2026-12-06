@@ -236,12 +236,29 @@ impl Holder {
     }
 }
 
-/// The folders of a folder, on a worker thread.
+/// How many of a folder's folders are looked into for folders of their own (`DirItem::leaf`); the rest keep their arrow.
+const LEAF_PROBES: usize = 512;
+
+/// The folders of a folder, on a worker thread. Each one on a local disk is looked into, up to [`LEAF_PROBES`], so that one with no
+/// folder inside shows no arrow (discussion 1232). Not looked into: a network folder (a look per folder costs a round trip), a cloud
+/// placeholder (looking may fetch it), a link or a junction (it leads elsewhere).
 fn list_folders(path: &Path) -> Result<Vec<DirItem>, ListFailure> {
     let mut out = Vec::new();
+    let mut leaves = Vec::new();
+    let probe = !rf_win::drives::is_network_path(path);
     let r = rf_win::list_dir(path, 4096, &|| false, &mut |batch| {
-        out.extend(batch.iter().filter(|e| e.is_dir()).map(dir_item));
+        for e in batch.iter().filter(|e| e.is_dir()) {
+            leaves.push(probe && !e.is_symlink() && !e.is_cloud_placeholder());
+            out.push(dir_item(e));
+        }
     });
+    let mut probed = 0;
+    for (item, may) in out.iter_mut().zip(leaves) {
+        if may && probed < LEAF_PROBES {
+            probed += 1;
+            item.leaf = rf_win::has_subfolder(&path.join(&item.name)) == Some(false);
+        }
+    }
     match r {
         Ok(_) => Ok(out),
         Err(ListError::NotFound) => Err(ListFailure::NotFound),
@@ -270,6 +287,7 @@ fn dir_item(e: &rf_core::Entry) -> DirItem {
         hidden: e.is_hidden(),
         system: e.is_system(),
         own_icon: rf_win::thumbs::folder_has_own_icon(e.attrs),
+        leaf: false,
     }
 }
 

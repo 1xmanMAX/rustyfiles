@@ -53,6 +53,9 @@ pub struct DirItem {
     pub system: bool,
     /// Windows marks the folder as customised (read-only or system): it may have an icon of its own, which the tree shows (issue 65).
     pub own_icon: bool,
+    /// Known to hold no folder (a look inside when its parent was listed): no arrow before it is opened, as in Explorer
+    /// (discussion 1232). False when it was not looked at (a network drive, a cloud placeholder, a link, too many siblings).
+    pub leaf: bool,
 }
 
 /// The same visibility rules as the file list ([`crate::entry::Filter`]), for folders.
@@ -129,6 +132,8 @@ struct Node {
     system: bool,
     own_icon: bool,
     root: Option<RootKind>,
+    /// [`DirItem::leaf`]: no arrow while it has not been listed.
+    leaf: bool,
     ver: u32,
     /// When the user closed it by hand (the follow rule leaves it closed for a while).
     user_collapsed_ms: Option<u64>,
@@ -341,6 +346,7 @@ impl NavTree {
             system: false,
             own_icon: false,
             root: None,
+            leaf: false,
             ver,
             user_collapsed_ms: None,
             seq: 0,
@@ -551,6 +557,7 @@ impl NavTree {
         let n = &self.nodes[id as usize];
         match n.load {
             Load::Loaded => n.children.iter().any(|&c| self.visible(c)),
+            Load::Unloaded if n.leaf => false,
             _ => true,
         }
     }
@@ -810,6 +817,7 @@ impl NavTree {
         n.hidden = it.hidden;
         n.system = it.system;
         n.own_icon = it.own_icon;
+        n.leaf = it.leaf;
     }
 
     /// A folder's name changed its spelling: the paths of everything below it follow (the keys are lower case and stay).
@@ -1336,7 +1344,7 @@ mod tests {
     use super::*;
 
     fn item(name: &str) -> DirItem {
-        DirItem { name: name.into(), label: None, hidden: false, system: false, own_icon: false }
+        DirItem { name: name.into(), label: None, hidden: false, system: false, own_icon: false, leaf: false }
     }
 
     fn items(names: &[&str]) -> Vec<DirItem> {
@@ -1469,6 +1477,23 @@ mod tests {
         assert!(!t.watch_set().iter().any(|p| p.starts_with(r"D:\")), "nothing on D: is watched");
         assert!(t.watch_set().iter().any(|p| p.starts_with(r"C:\")), "C: is left as it was");
         assert!(!t.collapse_drive('D', 6), "nothing left open on D:");
+    }
+
+    #[test]
+    fn a_folder_known_to_hold_no_folder_has_no_arrow_until_it_is_listed() {
+        let mut t = tree();
+        let c = id_of(&t, r"C:\");
+        let r = t.toggle(c, 0).remove(0);
+        let mut leaf = item("Libros normales");
+        leaf.leaf = true;
+        t.apply_listing(&r, Ok(vec![leaf, item("dunno")]), 0);
+        let (l, d) = (id_of(&t, r"C:\Libros normales"), id_of(&t, r"C:\dunno"));
+        assert!(!t.can_expand(l), "known to hold no folder: no arrow");
+        assert!(t.can_expand(d), "not looked into: an arrow, as before");
+        // opened anyway (Enter, a double click): it is listed, and what it holds by then decides
+        let r = t.toggle(l, 0).remove(0);
+        t.apply_listing(&r, Ok(items(&["new"])), 0);
+        assert!(t.can_expand(l), "a folder made in it since");
     }
 
     #[test]

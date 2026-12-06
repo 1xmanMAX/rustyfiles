@@ -156,7 +156,7 @@ pub(crate) static TEST_QUIET: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 pub use drives::{Drive, DriveKind, list_drives};
 pub use known::{KnownFolder, known_folders};
-pub use listing::{ListError, list_dir, stat_entry};
+pub use listing::{ListError, has_subfolder, list_dir, stat_entry};
 
 /// Milliseconds since Explorer's process was created (the one whose taskbar it is). `None` without an Explorer taskbar. For the
 /// start-up timing at sign-in: Explorer is the first thing of the desktop Windows starts, so this is "how long after the sign-in".
