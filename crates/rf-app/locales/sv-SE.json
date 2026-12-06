@@ -2266,7 +2266,6 @@
  "3bbd886c": "Namnrader i rutnätet",
  "da7717ca": "Långa namn tar upp till så här många rader under ikonen",
  "b4a6907d": "Uppspelningsmarkering på videor",
- "d84f8454": "I hörnet på en videos miniatyrbild i rutnätet, för att skilja den från en bild",
  "7fd2f9c1": "Flytta borttagna objekt till Papperskorgen",
  "d5cacc0d": "När den är av tar Delete även bort objekt permanent, som Shift+Delete",
  "de08d954": "Infoga:",
@@ -2715,5 +2714,8 @@
  "56f397c4": "Glid undan",
  "248a7939": "Med automatisk döljning glider Dock ner över skärmkanten och upp igen i stället för att försvinna på en gång.",
  "0c14b71e": "Öppna ”Visa i mapp”-förfrågningar i en ruta",
- "d4f61fbf": "När ett annat program (till exempel webbläsarens hämtningar) ber om att visa en fil i dess mapp öppnas fliken med en ruta, så att den markerade filen syns tydligt"
+ "d4f61fbf": "När ett annat program (till exempel webbläsarens hämtningar) ber om att visa en fil i dess mapp öppnas fliken med en ruta, så att den markerade filen syns tydligt",
+ "4e52239c": "På en videos miniatyr i rutnätet, så att den skiljs från en bild",
+ "1b859fcc": "I mitten",
+ "3610bfe5": "Liten, i ett hörn"
 }

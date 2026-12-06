@@ -2266,7 +2266,6 @@
  "3bbd886c": "Linhas do nome na grade",
  "da7717ca": "Nomes longos ocupam até esta quantidade de linhas abaixo do ícone",
  "b4a6907d": "Marca de reprodução em vídeos",
- "d84f8454": "No canto da miniatura de um vídeo na grade, para diferenciá-lo de uma imagem",
  "7fd2f9c1": "Mover itens excluídos para a Lixeira",
  "d5cacc0d": "Quando desativado, Excluir também apaga permanentemente, como Shift+Delete",
  "de08d954": "Inserir:",
@@ -2715,5 +2714,8 @@
  "56f397c4": "Ocultar deslizando",
  "248a7939": "Com a ocultação automática ativada, o Dock desliza para baixo pela borda da tela e volta deslizando, em vez de sumir de uma vez.",
  "0c14b71e": "Abrir pedidos de \"Mostrar na pasta\" em um só painel",
- "d4f61fbf": "Quando outro programa (por exemplo, os downloads do navegador) pede para mostrar um arquivo na pasta dele, a guia abre com um só painel para o arquivo selecionado ficar fácil de ver"
+ "d4f61fbf": "Quando outro programa (por exemplo, os downloads do navegador) pede para mostrar um arquivo na pasta dele, a guia abre com um só painel para o arquivo selecionado ficar fácil de ver",
+ "4e52239c": "Na miniatura de um vídeo na grade, para diferenciá-lo de uma imagem",
+ "1b859fcc": "No meio",
+ "3610bfe5": "Pequeno, em um canto"
 }

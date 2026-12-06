@@ -4234,21 +4234,47 @@ impl FolderView {
             thumb
         };
         let is_thumb = icons::has_thumbnail(e) && !placeholder;
-        let (visual, drawn_px): (AnyElement, Pixels) = match thumb {
+        // (and the picture's own drawn size inside the square box: the corner play mark sits on the picture, not on the box)
+        let (visual, drawn_px, pic): (AnyElement, Pixels, (Pixels, Pixels)) = match thumb {
             Some(im) => {
                 // The picture's own proportions, fitted to the square box by hand: a portrait picture (a phone's video) kept the box's
                 // width and took its height from its proportions, out of the tile, whatever `ObjectFit::Contain` was asked for.
                 let size = im.size(0);
                 let (iw, ih) = ((size.width.0 as f32).max(1.0), (size.height.0 as f32).max(1.0));
                 let (fw, fh) = if iw >= ih { (visual_px, visual_px * (ih / iw)) } else { (visual_px * (iw / ih), visual_px) };
-                (img(im).w(fw).h(fh).flex_shrink_0().object_fit(ObjectFit::Contain).when(is_thumb, |i| i.rounded(px(4.))).into_any_element(), visual_px)
+                (img(im).w(fw).h(fh).flex_shrink_0().object_fit(ObjectFit::Contain).when(is_thumb, |i| i.rounded(px(4.))).into_any_element(), visual_px, (fw, fh))
             }
-            None => (crate::settings::loading_icon(icons::icon_for(cat), visual_px * 0.6, theme::kind_color(cat, p.dark), e.is_dir()), visual_px * 0.6),
+            None => (
+                crate::settings::loading_icon(icons::icon_for(cat), visual_px * 0.6, theme::kind_color(cat, p.dark), e.is_dir()),
+                visual_px * 0.6,
+                (visual_px, visual_px),
+            ),
         };
         let visual = faded(visual, dim, drawn_px);
         // a video's thumbnail looked like a picture's: a small play mark in its corner (issue 452)
-        let visual = if is_thumb && cat == icons::Category::Video && style != GridStyle::List && cx.global::<crate::settings::Settings>().video_badge {
-            let mark = (visual_px * 0.28).max(px(16.));
+        let (badge, corner) = {
+            let s = cx.global::<crate::settings::Settings>();
+            (s.video_badge, s.video_badge_corner)
+        };
+        let visual = if is_thumb && cat == icons::Category::Video && style != GridStyle::List && badge {
+            // the corner's mark: small, in the bottom-left corner of the picture itself (the picture is centred in the square box)
+            let (mark, at) = if corner {
+                let mark = (visual_px * 0.16).max(px(14.));
+                let inset = (mark * 0.3).max(px(3.));
+                let left = (visual_px - pic.0) / 2. + inset;
+                let top = (visual_px + pic.1) / 2. - mark - inset;
+                (mark, Some((left, top)))
+            } else {
+                ((visual_px * 0.28).max(px(16.)), None)
+            };
+            let play = div()
+                .size(mark)
+                .rounded_full()
+                .bg(gpui_kit::black().opacity(0.55))
+                .flex()
+                .items_center()
+                .justify_center()
+                .child(Icon::new(L::Play).size(mark * 0.55).text_color(gpui_kit::white()));
             div()
                 .relative()
                 // (the box's own size, as in faded(): without it a picture taller than wide grew out of its tile, issue 298 again)
@@ -4260,17 +4286,11 @@ impl FolderView {
                 .overflow_hidden()
                 .child(visual)
                 // (in the middle: the picture is centred in its square box, so a corner of the box can be off a wide video's
-                // picture, and the middle never is)
-                .child(div().absolute().inset_0().flex().items_center().justify_center().child(
-                    div()
-                        .size(mark)
-                        .rounded_full()
-                        .bg(gpui_kit::black().opacity(0.55))
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .child(Icon::new(L::Play).size(mark * 0.55).text_color(gpui_kit::white())),
-                ))
+                // picture, and the middle never is; the corner one is placed on the picture's own corner)
+                .child(match at {
+                    Some((left, top)) => div().absolute().left(left).top(top).child(play),
+                    None => div().absolute().inset_0().flex().items_center().justify_center().child(play),
+                })
                 .into_any_element()
         } else {
             visual

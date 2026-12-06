@@ -2266,7 +2266,6 @@
  "3bbd886c": "Linhas do nome na grelha",
  "da7717ca": "Os nomes longos ocupam até este número de linhas por baixo do ícone",
  "b4a6907d": "Marca de reprodução nos vídeos",
- "d84f8454": "No canto da miniatura de um vídeo na grelha, para o distinguir de uma imagem",
  "7fd2f9c1": "Mover os itens eliminados para a Reciclagem",
  "d5cacc0d": "Quando desativado, Eliminar também elimina permanentemente, como Shift+Eliminar",
  "de08d954": "Inserir:",
@@ -2715,5 +2714,8 @@
  "56f397c4": "Ocultar a deslizar",
  "248a7939": "Com a ocultação automática ativa, a Dock desliza para baixo pela margem do ecrã e volta a subir, em vez de desaparecer de repente.",
  "0c14b71e": "Abrir pedidos \"Mostrar na pasta\" num só painel",
- "d4f61fbf": "Quando outro programa (por exemplo, as transferências do navegador) pede para mostrar um ficheiro na respetiva pasta, o separador abre com um só painel para o ficheiro selecionado ser fácil de ver"
+ "d4f61fbf": "Quando outro programa (por exemplo, as transferências do navegador) pede para mostrar um ficheiro na respetiva pasta, o separador abre com um só painel para o ficheiro selecionado ser fácil de ver",
+ "4e52239c": "Na miniatura de um vídeo na grelha, para o distinguir de uma imagem",
+ "1b859fcc": "No meio",
+ "3610bfe5": "Pequeno, num canto"
 }

@@ -2225,8 +2225,18 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             p,
             L::Play,
             t!("Videolarda oynat işareti"),
-            Some(t!("Izgarada videoların küçük resminin köşesinde, resimlerden ayırt edilsin diye")),
-            sw("video-badge", p, s.video_badge, |s, v| s.video_badge = v),
+            Some(t!("Izgarada videoların küçük resminin üstünde, resimlerden ayırt edilsin diye")),
+            // (two switches as one choice: none, in the middle, small in a corner; discussion 928)
+            dropdown(
+                "video-badge",
+                p,
+                if !s.video_badge { 0u8 } else if s.video_badge_corner { 2 } else { 1 },
+                vec![(1u8, t!("Ortada").to_string()), (2, t!("Köşede, küçük").to_string()), (0, t!("Yok").to_string())],
+                |s, v| {
+                    s.video_badge = v != 0;
+                    s.video_badge_corner = v == 2;
+                },
+            ),
         )),
         (AppearanceGroup::Window, card(
             p,

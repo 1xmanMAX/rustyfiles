@@ -2266,7 +2266,6 @@
  "3bbd886c": "Rânduri de nume în grilă",
  "da7717ca": "Numele lungi ocupă până la acest număr de rânduri sub pictogramă",
  "b4a6907d": "Marcaj de redare la videoclipuri",
- "d84f8454": "În colțul miniaturii unui videoclip din grilă, pentru a-l deosebi de o imagine",
  "7fd2f9c1": "Mută elementele șterse în Coșul de reciclare",
  "d5cacc0d": "Când este dezactivată, Ștergere șterge și definitiv, ca Shift+Delete",
  "de08d954": "Inserează:",
@@ -2715,5 +2714,8 @@
  "56f397c4": "Ascundere prin glisare",
  "248a7939": "Cu ascunderea automată activă, Dock alunecă în jos peste marginea ecranului și revine alunecând, în loc să dispară brusc.",
  "0c14b71e": "Deschide cererile „Afișează în folder” într-un singur panou",
- "d4f61fbf": "Când alt program (de exemplu descărcările browserului) cere afișarea unui fișier în folderul său, fila se deschide cu un singur panou, ca fișierul selectat să se vadă ușor"
+ "d4f61fbf": "Când alt program (de exemplu descărcările browserului) cere afișarea unui fișier în folderul său, fila se deschide cu un singur panou, ca fișierul selectat să se vadă ușor",
+ "4e52239c": "Pe miniatura unui videoclip în grilă, ca să se deosebească de o imagine",
+ "1b859fcc": "La mijloc",
+ "3610bfe5": "Mic, într-un colț"
 }

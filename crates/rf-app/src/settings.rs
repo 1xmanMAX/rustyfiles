@@ -967,6 +967,9 @@ pub struct Settings {
     pub tile_name_lines: u8,
     /// A small play mark on a video's thumbnail in the grid, so that it is told from a picture (issue 452).
     pub video_badge: bool,
+    /// The play mark small, in the bottom-left corner of the video's picture instead of large in its middle (off). Discussion 928:
+    /// the mark in the middle "obscures a significant portion of the thumbnail".
+    pub video_badge_corner: bool,
     pub backdrop: BackdropPref,
     /// "ClearType text" with the Solid material: its windows are opaque, and so are solid menus' windows, so that GPUI draws their
     /// text with ClearType (it does only in an opaque window). Off: Mica under the palette's opaque colour, as Solid always had.
@@ -1557,6 +1560,7 @@ impl Default for Settings {
             alternating_rows: false,
             tile_name_lines: 2,
             video_badge: true,
+            video_badge_corner: false,
             props_size: None,
             app_icon: None,
             backdrop: BackdropPref::Mica,

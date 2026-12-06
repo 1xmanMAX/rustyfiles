@@ -2266,7 +2266,6 @@
  "3bbd886c": "Řádky názvu v mřížce",
  "da7717ca": "Dlouhé názvy zabírají pod ikonou nejvýš tento počet řádků",
  "b4a6907d": "Značka přehrávání u videí",
- "d84f8454": "V rohu náhledu videa v mřížce, aby se odlišil od obrázku",
  "7fd2f9c1": "Přesouvat smazané položky do Koše",
  "d5cacc0d": "Když je vypnuto, Delete maže trvale, stejně jako Shift+Delete",
  "de08d954": "Vložit:",
@@ -2715,5 +2714,8 @@
  "56f397c4": "Skrývat posunutím",
  "248a7939": "Při zapnutém automatickém skrývání Dock sjede dolů za okraj obrazovky a vyjede zpět nahoru, místo aby naráz zmizel.",
  "0c14b71e": "Otevírat požadavky „Zobrazit ve složce“ v jednom panelu",
- "d4f61fbf": "Když jiný program (například stažené soubory prohlížeče) požádá o zobrazení souboru v jeho složce, karta se otevře s jedním panelem a vybraný soubor je dobře vidět"
+ "d4f61fbf": "Když jiný program (například stažené soubory prohlížeče) požádá o zobrazení souboru v jeho složce, karta se otevře s jedním panelem a vybraný soubor je dobře vidět",
+ "4e52239c": "Na miniatuře videa v mřížce, aby se odlišilo od obrázku",
+ "1b859fcc": "Uprostřed",
+ "3610bfe5": "Malá, v rohu"
 }

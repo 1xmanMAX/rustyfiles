@@ -2266,7 +2266,6 @@
  "3bbd886c": "Lignes du nom dans la grille",
  "da7717ca": "Les noms longs occupent jusqu'à ce nombre de lignes sous l'icône",
  "b4a6907d": "Marque de lecture sur les vidéos",
- "d84f8454": "Dans le coin de la miniature d'une vidéo dans la grille, pour la distinguer d'une image",
  "7fd2f9c1": "Déplacer les éléments supprimés vers la Corbeille",
  "d5cacc0d": "Désactivé : Supprimer efface aussi définitivement, comme Maj+Suppr",
  "de08d954": "Insérer :",
@@ -2715,5 +2714,8 @@
  "56f397c4": "Masquer en glissant",
  "248a7939": "Avec le masquage automatique, le Dock glisse vers le bas au-delà du bord de l’écran et remonte en glissant au lieu de disparaître d’un coup.",
  "0c14b71e": "Ouvrir les demandes « Afficher dans le dossier » dans un seul volet",
- "d4f61fbf": "Quand un autre programme (les téléchargements d’un navigateur, par exemple) demande à montrer un fichier dans son dossier, l’onglet s’ouvre avec un seul volet, pour bien voir le fichier sélectionné"
+ "d4f61fbf": "Quand un autre programme (les téléchargements d’un navigateur, par exemple) demande à montrer un fichier dans son dossier, l’onglet s’ouvre avec un seul volet, pour bien voir le fichier sélectionné",
+ "4e52239c": "Sur la miniature d’une vidéo dans la grille, pour la distinguer d’une image",
+ "1b859fcc": "Au milieu",
+ "3610bfe5": "Petit, dans un coin"
 }

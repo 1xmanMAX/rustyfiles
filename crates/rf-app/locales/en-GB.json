@@ -2266,7 +2266,6 @@
  "3bbd886c": "Name lines in the grid",
  "da7717ca": "Long names take up to this many lines under the icon",
  "b4a6907d": "Play mark on videos",
- "d84f8454": "In the corner of a video's thumbnail in the grid, to tell it from a picture",
  "7fd2f9c1": "Move deleted items to the Recycle Bin",
  "d5cacc0d": "When off, Delete also deletes permanently, like Shift+Delete",
  "de08d954": "Insert:",
@@ -2715,5 +2714,8 @@
  "56f397c4": "Slide away",
  "248a7939": "With auto-hide on, the Dock slides down over the edge of the screen and slides back up instead of vanishing at once.",
  "0c14b71e": "Open \"Show in folder\" requests in a single pane",
- "d4f61fbf": "When another program (a browser's downloads, for example) asks to show a file in its folder, the tab opens with one pane, so the selected file is easy to see"
+ "d4f61fbf": "When another program (a browser's downloads, for example) asks to show a file in its folder, the tab opens with one pane, so the selected file is easy to see",
+ "4e52239c": "On a video's thumbnail in the grid, to tell it from a picture",
+ "1b859fcc": "In the middle",
+ "3610bfe5": "Small, in a corner"
 }

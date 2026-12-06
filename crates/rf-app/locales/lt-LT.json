@@ -2266,7 +2266,6 @@
  "3bbd886c": "Pavadinimo eilutės tinklelyje",
  "da7717ca": "Ilgi pavadinimai po piktograma užima iki tiek eilučių",
  "b4a6907d": "Grojimo ženklas vaizdo įrašuose",
- "d84f8454": "Vaizdo įrašo miniatiūros kampe tinklelyje, kad jis skirtųsi nuo paveikslėlio",
  "7fd2f9c1": "Ištrintus elementus perkelti į Šiukšliadėžę",
  "d5cacc0d": "Kai išjungta, Delete ištrina ir visam laikui, kaip Shift+Delete",
  "de08d954": "Įterpti:",
@@ -2715,5 +2714,8 @@
  "56f397c4": "Slėpti slenkant",
  "248a7939": "Įjungus automatinį slėpimą, Dock nusileidžia už ekrano krašto ir vėl pakyla, užuot iškart dingęs.",
  "0c14b71e": "Užklausas „Rodyti aplanke“ atverti viename skydelyje",
- "d4f61fbf": "Kai kita programa (pvz., naršyklės atsisiuntimai) prašo parodyti failą jo aplanke, skirtukas atsiveria su vienu skydeliu, kad pažymėtas failas būtų lengvai matomas"
+ "d4f61fbf": "Kai kita programa (pvz., naršyklės atsisiuntimai) prašo parodyti failą jo aplanke, skirtukas atsiveria su vienu skydeliu, kad pažymėtas failas būtų lengvai matomas",
+ "4e52239c": "Ant vaizdo įrašo miniatiūros tinklelyje, kad jį būtų galima atskirti nuo paveikslėlio",
+ "1b859fcc": "Viduryje",
+ "3610bfe5": "Mažas, kampe"
 }

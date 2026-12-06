@@ -2266,7 +2266,6 @@
  "3bbd886c": "Nosaukuma rindas režģī",
  "da7717ca": "Gari nosaukumi aizņem līdz šim rindu skaitam zem ikonas",
  "b4a6907d": "Atskaņošanas zīme videoklipos",
- "d84f8454": "Videoklipa sīktēla stūrī režģī, lai to atšķirtu no attēla",
  "7fd2f9c1": "Pārvietot dzēstos vienumus uz Atkritumu tvertni",
  "d5cacc0d": "Kad izslēgts, Dzēst arī neatgriezeniski dzēš vienumus, tāpat kā Shift+Delete",
  "de08d954": "Ievietot:",
@@ -2715,5 +2714,8 @@
  "56f397c4": "Paslēpt slīdot",
  "248a7939": "Ja ieslēgta automātiskā paslēpšana, Dock nevis pazūd uzreiz, bet noslīd lejā aiz ekrāna malas un uzslīd atpakaļ.",
  "0c14b71e": "Atvērt pieprasījumus “Rādīt mapē” vienā rūtī",
- "d4f61fbf": "Kad cita programma (piemēram, pārlūka lejupielādes) lūdz parādīt failu tā mapē, cilne tiek atvērta ar vienu rūti, lai atlasīto failu būtu viegli redzēt"
+ "d4f61fbf": "Kad cita programma (piemēram, pārlūka lejupielādes) lūdz parādīt failu tā mapē, cilne tiek atvērta ar vienu rūti, lai atlasīto failu būtu viegli redzēt",
+ "4e52239c": "Uz video sīktēla režģī, lai to varētu atšķirt no attēla",
+ "1b859fcc": "Vidū",
+ "3610bfe5": "Maza, stūrī"
 }

@@ -2266,7 +2266,6 @@
  "3bbd886c": "Baris nama dalam grid",
  "da7717ca": "Nama panjang memenuhi sehingga bilangan baris ini di bawah ikon",
  "b4a6907d": "Tanda main pada video",
- "d84f8454": "Di sudut imej kecil video dalam grid, untuk membezakannya daripada gambar",
  "7fd2f9c1": "Alih item yang dipadam ke Tong Kitar Semula",
  "d5cacc0d": "Apabila dimatikan, Padam turut memadam kekal, seperti Shift+Padam",
  "de08d954": "Masukkan:",
@@ -2715,5 +2714,8 @@
  "56f397c4": "Gelongsor hilang",
  "248a7939": "Apabila sembunyi automatik dihidupkan, Dock menggelongsor ke bawah melepasi tepi skrin dan naik semula dan bukannya hilang serta-merta.",
  "0c14b71e": "Buka permintaan \"Tunjukkan dalam folder\" dalam satu anak tetingkap",
- "d4f61fbf": "Apabila program lain (contohnya muat turun pelayar) meminta untuk menunjukkan fail dalam foldernya, tab dibuka dengan satu anak tetingkap supaya fail yang dipilih mudah dilihat"
+ "d4f61fbf": "Apabila program lain (contohnya muat turun pelayar) meminta untuk menunjukkan fail dalam foldernya, tab dibuka dengan satu anak tetingkap supaya fail yang dipilih mudah dilihat",
+ "4e52239c": "Pada lakaran kenit video dalam grid, untuk membezakannya daripada gambar",
+ "1b859fcc": "Di tengah",
+ "3610bfe5": "Kecil, di sudut"
 }

@@ -13682,12 +13682,6 @@
   "note": "A setting: a small play symbol drawn on video thumbnails in the grid view."
  },
  {
-  "id": "d84f8454",
-  "key": "Izgarada videoların küçük resminin köşesinde, resimlerden ayırt edilsin diye",
-  "tr": "Izgarada videoların küçük resminin köşesinde, resimlerden ayırt edilsin diye",
-  "en": "In the corner of a video's thumbnail in the grid, to tell it from a picture"
- },
- {
   "id": "7fd2f9c1",
   "key": "Silinenleri Geri Dönüşüm Kutusu'na taşı",
   "tr": "Silinenleri Geri Dönüşüm Kutusu'na taşı",
@@ -16445,5 +16439,23 @@
   "key": "Başka bir program (örneğin tarayıcının indirilenleri) bir dosyayı klasöründe göstermek istediğinde sekme tek bölmeyle açılır, seçili dosya kolayca görünür",
   "tr": "Başka bir program (örneğin tarayıcının indirilenleri) bir dosyayı klasöründe göstermek istediğinde sekme tek bölmeyle açılır, seçili dosya kolayca görünür",
   "en": "When another program (a browser's downloads, for example) asks to show a file in its folder, the tab opens with one pane, so the selected file is easy to see"
+ },
+ {
+  "id": "4e52239c",
+  "key": "Izgarada videoların küçük resminin üstünde, resimlerden ayırt edilsin diye",
+  "tr": "Izgarada videoların küçük resminin üstünde, resimlerden ayırt edilsin diye",
+  "en": "On a video's thumbnail in the grid, to tell it from a picture"
+ },
+ {
+  "id": "1b859fcc",
+  "key": "Ortada",
+  "tr": "Ortada",
+  "en": "In the middle"
+ },
+ {
+  "id": "3610bfe5",
+  "key": "Köşede, küçük",
+  "tr": "Köşede, küçük",
+  "en": "Small, in a corner"
  }
 ]

@@ -2266,7 +2266,6 @@
  "3bbd886c": "Riadky názvov v mriežke",
  "da7717ca": "Dlhé názvy zaberajú pod ikonou najviac tento počet riadkov",
  "b4a6907d": "Značka prehrávania na videách",
- "d84f8454": "V rohu náhľadu videa v mriežke, aby sa odlíšilo od obrázka",
  "7fd2f9c1": "Presunúť odstránené položky do Koša",
  "d5cacc0d": "Keď je vypnuté, Delete odstráni položky aj natrvalo, rovnako ako Shift+Delete",
  "de08d954": "Vložiť:",
@@ -2715,5 +2714,8 @@
  "56f397c4": "Skrývať posunutím",
  "248a7939": "Pri zapnutom automatickom skrývaní Dock zíde dole za okraj obrazovky a vyjde späť hore, namiesto toho, aby naraz zmizol.",
  "0c14b71e": "Otvárať požiadavky „Zobraziť v priečinku“ v jednom paneli",
- "d4f61fbf": "Keď iný program (napríklad stiahnuté súbory prehliadača) požiada o zobrazenie súboru v jeho priečinku, karta sa otvorí s jedným panelom a vybraný súbor je dobre vidieť"
+ "d4f61fbf": "Keď iný program (napríklad stiahnuté súbory prehliadača) požiada o zobrazenie súboru v jeho priečinku, karta sa otvorí s jedným panelom a vybraný súbor je dobre vidieť",
+ "4e52239c": "Na miniatúre videa v mriežke, aby sa odlíšilo od obrázka",
+ "1b859fcc": "V strede",
+ "3610bfe5": "Malá, v rohu"
 }

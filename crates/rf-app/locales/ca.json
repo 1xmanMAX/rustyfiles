@@ -2266,7 +2266,6 @@
  "3bbd886c": "Línies del nom a la graella",
  "da7717ca": "Els noms llargs ocupen fins a aquestes línies sota la icona",
  "b4a6907d": "Marca de reproducció als vídeos",
- "d84f8454": "A la cantonada de la miniatura d’un vídeo a la graella, per distingir-lo d’una imatge",
  "7fd2f9c1": "Mou els elements suprimits a la Paperera de reciclatge",
  "d5cacc0d": "Quan està desactivat, Suprimeix també esborra definitivament, com Maj+Supr",
  "de08d954": "Insereix:",
@@ -2715,5 +2714,8 @@
  "56f397c4": "Amaga lliscant",
  "248a7939": "Amb l'amagament automàtic activat, el Dock llisca cap avall per la vora de la pantalla i torna a pujar lliscant en lloc de desaparèixer de cop.",
  "0c14b71e": "Obre les sol·licituds «Mostra a la carpeta» en una sola subfinestra",
- "d4f61fbf": "Quan un altre programa (per exemple, les baixades del navegador) demana mostrar un fitxer a la seva carpeta, la pestanya s'obre amb una subfinestra i el fitxer seleccionat es veu fàcilment"
+ "d4f61fbf": "Quan un altre programa (per exemple, les baixades del navegador) demana mostrar un fitxer a la seva carpeta, la pestanya s'obre amb una subfinestra i el fitxer seleccionat es veu fàcilment",
+ "4e52239c": "Sobre la miniatura d'un vídeo a la quadrícula, per distingir-lo d'una imatge",
+ "1b859fcc": "Al mig",
+ "3610bfe5": "Petita, en un racó"
 }

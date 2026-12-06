@@ -2266,7 +2266,6 @@
  "3bbd886c": "Righe del nome nella griglia",
  "da7717ca": "I nomi lunghi occupano fino a questo numero di righe sotto l'icona",
  "b4a6907d": "Segno di riproduzione sui video",
- "d84f8454": "Nell'angolo della miniatura di un video nella griglia, per distinguerlo da un'immagine",
  "7fd2f9c1": "Sposta gli elementi eliminati nel Cestino",
  "d5cacc0d": "Se disattivato, Elimina cancella anche in modo definitivo, come Shift+Delete",
  "de08d954": "Inserisci:",
@@ -2715,5 +2714,8 @@
  "56f397c4": "Nascondi scorrendo",
  "248a7939": "Con l'occultamento automatico attivo, il Dock scivola in basso oltre il bordo dello schermo e risale invece di sparire di colpo.",
  "0c14b71e": "Apri le richieste \"Mostra nella cartella\" in un solo riquadro",
- "d4f61fbf": "Quando un altro programma (per esempio i download del browser) chiede di mostrare un file nella sua cartella, la scheda si apre con un solo riquadro, così il file selezionato si vede bene"
+ "d4f61fbf": "Quando un altro programma (per esempio i download del browser) chiede di mostrare un file nella sua cartella, la scheda si apre con un solo riquadro, così il file selezionato si vede bene",
+ "4e52239c": "Sulla miniatura di un video nella griglia, per distinguerlo da un'immagine",
+ "1b859fcc": "Al centro",
+ "3610bfe5": "Piccolo, in un angolo"
 }

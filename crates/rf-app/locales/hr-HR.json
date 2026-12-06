@@ -2266,7 +2266,6 @@
  "3bbd886c": "Redovi naziva u mreži",
  "da7717ca": "Dugi nazivi zauzimaju do ovoliko redaka ispod ikone",
  "b4a6907d": "Oznaka reprodukcije na videozapisima",
- "d84f8454": "U kutu sličice videozapisa u mreži, da se razlikuje od slike",
  "7fd2f9c1": "Premjesti izbrisane stavke u Koš za otpatke",
  "d5cacc0d": "Kad je isključeno, Delete briše i trajno, kao Shift+Delete",
  "de08d954": "Umetni:",
@@ -2715,5 +2714,8 @@
  "56f397c4": "Skrivanje klizanjem",
  "248a7939": "Uz uključeno automatsko skrivanje Dock klizi dolje preko ruba zaslona i natrag gore umjesto da odjednom nestane.",
  "0c14b71e": "Zahtjeve „Prikaži u mapi” otvaraj u jednom oknu",
- "d4f61fbf": "Kad drugi program (npr. preuzimanja preglednika) zatraži prikaz datoteke u njezinoj mapi, kartica se otvara s jednim oknom pa se odabrana datoteka lako vidi"
+ "d4f61fbf": "Kad drugi program (npr. preuzimanja preglednika) zatraži prikaz datoteke u njezinoj mapi, kartica se otvara s jednim oknom pa se odabrana datoteka lako vidi",
+ "4e52239c": "Na sličici videozapisa u rešetki, da se razlikuje od slike",
+ "1b859fcc": "U sredini",
+ "3610bfe5": "Mala, u kutu"
 }

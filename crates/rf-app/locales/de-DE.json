@@ -2266,7 +2266,6 @@
  "3bbd886c": "Namenszeilen im Raster",
  "da7717ca": "Lange Namen belegen unter dem Symbol bis zu so vielen Zeilen",
  "b4a6907d": "Wiedergabezeichen bei Videos",
- "d84f8454": "In der Ecke der Vorschau eines Videos im Raster, um es von einem Bild zu unterscheiden",
  "7fd2f9c1": "Gelöschte Elemente in den Papierkorb verschieben",
  "d5cacc0d": "Wenn aus, löscht Entf die Elemente ebenfalls endgültig, wie Umschalt+Entf",
  "de08d954": "Einfügen:",
@@ -2715,5 +2714,8 @@
  "56f397c4": "Weggleiten",
  "248a7939": "Bei automatischem Ausblenden gleitet das Dock über den Bildschirmrand nach unten und wieder hinauf, statt schlagartig zu verschwinden.",
  "0c14b71e": "„Im Ordner anzeigen“-Anfragen in einem Bereich öffnen",
- "d4f61fbf": "Wenn ein anderes Programm (etwa die Downloads eines Browsers) eine Datei in ihrem Ordner zeigen lässt, öffnet sich der Tab mit einem Bereich, damit die ausgewählte Datei gut zu sehen ist"
+ "d4f61fbf": "Wenn ein anderes Programm (etwa die Downloads eines Browsers) eine Datei in ihrem Ordner zeigen lässt, öffnet sich der Tab mit einem Bereich, damit die ausgewählte Datei gut zu sehen ist",
+ "4e52239c": "Auf dem Vorschaubild eines Videos im Raster, damit es sich von einem Bild unterscheidet",
+ "1b859fcc": "In der Mitte",
+ "3610bfe5": "Klein, in einer Ecke"
 }

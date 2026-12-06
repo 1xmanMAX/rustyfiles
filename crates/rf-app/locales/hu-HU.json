@@ -2266,7 +2266,6 @@
  "3bbd886c": "Sorok száma a rácsban",
  "da7717ca": "A hosszú nevek legfeljebb ennyi sorban jelennek meg az ikon alatt",
  "b4a6907d": "Lejátszásjel a videókon",
- "d84f8454": "A videó bélyegképének sarkában a rácsnézetben, hogy megkülönböztesse a képtől",
  "7fd2f9c1": "Törölt elemek áthelyezése a Lomtárba",
  "d5cacc0d": "Kikapcsolt állapotban a Delete is véglegesen töröl, mint a Shift+Delete",
  "de08d954": "Beszúrás:",
@@ -2715,5 +2714,8 @@
  "56f397c4": "Elcsúszva rejtés",
  "248a7939": "Automatikus elrejtéskor a Dock lecsúszik a képernyő széle mögé, majd visszacsúszik, ahelyett hogy egyszerre eltűnne.",
  "0c14b71e": "A „Megjelenítés a mappában” kérések egy panelen nyíljanak",
- "d4f61fbf": "Ha egy másik program (például a böngésző letöltései) egy fájlt a mappájában kér megmutatni, a lap egy panellel nyílik meg, így a kijelölt fájl jól látszik"
+ "d4f61fbf": "Ha egy másik program (például a böngésző letöltései) egy fájlt a mappájában kér megmutatni, a lap egy panellel nyílik meg, így a kijelölt fájl jól látszik",
+ "4e52239c": "A videó bélyegképén a rácsnézetben, hogy megkülönböztethető legyen a képektől",
+ "1b859fcc": "Középen",
+ "3610bfe5": "Kicsi, a sarokban"
 }

@@ -2266,7 +2266,6 @@
  "3bbd886c": "Nimirivit ruudukossa",
  "da7717ca": "Pitkät nimet vievät kuvakkeen alla enintään tämän verran rivejä",
  "b4a6907d": "Toistomerkki videoissa",
- "d84f8454": "Videon esikatselukuvan kulmassa ruudukossa, jotta se erottuu kuvasta",
  "7fd2f9c1": "Siirrä poistetut kohteet roskakoriin",
  "d5cacc0d": "Kun tämä on pois päältä, Delete poistaa myös pysyvästi, kuten Shift+Delete",
  "de08d954": "Lisää:",
@@ -2715,5 +2714,8 @@
  "56f397c4": "Liu'uta piiloon",
  "248a7939": "Kun automaattinen piilotus on käytössä, Dock liukuu näytön reunan yli alas ja takaisin ylös sen sijaan, että katoaisi kerralla.",
  "0c14b71e": "Avaa ”Näytä kansiossa” -pyynnöt yhdessä ruudussa",
- "d4f61fbf": "Kun toinen ohjelma (esimerkiksi selaimen lataukset) pyytää näyttämään tiedoston sen kansiossa, välilehti avautuu yhdellä ruudulla, jolloin valittu tiedosto erottuu helposti"
+ "d4f61fbf": "Kun toinen ohjelma (esimerkiksi selaimen lataukset) pyytää näyttämään tiedoston sen kansiossa, välilehti avautuu yhdellä ruudulla, jolloin valittu tiedosto erottuu helposti",
+ "4e52239c": "Videon pikkukuvassa ruudukossa, jotta sen erottaa kuvasta",
+ "1b859fcc": "Keskellä",
+ "3610bfe5": "Pieni, kulmassa"
 }

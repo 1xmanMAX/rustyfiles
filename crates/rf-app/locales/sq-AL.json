@@ -2266,7 +2266,6 @@
  "3bbd886c": "Rreshtat e emrit në rrjet",
  "da7717ca": "Emrat e gjatë zënë deri në këtë numër rreshtash nën ikonë",
  "b4a6907d": "Shenja e luajtjes te videot",
- "d84f8454": "Në qoshen e miniaturës së videos në rrjet, për ta dalluar nga një foto",
  "7fd2f9c1": "Zhvendos elementët e fshirë në Koshin e riciklimit",
  "d5cacc0d": "Kur është joaktiv, Fshi i fshin përgjithmonë, si Shift+Fshi",
  "de08d954": "Fut:",
@@ -2715,5 +2714,8 @@
  "56f397c4": "Fshih duke rrëshqitur",
  "248a7939": "Me fshehjen automatike aktive, Dock rrëshqet poshtë përtej skajit të ekranit dhe kthehet lart, në vend që të zhduket menjëherë.",
  "0c14b71e": "Hap kërkesat \"Shfaq në dosje\" në një panel të vetëm",
- "d4f61fbf": "Kur një program tjetër (p.sh. shkarkimet e shfletuesit) kërkon të shfaqë një skedar në dosjen e tij, skeda hapet me një panel, që skedari i zgjedhur të shihet lehtë"
+ "d4f61fbf": "Kur një program tjetër (p.sh. shkarkimet e shfletuesit) kërkon të shfaqë një skedar në dosjen e tij, skeda hapet me një panel, që skedari i zgjedhur të shihet lehtë",
+ "4e52239c": "Mbi miniaturën e një videoje në rrjetë, për ta dalluar nga një figurë",
+ "1b859fcc": "Në mes",
+ "3610bfe5": "E vogël, në një cep"
 }

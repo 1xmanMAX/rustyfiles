@@ -2266,7 +2266,6 @@
  "3bbd886c": "Wiersze nazwy w siatce",
  "da7717ca": "Długie nazwy zajmują pod ikoną do tylu wierszy",
  "b4a6907d": "Znacznik odtwarzania na wideo",
- "d84f8454": "W rogu miniatury wideo w siatce, aby odróżnić je od zdjęć",
  "7fd2f9c1": "Przenoś usunięte elementy do Kosza",
  "d5cacc0d": "Po wyłączeniu Delete również usuwa trwale, jak Shift+Delete",
  "de08d954": "Wstaw:",
@@ -2715,5 +2714,8 @@
  "56f397c4": "Chowaj z przesunięciem",
  "248a7939": "Przy włączonym automatycznym ukrywaniu Dock zsuwa się poza krawędź ekranu i wysuwa z powrotem, zamiast znikać od razu.",
  "0c14b71e": "Otwieraj żądania „Pokaż w folderze” w jednym panelu",
- "d4f61fbf": "Gdy inny program (np. pobrane pliki przeglądarki) prosi o pokazanie pliku w jego folderze, karta otwiera się z jednym panelem, aby zaznaczony plik był dobrze widoczny"
+ "d4f61fbf": "Gdy inny program (np. pobrane pliki przeglądarki) prosi o pokazanie pliku w jego folderze, karta otwiera się z jednym panelem, aby zaznaczony plik był dobrze widoczny",
+ "4e52239c": "Na miniaturze wideo w siatce, aby odróżnić je od obrazu",
+ "1b859fcc": "Na środku",
+ "3610bfe5": "Mały, w rogu"
 }

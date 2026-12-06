@@ -2266,7 +2266,6 @@
  "3bbd886c": "Líneas del nombre en la cuadrícula",
  "da7717ca": "Los nombres largos ocupan hasta esta cantidad de líneas debajo del icono",
  "b4a6907d": "Marca de reproducción en los videos",
- "d84f8454": "En la esquina de la miniatura de un video en la cuadrícula, para distinguirlo de una imagen",
  "7fd2f9c1": "Mover los elementos eliminados a la Papelera de reciclaje",
  "d5cacc0d": "Si está desactivado, Suprimir también elimina de forma permanente, como Mayús+Suprimir",
  "de08d954": "Insertar:",
@@ -2715,5 +2714,8 @@
  "56f397c4": "Ocultar deslizando",
  "248a7939": "Con el ocultamiento automático activado, el Dock se desliza hacia abajo por el borde de la pantalla y vuelve a subir en lugar de desaparecer de golpe.",
  "0c14b71e": "Abrir las solicitudes \"Mostrar en carpeta\" en un solo panel",
- "d4f61fbf": "Cuando otro programa (por ejemplo, las descargas del navegador) pide mostrar un archivo en su carpeta, la pestaña se abre con un solo panel y el archivo seleccionado se ve con facilidad"
+ "d4f61fbf": "Cuando otro programa (por ejemplo, las descargas del navegador) pide mostrar un archivo en su carpeta, la pestaña se abre con un solo panel y el archivo seleccionado se ve con facilidad",
+ "4e52239c": "Sobre la miniatura de un video en la cuadrícula, para distinguirlo de una imagen",
+ "1b859fcc": "En el centro",
+ "3610bfe5": "Pequeña, en una esquina"
 }

@@ -2266,7 +2266,6 @@
  "3bbd886c": "Linjer for navn i rutenettet",
  "da7717ca": "Lange navn tar opp til så mange linjer under ikonet",
  "b4a6907d": "Avspillingsmerke på videoer",
- "d84f8454": "I hjørnet av en videominiatyr i rutenettet, for å skille den fra et bilde",
  "7fd2f9c1": "Flytt slettede elementer til Papirkurven",
  "d5cacc0d": "Når av, sletter Slett også permanent, som Shift+Delete",
  "de08d954": "Sett inn:",
@@ -2715,5 +2714,8 @@
  "56f397c4": "Gli bort",
  "248a7939": "Med automatisk skjuling på glir Dock ned over skjermkanten og opp igjen i stedet for å forsvinne med en gang.",
  "0c14b71e": "Åpne «Vis i mappe»-forespørsler i én rute",
- "d4f61fbf": "Når et annet program (for eksempel nettleserens nedlastinger) ber om å vise en fil i mappen sin, åpnes fanen med én rute, slik at den valgte filen er lett å se"
+ "d4f61fbf": "Når et annet program (for eksempel nettleserens nedlastinger) ber om å vise en fil i mappen sin, åpnes fanen med én rute, slik at den valgte filen er lett å se",
+ "4e52239c": "På en videos miniatyrbilde i rutenettet, så den skilles fra et bilde",
+ "1b859fcc": "I midten",
+ "3610bfe5": "Liten, i et hjørne"
 }
