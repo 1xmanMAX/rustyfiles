@@ -16415,5 +16415,11 @@
   "key": "+{n} daha",
   "tr": "+{n} daha",
   "en": "+{n} more"
+ },
+ {
+  "id": "46d3a16d",
+  "key": "Bu RAW dosyasının tam resmi okunamadı: Windows'un \"Ham Görüntü Uzantısı\" gerekli (Microsoft Store)",
+  "tr": "Bu RAW dosyasının tam resmi okunamadı: Windows'un \"Ham Görüntü Uzantısı\" gerekli (Microsoft Store)",
+  "en": "The full picture of this RAW file could not be read: Windows' \"Raw Image Extension\" is needed (Microsoft Store)"
  }
 ]

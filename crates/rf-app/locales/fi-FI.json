@@ -2710,5 +2710,6 @@
  "a27364ef": "Google-kalenterissa: kalenterin asetukset › ”Salainen osoite iCal-muodossa”. Myös Outlookin ja Applen julkaistut kalenterilinkit toimivat. Tapahtumat vain luetaan, mihinkään ei kirjauduta ja osoite pysyy tällä tietokoneella.",
  "60495ab7": "Ei tapahtumia",
  "dc8a1c59": "Koko päivä",
- "4778563e": "+{n} lisää"
+ "4778563e": "+{n} lisää",
+ "46d3a16d": "Tämän RAW-tiedoston koko kuvaa ei voitu lukea: tarvitaan Windowsin ”Raw Image Extension” (Microsoft Store)"
 }

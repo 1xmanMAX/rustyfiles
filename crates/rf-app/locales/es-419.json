@@ -2710,5 +2710,6 @@
  "a27364ef": "En Google Calendar: configuración del calendario › \"Dirección secreta en formato iCal\". También sirven los enlaces publicados de Outlook y Apple. Los eventos solo se leen, no se inicia sesión y la dirección se queda en esta PC.",
  "60495ab7": "Sin eventos",
  "dc8a1c59": "Todo el día",
- "4778563e": "+{n} más"
+ "4778563e": "+{n} más",
+ "46d3a16d": "No se pudo leer la imagen completa de este archivo RAW: se necesita la \"Raw Image Extension\" de Windows (Microsoft Store)"
 }

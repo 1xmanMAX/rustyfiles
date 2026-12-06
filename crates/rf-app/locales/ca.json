@@ -2710,5 +2710,6 @@
  "a27364ef": "A Google Calendar: configuració del calendari › \"Adreça secreta en format iCal\". També funcionen els enllaços publicats d'Outlook i d'Apple. Els esdeveniments només es llegeixen, no s'inicia cap sessió i l'adreça es queda en aquest PC.",
  "60495ab7": "Cap esdeveniment",
  "dc8a1c59": "Tot el dia",
- "4778563e": "+{n} més"
+ "4778563e": "+{n} més",
+ "46d3a16d": "No s'ha pogut llegir la imatge completa d'aquest fitxer RAW: cal la \"Raw Image Extension\" de Windows (Microsoft Store)"
 }

@@ -2710,5 +2710,6 @@
  "a27364ef": "Dans Google Agenda : paramètres de l’agenda › « Adresse secrète au format iCal ». Les liens d’agenda publiés d’Outlook et d’Apple marchent aussi. Les événements sont seulement lus, aucune connexion n’a lieu et l’adresse reste sur ce PC.",
  "60495ab7": "Aucun événement",
  "dc8a1c59": "Toute la journée",
- "4778563e": "+{n} de plus"
+ "4778563e": "+{n} de plus",
+ "46d3a16d": "L’image complète de ce fichier RAW n’a pas pu être lue : l’« Extension d’image RAW » de Windows est nécessaire (Microsoft Store)"
 }

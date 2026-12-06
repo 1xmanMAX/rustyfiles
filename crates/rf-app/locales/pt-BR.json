@@ -2710,5 +2710,6 @@
  "a27364ef": "No Google Agenda: configurações da agenda › \"Endereço secreto no formato iCal\". Links publicados de agendas do Outlook e da Apple também funcionam. Os eventos só são lidos, nenhum login é feito e o endereço fica neste PC.",
  "60495ab7": "Nenhum evento",
  "dc8a1c59": "Dia inteiro",
- "4778563e": "+{n} mais"
+ "4778563e": "+{n} mais",
+ "46d3a16d": "Não foi possível ler a imagem completa deste arquivo RAW: é necessária a \"Raw Image Extension\" do Windows (Microsoft Store)"
 }

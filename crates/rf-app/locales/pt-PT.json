@@ -2710,5 +2710,6 @@
  "a27364ef": "No Google Calendar: definições do calendário › \"Endereço secreto em formato iCal\". As ligações publicadas de calendários do Outlook e da Apple também funcionam. Os eventos só são lidos, não é iniciada sessão e o endereço fica neste PC.",
  "60495ab7": "Sem eventos",
  "dc8a1c59": "Dia inteiro",
- "4778563e": "+{n} mais"
+ "4778563e": "+{n} mais",
+ "46d3a16d": "Não foi possível ler a imagem completa deste ficheiro RAW: é necessária a \"Raw Image Extension\" do Windows (Microsoft Store)"
 }

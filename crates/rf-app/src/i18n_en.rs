@@ -413,6 +413,7 @@ pub const EN: &[(&str, &str)] = &[
     ("Gizlenmeden önce bekleme", "Wait before hiding"),
     ("Başlat yalnızca ana ekranda", "Start on the main screen only"),
     ("Takvim adresi (iCal)", "Calendar address (iCal)"),
+    ("Bu RAW dosyasının tam resmi okunamadı: Windows'un \"Ham Görüntü Uzantısı\" gerekli (Microsoft Store)", "The full picture of this RAW file could not be read: Windows' \"Raw Image Extension\" is needed (Microsoft Store)"),
     ("Ayarlanmadı: takvimde etkinlik gösterilmez", "Not set: no events in the calendar"),
     ("Ayarlandı: etkinlikleri saatin panelinde", "Set: its events are in the clock's panel"),
     ("Google Takvim'de: takvimin ayarları › \"iCal biçimindeki gizli adres\". Outlook ve Apple takvimlerinin yayımlanmış bağlantıları da olur. Etkinlikler yalnızca okunur, oturum açılmaz; adres bu bilgisayarda kalır.", "In Google Calendar: the calendar's settings › \"Secret address in iCal format\". Outlook's and Apple's published calendar links work too. The events are only read, nothing is signed in to, and the address stays on this PC."),
