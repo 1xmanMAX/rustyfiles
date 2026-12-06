@@ -3757,7 +3757,9 @@ impl FolderView {
     }
     fn grid_row_h(&self) -> Pixels {
         match self.grid_style {
-            GridStyle::Tiles => px(GRID_SIZES[self.grid_size as usize].1 - if crate::settings::compact_items() { COMPACT_TILE_SAVE } else { 0. } + extra_name_lines() as f32 * TILE_NAME_LINE),
+            GridStyle::Tiles => px(GRID_SIZES[self.grid_size as usize].1 - if crate::settings::compact_items() { COMPACT_TILE_SAVE } else { 0. }
+                + extra_name_lines() as f32 * TILE_NAME_LINE
+                + if crate::settings::tile_size_line() { TILE_NAME_LINE } else { 0. }),
             GridStyle::Cards => px(CARD_ROW_H),
             // (Settings › Compact spacing: lower lines, as Details' rows are; it did not touch the List, a Discord report)
             GridStyle::List => px(if crate::settings::compact_items() { LIST_ROW_COMPACT } else { LIST_ROW }),
@@ -4181,7 +4183,8 @@ impl FolderView {
         let &ei = self.visible.get(vi)?;
         // a folder's size on its card, as the Size column has it (issue 568): measured with Settings › "Calculate folder sizes",
         // otherwise only one measured already
-        let card_dir_size: Option<String> = (style == GridStyle::Cards
+        // (a folder's size for a card, and for a tile with the size line on)
+        let card_dir_size: Option<String> = ((style == GridStyle::Cards || (style == GridStyle::Tiles && crate::settings::tile_size_line()))
             && self.entries[ei as usize].is_dir()
             && !self.location().path().is_some_and(crate::archive_view::is_browsable_path))
         .then(|| self.path_of(ei))
@@ -4369,6 +4372,11 @@ impl FolderView {
             f.push(format::datetime(e.modified_ms));
             f
         });
+        // Settings › "Size under the name" (discussion 529): a file's size, a folder's when it is known
+        let size_line = (style == GridStyle::Tiles && crate::settings::tile_size_line())
+            .then(|| if e.is_dir() { card_dir_size.clone() } else { Some(format::size(e.size)) })
+            .flatten()
+            .map(|s| div().w_full().text_xs().line_height(px(TILE_NAME_LINE)).text_center().text_color(p.text_tertiary).whitespace_nowrap().child(s));
         let name_text = crate::rtl::display_text(&self.row_label(e, show_ext, renamed.as_ref()));
         let renaming_here = self.renaming.as_ref().is_some_and(|(i, _)| *i == ei);
         // Settings › "Show checkboxes when selecting items" in every layout, not only Details (issues 650, 667)
@@ -4421,9 +4429,15 @@ impl FolderView {
             match style {
             // (compact: the 4 px around the picture, the gap under it and half the cell's padding go, see COMPACT_TILE_SAVE)
             GridStyle::Tiles if crate::settings::compact_items() => {
-                v_flex().px_1().py(px(2.)).items_center().child(div().size(visual_px).flex().items_center().justify_center().child(visual)).child(label)
+                v_flex().px_1().py(px(2.)).items_center().child(div().size(visual_px).flex().items_center().justify_center().child(visual)).child(label).children(size_line)
             }
-            GridStyle::Tiles => v_flex().p_1().gap_1().items_center().child(div().size(visual_px + px(4.)).flex().items_center().justify_center().child(visual)).child(label),
+            GridStyle::Tiles => v_flex()
+                .p_1()
+                .gap_1()
+                .items_center()
+                .child(div().size(visual_px + px(4.)).flex().items_center().justify_center().child(visual))
+                .child(label)
+                .children(size_line),
             GridStyle::Cards => h_flex()
                 .px_2()
                 .gap_3()

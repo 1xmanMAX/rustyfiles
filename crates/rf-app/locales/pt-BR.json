@@ -2734,5 +2734,7 @@
  "4bc9017a": "Painel fechado ao desativar o painel duplo",
  "6ebd4d4f": "O da direita",
  "25899c1e": "O da esquerda",
- "32ac27bf": "O que não está em uso"
+ "32ac27bf": "O que não está em uso",
+ "bdef47fe": "Tamanho sob o nome na grade",
+ "ccae2600": "O tamanho de cada item abaixo dele; o de uma pasta quando é conhecido"
 }

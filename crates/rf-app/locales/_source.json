@@ -16559,5 +16559,17 @@
   "key": "Kullanılmayan",
   "tr": "Kullanılmayan",
   "en": "The one not in use"
+ },
+ {
+  "id": "bdef47fe",
+  "key": "Izgarada adın altında boyut",
+  "tr": "Izgarada adın altında boyut",
+  "en": "Size under the name in the grid"
+ },
+ {
+  "id": "ccae2600",
+  "key": "Her öğenin altında boyutu yazar; klasörlerinki, boyutu biliniyorsa",
+  "tr": "Her öğenin altında boyutu yazar; klasörlerinki, boyutu biliniyorsa",
+  "en": "Each item's size under it; a folder's when its size is known"
  }
 ]

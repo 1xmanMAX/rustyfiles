@@ -2734,5 +2734,7 @@
  "4bc9017a": "Rude, der lukkes, når dobbeltrude slås fra",
  "6ebd4d4f": "Den højre",
  "25899c1e": "Den venstre",
- "32ac27bf": "Den, der ikke er i brug"
+ "32ac27bf": "Den, der ikke er i brug",
+ "bdef47fe": "Størrelse under navnet i gitteret",
+ "ccae2600": "Hvert elements størrelse under det; en mappes, når størrelsen kendes"
 }

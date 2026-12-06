@@ -2734,5 +2734,7 @@
  "4bc9017a": "Rute som lukkes når dobbel rute slås av",
  "6ebd4d4f": "Den høyre",
  "25899c1e": "Den venstre",
- "32ac27bf": "Den som ikke er i bruk"
+ "32ac27bf": "Den som ikke er i bruk",
+ "bdef47fe": "Størrelse under navnet i rutenettet",
+ "ccae2600": "Hvert elements størrelse under det; en mappes når størrelsen er kjent"
 }

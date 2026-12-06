@@ -2734,5 +2734,7 @@
  "4bc9017a": "Riquadro chiuso quando si disattiva il doppio riquadro",
  "6ebd4d4f": "Quello a destra",
  "25899c1e": "Quello a sinistra",
- "32ac27bf": "Quello non in uso"
+ "32ac27bf": "Quello non in uso",
+ "bdef47fe": "Dimensione sotto il nome nella griglia",
+ "ccae2600": "La dimensione di ogni elemento sotto di esso; quella di una cartella quando è nota"
 }

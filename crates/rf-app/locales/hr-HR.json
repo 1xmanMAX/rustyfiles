@@ -2734,5 +2734,7 @@
  "4bc9017a": "Okno koje se zatvara kad se isključi dvostruko okno",
  "6ebd4d4f": "Desno",
  "25899c1e": "Lijevo",
- "32ac27bf": "Ono koje se ne koristi"
+ "32ac27bf": "Ono koje se ne koristi",
+ "bdef47fe": "Veličina ispod naziva u rešetki",
+ "ccae2600": "Veličina svake stavke ispod nje; mape kad je poznata"
 }

@@ -984,6 +984,9 @@ pub struct Settings {
     pub alternating_rows: bool,
     /// Lines of a name under a tile in the grid (2 to 4; issue 452: two cut long names short). The row grows by a line each.
     pub tile_name_lines: u8,
+    /// A line with the size under each tile's name in the grid (off; discussion 529: Cards show it, the grid did not). A folder's
+    /// size when it is known (Calculate folder sizes, or measured by hand).
+    pub tile_size_line: bool,
     /// A small play mark on a video's thumbnail in the grid, so that it is told from a picture (issue 452).
     pub video_badge: bool,
     /// The play mark small, in the bottom-left corner of the video's picture instead of large in its middle (off). Discussion 928:
@@ -1586,6 +1589,7 @@ impl Default for Settings {
             compact_items: false,
             alternating_rows: false,
             tile_name_lines: 2,
+            tile_size_line: false,
             video_badge: true,
             video_badge_corner: false,
             props_size: None,
@@ -1933,6 +1937,13 @@ pub fn tile_name_lines() -> u8 {
     TILE_NAME_LINES.load(std::sync::atomic::Ordering::Relaxed)
 }
 
+/// A grid tile has a line with the item's size under its name (`Settings::tile_size_line`).
+pub fn tile_size_line() -> bool {
+    TILE_SIZE_LINE.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+static TILE_SIZE_LINE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 static TILE_NAME_LINES: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(2);
 
 pub fn compact_items() -> bool {
@@ -2237,6 +2248,7 @@ impl Settings {
         COMPACT_WINDOW.store(self.compact_window, Ordering::Relaxed);
         COMPACT_ITEMS.store(self.compact_items, Ordering::Relaxed);
         TILE_NAME_LINES.store(self.tile_name_lines.clamp(2, 4), Ordering::Relaxed);
+        TILE_SIZE_LINE.store(self.tile_size_line, Ordering::Relaxed);
         crate::places::RECENT_ARRIVALS.store(self.recent_arrivals, Ordering::Relaxed);
         rf_win::dnd::set_plain_drag(match self.plain_drag {
             PlainDrag::Auto => 0,

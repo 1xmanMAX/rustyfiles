@@ -2734,5 +2734,7 @@
  "4bc9017a": "Panel zamykany po wyłączeniu podwójnego panelu",
  "6ebd4d4f": "Prawy",
  "25899c1e": "Lewy",
- "32ac27bf": "Nieużywany"
+ "32ac27bf": "Nieużywany",
+ "bdef47fe": "Rozmiar pod nazwą w siatce",
+ "ccae2600": "Rozmiar każdego elementu pod nim; folderu, gdy jest znany"
 }

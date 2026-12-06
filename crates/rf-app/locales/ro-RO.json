@@ -2734,5 +2734,7 @@
  "4bc9017a": "Panoul care se închide la oprirea panoului dublu",
  "6ebd4d4f": "Cel din dreapta",
  "25899c1e": "Cel din stânga",
- "32ac27bf": "Cel nefolosit"
+ "32ac27bf": "Cel nefolosit",
+ "bdef47fe": "Dimensiunea sub nume în grilă",
+ "ccae2600": "Dimensiunea fiecărui element sub el; a unui folder când este cunoscută"
 }

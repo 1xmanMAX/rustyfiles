@@ -2734,5 +2734,7 @@
  "4bc9017a": "Anak tetingkap yang ditutup apabila dwi anak tetingkap dimatikan",
  "6ebd4d4f": "Yang kanan",
  "25899c1e": "Yang kiri",
- "32ac27bf": "Yang tidak digunakan"
+ "32ac27bf": "Yang tidak digunakan",
+ "bdef47fe": "Saiz di bawah nama dalam grid",
+ "ccae2600": "Saiz setiap item di bawahnya; saiz folder apabila diketahui"
 }

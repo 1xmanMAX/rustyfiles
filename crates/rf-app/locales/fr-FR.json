@@ -2734,5 +2734,7 @@
  "4bc9017a": "Volet fermé à la désactivation du double volet",
  "6ebd4d4f": "Celui de droite",
  "25899c1e": "Celui de gauche",
- "32ac27bf": "Celui qui n’est pas utilisé"
+ "32ac27bf": "Celui qui n’est pas utilisé",
+ "bdef47fe": "Taille sous le nom dans la grille",
+ "ccae2600": "La taille de chaque élément en dessous ; celle d’un dossier quand elle est connue"
 }

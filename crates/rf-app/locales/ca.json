@@ -2734,5 +2734,7 @@
  "4bc9017a": "Subfinestra que es tanca en desactivar la doble subfinestra",
  "6ebd4d4f": "La de la dreta",
  "25899c1e": "La de l'esquerra",
- "32ac27bf": "La que no s'usa"
+ "32ac27bf": "La que no s'usa",
+ "bdef47fe": "Mida sota el nom a la quadrícula",
+ "ccae2600": "La mida de cada element a sota; la d'una carpeta quan se sap"
 }

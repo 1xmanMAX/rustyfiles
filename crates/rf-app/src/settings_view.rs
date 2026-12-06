@@ -2249,6 +2249,13 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         )),
         (AppearanceGroup::Files, card(
             p,
+            L::HardDrive,
+            t!("Izgarada adın altında boyut"),
+            Some(t!("Her öğenin altında boyutu yazar; klasörlerinki, boyutu biliniyorsa")),
+            sw("tile-size-line", p, s.tile_size_line, |s, v| s.tile_size_line = v),
+        )),
+        (AppearanceGroup::Files, card(
+            p,
             L::Play,
             t!("Videolarda oynat işareti"),
             Some(t!("Izgarada videoların küçük resminin üstünde, resimlerden ayırt edilsin diye")),

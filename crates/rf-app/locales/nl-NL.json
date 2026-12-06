@@ -2734,5 +2734,7 @@
  "4bc9017a": "Deelvenster dat sluit als dubbel deelvenster uitgaat",
  "6ebd4d4f": "Het rechter",
  "25899c1e": "Het linker",
- "32ac27bf": "Het niet gebruikte"
+ "32ac27bf": "Het niet gebruikte",
+ "bdef47fe": "Grootte onder de naam in het raster",
+ "ccae2600": "De grootte van elk item eronder; die van een map als die bekend is"
 }

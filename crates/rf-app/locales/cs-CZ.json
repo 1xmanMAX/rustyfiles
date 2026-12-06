@@ -2734,5 +2734,7 @@
  "4bc9017a": "Panel, který se zavře po vypnutí dvou panelů",
  "6ebd4d4f": "Pravý",
  "25899c1e": "Levý",
- "32ac27bf": "Ten, který se nepoužívá"
+ "32ac27bf": "Ten, který se nepoužívá",
+ "bdef47fe": "Velikost pod názvem v mřížce",
+ "ccae2600": "Velikost každé položky pod ní; u složky, když je známa"
 }

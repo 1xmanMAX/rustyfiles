@@ -2262,6 +2262,8 @@ pub const EN: &[(&str, &str)] = &[
     ("Aynı türdekileri seç", "Select the same type"),
     ("Tüm sütunları sığdır", "Size all columns to fit"),
     ("Kenar çubuğu satırları", "Sidebar rows"),
+    ("Izgarada adın altında boyut", "Size under the name in the grid"),
+    ("Her öğenin altında boyutu yazar; klasörlerinki, boyutu biliniyorsa", "Each item's size under it; a folder's when its size is known"),
     ("Çift bölme kapanınca kapanan bölme", "Pane that closes when dual pane is switched off"),
     ("Sağdaki", "The right one"),
     ("Soldaki", "The left one"),
