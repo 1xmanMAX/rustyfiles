@@ -16337,5 +16337,11 @@
   "key": "Başka adla",
   "tr": "Başka adla",
   "en": "Under another name"
+ },
+ {
+  "id": "6a60961d",
+  "key": "Listeden kaldır (Shift+Delete)",
+  "tr": "Listeden kaldır (Shift+Delete)",
+  "en": "Remove from the list (Shift+Delete)"
  }
 ]

@@ -758,6 +758,7 @@ pub const EN: &[(&str, &str)] = &[
     ("İkisini de tut", "Keep both"),
     ("Başka adla…", "Under another name…"),
     ("Başka adla", "Under another name"),
+    ("Listeden kaldır (Shift+Delete)", "Remove from the list (Shift+Delete)"),
     ("Atla", "Skip"),
     ("Gelen", "Incoming"),
     ("Hedefte", "Existing"),
