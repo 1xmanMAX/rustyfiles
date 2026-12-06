@@ -2713,5 +2713,7 @@
  "4778563e": "+{n} další",
  "46d3a16d": "Celý obraz tohoto souboru RAW se nepodařilo přečíst: je potřeba „Raw Image Extension“ systému Windows (Microsoft Store)",
  "56f397c4": "Skrývat posunutím",
- "248a7939": "Při zapnutém automatickém skrývání Dock sjede dolů za okraj obrazovky a vyjede zpět nahoru, místo aby naráz zmizel."
+ "248a7939": "Při zapnutém automatickém skrývání Dock sjede dolů za okraj obrazovky a vyjede zpět nahoru, místo aby naráz zmizel.",
+ "0c14b71e": "Otevírat požadavky „Zobrazit ve složce“ v jednom panelu",
+ "d4f61fbf": "Když jiný program (například stažené soubory prohlížeče) požádá o zobrazení souboru v jeho složce, karta se otevře s jedním panelem a vybraný soubor je dobře vidět"
 }

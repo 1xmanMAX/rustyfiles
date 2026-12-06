@@ -2713,5 +2713,7 @@
  "4778563e": "+{n} więcej",
  "46d3a16d": "Nie udało się odczytać pełnego obrazu tego pliku RAW: potrzebne jest „Raw Image Extension” systemu Windows (Microsoft Store)",
  "56f397c4": "Chowaj z przesunięciem",
- "248a7939": "Przy włączonym automatycznym ukrywaniu Dock zsuwa się poza krawędź ekranu i wysuwa z powrotem, zamiast znikać od razu."
+ "248a7939": "Przy włączonym automatycznym ukrywaniu Dock zsuwa się poza krawędź ekranu i wysuwa z powrotem, zamiast znikać od razu.",
+ "0c14b71e": "Otwieraj żądania „Pokaż w folderze” w jednym panelu",
+ "d4f61fbf": "Gdy inny program (np. pobrane pliki przeglądarki) prosi o pokazanie pliku w jego folderze, karta otwiera się z jednym panelem, aby zaznaczony plik był dobrze widoczny"
 }

@@ -2713,5 +2713,7 @@
  "4778563e": "+{n} mere",
  "46d3a16d": "Hele billedet i denne RAW-fil kunne ikke læses: Windows' \"Raw Image Extension\" kræves (Microsoft Store)",
  "56f397c4": "Glid væk",
- "248a7939": "Med automatisk skjul slået til glider Dock ned over skærmkanten og op igen i stedet for at forsvinde med det samme."
+ "248a7939": "Med automatisk skjul slået til glider Dock ned over skærmkanten og op igen i stedet for at forsvinde med det samme.",
+ "0c14b71e": "Åbn \"Vis i mappe\"-anmodninger i én rude",
+ "d4f61fbf": "Når et andet program (f.eks. browserens overførsler) beder om at vise en fil i dens mappe, åbnes fanen med én rude, så den valgte fil er let at se"
 }

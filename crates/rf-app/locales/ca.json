@@ -2713,5 +2713,7 @@
  "4778563e": "+{n} més",
  "46d3a16d": "No s'ha pogut llegir la imatge completa d'aquest fitxer RAW: cal la \"Raw Image Extension\" de Windows (Microsoft Store)",
  "56f397c4": "Amaga lliscant",
- "248a7939": "Amb l'amagament automàtic activat, el Dock llisca cap avall per la vora de la pantalla i torna a pujar lliscant en lloc de desaparèixer de cop."
+ "248a7939": "Amb l'amagament automàtic activat, el Dock llisca cap avall per la vora de la pantalla i torna a pujar lliscant en lloc de desaparèixer de cop.",
+ "0c14b71e": "Obre les sol·licituds «Mostra a la carpeta» en una sola subfinestra",
+ "d4f61fbf": "Quan un altre programa (per exemple, les baixades del navegador) demana mostrar un fitxer a la seva carpeta, la pestanya s'obre amb una subfinestra i el fitxer seleccionat es veu fàcilment"
 }

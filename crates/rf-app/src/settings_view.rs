@@ -1282,6 +1282,15 @@ fn general(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
 
     v.push(section(p, t!("Çift bölme")));
     v.push(card(p, L::Columns2, t!("Yeni sekmeleri çift bölmeyle aç"), None, sw("dual-new", p, s.dual_pane_new_tabs, |s, v| s.dual_pane_new_tabs = v)));
+    if s.dual_pane_new_tabs {
+        v.push(card(
+            p,
+            L::Square,
+            t!("\"Klasörde göster\" istekleri tek bölmede açılsın"),
+            Some(t!("Başka bir program (örneğin tarayıcının indirilenleri) bir dosyayı klasöründe göstermek istediğinde sekme tek bölmeyle açılır, seçili dosya kolayca görünür")),
+            sw("reveal-single", p, s.reveal_single_pane, |s, v| s.reveal_single_pane = v),
+        ));
+    }
     v.push(card(
         p,
         L::FolderOpen,

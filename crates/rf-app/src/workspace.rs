@@ -247,6 +247,8 @@ pub struct Workspace {
     crumb_room: std::rc::Rc<std::cell::Cell<f32>>,
     /// HyperDownload is installed: the sidebar has its row (looked at on start and when the Add-ons page changes something).
     hd_installed: bool,
+    /// The tab being opened now stays a single pane whatever "Open new tabs in dual pane" says (`open_tab_selecting`).
+    single_pane_once: bool,
     /// `addons::CHANGES` when `hd_installed` was looked at.
     hd_seen: u64,
     last_session: Vec<String>,
@@ -1216,6 +1218,7 @@ impl Workspace {
             viewport_w: 1300.,
             crumb_room: Default::default(),
             hd_installed: crate::addons::installed(crate::hyperdownload::ID).is_some(),
+            single_pane_once: false,
             hd_seen: crate::addons::CHANGES.load(std::sync::atomic::Ordering::Relaxed),
             last_session: Vec::new(),
             _bulk_sub: None,
@@ -1590,7 +1593,11 @@ impl Workspace {
 
     /// `open_tab`, then selects `select` (a name in that folder) once it is listed.
     pub fn open_tab_selecting(&mut self, loc: Location, select: Option<String>, window: &mut Window, cx: &mut Context<Self>) {
+        // a file to be shown selected, asked for by another program: one pane, if so set (discussion 1244: "the same folder open on
+        // both sides makes it harder to spot the selection")
+        self.single_pane_once = select.is_some() && cx.global::<crate::settings::Settings>().reveal_single_pane;
         self.open_tab(loc, window, cx);
+        self.single_pane_once = false;
         if let Some(name) = select {
             self.active_tab().update(cx, |v, _| v.set_reselect(name));
         }
@@ -1665,7 +1672,7 @@ impl Workspace {
             let loc = self.tabs[ix].left.read(cx).location();
             loc.path().is_some() || matches!(loc, Location::Home)
         };
-        if cx.global::<crate::settings::Settings>().dual_pane_new_tabs && dual_kind {
+        if cx.global::<crate::settings::Settings>().dual_pane_new_tabs && dual_kind && !self.single_pane_once {
             self.toggle_dual_pane(window, cx);
         }
     }

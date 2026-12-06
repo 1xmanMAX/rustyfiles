@@ -2713,5 +2713,7 @@
  "4778563e": "+{n} weitere",
  "46d3a16d": "Das ganze Bild dieser RAW-Datei konnte nicht gelesen werden: Die „Raw Image Extension“ von Windows wird benötigt (Microsoft Store)",
  "56f397c4": "Weggleiten",
- "248a7939": "Bei automatischem Ausblenden gleitet das Dock über den Bildschirmrand nach unten und wieder hinauf, statt schlagartig zu verschwinden."
+ "248a7939": "Bei automatischem Ausblenden gleitet das Dock über den Bildschirmrand nach unten und wieder hinauf, statt schlagartig zu verschwinden.",
+ "0c14b71e": "„Im Ordner anzeigen“-Anfragen in einem Bereich öffnen",
+ "d4f61fbf": "Wenn ein anderes Programm (etwa die Downloads eines Browsers) eine Datei in ihrem Ordner zeigen lässt, öffnet sich der Tab mit einem Bereich, damit die ausgewählte Datei gut zu sehen ist"
 }

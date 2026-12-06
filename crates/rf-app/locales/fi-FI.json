@@ -2713,5 +2713,7 @@
  "4778563e": "+{n} lisää",
  "46d3a16d": "Tämän RAW-tiedoston koko kuvaa ei voitu lukea: tarvitaan Windowsin ”Raw Image Extension” (Microsoft Store)",
  "56f397c4": "Liu'uta piiloon",
- "248a7939": "Kun automaattinen piilotus on käytössä, Dock liukuu näytön reunan yli alas ja takaisin ylös sen sijaan, että katoaisi kerralla."
+ "248a7939": "Kun automaattinen piilotus on käytössä, Dock liukuu näytön reunan yli alas ja takaisin ylös sen sijaan, että katoaisi kerralla.",
+ "0c14b71e": "Avaa ”Näytä kansiossa” -pyynnöt yhdessä ruudussa",
+ "d4f61fbf": "Kun toinen ohjelma (esimerkiksi selaimen lataukset) pyytää näyttämään tiedoston sen kansiossa, välilehti avautuu yhdellä ruudulla, jolloin valittu tiedosto erottuu helposti"
 }

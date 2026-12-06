@@ -900,6 +900,9 @@ pub struct Settings {
     pub sessions_in_this_window: bool,
     /// New tabs start split in two panes.
     pub dual_pane_new_tabs: bool,
+    /// With `dual_pane_new_tabs` on: a file another program asks to be shown in its folder ("Show in folder" in a browser's
+    /// downloads) opens in a single pane, where its selection is easy to see (off). Discussion 1244.
+    pub reveal_single_pane: bool,
     /// Dual pane side by side (true) or stacked (false).
     pub dual_pane_vertical: bool,
     /// In dual pane, each pane shows its own folder's path above it (on): the address bar shows only the active pane's, and to see
@@ -1529,6 +1532,7 @@ impl Default for Settings {
             launch_in_new_window: false,
             sessions_in_this_window: false,
             dual_pane_new_tabs: false,
+            reveal_single_pane: false,
             dual_pane_vertical: true,
             dual_pane_paths: true,
             dual_pane_tab_titles: false,

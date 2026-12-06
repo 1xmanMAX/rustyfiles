@@ -2713,5 +2713,7 @@
  "4778563e": "+{n} további",
  "46d3a16d": "A RAW-fájl teljes képét nem sikerült beolvasni: a Windows „Raw Image Extension” bővítménye szükséges (Microsoft Store)",
  "56f397c4": "Elcsúszva rejtés",
- "248a7939": "Automatikus elrejtéskor a Dock lecsúszik a képernyő széle mögé, majd visszacsúszik, ahelyett hogy egyszerre eltűnne."
+ "248a7939": "Automatikus elrejtéskor a Dock lecsúszik a képernyő széle mögé, majd visszacsúszik, ahelyett hogy egyszerre eltűnne.",
+ "0c14b71e": "A „Megjelenítés a mappában” kérések egy panelen nyíljanak",
+ "d4f61fbf": "Ha egy másik program (például a böngésző letöltései) egy fájlt a mappájában kér megmutatni, a lap egy panellel nyílik meg, így a kijelölt fájl jól látszik"
 }

@@ -2713,5 +2713,7 @@
  "4778563e": "+{n} till",
  "46d3a16d": "Hela bilden i den här RAW-filen kunde inte läsas: Windows ”Raw Image Extension” behövs (Microsoft Store)",
  "56f397c4": "Glid undan",
- "248a7939": "Med automatisk döljning glider Dock ner över skärmkanten och upp igen i stället för att försvinna på en gång."
+ "248a7939": "Med automatisk döljning glider Dock ner över skärmkanten och upp igen i stället för att försvinna på en gång.",
+ "0c14b71e": "Öppna ”Visa i mapp”-förfrågningar i en ruta",
+ "d4f61fbf": "När ett annat program (till exempel webbläsarens hämtningar) ber om att visa en fil i dess mapp öppnas fliken med en ruta, så att den markerade filen syns tydligt"
 }

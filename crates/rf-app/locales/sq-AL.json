@@ -2713,5 +2713,7 @@
  "4778563e": "+{n} të tjera",
  "46d3a16d": "Imazhi i plotë i këtij skedari RAW nuk u lexua dot: nevojitet \"Raw Image Extension\" e Windows (Microsoft Store)",
  "56f397c4": "Fshih duke rrëshqitur",
- "248a7939": "Me fshehjen automatike aktive, Dock rrëshqet poshtë përtej skajit të ekranit dhe kthehet lart, në vend që të zhduket menjëherë."
+ "248a7939": "Me fshehjen automatike aktive, Dock rrëshqet poshtë përtej skajit të ekranit dhe kthehet lart, në vend që të zhduket menjëherë.",
+ "0c14b71e": "Hap kërkesat \"Shfaq në dosje\" në një panel të vetëm",
+ "d4f61fbf": "Kur një program tjetër (p.sh. shkarkimet e shfletuesit) kërkon të shfaqë një skedar në dosjen e tij, skeda hapet me një panel, që skedari i zgjedhur të shihet lehtë"
 }

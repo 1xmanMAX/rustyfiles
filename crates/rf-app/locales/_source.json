@@ -16433,5 +16433,17 @@
   "key": "Otomatik gizleme açıkken Dock bir anda kaybolmak yerine ekranın kenarından aşağı kayar ve yukarı kayarak geri gelir.",
   "tr": "Otomatik gizleme açıkken Dock bir anda kaybolmak yerine ekranın kenarından aşağı kayar ve yukarı kayarak geri gelir.",
   "en": "With auto-hide on, the Dock slides down over the edge of the screen and slides back up instead of vanishing at once."
+ },
+ {
+  "id": "0c14b71e",
+  "key": "\"Klasörde göster\" istekleri tek bölmede açılsın",
+  "tr": "\"Klasörde göster\" istekleri tek bölmede açılsın",
+  "en": "Open \"Show in folder\" requests in a single pane"
+ },
+ {
+  "id": "d4f61fbf",
+  "key": "Başka bir program (örneğin tarayıcının indirilenleri) bir dosyayı klasöründe göstermek istediğinde sekme tek bölmeyle açılır, seçili dosya kolayca görünür",
+  "tr": "Başka bir program (örneğin tarayıcının indirilenleri) bir dosyayı klasöründe göstermek istediğinde sekme tek bölmeyle açılır, seçili dosya kolayca görünür",
+  "en": "When another program (a browser's downloads, for example) asks to show a file in its folder, the tab opens with one pane, so the selected file is easy to see"
  }
 ]

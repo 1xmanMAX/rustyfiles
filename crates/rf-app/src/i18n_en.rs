@@ -414,6 +414,8 @@ pub const EN: &[(&str, &str)] = &[
     ("Başlat yalnızca ana ekranda", "Start on the main screen only"),
     ("Takvim adresi (iCal)", "Calendar address (iCal)"),
     ("Kayarak gizlen", "Slide away"),
+    ("\"Klasörde göster\" istekleri tek bölmede açılsın", "Open \"Show in folder\" requests in a single pane"),
+    ("Başka bir program (örneğin tarayıcının indirilenleri) bir dosyayı klasöründe göstermek istediğinde sekme tek bölmeyle açılır, seçili dosya kolayca görünür", "When another program (a browser's downloads, for example) asks to show a file in its folder, the tab opens with one pane, so the selected file is easy to see"),
     ("Otomatik gizleme açıkken Dock bir anda kaybolmak yerine ekranın kenarından aşağı kayar ve yukarı kayarak geri gelir.", "With auto-hide on, the Dock slides down over the edge of the screen and slides back up instead of vanishing at once."),
     ("Bu RAW dosyasının tam resmi okunamadı: Windows'un \"Ham Görüntü Uzantısı\" gerekli (Microsoft Store)", "The full picture of this RAW file could not be read: Windows' \"Raw Image Extension\" is needed (Microsoft Store)"),
     ("Ayarlanmadı: takvimde etkinlik gösterilmez", "Not set: no events in the calendar"),

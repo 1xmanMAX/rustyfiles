@@ -2713,5 +2713,7 @@
  "4778563e": "+{n} sự kiện khác",
  "46d3a16d": "Không đọc được toàn bộ ảnh của tệp RAW này: cần \"Raw Image Extension\" của Windows (Microsoft Store)",
  "56f397c4": "Trượt để ẩn",
- "248a7939": "Khi bật tự động ẩn, Dock trượt xuống khỏi mép màn hình và trượt lên lại thay vì biến mất ngay."
+ "248a7939": "Khi bật tự động ẩn, Dock trượt xuống khỏi mép màn hình và trượt lên lại thay vì biến mất ngay.",
+ "0c14b71e": "Mở yêu cầu \"Hiện trong thư mục\" trong một ngăn",
+ "d4f61fbf": "Khi chương trình khác (ví dụ mục tải xuống của trình duyệt) yêu cầu hiện một tệp trong thư mục của nó, thẻ mở với một ngăn để dễ thấy tệp được chọn"
 }

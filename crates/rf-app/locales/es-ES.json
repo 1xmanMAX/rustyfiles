@@ -2713,5 +2713,7 @@
  "4778563e": "+{n} más",
  "46d3a16d": "No se ha podido leer la imagen completa de este archivo RAW: se necesita la \"Raw Image Extension\" de Windows (Microsoft Store)",
  "56f397c4": "Ocultar deslizando",
- "248a7939": "Con la ocultación automática activada, el Dock se desliza hacia abajo por el borde de la pantalla y vuelve a subir en lugar de desaparecer de golpe."
+ "248a7939": "Con la ocultación automática activada, el Dock se desliza hacia abajo por el borde de la pantalla y vuelve a subir en lugar de desaparecer de golpe.",
+ "0c14b71e": "Abrir las solicitudes «Mostrar en carpeta» en un solo panel",
+ "d4f61fbf": "Cuando otro programa (por ejemplo, las descargas del navegador) pide mostrar un archivo en su carpeta, la pestaña se abre con un solo panel y el archivo seleccionado se ve con facilidad"
 }

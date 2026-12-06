@@ -2713,5 +2713,7 @@
  "4778563e": "încă {n}",
  "46d3a16d": "Imaginea completă a acestui fișier RAW nu a putut fi citită: este nevoie de „Raw Image Extension” din Windows (Microsoft Store)",
  "56f397c4": "Ascundere prin glisare",
- "248a7939": "Cu ascunderea automată activă, Dock alunecă în jos peste marginea ecranului și revine alunecând, în loc să dispară brusc."
+ "248a7939": "Cu ascunderea automată activă, Dock alunecă în jos peste marginea ecranului și revine alunecând, în loc să dispară brusc.",
+ "0c14b71e": "Deschide cererile „Afișează în folder” într-un singur panou",
+ "d4f61fbf": "Când alt program (de exemplu descărcările browserului) cere afișarea unui fișier în folderul său, fila se deschide cu un singur panou, ca fișierul selectat să se vadă ușor"
 }
