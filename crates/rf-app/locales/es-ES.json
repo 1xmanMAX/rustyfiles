@@ -2719,5 +2719,6 @@
  "1b859fcc": "En el centro",
  "3610bfe5": "Pequeña, en una esquina",
  "f6a82729": "Reproducir un sonido al terminar operaciones largas",
- "b2ccb7d9": "Cuando termina una copia, un traslado o una compresión de más de 10 segundos, suena el sonido de Windows; el sonido de error si ha fallado"
+ "b2ccb7d9": "Cuando termina una copia, un traslado o una compresión de más de 10 segundos, suena el sonido de Windows; el sonido de error si ha fallado",
+ "83c9fb4a": "Cerrar pestañas duplicadas"
 }

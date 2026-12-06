@@ -16469,5 +16469,11 @@
   "key": "10 saniyeden uzun süren bir kopyalama, taşıma ya da sıkıştırma bitince Windows'un sesi çalar; başarısız olduysa hata sesi",
   "tr": "10 saniyeden uzun süren bir kopyalama, taşıma ya da sıkıştırma bitince Windows'un sesi çalar; başarısız olduysa hata sesi",
   "en": "When a copy, move or compression that took longer than 10 seconds finishes, Windows' sound plays; the error sound if it failed"
+ },
+ {
+  "id": "83c9fb4a",
+  "key": "Yinelenen sekmeleri kapat",
+  "tr": "Yinelenen sekmeleri kapat",
+  "en": "Close duplicate tabs"
  }
 ]

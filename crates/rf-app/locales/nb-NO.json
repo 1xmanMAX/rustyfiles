@@ -2719,5 +2719,6 @@
  "1b859fcc": "I midten",
  "3610bfe5": "Liten, i et hjørne",
  "f6a82729": "Spill av en lyd når lange operasjoner er ferdige",
- "b2ccb7d9": "Når en kopiering, flytting eller komprimering som tok over 10 sekunder er ferdig, spilles Windows-lyden; feillyden hvis den mislyktes"
+ "b2ccb7d9": "Når en kopiering, flytting eller komprimering som tok over 10 sekunder er ferdig, spilles Windows-lyden; feillyden hvis den mislyktes",
+ "83c9fb4a": "Lukk dupliserte faner"
 }

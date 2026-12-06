@@ -2719,5 +2719,6 @@
  "1b859fcc": "No meio",
  "3610bfe5": "Pequeno, num canto",
  "f6a82729": "Reproduzir um som quando operações longas terminam",
- "b2ccb7d9": "Quando uma cópia, movimentação ou compressão de mais de 10 segundos termina, é reproduzido o som do Windows; o som de erro se falhar"
+ "b2ccb7d9": "Quando uma cópia, movimentação ou compressão de mais de 10 segundos termina, é reproduzido o som do Windows; o som de erro se falhar",
+ "83c9fb4a": "Fechar separadores duplicados"
 }

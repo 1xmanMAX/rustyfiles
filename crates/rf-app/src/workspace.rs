@@ -896,6 +896,33 @@ fn new_tab_start(current_folder: bool, front: Option<Location>) -> Location {
     front.filter(|loc| current_folder && !matches!(loc, Location::Settings | Location::RecycleBin)).unwrap_or(Location::Home)
 }
 
+/// The tabs (their places in `keys`, ascending) that show what an earlier one shows: the same place in each pane. Of each such group
+/// the tab in front (`active`) stays, else the first.
+fn duplicate_tabs<K: PartialEq>(keys: &[K], active: usize) -> Vec<usize> {
+    let mut gone = Vec::new();
+    for (i, k) in keys.iter().enumerate() {
+        // the tab that stays for this group: the active one when it is in the group, else the first of it
+        let keeper = if keys.get(active) == Some(k) { active } else { keys.iter().position(|o| o == k).unwrap_or(i) };
+        if i != keeper {
+            gone.push(i);
+        }
+    }
+    gone
+}
+
+#[cfg(test)]
+mod duplicate_tab_tests {
+    use super::duplicate_tabs;
+
+    #[test]
+    fn of_tabs_that_show_the_same_the_one_in_front_or_the_first_stays() {
+        assert_eq!(duplicate_tabs(&["a", "b", "a", "c", "a"], 3), vec![2, 4]);
+        assert_eq!(duplicate_tabs(&["a", "b", "a", "c", "a"], 2), vec![0, 4], "the tab in front stays");
+        assert!(duplicate_tabs(&["a", "b", "c"], 0).is_empty());
+        assert_eq!(duplicate_tabs(&[("a", None), ("a", Some("b")), ("a", None)], 1), vec![2], "a dual tab differs from a single one");
+    }
+}
+
 #[cfg(test)]
 mod new_tab_tests {
     use super::new_tab_start;
@@ -1883,6 +1910,29 @@ impl Workspace {
         self.activate(0, window, cx);
     }
 
+    /// Closes the tabs that show what another tab shows (discussion 853, "Close duplicated tabs"): see [`duplicate_tabs`]. They can be
+    /// reopened as any closed tab.
+    fn close_duplicate_tabs(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let keys = self.tab_keys(cx);
+        let gone = duplicate_tabs(&keys, self.active);
+        if gone.is_empty() {
+            return;
+        }
+        let active_left = self.tabs[self.active].left.clone();
+        for i in gone.into_iter().rev() {
+            let tab = self.tabs.remove(i);
+            self.closed.push(tab.view().read(cx).location().clone());
+        }
+        self.tab_scrolled_to = None;
+        let ix = self.tabs.iter().position(|t| t.left == active_left).unwrap_or(0);
+        self.activate(ix, window, cx);
+    }
+
+    /// What each tab shows: its left pane's place and its right pane's, if it has one.
+    fn tab_keys(&self, cx: &App) -> Vec<(Location, Option<Location>)> {
+        self.tabs.iter().map(|t| (t.left.read(cx).location().clone(), t.right.as_ref().map(|r| r.read(cx).location().clone()))).collect()
+    }
+
     fn close_tabs_to_side(&mut self, ix: usize, right: bool, window: &mut Window, cx: &mut Context<Self>) {
         let range: Vec<usize> = if right { (ix + 1..self.tabs.len()).collect() } else { (0..ix).collect() };
         for i in range.into_iter().rev() {
@@ -1977,6 +2027,8 @@ impl Workspace {
             .enabled(n > 1),
             Item::action(t!("Soldaki sekmeleri kapat"), MenuIcon::None, act(|ws, ix, w, cx| ws.close_tabs_to_side(ix, false, w, cx))).enabled(ix > 0),
             Item::action(t!("Sağdaki sekmeleri kapat"), MenuIcon::None, act(|ws, ix, w, cx| ws.close_tabs_to_side(ix, true, w, cx))).enabled(ix + 1 < n),
+            Item::action(t!("Yinelenen sekmeleri kapat"), MenuIcon::None, act(|ws, _, w, cx| ws.close_duplicate_tabs(w, cx)))
+                .enabled(!duplicate_tabs(&self.tab_keys(cx), self.active).is_empty()),
             Item::action(t!("Tüm sekmeleri kapat"), MenuIcon::None, act(|ws, _, w, cx| ws.close_all_tabs(w, cx))),
             Item::action(t!("Sekmeyi kapat"), MenuIcon::Lucide(L::X), act(|ws, ix, w, cx| ws.close_tab(ix, w, cx))).hint("Ctrl+W"),
             Item::Separator,

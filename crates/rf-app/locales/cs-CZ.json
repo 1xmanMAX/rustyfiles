@@ -2719,5 +2719,6 @@
  "1b859fcc": "Uprostřed",
  "3610bfe5": "Malá, v rohu",
  "f6a82729": "Přehrát zvuk po dokončení dlouhých operací",
- "b2ccb7d9": "Když skončí kopírování, přesun nebo komprimace delší než 10 sekund, zazní zvuk Windows; při selhání zvuk chyby"
+ "b2ccb7d9": "Když skončí kopírování, přesun nebo komprimace delší než 10 sekund, zazní zvuk Windows; při selhání zvuk chyby",
+ "83c9fb4a": "Zavřít duplicitní karty"
 }

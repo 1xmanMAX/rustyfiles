@@ -2258,6 +2258,7 @@ pub const EN: &[(&str, &str)] = &[
     ("Videolarda oynat işareti", "Play mark on videos"),
     ("Izgarada videoların küçük resminin üstünde, resimlerden ayırt edilsin diye", "On a video's thumbnail in the grid, to tell it from a picture"),
     ("Ortada", "In the middle"),
+    ("Yinelenen sekmeleri kapat", "Close duplicate tabs"),
     ("Uzun işlemler bitince ses çal", "Play a sound when long operations finish"),
     ("10 saniyeden uzun süren bir kopyalama, taşıma ya da sıkıştırma bitince Windows'un sesi çalar; başarısız olduysa hata sesi", "When a copy, move or compression that took longer than 10 seconds finishes, Windows' sound plays; the error sound if it failed"),
     ("Köşede, küçük", "Small, in a corner"),

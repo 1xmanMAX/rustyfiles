@@ -2719,5 +2719,6 @@
  "1b859fcc": "V strede",
  "3610bfe5": "Malá, v rohu",
  "f6a82729": "Prehrať zvuk po dokončení dlhých operácií",
- "b2ccb7d9": "Keď skončí kopírovanie, presun alebo kompresia dlhšia ako 10 sekúnd, zaznie zvuk Windows; pri zlyhaní zvuk chyby"
+ "b2ccb7d9": "Keď skončí kopírovanie, presun alebo kompresia dlhšia ako 10 sekúnd, zaznie zvuk Windows; pri zlyhaní zvuk chyby",
+ "83c9fb4a": "Zavrieť duplicitné karty"
 }

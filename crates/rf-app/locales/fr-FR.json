@@ -2719,5 +2719,6 @@
  "1b859fcc": "Au milieu",
  "3610bfe5": "Petit, dans un coin",
  "f6a82729": "Jouer un son à la fin des opérations longues",
- "b2ccb7d9": "Quand une copie, un déplacement ou une compression de plus de 10 secondes se termine, le son de Windows est joué ; le son d’erreur en cas d’échec"
+ "b2ccb7d9": "Quand une copie, un déplacement ou une compression de plus de 10 secondes se termine, le son de Windows est joué ; le son d’erreur en cas d’échec",
+ "83c9fb4a": "Fermer les onglets en double"
 }

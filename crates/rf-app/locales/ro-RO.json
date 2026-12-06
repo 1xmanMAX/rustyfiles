@@ -2719,5 +2719,6 @@
  "1b859fcc": "La mijloc",
  "3610bfe5": "Mic, într-un colț",
  "f6a82729": "Redă un sunet când se termină operațiile lungi",
- "b2ccb7d9": "Când se termină o copiere, mutare sau comprimare care a durat peste 10 secunde, se aude sunetul Windows; sunetul de eroare dacă a eșuat"
+ "b2ccb7d9": "Când se termină o copiere, mutare sau comprimare care a durat peste 10 secunde, se aude sunetul Windows; sunetul de eroare dacă a eșuat",
+ "83c9fb4a": "Închide filele duplicate"
 }

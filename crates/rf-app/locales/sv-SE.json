@@ -2719,5 +2719,6 @@
  "1b859fcc": "I mitten",
  "3610bfe5": "Liten, i ett hörn",
  "f6a82729": "Spela upp ett ljud när långa åtgärder är klara",
- "b2ccb7d9": "När en kopiering, flytt eller komprimering som tog över 10 sekunder är klar spelas Windows ljud; felljudet om den misslyckades"
+ "b2ccb7d9": "När en kopiering, flytt eller komprimering som tog över 10 sekunder är klar spelas Windows ljud; felljudet om den misslyckades",
+ "83c9fb4a": "Stäng dubblettflikar"
 }

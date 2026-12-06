@@ -2719,5 +2719,6 @@
  "1b859fcc": "In the middle",
  "3610bfe5": "Small, in a corner",
  "f6a82729": "Play a sound when long operations finish",
- "b2ccb7d9": "When a copy, move or compression that took longer than 10 seconds finishes, Windows' sound plays; the error sound if it failed"
+ "b2ccb7d9": "When a copy, move or compression that took longer than 10 seconds finishes, Windows' sound plays; the error sound if it failed",
+ "83c9fb4a": "Close duplicate tabs"
 }

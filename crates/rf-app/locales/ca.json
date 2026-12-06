@@ -2719,5 +2719,6 @@
  "1b859fcc": "Al mig",
  "3610bfe5": "Petita, en un racó",
  "f6a82729": "Reprodueix un so quan acaben les operacions llargues",
- "b2ccb7d9": "Quan acaba una còpia, un trasllat o una compressió de més de 10 segons, sona el so de Windows; el so d'error si ha fallat"
+ "b2ccb7d9": "Quan acaba una còpia, un trasllat o una compressió de més de 10 segons, sona el so de Windows; el so d'error si ha fallat",
+ "83c9fb4a": "Tanca les pestanyes duplicades"
 }

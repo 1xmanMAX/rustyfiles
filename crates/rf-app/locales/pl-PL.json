@@ -2719,5 +2719,6 @@
  "1b859fcc": "Na środku",
  "3610bfe5": "Mały, w rogu",
  "f6a82729": "Odtwarzaj dźwięk po zakończeniu długich operacji",
- "b2ccb7d9": "Gdy kończy się kopiowanie, przenoszenie lub kompresja trwające ponad 10 sekund, odtwarzany jest dźwięk Windows; dźwięk błędu, jeśli się nie powiodło"
+ "b2ccb7d9": "Gdy kończy się kopiowanie, przenoszenie lub kompresja trwające ponad 10 sekund, odtwarzany jest dźwięk Windows; dźwięk błędu, jeśli się nie powiodło",
+ "83c9fb4a": "Zamknij zduplikowane karty"
 }
