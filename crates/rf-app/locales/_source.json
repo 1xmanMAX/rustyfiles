@@ -16583,5 +16583,11 @@
   "key": "Geri Dönüşüm Kutusunu boşalt",
   "tr": "Geri Dönüşüm Kutusunu boşalt",
   "en": "Empty the Recycle Bin"
+ },
+ {
+  "id": "fb33cf15",
+  "key": "Shift basılıyken sağ tıklayınca gelir, ya da \"Sağ tık menüsünde her zaman tüm komutlar\" açıkken",
+  "tr": "Shift basılıyken sağ tıklayınca gelir, ya da \"Sağ tık menüsünde her zaman tüm komutlar\" açıkken",
+  "en": "Comes with Shift held while right-clicking, or with \"Always show every command in the right-click menu\" on"
  }
 ]

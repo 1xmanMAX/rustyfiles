@@ -2738,5 +2738,6 @@
  "bdef47fe": "Größe unter dem Namen im Raster",
  "ccae2600": "Die Größe jedes Elements darunter; die eines Ordners, wenn sie bekannt ist",
  "b40390eb": "Zuletzt gelöschtes Element wiederherstellen",
- "2ed81140": "Papierkorb leeren"
+ "2ed81140": "Papierkorb leeren",
+ "fb33cf15": "Erscheint, wenn beim Rechtsklick Umschalt gedrückt ist, oder wenn „Im Kontextmenü immer alle Befehle zeigen“ an ist"
 }

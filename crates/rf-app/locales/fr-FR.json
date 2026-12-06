@@ -2738,5 +2738,6 @@
  "bdef47fe": "Taille sous le nom dans la grille",
  "ccae2600": "La taille de chaque élément en dessous ; celle d’un dossier quand elle est connue",
  "b40390eb": "Restaurer le dernier élément supprimé",
- "2ed81140": "Vider la Corbeille"
+ "2ed81140": "Vider la Corbeille",
+ "fb33cf15": "Apparaît avec Maj enfoncée lors du clic droit, ou avec « Toujours afficher toutes les commandes dans le menu contextuel » activé"
 }

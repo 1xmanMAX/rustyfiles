@@ -2738,5 +2738,6 @@
  "bdef47fe": "Tamaño bajo el nombre en la cuadrícula",
  "ccae2600": "El tamaño de cada elemento debajo; el de una carpeta cuando se conoce",
  "b40390eb": "Restaurar el último elemento eliminado",
- "2ed81140": "Vaciar la Papelera de reciclaje"
+ "2ed81140": "Vaciar la Papelera de reciclaje",
+ "fb33cf15": "Aparece al mantener Mayús mientras haces clic derecho, o con \"Mostrar siempre todos los comandos en el menú contextual\" activado"
 }

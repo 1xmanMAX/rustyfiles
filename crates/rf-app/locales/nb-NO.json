@@ -2738,5 +2738,6 @@
  "bdef47fe": "Størrelse under navnet i rutenettet",
  "ccae2600": "Hvert elements størrelse under det; en mappes når størrelsen er kjent",
  "b40390eb": "Gjenopprett det sist slettede elementet",
- "2ed81140": "Tøm papirkurven"
+ "2ed81140": "Tøm papirkurven",
+ "fb33cf15": "Vises når Shift holdes inne ved høyreklikk, eller når «Vis alltid alle kommandoer i høyreklikkmenyen» er på"
 }
