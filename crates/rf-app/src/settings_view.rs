@@ -2419,6 +2419,7 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     let hidden = s.sidebar_hidden.clone();
     let libs = s.show_libraries;
     let space = s.sidebar_drive_space;
+    let free = s.sidebar_drive_free;
     let (tree_on, tree_follow) = (s.sidebar_tree, s.sidebar_tree_follow);
     let pp = *p;
     v.push((AppearanceGroup::Sidebar, expander(
@@ -2437,6 +2438,9 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                 })),
                 sub(&pp, t!("Sürücülerin doluluğunu sayıyla göster"), Some(t!("Her sürücünün çubuğunun altında kullanılan ve toplam alan")), switch("sb-drive-space", &pp, space, move |_, cx| {
                     settings::update(cx, |s| s.sidebar_drive_space = !space)
+                })),
+                sub(&pp, t!("Boş alanı göster"), Some(t!("Sayılar kullanılan yerine boş alanı ve toplamı söyler")), switch("sb-drive-free", &pp, free, move |_, cx| {
+                    settings::update(cx, |s| s.sidebar_drive_free = !free)
                 })),
                 sub(&pp, t!("Bulut ve Linux"), None, switch("sb-cloud", &pp, shown("cloud"), {
                     let on = shown("cloud");

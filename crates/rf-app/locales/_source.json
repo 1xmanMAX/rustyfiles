@@ -16301,5 +16301,17 @@
   "key": "Hemen",
   "tr": "Hemen",
   "en": "At once"
+ },
+ {
+  "id": "b76de95b",
+  "key": "Boş alanı göster",
+  "tr": "Boş alanı göster",
+  "en": "Show the free space"
+ },
+ {
+  "id": "847b2e54",
+  "key": "Sayılar kullanılan yerine boş alanı ve toplamı söyler",
+  "tr": "Sayılar kullanılan yerine boş alanı ve toplamı söyler",
+  "en": "The numbers give the free space and the total instead of the used space"
  }
 ]

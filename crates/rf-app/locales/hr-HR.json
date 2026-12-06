@@ -2691,5 +2691,7 @@
  "7399072f": "Na disku",
  "b3b66933": "Čekanje prije skrivanja",
  "ba0cfc07": "Uz uključeno automatsko skrivanje: koliko Dock čeka nakon što ga pokazivač napusti prije nego što se sakrije.",
- "60c89886": "Odmah"
+ "60c89886": "Odmah",
+ "b76de95b": "Prikaži slobodan prostor",
+ "847b2e54": "Brojevi prikazuju slobodan prostor i ukupno umjesto zauzetog prostora"
 }

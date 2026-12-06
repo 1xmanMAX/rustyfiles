@@ -2691,5 +2691,7 @@
  "7399072f": "Sur le disque",
  "b3b66933": "Attente avant de masquer",
  "ba0cfc07": "Avec le masquage automatique : combien de temps le Dock attend après que le pointeur l'a quitté avant de se masquer.",
- "60c89886": "Tout de suite"
+ "60c89886": "Tout de suite",
+ "b76de95b": "Afficher l'espace libre",
+ "847b2e54": "Les chiffres indiquent l'espace libre et le total au lieu de l'espace utilisé"
 }

@@ -2691,5 +2691,7 @@
  "7399072f": "No disco",
  "b3b66933": "Espera antes de ocultar",
  "ba0cfc07": "Com a ocultação automática ativada: quanto o Dock espera depois que o ponteiro sai dele antes de se ocultar.",
- "60c89886": "Imediatamente"
+ "60c89886": "Imediatamente",
+ "b76de95b": "Mostrar o espaço livre",
+ "847b2e54": "Os números mostram o espaço livre e o total em vez do espaço usado"
 }

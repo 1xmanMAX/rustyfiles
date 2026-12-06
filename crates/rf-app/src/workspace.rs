@@ -5293,6 +5293,7 @@ impl Workspace {
             col = col.child(header(t!("Sürücüler")));
         }
         let space_numbers = cx.global::<crate::settings::Settings>().sidebar_drive_space;
+        let free_numbers = cx.global::<crate::settings::Settings>().sidebar_drive_free;
         for (i, d) in drives.into_iter().enumerate() {
             let loc = Location::Path(d.root.clone());
             let active = cur == loc;
@@ -5312,7 +5313,7 @@ impl Workspace {
                 v_flex()
                     .w_full()
                     .child(line)
-                    .child(div().mt(px(2.)).text_xs().text_color(p.text_tertiary).whitespace_nowrap().child(drive_space_text(d.total, d.free)))
+                    .child(div().mt(px(2.)).text_xs().text_color(p.text_tertiary).whitespace_nowrap().child(drive_space_text(d.total, d.free, free_numbers)))
                     .into_any_element()
             });
             col = col.child(self.sidebar_item(
@@ -7737,7 +7738,11 @@ mod pane_tests {
 }
 
 /// A drive's used and total space as the sidebar says it under the drive's bar: "238 GB / 500 GB".
-fn drive_space_text(total: u64, free: u64) -> String {
+fn drive_space_text(total: u64, free: u64, free_of_total: bool) -> String {
+    if free_of_total {
+        // (worded as Home's drive cards word it)
+        return format!("{} {} / {}", rf_core::format::size(free), t!("boş"), rf_core::format::size(total));
+    }
     format!("{} / {}", rf_core::format::size(total.saturating_sub(free)), rf_core::format::size(total))
 }
 

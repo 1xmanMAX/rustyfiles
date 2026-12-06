@@ -2691,5 +2691,7 @@
  "7399072f": "Sul disco",
  "b3b66933": "Attesa prima di nascondere",
  "ba0cfc07": "Con l'occultamento automatico attivo: quanto attende il Dock dopo che il puntatore lo lascia prima di nascondersi.",
- "60c89886": "Subito"
+ "60c89886": "Subito",
+ "b76de95b": "Mostra lo spazio libero",
+ "847b2e54": "I numeri indicano lo spazio libero e il totale invece dello spazio usato"
 }

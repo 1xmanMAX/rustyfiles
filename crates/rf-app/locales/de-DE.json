@@ -2691,5 +2691,7 @@
  "7399072f": "Auf dem Datenträger",
  "b3b66933": "Warten vor dem Ausblenden",
  "ba0cfc07": "Bei automatischem Ausblenden: wie lange das Dock wartet, nachdem der Zeiger es verlassen hat, bevor es sich ausblendet.",
- "60c89886": "Sofort"
+ "60c89886": "Sofort",
+ "b76de95b": "Freien Speicher anzeigen",
+ "847b2e54": "Die Zahlen nennen den freien Speicher und die Gesamtgröße statt des belegten Speichers"
 }

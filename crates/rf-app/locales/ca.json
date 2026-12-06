@@ -2691,5 +2691,7 @@
  "7399072f": "Al disc",
  "b3b66933": "Espera abans d'amagar",
  "ba0cfc07": "Amb l'ocultació automàtica activada: quant espera el Dock després que el punter el deixi abans d'amagar-se.",
- "60c89886": "De seguida"
+ "60c89886": "De seguida",
+ "b76de95b": "Mostra l'espai lliure",
+ "847b2e54": "Els números indiquen l'espai lliure i el total en lloc de l'espai usat"
 }
