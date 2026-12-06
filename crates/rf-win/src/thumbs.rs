@@ -152,6 +152,11 @@ pub fn get_image(path: &Path, size: u32, kind: Kind) -> anyhow::Result<Bgra> {
         {
             return Ok(b);
         }
+        // a big JPEG without such a preview from the average of its 8x8 blocks (see `dc_thumb`): 20-28 ms against the shell's
+        // 166-244 ms; a small, progressive or otherwise unusual file goes on to the shell
+        if let Some(b) = crate::dc_thumb::thumbnail(path, size) {
+            return Ok(b);
+        }
         // SVG drawings from the file itself (issue 1001): Windows has no thumbnail provider for them either
         if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("svg"))
             && let Some(b) = crate::look::decode::svg_thumbnail(path, size)

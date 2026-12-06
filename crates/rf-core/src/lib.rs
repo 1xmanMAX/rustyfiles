@@ -17,6 +17,7 @@ pub mod rename;
 pub mod shelf;
 pub mod sort;
 pub mod sortkeys;
+pub mod dcjpeg;
 pub mod thumbcache;
 pub mod tags;
 pub mod touched;

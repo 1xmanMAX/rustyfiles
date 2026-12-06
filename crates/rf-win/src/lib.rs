@@ -26,6 +26,7 @@ pub mod default_fm;
 pub mod desktop;
 pub mod design;
 pub mod psd_thumb;
+pub mod dc_thumb;
 pub mod embedded_thumb;
 pub mod dialog_reg;
 pub mod dialogs;
