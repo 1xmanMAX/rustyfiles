@@ -6524,6 +6524,21 @@ impl FolderView {
         cx.notify();
     }
 
+    /// Every column fitted at once (discussion 906, "Size all columns to fit", as Explorer's header menu has it): the Name column to
+    /// the longest name, the others to their stock width, which for most of them is "as wide as the content" (`auto_cols.rs`).
+    fn fit_all_cols(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.col_live = None;
+        self.col_dragged = 0;
+        self.col_save_gen += 1;
+        let d = crate::settings::ColumnPrefs::default();
+        self.update_cols(cx, |c| {
+            c.widths = d.widths;
+            c.extra_widths = d.extra_widths;
+            c.git_widths = d.git_widths;
+        });
+        self.fit_name_col(window, cx);
+    }
+
     /// The column at `ix` gets its stock width again, which for most columns means "as wide as its content" (`auto_cols.rs`).
     fn reset_col_width(&mut self, ix: usize, cx: &mut Context<Self>) {
         self.col_drag = None;

@@ -2260,6 +2260,7 @@ pub const EN: &[(&str, &str)] = &[
     ("Ortada", "In the middle"),
     ("Yinelenen sekmeleri kapat", "Close duplicate tabs"),
     ("Aynı türdekileri seç", "Select the same type"),
+    ("Tüm sütunları sığdır", "Size all columns to fit"),
     ("Sürücülerin doluluk çubuğu", "Drives' capacity bars"),
     ("Her sürücünün adının altında ne kadarının dolu olduğunu gösteren ince çubuk", "The thin bar under each drive's name that shows how full it is"),
     ("Uzun işlemler bitince ses çal", "Play a sound when long operations finish"),

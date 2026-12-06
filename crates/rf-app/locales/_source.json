@@ -16493,5 +16493,11 @@
   "key": "Aynı türdekileri seç",
   "tr": "Aynı türdekileri seç",
   "en": "Select the same type"
+ },
+ {
+  "id": "9de6b920",
+  "key": "Tüm sütunları sığdır",
+  "tr": "Tüm sütunları sığdır",
+  "en": "Size all columns to fit"
  }
 ]

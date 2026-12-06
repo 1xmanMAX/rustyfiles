@@ -963,6 +963,10 @@ impl FolderView {
             }
         }
         items.push(Item::Separator);
+        let fit = me.clone();
+        items.push(Item::action(t!("Tüm sütunları sığdır"), MenuIcon::Lucide(L::MoveHorizontal), move |window, cx| {
+            let _ = fit.update(cx, |v, cx| v.fit_all_cols(window, cx));
+        }));
         // (opened after the menu has closed, so the chooser takes the focus the menu gives back)
         let chooser_for = me.clone();
         items.push(Item::action(t!("Diğer sütunlar…"), MenuIcon::Lucide(L::Columns3), move |window, cx| {
