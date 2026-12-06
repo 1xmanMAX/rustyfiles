@@ -39,7 +39,18 @@ jobs:
           shared-key: release-x64
           save-if: false
       - name: Release build
-        run: cargo build --release -p rf-app -p rf-dialog
+        run: cargo build --release -p rf-app -p rf-dialog -p rf-shellguard -p rf-elevate
+      # the x64 programs with the installer next to them, as a release zip has them (scripts/install.ps1 installs from there)
+      - name: Gather the x64 programs
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item target/release/rustyfiles.exe, target/release/directlook.exe, target/release/rustyfiles-shellguard.exe, target/release/rustyfiles-elevated.exe, target/release/rustyfiles_dialog.dll, scripts/install.ps1, LICENSE out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rustyfiles-x64
+          path: out/
+          if-no-files-found: error
 
   build-arm64:
     # Windows on ARM: cross-compiled on the x64 runner, so it is built but not tested (the tests above cover the shared code).
