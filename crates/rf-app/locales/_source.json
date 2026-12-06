@@ -16361,5 +16361,17 @@
   "key": "Her ekranda bir Dock varken Başlat düğmesi yalnızca ana ekranın Dock'unda durur ve Başlat her zaman orada açılır.",
   "tr": "Her ekranda bir Dock varken Başlat düğmesi yalnızca ana ekranın Dock'unda durur ve Başlat her zaman orada açılır.",
   "en": "With a Dock on every screen, the Start button is on the main screen's Dock only, and Start always opens there."
+ },
+ {
+  "id": "95cddeab",
+  "key": "Komut çubuğu Ana Sayfa'da da dursun",
+  "tr": "Komut çubuğu Ana Sayfa'da da dursun",
+  "en": "Keep the command bar on Home"
+ },
+ {
+  "id": "5d0ea08e",
+  "key": "Ana Sayfa açıkken komut çubuğu gizlenmez, düğmeleri soluk kalır: çift bölmede bölmeler arasında geçince listeler yerinden oynamaz",
+  "tr": "Ana Sayfa açıkken komut çubuğu gizlenmez, düğmeleri soluk kalır: çift bölmede bölmeler arasında geçince listeler yerinden oynamaz",
+  "en": "The command bar stays while Home is open, its buttons greyed out: in dual pane the lists no longer move when you switch panes"
  }
 ]

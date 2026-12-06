@@ -2701,5 +2701,7 @@
  "6a60961d": "Ukloni s popisa (Shift+Delete)",
  "3f76cdf1": "Sve na glavnom zaslonu, na ostalima samo njihovi prozori",
  "d674d172": "Start samo na glavnom zaslonu",
- "a5dd3b19": "S Dockom na svakom zaslonu gumb Start je samo u Docku glavnog zaslona i Start se uvijek otvara ondje."
+ "a5dd3b19": "S Dockom na svakom zaslonu gumb Start je samo u Docku glavnog zaslona i Start se uvijek otvara ondje.",
+ "95cddeab": "Traka naredbi i na Početnoj",
+ "5d0ea08e": "Traka naredbi ostaje dok je Početna otvorena, s gumbima u sivom: u dvostrukom oknu popisi se više ne pomiču pri prelasku"
 }

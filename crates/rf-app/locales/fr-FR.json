@@ -2701,5 +2701,7 @@
  "6a60961d": "Retirer de la liste (Maj+Suppr)",
  "3f76cdf1": "Toutes sur l’écran principal, celles de leurs fenêtres sur les autres",
  "d674d172": "Démarrer sur l’écran principal seulement",
- "a5dd3b19": "Avec un Dock sur chaque écran, le bouton Démarrer n’est que dans le Dock de l’écran principal, et Démarrer s’ouvre toujours là."
+ "a5dd3b19": "Avec un Dock sur chaque écran, le bouton Démarrer n’est que dans le Dock de l’écran principal, et Démarrer s’ouvre toujours là.",
+ "95cddeab": "Garder la barre de commandes sur l’Accueil",
+ "5d0ea08e": "La barre de commandes reste quand l’Accueil est ouvert, ses boutons grisés : en double volet, les listes ne bougent plus quand vous changez de volet"
 }

@@ -2701,5 +2701,7 @@
  "6a60961d": "Pašalinti iš sąrašo (Shift+Delete)",
  "3f76cdf1": "Visos pagrindiniame ekrane, kituose – tik jų langų",
  "d674d172": "Pradžia tik pagrindiniame ekrane",
- "a5dd3b19": "Kai Dock yra kiekviename ekrane, mygtukas Pradžia yra tik pagrindinio ekrano Dock, o Pradžia visada atsidaro ten."
+ "a5dd3b19": "Kai Dock yra kiekviename ekrane, mygtukas Pradžia yra tik pagrindinio ekrano Dock, o Pradžia visada atsidaro ten.",
+ "95cddeab": "Komandų juosta ir pradžios puslapyje",
+ "5d0ea08e": "Komandų juosta lieka atvėrus pradžios puslapį, jos mygtukai pilki: dviejų skydelių režime sąrašai nebejuda perjungiant skydelius"
 }

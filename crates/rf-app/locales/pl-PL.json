@@ -2701,5 +2701,7 @@
  "6a60961d": "Usuń z listy (Shift+Delete)",
  "3f76cdf1": "Wszystkie na ekranie głównym, na pozostałych tylko ich okna",
  "d674d172": "Start tylko na ekranie głównym",
- "a5dd3b19": "Gdy Dock jest na każdym ekranie, przycisk Start jest tylko w Docku ekranu głównego, a Start zawsze otwiera się tam."
+ "a5dd3b19": "Gdy Dock jest na każdym ekranie, przycisk Start jest tylko w Docku ekranu głównego, a Start zawsze otwiera się tam.",
+ "95cddeab": "Pasek poleceń także na Stronie głównej",
+ "5d0ea08e": "Pasek poleceń zostaje, gdy otwarta jest Strona główna, z wyszarzonymi przyciskami: w dwóch panelach listy nie przesuwają się już przy przełączaniu"
 }

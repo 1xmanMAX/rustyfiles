@@ -2701,5 +2701,7 @@
  "6a60961d": "Ta bort från listan (Skift+Delete)",
  "3f76cdf1": "Alla på huvudskärmen, på de andra bara deras fönster",
  "d674d172": "Start bara på huvudskärmen",
- "a5dd3b19": "Med en Dock på varje skärm finns Start-knappen bara i huvudskärmens Dock, och Start öppnas alltid där."
+ "a5dd3b19": "Med en Dock på varje skärm finns Start-knappen bara i huvudskärmens Dock, och Start öppnas alltid där.",
+ "95cddeab": "Behåll kommandofältet på Start",
+ "5d0ea08e": "Kommandofältet stannar medan Start är öppen, med knapparna nedtonade: i dubbla fönster flyttar sig inte listorna längre när du byter ruta"
 }

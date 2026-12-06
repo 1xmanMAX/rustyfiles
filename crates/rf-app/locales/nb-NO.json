@@ -2701,5 +2701,7 @@
  "6a60961d": "Fjern fra listen (Shift+Delete)",
  "3f76cdf1": "Alle på hovedskjermen, hvert vindus egne på de andre",
  "d674d172": "Start bare på hovedskjermen",
- "a5dd3b19": "Med en Dock på hver skjerm er Start-knappen bare i hovedskjermens Dock, og Start åpnes alltid der."
+ "a5dd3b19": "Med en Dock på hver skjerm er Start-knappen bare i hovedskjermens Dock, og Start åpnes alltid der.",
+ "95cddeab": "Behold kommandolinjen på Hjem",
+ "5d0ea08e": "Kommandolinjen blir stående mens Hjem er åpen, med knappene nedtonet: i dobbeltrute flytter ikke listene seg lenger når du bytter rute"
 }

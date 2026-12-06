@@ -2701,5 +2701,7 @@
  "6a60961d": "Hiqe nga lista (Shift+Delete)",
  "3f76cdf1": "Të gjitha në ekranin kryesor, në të tjerat ato të dritareve të tyre",
  "d674d172": "Start vetëm në ekranin kryesor",
- "a5dd3b19": "Me një Dock në çdo ekran, butoni Start është vetëm në Dock-un e ekranit kryesor dhe Start hapet gjithmonë aty."
+ "a5dd3b19": "Me një Dock në çdo ekran, butoni Start është vetëm në Dock-un e ekranit kryesor dhe Start hapet gjithmonë aty.",
+ "95cddeab": "Mbaje shiritin e komandave edhe te Kreu",
+ "5d0ea08e": "Shiriti i komandave mbetet kur Kreu është i hapur, me butonat gri: në panel të dyfishtë listat nuk lëvizin më kur kalon nga një panel te tjetri"
 }

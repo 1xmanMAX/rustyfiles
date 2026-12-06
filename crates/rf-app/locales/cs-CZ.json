@@ -2701,5 +2701,7 @@
  "6a60961d": "Odebrat ze seznamu (Shift+Delete)",
  "3f76cdf1": "Vše na hlavní obrazovce, na ostatních jen jejich okna",
  "d674d172": "Start jen na hlavní obrazovce",
- "a5dd3b19": "S Dockem na každé obrazovce je tlačítko Start jen v Docku hlavní obrazovky a Start se vždy otevírá tam."
+ "a5dd3b19": "S Dockem na každé obrazovce je tlačítko Start jen v Docku hlavní obrazovky a Start se vždy otevírá tam.",
+ "95cddeab": "Panel příkazů i na Domů",
+ "5d0ea08e": "Panel příkazů zůstane i při otevřené stránce Domů, s šedými tlačítky: ve dvou panelech se seznamy při přepínání už neposouvají"
 }

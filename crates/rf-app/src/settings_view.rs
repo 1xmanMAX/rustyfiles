@@ -2127,6 +2127,13 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         )),
         (AppearanceGroup::Toolbar, card(
             p,
+            L::House,
+            t!("Komut çubuğu Ana Sayfa'da da dursun"),
+            Some(t!("Ana Sayfa açıkken komut çubuğu gizlenmez, düğmeleri soluk kalır: çift bölmede bölmeler arasında geçince listeler yerinden oynamaz")),
+            sw("commandbar-on-home", p, s.commandbar_on_home, |s, v| s.commandbar_on_home = v),
+        )),
+        (AppearanceGroup::Toolbar, card(
+            p,
             L::PanelTop,
             t!("Komut çubuğunun yüksekliği"),
             None,

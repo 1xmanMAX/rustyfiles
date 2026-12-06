@@ -2701,5 +2701,7 @@
  "6a60961d": "Hapus dari daftar (Shift+Delete)",
  "3f76cdf1": "Semua di layar utama, di layar lain hanya jendelanya sendiri",
  "d674d172": "Start hanya di layar utama",
- "a5dd3b19": "Dengan Dock di setiap layar, tombol Start hanya ada di Dock layar utama, dan Start selalu terbuka di sana."
+ "a5dd3b19": "Dengan Dock di setiap layar, tombol Start hanya ada di Dock layar utama, dan Start selalu terbuka di sana.",
+ "95cddeab": "Tetap tampilkan bilah perintah di Beranda",
+ "5d0ea08e": "Bilah perintah tetap ada saat Beranda terbuka, tombolnya abu-abu: di panel ganda daftar tidak bergeser lagi saat berpindah panel"
 }

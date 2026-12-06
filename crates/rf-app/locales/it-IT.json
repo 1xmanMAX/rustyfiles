@@ -2701,5 +2701,7 @@
  "6a60961d": "Rimuovi dall'elenco (Maiusc+Canc)",
  "3f76cdf1": "Tutte sullo schermo principale, sugli altri quelle delle loro finestre",
  "d674d172": "Start solo sullo schermo principale",
- "a5dd3b19": "Con un Dock su ogni schermo, il pulsante Start è solo nel Dock dello schermo principale e Start si apre sempre lì."
+ "a5dd3b19": "Con un Dock su ogni schermo, il pulsante Start è solo nel Dock dello schermo principale e Start si apre sempre lì.",
+ "95cddeab": "Mantieni la barra dei comandi nella Home",
+ "5d0ea08e": "La barra dei comandi resta mentre la Home è aperta, con i pulsanti in grigio: nel doppio riquadro gli elenchi non si spostano più cambiando riquadro"
 }

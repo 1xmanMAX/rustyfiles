@@ -760,6 +760,8 @@ pub const EN: &[(&str, &str)] = &[
     ("İkisini de tut", "Keep both"),
     ("Başka adla…", "Under another name…"),
     ("Başka adla", "Under another name"),
+    ("Komut çubuğu Ana Sayfa'da da dursun", "Keep the command bar on Home"),
+    ("Ana Sayfa açıkken komut çubuğu gizlenmez, düğmeleri soluk kalır: çift bölmede bölmeler arasında geçince listeler yerinden oynamaz", "The command bar stays while Home is open, its buttons greyed out: in dual pane the lists no longer move when you switch panes"),
     ("Listeden kaldır (Shift+Delete)", "Remove from the list (Shift+Delete)"),
     ("Atla", "Skip"),
     ("Gelen", "Incoming"),

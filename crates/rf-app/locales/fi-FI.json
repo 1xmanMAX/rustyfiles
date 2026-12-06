@@ -2701,5 +2701,7 @@
  "6a60961d": "Poista luettelosta (Vaihto+Delete)",
  "3f76cdf1": "Kaikki päänäytöllä, muilla vain niiden omat ikkunat",
  "d674d172": "Käynnistä vain päänäytöllä",
- "a5dd3b19": "Kun jokaisella näytöllä on Dock, Käynnistä-painike on vain päänäytön Dockissa ja Käynnistä avautuu aina siellä."
+ "a5dd3b19": "Kun jokaisella näytöllä on Dock, Käynnistä-painike on vain päänäytön Dockissa ja Käynnistä avautuu aina siellä.",
+ "95cddeab": "Pidä komentopalkki myös Aloitussivulla",
+ "5d0ea08e": "Komentopalkki pysyy Aloitussivun ollessa auki, painikkeet himmennettyinä: kaksoisruudussa luettelot eivät enää liiku ruutua vaihdettaessa"
 }

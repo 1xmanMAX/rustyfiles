@@ -2701,5 +2701,7 @@
  "6a60961d": "Xóa khỏi danh sách (Shift+Delete)",
  "3f76cdf1": "Tất cả trên màn hình chính, các màn hình khác chỉ cửa sổ của chúng",
  "d674d172": "Start chỉ trên màn hình chính",
- "a5dd3b19": "Khi mỗi màn hình đều có Dock, nút Start chỉ nằm trên Dock của màn hình chính và Start luôn mở ở đó."
+ "a5dd3b19": "Khi mỗi màn hình đều có Dock, nút Start chỉ nằm trên Dock của màn hình chính và Start luôn mở ở đó.",
+ "95cddeab": "Giữ thanh lệnh ở Trang chủ",
+ "5d0ea08e": "Thanh lệnh vẫn hiện khi mở Trang chủ, các nút bị mờ: ở chế độ hai ngăn, danh sách không còn xê dịch khi chuyển ngăn"
 }

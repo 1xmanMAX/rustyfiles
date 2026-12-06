@@ -2701,5 +2701,7 @@
  "6a60961d": "Fjern fra listen (Shift+Delete)",
  "3f76cdf1": "Alle på hovedskærmen, hvert vindues egne på de andre",
  "d674d172": "Start kun på hovedskærmen",
- "a5dd3b19": "Med en Dock på hver skærm er Start-knappen kun i hovedskærmens Dock, og Start åbner altid der."
+ "a5dd3b19": "Med en Dock på hver skærm er Start-knappen kun i hovedskærmens Dock, og Start åbner altid der.",
+ "95cddeab": "Behold kommandolinjen på Startside",
+ "5d0ea08e": "Kommandolinjen bliver, mens Startside er åben, med knapperne nedtonet: i dobbeltpanel flytter listerne sig ikke længere, når du skifter panel"
 }

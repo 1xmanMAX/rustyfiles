@@ -2701,5 +2701,7 @@
  "6a60961d": "Noņemt no saraksta (Shift+Delete)",
  "3f76cdf1": "Visas galvenajā ekrānā, pārējos – to logu",
  "d674d172": "Sākt tikai galvenajā ekrānā",
- "a5dd3b19": "Ja Dock ir katrā ekrānā, poga Sākt ir tikai galvenā ekrāna Dock, un Sākt vienmēr atveras tur."
+ "a5dd3b19": "Ja Dock ir katrā ekrānā, poga Sākt ir tikai galvenā ekrāna Dock, un Sākt vienmēr atveras tur.",
+ "95cddeab": "Komandjosla arī sākumlapā",
+ "5d0ea08e": "Komandjosla paliek, kamēr atvērta sākumlapa, tās pogas ir pelēkas: divu rūšu režīmā saraksti vairs nepārvietojas, pārslēdzot rūtis"
 }

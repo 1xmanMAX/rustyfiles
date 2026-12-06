@@ -2701,5 +2701,7 @@
  "6a60961d": "Remove from the list (Shift+Delete)",
  "3f76cdf1": "All on the main screen, each window's on the others",
  "d674d172": "Start on the main screen only",
- "a5dd3b19": "With a Dock on every screen, the Start button is on the main screen's Dock only, and Start always opens there."
+ "a5dd3b19": "With a Dock on every screen, the Start button is on the main screen's Dock only, and Start always opens there.",
+ "95cddeab": "Keep the command bar on Home",
+ "5d0ea08e": "The command bar stays while Home is open, its buttons greyed out: in dual pane the lists no longer move when you switch panes"
 }

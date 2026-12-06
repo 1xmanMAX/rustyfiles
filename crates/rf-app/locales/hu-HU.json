@@ -2701,5 +2701,7 @@
  "6a60961d": "Eltávolítás a listából (Shift+Delete)",
  "3f76cdf1": "Mind a fő képernyőn, a többin csak az ott lévő ablakoké",
  "d674d172": "Start csak a fő képernyőn",
- "a5dd3b19": "Ha minden képernyőn van Dock, a Start gomb csak a fő képernyő Dockján van, és a Start mindig ott nyílik meg."
+ "a5dd3b19": "Ha minden képernyőn van Dock, a Start gomb csak a fő képernyő Dockján van, és a Start mindig ott nyílik meg.",
+ "95cddeab": "A parancssáv a Kezdőlapon is maradjon",
+ "5d0ea08e": "A parancssáv megmarad, amíg a Kezdőlap nyitva van, a gombjai szürkék: kétpaneles nézetben a listák már nem mozdulnak el váltáskor"
 }

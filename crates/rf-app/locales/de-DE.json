@@ -2701,5 +2701,7 @@
  "6a60961d": "Aus der Liste entfernen (Umschalt+Entf)",
  "3f76cdf1": "Alle auf dem Hauptbildschirm, auf den anderen die ihrer Fenster",
  "d674d172": "Start nur auf dem Hauptbildschirm",
- "a5dd3b19": "Mit einem Dock auf jedem Bildschirm ist die Start-Schaltfläche nur im Dock des Hauptbildschirms, und Start öffnet sich immer dort."
+ "a5dd3b19": "Mit einem Dock auf jedem Bildschirm ist die Start-Schaltfläche nur im Dock des Hauptbildschirms, und Start öffnet sich immer dort.",
+ "95cddeab": "Befehlsleiste auch auf der Startseite",
+ "5d0ea08e": "Die Befehlsleiste bleibt, während die Startseite offen ist, mit ausgegrauten Schaltflächen: im Zweifenstermodus springen die Listen beim Wechsel nicht mehr"
 }

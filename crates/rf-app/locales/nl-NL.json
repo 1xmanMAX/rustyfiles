@@ -2701,5 +2701,7 @@
  "6a60961d": "Uit de lijst verwijderen (Shift+Delete)",
  "3f76cdf1": "Alle op het hoofdscherm, op de andere die van hun vensters",
  "d674d172": "Start alleen op het hoofdscherm",
- "a5dd3b19": "Met een Dock op elk scherm staat de Start-knop alleen in het Dock van het hoofdscherm en opent Start altijd daar."
+ "a5dd3b19": "Met een Dock op elk scherm staat de Start-knop alleen in het Dock van het hoofdscherm en opent Start altijd daar.",
+ "95cddeab": "Opdrachtbalk ook op Start houden",
+ "5d0ea08e": "De opdrachtbalk blijft staan terwijl Start open is, met grijze knoppen: in dubbel venster verschuiven de lijsten niet meer als je van venster wisselt"
 }

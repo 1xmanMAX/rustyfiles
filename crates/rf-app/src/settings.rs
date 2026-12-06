@@ -942,6 +942,9 @@ pub struct Settings {
     /// With the Windows File Explorer look, the command bar stands over the list only, as without that look, instead of across the
     /// window over the sidebar too (issue 693).
     pub commandbar_over_list: bool,
+    /// The command bar stays on Home too, greyed out, in every look (the Windows look always keeps it, issue 229): with Home in one
+    /// pane and a folder in the other, focusing one or the other no longer moves both lists up and down (off; discussion 1234).
+    pub commandbar_on_home: bool,
     /// The command bar's height in pixels: 0 the look's own (58 with the Windows look, 44 without, 38 in a compact window), or 48,
     /// 44 or 36 (its buttons 28 high then) (issue 693).
     pub command_bar_height: u8,
@@ -1532,6 +1535,7 @@ impl Default for Settings {
             explorer_metrics: false,
             compact_menus: false,
             commandbar_over_list: false,
+            commandbar_on_home: false,
             command_bar_height: 0,
             compact_items: false,
             alternating_rows: false,

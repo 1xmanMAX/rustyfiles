@@ -2701,5 +2701,7 @@
  "6a60961d": "Quitar de la lista (Shift+Supr)",
  "3f76cdf1": "Todas en la pantalla principal; en las demás, las de sus ventanas",
  "d674d172": "Inicio solo en la pantalla principal",
- "a5dd3b19": "Con un Dock en cada pantalla, el botón Inicio solo está en el Dock de la pantalla principal e Inicio siempre se abre allí."
+ "a5dd3b19": "Con un Dock en cada pantalla, el botón Inicio solo está en el Dock de la pantalla principal e Inicio siempre se abre allí.",
+ "95cddeab": "Mantener la barra de comandos en Inicio",
+ "5d0ea08e": "La barra de comandos se queda mientras Inicio está abierto, con los botones en gris: en doble panel las listas ya no se mueven al cambiar de panel"
 }

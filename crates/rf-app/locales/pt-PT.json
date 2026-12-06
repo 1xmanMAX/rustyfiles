@@ -2701,5 +2701,7 @@
  "6a60961d": "Remover da lista (Shift+Delete)",
  "3f76cdf1": "Todos no ecrã principal; nos outros, os das janelas que estão neles",
  "d674d172": "Iniciar só no ecrã principal",
- "a5dd3b19": "Com um Dock em cada ecrã, o botão Iniciar fica só no Dock do ecrã principal, e o Iniciar abre sempre aí."
+ "a5dd3b19": "Com um Dock em cada ecrã, o botão Iniciar fica só no Dock do ecrã principal, e o Iniciar abre sempre aí.",
+ "95cddeab": "Manter a barra de comandos no Início",
+ "5d0ea08e": "A barra de comandos fica enquanto o Início está aberto, com os botões esbatidos: em painel duplo as listas já não se mexem ao trocar de painel"
 }

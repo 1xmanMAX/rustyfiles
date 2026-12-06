@@ -2701,5 +2701,7 @@
  "6a60961d": "Elimină din listă (Shift+Delete)",
  "3f76cdf1": "Toate pe ecranul principal, pe celelalte doar ale ferestrelor lor",
  "d674d172": "Start doar pe ecranul principal",
- "a5dd3b19": "Cu un Dock pe fiecare ecran, butonul Start e doar în Dock-ul ecranului principal, iar Start se deschide mereu acolo."
+ "a5dd3b19": "Cu un Dock pe fiecare ecran, butonul Start e doar în Dock-ul ecranului principal, iar Start se deschide mereu acolo.",
+ "95cddeab": "Bara de comenzi rămâne și pe Acasă",
+ "5d0ea08e": "Bara de comenzi rămâne cât e deschisă pagina Acasă, cu butoanele estompate: în panou dublu listele nu se mai mută când schimbi panoul"
 }

@@ -2701,5 +2701,7 @@
  "6a60961d": "Odstrániť zo zoznamu (Shift+Delete)",
  "3f76cdf1": "Všetky na hlavnej obrazovke, na ostatných iba ich okná",
  "d674d172": "Štart len na hlavnej obrazovke",
- "a5dd3b19": "S Dockom na každej obrazovke je tlačidlo Štart len v Docku hlavnej obrazovky a Štart sa vždy otvára tam."
+ "a5dd3b19": "S Dockom na každej obrazovke je tlačidlo Štart len v Docku hlavnej obrazovky a Štart sa vždy otvára tam.",
+ "95cddeab": "Panel príkazov aj na Domovskej stránke",
+ "5d0ea08e": "Panel príkazov zostane, keď je otvorená Domovská stránka, s sivými tlačidlami: v dvoch paneloch sa zoznamy pri prepínaní už neposúvajú"
 }
