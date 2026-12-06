@@ -1711,6 +1711,10 @@ pub fn peek_over_fullscreen(cx: &mut App) {
     d.fullscreen = false;
     d.peek_until = Some(Instant::now() + PEEK_FOR);
     apply_visibility(id, cx);
+    look_at_peek_end(id, cx);
+}
+
+fn look_at_peek_end(id: MonId, cx: &mut App) {
     cx.spawn(async move |cx| {
         cx.background_executor().timer(PEEK_FOR + Duration::from_millis(60)).await;
         cx.update(|cx| end_peek(id, cx));
@@ -1726,6 +1730,16 @@ fn end_peek(id: MonId, cx: &mut App) {
     let Some(d) = host.dock_mut(id) else { return };
     // (a later tap began a moment of its own: its own look ends it)
     if d.peek_until.is_none_or(|until| now < until) {
+        return;
+    }
+    // A window of ours in front (the Start panel the tap opened, a menu of it): the moment goes on, and the look comes again later.
+    // The look itself does not see our panel (it skips our windows) and found the game behind it at the screen's middle: the dock
+    // went down 1.5 s after the tap and took the open Start panel with it ("in a game I press Start, it opens, then closes by itself").
+    // (not a window of ours that covers the screen itself: a full-screen DirectLook hides the dock as any program does)
+    let rect = d.monitor.rect;
+    if rf_win::dock::fullscreen::foreground().is_some_and(|f| f.own && !f.rect.covers(&rect)) {
+        d.peek_until = Some(now + PEEK_FOR);
+        look_at_peek_end(id, cx);
         return;
     }
     d.peek_until = None;
