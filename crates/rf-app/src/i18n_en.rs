@@ -1060,6 +1060,7 @@ pub const EN: &[(&str, &str)] = &[
     ("Deneysel", "Experimental"),
     ("Yönetici izni gereken özellikler", "Features that need administrator rights"),
     ("Açınca Windows bir kez yönetici izni sorar; ondan sonra yönetici izni gereken özellikler sormadan çalışır. Kapalıyken rustyfiles hiçbir zaman yönetici izni istemez. Kapatınca yapılan her şey geri alınır.", "Turning it on asks Windows for administrator rights once; from then on the features that need them work without asking. Off, rustyfiles never asks for administrator rights. Turning it off undoes everything it did."),
+    ("Şu an: sabit disklerde (HDD) Disk kullanımı, sürücünün dosya tablosunu okuyarak klasörleri tek tek gezmekten çok daha hızlı taranır.", "For now: on hard disks (HDD), Disk usage reads the drive's file table, which is much faster than walking every folder."),
     ("Windows'un izin penceresi bekleniyor…", "Waiting for Windows' permission window…"),
     ("Hazır: yardımcı yönetici izniyle çalışıyor.", "Ready: the helper runs with administrator rights."),
     ("Bu hesap yönetici değil: yardımcı kuruldu ama yönetici izni olmadan çalışıyor.", "This account is not an administrator: the helper is set up but runs without administrator rights."),
