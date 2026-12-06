@@ -4183,7 +4183,16 @@ impl Workspace {
             // that every page has. On the command bar it was gone wherever the bar is not drawn (Home, the Recycle Bin, Settings
             // itself) and with the bar switched off, and the sidebar's row was gone too (issue 399).
             .when(cx.global::<crate::settings::Settings>().toolbar_extra.iter().any(|k| k == "settings"), |d| {
-                d.child(self.nav_button("settings", L::Settings, true, p, cx, |this, w, cx| this.navigate(Location::Settings, w, cx)))
+                // (a middle click opens it in a tab of its own, as the sidebar's row and a folder do: issue 1286)
+                d.child(
+                    div()
+                        .flex_shrink_0()
+                        .on_mouse_down(
+                            MouseButton::Middle,
+                            cx.listener(|this, ev: &MouseDownEvent, window, cx| this.open_tab_as_set(Location::Settings, ev.modifiers.shift, window, cx)),
+                        )
+                        .child(self.nav_button("settings", L::Settings, true, p, cx, |this, w, cx| this.navigate(Location::Settings, w, cx))),
+                )
             })
     }
 
