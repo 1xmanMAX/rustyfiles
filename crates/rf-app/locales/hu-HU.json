@@ -2717,5 +2717,7 @@
  "d4f61fbf": "Ha egy másik program (például a böngésző letöltései) egy fájlt a mappájában kér megmutatni, a lap egy panellel nyílik meg, így a kijelölt fájl jól látszik",
  "4e52239c": "A videó bélyegképén a rácsnézetben, hogy megkülönböztethető legyen a képektől",
  "1b859fcc": "Középen",
- "3610bfe5": "Kicsi, a sarokban"
+ "3610bfe5": "Kicsi, a sarokban",
+ "f6a82729": "Hang lejátszása hosszú műveletek végén",
+ "b2ccb7d9": "Ha egy 10 másodpercnél tovább tartó másolás, áthelyezés vagy tömörítés véget ér, megszólal a Windows hangja; hiba esetén a hibahang"
 }

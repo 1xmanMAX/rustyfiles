@@ -2717,5 +2717,7 @@
  "d4f61fbf": "Keď iný program (napríklad stiahnuté súbory prehliadača) požiada o zobrazenie súboru v jeho priečinku, karta sa otvorí s jedným panelom a vybraný súbor je dobre vidieť",
  "4e52239c": "Na miniatúre videa v mriežke, aby sa odlíšilo od obrázka",
  "1b859fcc": "V strede",
- "3610bfe5": "Malá, v rohu"
+ "3610bfe5": "Malá, v rohu",
+ "f6a82729": "Prehrať zvuk po dokončení dlhých operácií",
+ "b2ccb7d9": "Keď skončí kopírovanie, presun alebo kompresia dlhšia ako 10 sekúnd, zaznie zvuk Windows; pri zlyhaní zvuk chyby"
 }

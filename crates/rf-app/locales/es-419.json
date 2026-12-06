@@ -2717,5 +2717,7 @@
  "d4f61fbf": "Cuando otro programa (por ejemplo, las descargas del navegador) pide mostrar un archivo en su carpeta, la pestaña se abre con un solo panel y el archivo seleccionado se ve con facilidad",
  "4e52239c": "Sobre la miniatura de un video en la cuadrícula, para distinguirlo de una imagen",
  "1b859fcc": "En el centro",
- "3610bfe5": "Pequeña, en una esquina"
+ "3610bfe5": "Pequeña, en una esquina",
+ "f6a82729": "Reproducir un sonido al terminar operaciones largas",
+ "b2ccb7d9": "Cuando termina una copia, un traslado o una compresión de más de 10 segundos, suena el sonido de Windows; el sonido de error si falló"
 }

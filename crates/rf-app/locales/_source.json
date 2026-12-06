@@ -16457,5 +16457,17 @@
   "key": "Köşede, küçük",
   "tr": "Köşede, küçük",
   "en": "Small, in a corner"
+ },
+ {
+  "id": "f6a82729",
+  "key": "Uzun işlemler bitince ses çal",
+  "tr": "Uzun işlemler bitince ses çal",
+  "en": "Play a sound when long operations finish"
+ },
+ {
+  "id": "b2ccb7d9",
+  "key": "10 saniyeden uzun süren bir kopyalama, taşıma ya da sıkıştırma bitince Windows'un sesi çalar; başarısız olduysa hata sesi",
+  "tr": "10 saniyeden uzun süren bir kopyalama, taşıma ya da sıkıştırma bitince Windows'un sesi çalar; başarısız olduysa hata sesi",
+  "en": "When a copy, move or compression that took longer than 10 seconds finishes, Windows' sound plays; the error sound if it failed"
  }
 ]

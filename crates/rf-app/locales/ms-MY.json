@@ -2717,5 +2717,7 @@
  "d4f61fbf": "Apabila program lain (contohnya muat turun pelayar) meminta untuk menunjukkan fail dalam foldernya, tab dibuka dengan satu anak tetingkap supaya fail yang dipilih mudah dilihat",
  "4e52239c": "Pada lakaran kenit video dalam grid, untuk membezakannya daripada gambar",
  "1b859fcc": "Di tengah",
- "3610bfe5": "Kecil, di sudut"
+ "3610bfe5": "Kecil, di sudut",
+ "f6a82729": "Mainkan bunyi apabila operasi panjang selesai",
+ "b2ccb7d9": "Apabila salinan, pemindahan atau pemampatan yang mengambil lebih 10 saat selesai, bunyi Windows dimainkan; bunyi ralat jika gagal"
 }

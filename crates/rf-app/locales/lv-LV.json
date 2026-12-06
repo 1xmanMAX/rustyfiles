@@ -2717,5 +2717,7 @@
  "d4f61fbf": "Kad cita programma (piemēram, pārlūka lejupielādes) lūdz parādīt failu tā mapē, cilne tiek atvērta ar vienu rūti, lai atlasīto failu būtu viegli redzēt",
  "4e52239c": "Uz video sīktēla režģī, lai to varētu atšķirt no attēla",
  "1b859fcc": "Vidū",
- "3610bfe5": "Maza, stūrī"
+ "3610bfe5": "Maza, stūrī",
+ "f6a82729": "Atskaņot skaņu, kad garas darbības beidzas",
+ "b2ccb7d9": "Kad beidzas kopēšana, pārvietošana vai saspiešana, kas ilgusi vairāk nekā 10 sekundes, atskan Windows skaņa; ja neizdevās — kļūdas skaņa"
 }

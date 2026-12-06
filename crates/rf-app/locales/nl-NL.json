@@ -2717,5 +2717,7 @@
  "d4f61fbf": "Wanneer een ander programma (bijvoorbeeld de downloads van een browser) vraagt een bestand in zijn map te tonen, opent het tabblad met één deelvenster, zodat het geselecteerde bestand goed zichtbaar is",
  "4e52239c": "Op de miniatuur van een video in het raster, om hem van een afbeelding te onderscheiden",
  "1b859fcc": "In het midden",
- "3610bfe5": "Klein, in een hoek"
+ "3610bfe5": "Klein, in een hoek",
+ "f6a82729": "Geluid afspelen als lange bewerkingen klaar zijn",
+ "b2ccb7d9": "Als een kopie, verplaatsing of compressie van meer dan 10 seconden klaar is, speelt het Windows-geluid; het foutgeluid als het mislukte"
 }

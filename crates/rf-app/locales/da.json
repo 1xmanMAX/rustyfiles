@@ -2717,5 +2717,7 @@
  "d4f61fbf": "Når et andet program (f.eks. browserens overførsler) beder om at vise en fil i dens mappe, åbnes fanen med én rude, så den valgte fil er let at se",
  "4e52239c": "På en videos miniature i gitteret, så den kan skelnes fra et billede",
  "1b859fcc": "I midten",
- "3610bfe5": "Lille, i et hjørne"
+ "3610bfe5": "Lille, i et hjørne",
+ "f6a82729": "Afspil en lyd, når lange handlinger er færdige",
+ "b2ccb7d9": "Når en kopiering, flytning eller komprimering på over 10 sekunder er færdig, afspilles Windows' lyd; fejllyden, hvis den mislykkedes"
 }

@@ -2717,5 +2717,7 @@
  "d4f61fbf": "Kun toinen ohjelma (esimerkiksi selaimen lataukset) pyytää näyttämään tiedoston sen kansiossa, välilehti avautuu yhdellä ruudulla, jolloin valittu tiedosto erottuu helposti",
  "4e52239c": "Videon pikkukuvassa ruudukossa, jotta sen erottaa kuvasta",
  "1b859fcc": "Keskellä",
- "3610bfe5": "Pieni, kulmassa"
+ "3610bfe5": "Pieni, kulmassa",
+ "f6a82729": "Toista ääni, kun pitkät toiminnot päättyvät",
+ "b2ccb7d9": "Kun yli 10 sekuntia kestänyt kopiointi, siirto tai pakkaus päättyy, kuuluu Windowsin ääni; virheääni, jos se epäonnistui"
 }

@@ -2717,5 +2717,7 @@
  "d4f61fbf": "Saat program lain (misalnya unduhan peramban) meminta menampilkan file di foldernya, tab terbuka dengan satu panel sehingga file yang dipilih mudah terlihat",
  "4e52239c": "Pada thumbnail video di kisi, agar dapat dibedakan dari gambar",
  "1b859fcc": "Di tengah",
- "3610bfe5": "Kecil, di sudut"
+ "3610bfe5": "Kecil, di sudut",
+ "f6a82729": "Putar suara saat operasi panjang selesai",
+ "b2ccb7d9": "Saat penyalinan, pemindahan, atau kompresi yang lebih dari 10 detik selesai, suara Windows diputar; suara kesalahan jika gagal"
 }

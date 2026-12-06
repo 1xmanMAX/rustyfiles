@@ -2717,5 +2717,7 @@
  "d4f61fbf": "Quan un altre programa (per exemple, les baixades del navegador) demana mostrar un fitxer a la seva carpeta, la pestanya s'obre amb una subfinestra i el fitxer seleccionat es veu fàcilment",
  "4e52239c": "Sobre la miniatura d'un vídeo a la quadrícula, per distingir-lo d'una imatge",
  "1b859fcc": "Al mig",
- "3610bfe5": "Petita, en un racó"
+ "3610bfe5": "Petita, en un racó",
+ "f6a82729": "Reprodueix un so quan acaben les operacions llargues",
+ "b2ccb7d9": "Quan acaba una còpia, un trasllat o una compressió de més de 10 segons, sona el so de Windows; el so d'error si ha fallat"
 }

@@ -2717,5 +2717,7 @@
  "d4f61fbf": "Quando outro programa (por exemplo, as transferências do navegador) pede para mostrar um ficheiro na respetiva pasta, o separador abre com um só painel para o ficheiro selecionado ser fácil de ver",
  "4e52239c": "Na miniatura de um vídeo na grelha, para o distinguir de uma imagem",
  "1b859fcc": "No meio",
- "3610bfe5": "Pequeno, num canto"
+ "3610bfe5": "Pequeno, num canto",
+ "f6a82729": "Reproduzir um som quando operações longas terminam",
+ "b2ccb7d9": "Quando uma cópia, movimentação ou compressão de mais de 10 segundos termina, é reproduzido o som do Windows; o som de erro se falhar"
 }

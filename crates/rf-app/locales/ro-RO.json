@@ -2717,5 +2717,7 @@
  "d4f61fbf": "Când alt program (de exemplu descărcările browserului) cere afișarea unui fișier în folderul său, fila se deschide cu un singur panou, ca fișierul selectat să se vadă ușor",
  "4e52239c": "Pe miniatura unui videoclip în grilă, ca să se deosebească de o imagine",
  "1b859fcc": "La mijloc",
- "3610bfe5": "Mic, într-un colț"
+ "3610bfe5": "Mic, într-un colț",
+ "f6a82729": "Redă un sunet când se termină operațiile lungi",
+ "b2ccb7d9": "Când se termină o copiere, mutare sau comprimare care a durat peste 10 secunde, se aude sunetul Windows; sunetul de eroare dacă a eșuat"
 }

@@ -2717,5 +2717,7 @@
  "d4f61fbf": "Kur një program tjetër (p.sh. shkarkimet e shfletuesit) kërkon të shfaqë një skedar në dosjen e tij, skeda hapet me një panel, që skedari i zgjedhur të shihet lehtë",
  "4e52239c": "Mbi miniaturën e një videoje në rrjetë, për ta dalluar nga një figurë",
  "1b859fcc": "Në mes",
- "3610bfe5": "E vogël, në një cep"
+ "3610bfe5": "E vogël, në një cep",
+ "f6a82729": "Luaj një tingull kur mbarojnë veprimet e gjata",
+ "b2ccb7d9": "Kur mbaron një kopjim, zhvendosje ose ngjeshje që zgjati mbi 10 sekonda, luhet tingulli i Windows; tingulli i gabimit nëse dështoi"
 }

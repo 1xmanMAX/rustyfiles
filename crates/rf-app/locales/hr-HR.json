@@ -2717,5 +2717,7 @@
  "d4f61fbf": "Kad drugi program (npr. preuzimanja preglednika) zatraži prikaz datoteke u njezinoj mapi, kartica se otvara s jednim oknom pa se odabrana datoteka lako vidi",
  "4e52239c": "Na sličici videozapisa u rešetki, da se razlikuje od slike",
  "1b859fcc": "U sredini",
- "3610bfe5": "Mala, u kutu"
+ "3610bfe5": "Mala, u kutu",
+ "f6a82729": "Reproduciraj zvuk kad dugotrajne radnje završe",
+ "b2ccb7d9": "Kad završi kopiranje, premještanje ili sažimanje dulje od 10 sekundi, oglasi se zvuk sustava Windows; zvuk pogreške ako nije uspjelo"
 }

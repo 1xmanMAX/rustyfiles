@@ -2717,5 +2717,7 @@
  "d4f61fbf": "Kai kita programa (pvz., naršyklės atsisiuntimai) prašo parodyti failą jo aplanke, skirtukas atsiveria su vienu skydeliu, kad pažymėtas failas būtų lengvai matomas",
  "4e52239c": "Ant vaizdo įrašo miniatiūros tinklelyje, kad jį būtų galima atskirti nuo paveikslėlio",
  "1b859fcc": "Viduryje",
- "3610bfe5": "Mažas, kampe"
+ "3610bfe5": "Mažas, kampe",
+ "f6a82729": "Groti garsą, kai baigiasi ilgos operacijos",
+ "b2ccb7d9": "Kai baigiasi ilgiau nei 10 sekundžių trukęs kopijavimas, perkėlimas ar glaudinimas, skamba „Windows“ garsas; nepavykus – klaidos garsas"
 }

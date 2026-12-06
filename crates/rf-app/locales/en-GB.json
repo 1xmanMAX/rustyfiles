@@ -2717,5 +2717,7 @@
  "d4f61fbf": "When another program (a browser's downloads, for example) asks to show a file in its folder, the tab opens with one pane, so the selected file is easy to see",
  "4e52239c": "On a video's thumbnail in the grid, to tell it from a picture",
  "1b859fcc": "In the middle",
- "3610bfe5": "Small, in a corner"
+ "3610bfe5": "Small, in a corner",
+ "f6a82729": "Play a sound when long operations finish",
+ "b2ccb7d9": "When a copy, move or compression that took longer than 10 seconds finishes, Windows' sound plays; the error sound if it failed"
 }

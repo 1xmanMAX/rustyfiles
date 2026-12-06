@@ -2717,5 +2717,7 @@
  "d4f61fbf": "Khi chương trình khác (ví dụ mục tải xuống của trình duyệt) yêu cầu hiện một tệp trong thư mục của nó, thẻ mở với một ngăn để dễ thấy tệp được chọn",
  "4e52239c": "Trên hình thu nhỏ của video ở dạng lưới, để phân biệt với ảnh",
  "1b859fcc": "Ở giữa",
- "3610bfe5": "Nhỏ, ở góc"
+ "3610bfe5": "Nhỏ, ở góc",
+ "f6a82729": "Phát âm thanh khi thao tác dài hoàn tất",
+ "b2ccb7d9": "Khi sao chép, di chuyển hoặc nén kéo dài hơn 10 giây hoàn tất, âm thanh Windows sẽ phát; âm thanh lỗi nếu thất bại"
 }

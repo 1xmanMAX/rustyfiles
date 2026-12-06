@@ -2717,5 +2717,7 @@
  "d4f61fbf": "Wenn ein anderes Programm (etwa die Downloads eines Browsers) eine Datei in ihrem Ordner zeigen lässt, öffnet sich der Tab mit einem Bereich, damit die ausgewählte Datei gut zu sehen ist",
  "4e52239c": "Auf dem Vorschaubild eines Videos im Raster, damit es sich von einem Bild unterscheidet",
  "1b859fcc": "In der Mitte",
- "3610bfe5": "Klein, in einer Ecke"
+ "3610bfe5": "Klein, in einer Ecke",
+ "f6a82729": "Ton abspielen, wenn lange Vorgänge fertig sind",
+ "b2ccb7d9": "Wenn ein Kopieren, Verschieben oder Komprimieren, das länger als 10 Sekunden dauerte, fertig ist, spielt der Windows-Ton; der Fehlerton, wenn es fehlschlug"
 }

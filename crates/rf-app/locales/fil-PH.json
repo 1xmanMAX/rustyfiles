@@ -2717,5 +2717,7 @@
  "d4f61fbf": "Kapag humiling ang ibang program (halimbawa, ang mga download ng browser) na ipakita ang isang file sa folder nito, bubukas ang tab nang may iisang pane para madaling makita ang napiling file",
  "4e52239c": "Sa thumbnail ng video sa grid, para makilala ito mula sa larawan",
  "1b859fcc": "Sa gitna",
- "3610bfe5": "Maliit, sa sulok"
+ "3610bfe5": "Maliit, sa sulok",
+ "f6a82729": "Magpatugtog ng tunog kapag tapos na ang mahahabang operasyon",
+ "b2ccb7d9": "Kapag natapos ang pagkopya, paglipat o pag-compress na tumagal nang higit sa 10 segundo, tutunog ang tunog ng Windows; ang tunog ng error kung nabigo"
 }

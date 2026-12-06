@@ -2717,5 +2717,7 @@
  "d4f61fbf": "Quando outro programa (por exemplo, os downloads do navegador) pede para mostrar um arquivo na pasta dele, a guia abre com um só painel para o arquivo selecionado ficar fácil de ver",
  "4e52239c": "Na miniatura de um vídeo na grade, para diferenciá-lo de uma imagem",
  "1b859fcc": "No meio",
- "3610bfe5": "Pequeno, em um canto"
+ "3610bfe5": "Pequeno, em um canto",
+ "f6a82729": "Tocar um som quando operações longas terminarem",
+ "b2ccb7d9": "Quando uma cópia, movimentação ou compactação de mais de 10 segundos termina, toca o som do Windows; o som de erro se falhar"
 }

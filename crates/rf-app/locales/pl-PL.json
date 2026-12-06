@@ -2717,5 +2717,7 @@
  "d4f61fbf": "Gdy inny program (np. pobrane pliki przeglądarki) prosi o pokazanie pliku w jego folderze, karta otwiera się z jednym panelem, aby zaznaczony plik był dobrze widoczny",
  "4e52239c": "Na miniaturze wideo w siatce, aby odróżnić je od obrazu",
  "1b859fcc": "Na środku",
- "3610bfe5": "Mały, w rogu"
+ "3610bfe5": "Mały, w rogu",
+ "f6a82729": "Odtwarzaj dźwięk po zakończeniu długich operacji",
+ "b2ccb7d9": "Gdy kończy się kopiowanie, przenoszenie lub kompresja trwające ponad 10 sekund, odtwarzany jest dźwięk Windows; dźwięk błędu, jeśli się nie powiodło"
 }

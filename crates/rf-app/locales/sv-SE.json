@@ -2717,5 +2717,7 @@
  "d4f61fbf": "När ett annat program (till exempel webbläsarens hämtningar) ber om att visa en fil i dess mapp öppnas fliken med en ruta, så att den markerade filen syns tydligt",
  "4e52239c": "På en videos miniatyr i rutnätet, så att den skiljs från en bild",
  "1b859fcc": "I mitten",
- "3610bfe5": "Liten, i ett hörn"
+ "3610bfe5": "Liten, i ett hörn",
+ "f6a82729": "Spela upp ett ljud när långa åtgärder är klara",
+ "b2ccb7d9": "När en kopiering, flytt eller komprimering som tog över 10 sekunder är klar spelas Windows ljud; felljudet om den misslyckades"
 }
