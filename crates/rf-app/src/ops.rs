@@ -1129,7 +1129,7 @@ impl FolderView {
         self.current_dir().or_else(|| items.first().and_then(|p| p.parent()).map(|p| p.to_path_buf()))
     }
 
-    pub fn show_native_menu(&mut self, background: bool, cx: &mut Context<Self>) {
+    pub fn show_native_menu(&mut self, background: bool, window: &mut Window, cx: &mut Context<Self>) {
         let items = if background { Vec::new() } else { self.selection_paths() };
         let Some(dir) = self.menu_dir(&items) else { return };
         let background = background || items.is_empty();
@@ -1235,12 +1235,22 @@ impl FolderView {
             };
             let _ = tx.send((r, clip));
         });
+        let handle = window.window_handle();
         cx.spawn(async move |this, cx| {
             let (outcome, clip) = rx.await.unwrap_or((MenuOutcome::Dismissed, None));
             let _ = this.update(cx, |v, cx| {
                 v.native_menu = false;
                 cx.notify();
             });
+            // The menu is shown for the shell thread's own window, brought to the front for it, and that window stays in front after
+            // the menu closes. The rename box would then open in an inactive window, with no selection and no caret.
+            if outcome == MenuOutcome::Rename {
+                let _ = handle.update(cx, |_, window, _| {
+                    if !window.is_window_active() {
+                        window.activate_window();
+                    }
+                });
+            }
             let _ = this.update(cx, |v, cx| match outcome {
                 MenuOutcome::Custom(MENU_PASTE) => {
                     if let Some((paths, kind)) = clip {
