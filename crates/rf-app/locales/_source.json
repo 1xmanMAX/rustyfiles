@@ -16349,5 +16349,17 @@
   "key": "Ana ekranda hepsi, diğerlerinde pencereninki",
   "tr": "Ana ekranda hepsi, diğerlerinde pencereninki",
   "en": "All on the main screen, each window's on the others"
+ },
+ {
+  "id": "d674d172",
+  "key": "Başlat yalnızca ana ekranda",
+  "tr": "Başlat yalnızca ana ekranda",
+  "en": "Start on the main screen only"
+ },
+ {
+  "id": "a5dd3b19",
+  "key": "Her ekranda bir Dock varken Başlat düğmesi yalnızca ana ekranın Dock'unda durur ve Başlat her zaman orada açılır.",
+  "tr": "Her ekranda bir Dock varken Başlat düğmesi yalnızca ana ekranın Dock'unda durur ve Başlat her zaman orada açılır.",
+  "en": "With a Dock on every screen, the Start button is on the main screen's Dock only, and Start always opens there."
  }
 ]

@@ -102,6 +102,8 @@ pub struct Prefs {
     pub status: [Vec<String>; 2],
     /// The left island's search: a field, a button, or none.
     pub search: crate::settings::DockSearch,
+    /// Start is the main screen's only (`Settings::dock_start_main_only`).
+    pub start_main_only: bool,
     /// The dock hides at the bottom edge until the pointer reaches it.
     pub autohide: bool,
     /// The islands on a solid fill, without glass.
@@ -124,6 +126,7 @@ impl Prefs {
             side_tall: s.dock_side_tall,
             status: [s.dock_status_order.clone(), s.dock_status_hidden.clone()],
             search: s.dock_search,
+            start_main_only: s.dock_start_main_only,
             autohide: s.dock_autohide,
             opaque: s.dock_opaque || s.dock_performance,
             radius: s.dock_corner_radius,
@@ -167,7 +170,7 @@ pub fn changes(old: &Prefs, new: &Prefs) -> Changes {
         // (a new corner radius: the islands' windows take new regions and their glass new corners, as when their height changes)
         side: old.side_tall != new.side_tall || old.radius != new.radius || old.position != new.position,
         status: old.status != new.status || old.position != new.position,
-        search: old.search != new.search || old.position != new.position,
+        search: old.search != new.search || old.start_main_only != new.start_main_only || old.position != new.position,
         autohide: old.autohide != new.autohide,
         opaque: old.opaque != new.opaque,
     }
@@ -1744,6 +1747,7 @@ fn apply_reloaded(fresh: Option<Settings>, stamp: Option<SystemTime>, cx: &mut A
     if ch.search {
         // every monitor's left island is drawn again and tells its new width
         super::plan::set_search_mode(new.search);
+        super::plan::set_start_main_only(new.start_main_only);
         for island in left_islands(cx) {
             island.update(cx, |v, cx| v.search_setting_changed(cx));
         }
@@ -1955,6 +1959,7 @@ pub fn run(messages: Option<UnboundedReceiver<String>>, cx: &mut App) {
     super::backdrop::set_adaptive(cx.global::<Settings>().dock_adaptive_tone);
     // (before the islands are made: their widths depend on it)
     super::plan::set_search_mode(prefs.search);
+    super::plan::set_start_main_only(prefs.start_main_only);
     let (tx, mut events) = futures::channel::mpsc::unbounded::<SystemEvent>();
     let system = match DockSystem::start(move |e| {
         let _ = tx.unbounded_send(e);
@@ -2283,7 +2288,7 @@ mod tests {
     }
 
     fn prefs(reserve: bool, city: &str) -> Prefs {
-        Prefs { reserve, position: rf_win::dock::layout::DockEdge::Bottom, city: city.into(), location: false, size: Default::default(), all_monitors: true, apps_where: crate::settings::DockAppsWhere::All, pins_left: false, side_tall: false, status: Default::default(), search: Default::default(), autohide: false, opaque: false, radius: 24 }
+        Prefs { reserve, position: rf_win::dock::layout::DockEdge::Bottom, city: city.into(), location: false, size: Default::default(), all_monitors: true, apps_where: crate::settings::DockAppsWhere::All, pins_left: false, side_tall: false, status: Default::default(), search: Default::default(), start_main_only: false, autohide: false, opaque: false, radius: 24 }
     }
 
     #[test]

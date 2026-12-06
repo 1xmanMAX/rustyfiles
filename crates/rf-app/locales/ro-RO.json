@@ -2699,5 +2699,7 @@
  "ae595ca2": "Cu alt nume…",
  "1ac82552": "Cu alt nume",
  "6a60961d": "Elimină din listă (Shift+Delete)",
- "3f76cdf1": "Toate pe ecranul principal, pe celelalte doar ale ferestrelor lor"
+ "3f76cdf1": "Toate pe ecranul principal, pe celelalte doar ale ferestrelor lor",
+ "d674d172": "Start doar pe ecranul principal",
+ "a5dd3b19": "Cu un Dock pe fiecare ecran, butonul Start e doar în Dock-ul ecranului principal, iar Start se deschide mereu acolo."
 }

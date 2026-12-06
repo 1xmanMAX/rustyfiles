@@ -1252,6 +1252,9 @@ pub struct Settings {
     /// With auto-hide on: how long the pointer may be away before the dock goes down, in tenths of a second (9 = 0.9 s, as before;
     /// 0 = at once). Pa.One1 on Discord, 2026-12-05: "remove the 1 sec wait after moving cursor away from the taskbar".
     pub dock_autohide_delay: u8,
+    /// With a dock on every monitor: the Start button is on the main screen's dock only, and Start (its button, the Windows key, the
+    /// corner, a search) always opens there (off; issue 907, as Windows' taskbar can be set).
+    pub dock_start_main_only: bool,
     /// The dock's islands on a solid fill instead of the glass (off; issue 113).
     pub dock_opaque: bool,
     /// The glass's tone follows what is behind it (on): light glass with dark text over a bright page. Off: the theme alone decides,
@@ -1662,6 +1665,7 @@ impl Default for Settings {
             dock_autohide: false,
             dock_autohide_windows: false,
             dock_autohide_delay: 9,
+            dock_start_main_only: false,
             dock_opaque: false,
             dock_adaptive_tone: true,
             dock_performance: false,

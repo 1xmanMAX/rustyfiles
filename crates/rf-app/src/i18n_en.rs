@@ -411,6 +411,8 @@ pub const EN: &[(&str, &str)] = &[
     ("Ayrıntılar", "Details"),
     ("Nasıl çalışır?", "How it works"),
     ("Gizlenmeden önce bekleme", "Wait before hiding"),
+    ("Başlat yalnızca ana ekranda", "Start on the main screen only"),
+    ("Her ekranda bir Dock varken Başlat düğmesi yalnızca ana ekranın Dock'unda durur ve Başlat her zaman orada açılır.", "With a Dock on every screen, the Start button is on the main screen's Dock only, and Start always opens there."),
     ("Otomatik gizleme açıkken imleç Dock'tan ayrıldıktan sonra ne kadar beklenip saklanacağı.", "With auto-hide on: how long the Dock waits after the pointer leaves it before it hides."),
     ("Hemen", "At once"),
     ("Başka bir uygulama seç", "Choose another app"),

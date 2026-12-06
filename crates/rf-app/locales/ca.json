@@ -2699,5 +2699,7 @@
  "ae595ca2": "Amb un altre nom…",
  "1ac82552": "Amb un altre nom",
  "6a60961d": "Treu de la llista (Shift+Delete)",
- "3f76cdf1": "Tot a la pantalla principal; a les altres, les de cada finestra"
+ "3f76cdf1": "Tot a la pantalla principal; a les altres, les de cada finestra",
+ "d674d172": "Inici només a la pantalla principal",
+ "a5dd3b19": "Amb un Dock a cada pantalla, el botó Inici només és al Dock de la pantalla principal i Inici sempre s'obre allà."
 }

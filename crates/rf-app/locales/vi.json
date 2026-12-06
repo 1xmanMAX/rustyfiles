@@ -2699,5 +2699,7 @@
  "ae595ca2": "Với tên khác…",
  "1ac82552": "Với tên khác",
  "6a60961d": "Xóa khỏi danh sách (Shift+Delete)",
- "3f76cdf1": "Tất cả trên màn hình chính, các màn hình khác chỉ cửa sổ của chúng"
+ "3f76cdf1": "Tất cả trên màn hình chính, các màn hình khác chỉ cửa sổ của chúng",
+ "d674d172": "Start chỉ trên màn hình chính",
+ "a5dd3b19": "Khi mỗi màn hình đều có Dock, nút Start chỉ nằm trên Dock của màn hình chính và Start luôn mở ở đó."
 }

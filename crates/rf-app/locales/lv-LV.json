@@ -2699,5 +2699,7 @@
  "ae595ca2": "Ar citu nosaukumu…",
  "1ac82552": "Ar citu nosaukumu",
  "6a60961d": "Noņemt no saraksta (Shift+Delete)",
- "3f76cdf1": "Visas galvenajā ekrānā, pārējos – to logu"
+ "3f76cdf1": "Visas galvenajā ekrānā, pārējos – to logu",
+ "d674d172": "Sākt tikai galvenajā ekrānā",
+ "a5dd3b19": "Ja Dock ir katrā ekrānā, poga Sākt ir tikai galvenā ekrāna Dock, un Sākt vienmēr atveras tur."
 }

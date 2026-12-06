@@ -2699,5 +2699,7 @@
  "ae595ca2": "Toisella nimellä…",
  "1ac82552": "Toisella nimellä",
  "6a60961d": "Poista luettelosta (Vaihto+Delete)",
- "3f76cdf1": "Kaikki päänäytöllä, muilla vain niiden omat ikkunat"
+ "3f76cdf1": "Kaikki päänäytöllä, muilla vain niiden omat ikkunat",
+ "d674d172": "Käynnistä vain päänäytöllä",
+ "a5dd3b19": "Kun jokaisella näytöllä on Dock, Käynnistä-painike on vain päänäytön Dockissa ja Käynnistä avautuu aina siellä."
 }

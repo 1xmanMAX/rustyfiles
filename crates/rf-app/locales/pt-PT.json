@@ -2699,5 +2699,7 @@
  "ae595ca2": "Com outro nome…",
  "1ac82552": "Com outro nome",
  "6a60961d": "Remover da lista (Shift+Delete)",
- "3f76cdf1": "Todos no ecrã principal; nos outros, os das janelas que estão neles"
+ "3f76cdf1": "Todos no ecrã principal; nos outros, os das janelas que estão neles",
+ "d674d172": "Iniciar só no ecrã principal",
+ "a5dd3b19": "Com um Dock em cada ecrã, o botão Iniciar fica só no Dock do ecrã principal, e o Iniciar abre sempre aí."
 }
