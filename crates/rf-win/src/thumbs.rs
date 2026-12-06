@@ -140,6 +140,16 @@ fn design_thumbnail(path: &Path, size: u32) -> Option<Bgra> {
     .flatten()
 }
 
+/// A maker of video thumbnails that the program registers (`set_video_thumbnail`): this crate does not depend on the video engine
+/// (rustdecoder, in rf-app), so the engine's maker is handed in. It answers `None` for anything it cannot or may not do, and the
+/// shell makes the thumbnail then, as before.
+static VIDEO_THUMBNAIL: std::sync::OnceLock<fn(&Path, u32) -> Option<Bgra>> = std::sync::OnceLock::new();
+
+/// Registers the maker of video thumbnails (once; a second call is ignored).
+pub fn set_video_thumbnail(f: fn(&Path, u32) -> Option<Bgra>) {
+    let _ = VIDEO_THUMBNAIL.set(f);
+}
+
 pub fn get_image(path: &Path, size: u32, kind: Kind) -> anyhow::Result<Bgra> {
     if matches!(kind, Kind::Thumbnail) {
         if let Some(b) = design_thumbnail(path, size) {
@@ -155,6 +165,14 @@ pub fn get_image(path: &Path, size: u32, kind: Kind) -> anyhow::Result<Bgra> {
         // a big JPEG without such a preview from the average of its 8x8 blocks (see `dc_thumb`): 20-28 ms against the shell's
         // 166-244 ms; a small, progressive or otherwise unusual file goes on to the shell
         if let Some(b) = crate::dc_thumb::thumbnail(path, size) {
+            return Ok(b);
+        }
+        // a video's first picture decoded on the graphics card by our own engine (4K HEVC 24 ms against the shell's ~400 ms); a
+        // file or codec it cannot do, a black first picture, an error, a timeout and a panic all go on to the shell
+        if crate::embedded_thumb::enabled()
+            && let Some(f) = VIDEO_THUMBNAIL.get()
+            && let Some(b) = f(path, size)
+        {
             return Ok(b);
         }
         // SVG drawings from the file itself (issue 1001): Windows has no thumbnail provider for them either

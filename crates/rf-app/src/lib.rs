@@ -54,6 +54,8 @@ mod logfile;
 mod layouts;
 pub mod look;
 mod image_cache;
+pub mod video_thumb;
+mod video_thumb_helper;
 mod installer;
 mod open_rules_page;
 mod ops;
@@ -685,6 +687,11 @@ pub fn main() {
     // (see rf_win::neighbours::launch)
     if std::env::args().nth(1).as_deref() == Some(rf_win::neighbours::ARG) {
         std::process::exit(rf_win::neighbours::helper_main());
+    }
+    // `--thumb-helper`: the process that decodes video thumbnails for the file manager, nothing else (see video_thumb): no window, no
+    // settings, no logging; it talks on stdin and stdout and ends with them
+    if video_thumb_helper::is_arg(std::env::args().nth(1).as_deref()) {
+        std::process::exit(video_thumb_helper::run());
     }
     // `--state`: the running rustyfiles' open folders and selection as JSON, when the user has allowed it (issue 690; see state_api)
     if std::env::args().nth(1).as_deref() == Some("--state") {

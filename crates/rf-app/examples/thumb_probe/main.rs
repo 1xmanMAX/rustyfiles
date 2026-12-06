@@ -30,6 +30,10 @@ fn main() {
     }
     let size: u32 = args[0].parse().expect("size");
     let per: usize = args[1].parse().expect("count");
+    // the video maker starts rustyfiles.exe as its helper: this example is not that exe, so the one beside it is named (or PROBE_HELPER_EXE)
+    if let Some(p) = std::env::var_os("PROBE_HELPER_EXE").map(std::path::PathBuf::from).or_else(|| std::env::current_exe().ok()?.parent()?.parent().map(|d| d.join("rustyfiles.exe"))) {
+        rf_app::video_thumb::set_helper_exe(p);
+    }
     unsafe {
         let _ = windows::Win32::System::Com::CoInitializeEx(None, windows::Win32::System::Com::COINIT_APARTMENTTHREADED);
     }
@@ -40,7 +44,7 @@ fn main() {
 }
 
 #[cfg(windows)]
-const KINDS: [&str; 15] = ["cache", "forced", "factory", "embedded", "wic", "full", "video", "stream", "psd", "dc-1", "dc-16", "dc-skip", "inflate", "video-gpu", "dc-real"];
+const KINDS: [&str; 16] = ["cache", "forced", "factory", "embedded", "wic", "full", "video", "stream", "psd", "dc-1", "dc-16", "dc-skip", "inflate", "video-gpu", "dc-real", "video-real"];
 
 #[cfg(windows)]
 fn probe_folder(dir: &std::path::Path, size: u32, per: usize) {
@@ -99,6 +103,7 @@ fn probe_folder(dir: &std::path::Path, size: u32, per: usize) {
         if k == Kind::Video {
             time(6, &mut || video(p));
             time(13, &mut || video_gpu(p, size));
+            time(15, &mut || rf_app::video_thumb::thumbnail(p, size).is_some());
         } else if k == Kind::Psd {
             time(8, &mut || rf_win::psd_thumb::thumbnail(p, size).is_some());
         } else {
@@ -164,7 +169,7 @@ fn probe_folder(dir: &std::path::Path, size: u32, per: usize) {
                                 Kind::Raw => embedded(p, size),
                                 Kind::Png => png_stream(p, size),
                                 Kind::Psd => rf_win::psd_thumb::thumbnail(p, size).is_some(),
-                                Kind::Video => video_gpu(p, size),
+                                Kind::Video => rf_app::video_thumb::thumbnail(p, size).is_some(),
                             };
                         }
                     });
