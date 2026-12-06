@@ -2711,5 +2711,7 @@
  "60495ab7": "Nenhum evento",
  "dc8a1c59": "Dia inteiro",
  "4778563e": "+{n} mais",
- "46d3a16d": "Não foi possível ler a imagem completa deste arquivo RAW: é necessária a \"Raw Image Extension\" do Windows (Microsoft Store)"
+ "46d3a16d": "Não foi possível ler a imagem completa deste arquivo RAW: é necessária a \"Raw Image Extension\" do Windows (Microsoft Store)",
+ "56f397c4": "Ocultar deslizando",
+ "248a7939": "Com a ocultação automática ativada, o Dock desliza para baixo pela borda da tela e volta deslizando, em vez de sumir de uma vez."
 }

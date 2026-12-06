@@ -2711,5 +2711,7 @@
  "60495ab7": "Nema događaja",
  "dc8a1c59": "Cijeli dan",
  "4778563e": "+{n} više",
- "46d3a16d": "Cijela slika ove RAW datoteke nije se mogla pročitati: potreban je Windowsov „Raw Image Extension” (Microsoft Store)"
+ "46d3a16d": "Cijela slika ove RAW datoteke nije se mogla pročitati: potreban je Windowsov „Raw Image Extension” (Microsoft Store)",
+ "56f397c4": "Skrivanje klizanjem",
+ "248a7939": "Uz uključeno automatsko skrivanje Dock klizi dolje preko ruba zaslona i natrag gore umjesto da odjednom nestane."
 }

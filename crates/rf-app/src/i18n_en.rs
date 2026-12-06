@@ -413,6 +413,8 @@ pub const EN: &[(&str, &str)] = &[
     ("Gizlenmeden önce bekleme", "Wait before hiding"),
     ("Başlat yalnızca ana ekranda", "Start on the main screen only"),
     ("Takvim adresi (iCal)", "Calendar address (iCal)"),
+    ("Kayarak gizlen", "Slide away"),
+    ("Otomatik gizleme açıkken Dock bir anda kaybolmak yerine ekranın kenarından aşağı kayar ve yukarı kayarak geri gelir.", "With auto-hide on, the Dock slides down over the edge of the screen and slides back up instead of vanishing at once."),
     ("Bu RAW dosyasının tam resmi okunamadı: Windows'un \"Ham Görüntü Uzantısı\" gerekli (Microsoft Store)", "The full picture of this RAW file could not be read: Windows' \"Raw Image Extension\" is needed (Microsoft Store)"),
     ("Ayarlanmadı: takvimde etkinlik gösterilmez", "Not set: no events in the calendar"),
     ("Ayarlandı: etkinlikleri saatin panelinde", "Set: its events are in the clock's panel"),

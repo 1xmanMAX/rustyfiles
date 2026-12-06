@@ -301,6 +301,12 @@ struct Dock {
     tucked: bool,
     /// Auto-hide: when the pointer was last over the dock (or a panel of it was open).
     inside_at: Option<Instant>,
+    /// Auto-hide's slide ([`slide_tuck`]): counts the slides begun, so that a later one (or a show or hide at once) stops the one under
+    /// way; and whether one is under way now (the windows are off their places).
+    slide_gen: u32,
+    sliding: bool,
+    /// Where the slide under way has got to (0 up, 1 away): a slide the other way begins there, not at its own start.
+    slide_p: f32,
 }
 
 impl Dock {
@@ -933,12 +939,21 @@ fn region_differs(last: Option<&[hit::Part]>, parts: &[hit::Part]) -> bool {
 
 /// Shows or hides the islands of one dock (a full-screen application is in front on its monitor, or left it).
 fn apply_visibility(mon: MonId, cx: &mut App) {
+    // a slide under way stops here, and its windows go back to their places
+    let stopped = host_mut(cx).and_then(|h| h.dock_mut(mon)).map(|d| {
+        d.slide_gen = d.slide_gen.wrapping_add(1);
+        std::mem::replace(&mut d.sliding, false)
+    });
     let Some(host) = cx.try_global::<Host>() else { return };
     let Some(dock) = host.dock(mon) else { return };
     let visible = !dock.fullscreen && !dock.tucked;
     let hwnds: Vec<isize> = dock.placed.iter().map(|p| p.hwnd).collect();
+    let home: Vec<(isize, Rect)> = if stopped == Some(true) { island_windows(dock) } else { Vec::new() };
     let panel_here = host.active_dock().id == mon;
     on_message_loop(cx, move || {
+        for (h, r) in home {
+            island::place(h, r);
+        }
         for h in hwnds {
             island::set_visible(h, visible);
         }
@@ -1235,6 +1250,9 @@ fn open_dock(d: &monitors::Display, cx: &mut App) {
         fullscreen: rf_win::dock::fullscreen::on_monitor(d.info.rect),
         peek_until: None,
         tucked: false,
+        slide_gen: 0,
+        sliding: false,
+        slide_p: 0.0,
         inside_at: None,
         region: None,
         side_drop: 0,
@@ -1484,6 +1502,125 @@ fn autohide_decision(tucked: bool, at_edge: bool, near: bool, kept: bool, covere
     (now.duration_since(away_since) >= after).then_some(true)
 }
 
+/// How long auto-hide's slide takes (`Settings::dock_autohide_slide`), and how often its windows move.
+const SLIDE_FOR: Duration = Duration::from_millis(180);
+const SLIDE_FRAME: Duration = Duration::from_millis(15);
+
+/// Each island window of `dock` with the rectangle it stands at when it is up (device px, from the last layout).
+fn island_windows(dock: &Dock) -> Vec<(isize, Rect)> {
+    let Some(geo) = dock.geo else { return Vec::new() };
+    dock.placed.iter().map(|p| (p.hwnd, geo.placement(p.kind).window)).collect()
+}
+
+/// How far a slide has moved the islands at `p` (0 up, 1 away), device px: at 1 all of them are past the screen's edge. Along y for
+/// a dock at the bottom, along x for one at the right.
+fn slide_offset(edge: DockEdge, screen: Rect, wins: &[(isize, Rect)], p: f32) -> (i32, i32) {
+    let far = wins
+        .iter()
+        .map(|(_, r)| if edge == DockEdge::Right { screen.right - r.left } else { screen.bottom - r.top })
+        .max()
+        .unwrap_or(0)
+        .max(0);
+    let d = (far as f32 * p.clamp(0.0, 1.0)).round() as i32;
+    if edge == DockEdge::Right { (d, 0) } else { (0, d) }
+}
+
+/// Where a slide is after `t` of its time (0..=1), 0 being up: going down it starts slowly and leaves fast; coming up it arrives
+/// slowly.
+fn slide_progress(down: bool, t: f32) -> f32 {
+    let t = t.clamp(0.0, 1.0);
+    if down {
+        t * t
+    } else {
+        let u = 1.0 - t;
+        u * u
+    }
+}
+
+/// The time (0..=1) at which a slide is at `p` ([`slide_progress`] turned round).
+fn slide_time_at(down: bool, p: f32) -> f32 {
+    let p = p.clamp(0.0, 1.0);
+    if down { p.sqrt() } else { 1.0 - p.sqrt() }
+}
+
+/// Auto-hide puts `mon`'s dock away or brings it up by sliding its islands over the screen's edge (Pa.One1 on Discord, 2026-12-05:
+/// a fast slide instead of the islands vanishing). Only with `Settings::dock_autohide_slide`, and only while no full-screen program
+/// hides the dock anyway; otherwise, and when there is no layout yet, the islands go at once as before. `tucked` is already set.
+/// The windows are moved from the message loop, frame by frame; a later slide, or any show or hide at once ([`apply_visibility`]),
+/// stops this one.
+fn slide_tuck(mon: MonId, cx: &mut App) {
+    let on = cx.try_global::<Settings>().is_some_and(|s| s.dock_autohide_slide);
+    let active = cx.try_global::<Host>().map(|h| h.active_dock().id);
+    let Some(host) = host_mut(cx) else { return };
+    let edge = host.prefs.position;
+    let screen = host.dock(mon).map(|d| host.area_of(d).map_or(d.monitor.rect, |(m, _)| m.rect));
+    let Some(dock) = host.dock_mut(mon) else { return };
+    let wins = island_windows(dock);
+    let (Some(screen), true, false, false) = (screen, on, wins.is_empty(), dock.fullscreen) else {
+        apply_visibility(mon, cx);
+        return;
+    };
+    let down = dock.tucked;
+    // (a slide the other way under way: this one takes over where it is, at the time that gives that place)
+    let from = if dock.sliding { dock.slide_p } else if down { 0.0 } else { 1.0 };
+    let began = Instant::now() - SLIDE_FOR.mul_f32(slide_time_at(down, from));
+    dock.slide_gen = dock.slide_gen.wrapping_add(1);
+    dock.sliding = true;
+    let this_slide = dock.slide_gen;
+    if !down {
+        // (up: the windows wait past the edge, or where the slide down left them, and are shown there, then come in)
+        let (dx, dy) = slide_offset(edge, screen, &wins, from);
+        on_message_loop(cx, move || {
+            for (h, r) in wins {
+                island::place(h, Rect::new(r.left + dx, r.top + dy, r.right + dx, r.bottom + dy));
+                island::set_visible(h, true);
+            }
+        });
+    } else if active == Some(mon) {
+        // a panel above a sliding island would float on its own
+        super::panel::close(rf_win::dock::panel::CloseCause::FullScreen, cx);
+    }
+    cx.spawn(async move |cx| {
+        loop {
+            cx.background_executor().timer(SLIDE_FRAME).await;
+            let t = began.elapsed().as_secs_f32() / SLIDE_FOR.as_secs_f32();
+            let going = cx.update(|cx| {
+                let Some(dock) = host_mut(cx).and_then(|h| h.dock_mut(mon)) else { return false };
+                if dock.slide_gen != this_slide {
+                    return false;
+                }
+                // (the places are read again each frame: a new layout during the slide is followed)
+                let wins = island_windows(dock);
+                let done = t >= 1.0;
+                if done {
+                    dock.sliding = false;
+                }
+                dock.slide_p = slide_progress(down, t);
+                let (dx, dy) = slide_offset(edge, screen, &wins, dock.slide_p);
+                on_message_loop(cx, move || {
+                    for (h, r) in wins {
+                        if done && down {
+                            // away: hidden, and put back at its place for whatever shows it next
+                            island::set_visible(h, false);
+                            island::place(h, r);
+                        } else {
+                            island::place(h, Rect::new(r.left + dx, r.top + dy, r.right + dx, r.bottom + dy));
+                        }
+                    }
+                });
+                if done {
+                    super::corners::refresh(cx);
+                }
+                !done
+            });
+            if !going {
+                break;
+            }
+        }
+    })
+    .detach();
+}
+
 /// The pointer's place on the screen in device px.
 fn cursor_px() -> Option<(i32, i32)> {
     let mut p = windows::Win32::Foundation::POINT::default();
@@ -1536,7 +1673,7 @@ fn autohide_step(cx: &mut App) -> bool {
         }
     }
     for id in changed {
-        apply_visibility(id, cx);
+        slide_tuck(id, cx);
     }
     true
 }
@@ -2005,6 +2142,9 @@ pub fn run(messages: Option<UnboundedReceiver<String>>, cx: &mut App) {
         fullscreen: false,
         peek_until: None,
         tucked: false,
+        slide_gen: 0,
+        sliding: false,
+        slide_p: 0.0,
         inside_at: None,
         region: None,
         side_drop: 0,
@@ -2243,7 +2383,8 @@ pub fn run(messages: Option<UnboundedReceiver<String>>, cx: &mut App) {
 
 #[cfg(test)]
 mod tests {
-    use super::{Changes, Geo, Kind, MonId, Prefs, Settings, changes, file_changed, lowered, lowered_rect, panel_is_hit, region_differs, side_drop, switch_stops};
+    use super::{Changes, Geo, Kind, MonId, Prefs, Settings, changes, file_changed, lowered, lowered_rect, panel_is_hit, region_differs, side_drop, slide_offset, slide_progress, slide_time_at, switch_stops};
+    use super::DockEdge;
 
     /// A dock hides for a full-screen program, except in the moment after it was brought up over one for the Start panel.
     #[test]
@@ -2294,6 +2435,25 @@ mod tests {
 
     fn prefs(reserve: bool, city: &str) -> Prefs {
         Prefs { reserve, position: rf_win::dock::layout::DockEdge::Bottom, city: city.into(), location: false, size: Default::default(), all_monitors: true, apps_where: crate::settings::DockAppsWhere::All, pins_left: false, side_tall: false, status: Default::default(), search: Default::default(), start_main_only: false, autohide: false, opaque: false, radius: 24 }
+    }
+
+    #[test]
+    fn auto_hides_slide_moves_past_the_edge_and_turns_round_where_it_is() {
+        let screen = Rect::new(0, 0, 2560, 1440);
+        let wins = [(1, Rect::new(10, 1347, 300, 1430)), (2, Rect::new(900, 1393, 1600, 1436))];
+        // all the way: the highest window's top reaches the screen's bottom edge
+        assert_eq!(slide_offset(DockEdge::Bottom, screen, &wins, 1.0), (0, 93));
+        assert_eq!(slide_offset(DockEdge::Bottom, screen, &wins, 0.0), (0, 0));
+        assert_eq!(slide_offset(DockEdge::Right, screen, &wins, 1.0), (2550, 0));
+        // down starts slowly, up arrives slowly; each ends where the other begins
+        for down in [true, false] {
+            assert_eq!(slide_progress(down, 0.0), if down { 0.0 } else { 1.0 });
+            assert_eq!(slide_progress(down, 1.0), if down { 1.0 } else { 0.0 });
+            for p in [0.0f32, 0.3, 0.7, 1.0] {
+                assert!((slide_progress(down, slide_time_at(down, p)) - p).abs() < 1e-5, "{down} {p}");
+            }
+        }
+        assert!(slide_progress(true, 0.5) < 0.5 && slide_progress(false, 0.5) < 0.5);
     }
 
     #[test]

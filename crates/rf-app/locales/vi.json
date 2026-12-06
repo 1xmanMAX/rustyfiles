@@ -2711,5 +2711,7 @@
  "60495ab7": "Không có sự kiện",
  "dc8a1c59": "Cả ngày",
  "4778563e": "+{n} sự kiện khác",
- "46d3a16d": "Không đọc được toàn bộ ảnh của tệp RAW này: cần \"Raw Image Extension\" của Windows (Microsoft Store)"
+ "46d3a16d": "Không đọc được toàn bộ ảnh của tệp RAW này: cần \"Raw Image Extension\" của Windows (Microsoft Store)",
+ "56f397c4": "Trượt để ẩn",
+ "248a7939": "Khi bật tự động ẩn, Dock trượt xuống khỏi mép màn hình và trượt lên lại thay vì biến mất ngay."
 }

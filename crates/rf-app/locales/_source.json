@@ -16421,5 +16421,17 @@
   "key": "Bu RAW dosyasının tam resmi okunamadı: Windows'un \"Ham Görüntü Uzantısı\" gerekli (Microsoft Store)",
   "tr": "Bu RAW dosyasının tam resmi okunamadı: Windows'un \"Ham Görüntü Uzantısı\" gerekli (Microsoft Store)",
   "en": "The full picture of this RAW file could not be read: Windows' \"Raw Image Extension\" is needed (Microsoft Store)"
+ },
+ {
+  "id": "56f397c4",
+  "key": "Kayarak gizlen",
+  "tr": "Kayarak gizlen",
+  "en": "Slide away"
+ },
+ {
+  "id": "248a7939",
+  "key": "Otomatik gizleme açıkken Dock bir anda kaybolmak yerine ekranın kenarından aşağı kayar ve yukarı kayarak geri gelir.",
+  "tr": "Otomatik gizleme açıkken Dock bir anda kaybolmak yerine ekranın kenarından aşağı kayar ve yukarı kayarak geri gelir.",
+  "en": "With auto-hide on, the Dock slides down over the edge of the screen and slides back up instead of vanishing at once."
  }
 ]

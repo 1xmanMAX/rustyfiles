@@ -2711,5 +2711,7 @@
  "60495ab7": "Įvykių nėra",
  "dc8a1c59": "Visą dieną",
  "4778563e": "dar {n}",
- "46d3a16d": "Nepavyko perskaityti viso šio RAW failo vaizdo: reikia „Windows“ „Raw Image Extension“ (Microsoft Store)"
+ "46d3a16d": "Nepavyko perskaityti viso šio RAW failo vaizdo: reikia „Windows“ „Raw Image Extension“ (Microsoft Store)",
+ "56f397c4": "Slėpti slenkant",
+ "248a7939": "Įjungus automatinį slėpimą, Dock nusileidžia už ekrano krašto ir vėl pakyla, užuot iškart dingęs."
 }

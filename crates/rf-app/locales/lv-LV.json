@@ -2711,5 +2711,7 @@
  "60495ab7": "Nav notikumu",
  "dc8a1c59": "Visu dienu",
  "4778563e": "vēl {n}",
- "46d3a16d": "Neizdevās nolasīt šī RAW faila pilno attēlu: nepieciešams Windows “Raw Image Extension” (Microsoft Store)"
+ "46d3a16d": "Neizdevās nolasīt šī RAW faila pilno attēlu: nepieciešams Windows “Raw Image Extension” (Microsoft Store)",
+ "56f397c4": "Paslēpt slīdot",
+ "248a7939": "Ja ieslēgta automātiskā paslēpšana, Dock nevis pazūd uzreiz, bet noslīd lejā aiz ekrāna malas un uzslīd atpakaļ."
 }

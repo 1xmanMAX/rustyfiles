@@ -2711,5 +2711,7 @@
  "60495ab7": "No events",
  "dc8a1c59": "All day",
  "4778563e": "+{n} more",
- "46d3a16d": "The full picture of this RAW file could not be read: Windows' \"Raw Image Extension\" is needed (Microsoft Store)"
+ "46d3a16d": "The full picture of this RAW file could not be read: Windows' \"Raw Image Extension\" is needed (Microsoft Store)",
+ "56f397c4": "Slide away",
+ "248a7939": "With auto-hide on, the Dock slides down over the edge of the screen and slides back up instead of vanishing at once."
 }

@@ -2711,5 +2711,7 @@
  "60495ab7": "Niciun eveniment",
  "dc8a1c59": "Toată ziua",
  "4778563e": "încă {n}",
- "46d3a16d": "Imaginea completă a acestui fișier RAW nu a putut fi citită: este nevoie de „Raw Image Extension” din Windows (Microsoft Store)"
+ "46d3a16d": "Imaginea completă a acestui fișier RAW nu a putut fi citită: este nevoie de „Raw Image Extension” din Windows (Microsoft Store)",
+ "56f397c4": "Ascundere prin glisare",
+ "248a7939": "Cu ascunderea automată activă, Dock alunecă în jos peste marginea ecranului și revine alunecând, în loc să dispară brusc."
 }

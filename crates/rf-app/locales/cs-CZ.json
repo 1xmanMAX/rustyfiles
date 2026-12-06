@@ -2711,5 +2711,7 @@
  "60495ab7": "Žádné události",
  "dc8a1c59": "Celý den",
  "4778563e": "+{n} další",
- "46d3a16d": "Celý obraz tohoto souboru RAW se nepodařilo přečíst: je potřeba „Raw Image Extension“ systému Windows (Microsoft Store)"
+ "46d3a16d": "Celý obraz tohoto souboru RAW se nepodařilo přečíst: je potřeba „Raw Image Extension“ systému Windows (Microsoft Store)",
+ "56f397c4": "Skrývat posunutím",
+ "248a7939": "Při zapnutém automatickém skrývání Dock sjede dolů za okraj obrazovky a vyjede zpět nahoru, místo aby naráz zmizel."
 }
