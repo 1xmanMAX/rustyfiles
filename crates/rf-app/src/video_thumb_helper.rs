@@ -35,10 +35,11 @@ pub fn is_arg(first: Option<&str>) -> bool {
 
 /// Runs the helper; the exit code of the process.
 pub fn run() -> i32 {
-    // The helper's work waits for everything else (the user, 2026-12-06: "the PC stutters" while a folder of
-    // 4K clips got its first thumbnails, until they were cached): the process's CPU, disk and memory priority go to background, and
-    // each GPU device it uses is given the lowest GPU priority (`low_gpu_priority`), so the compositor and a game come first.
-    background_priority();
+    // The helper's work gives way to the rest (the user, 2026-12-06: "the PC stutters" while a folder of 4K clips got its first
+    // thumbnails): its CPU priority goes below normal and each GPU device it uses gets the lowest GPU priority (`low_gpu_priority`).
+    // Measured on 207 and 159 cold clips scrolled through (notes/perf-2026-12-06.md): below normal 5.6 s / 4.1 s; Windows' background
+    // mode 15.3 s / 8.1 s (it starved for CPU beside other busy programs), so not that one.
+    lower_priority();
     let (tx, rx) = std::sync::mpsc::channel();
     let reader = std::thread::Builder::new().name("rf-thumb-helper-in".into()).spawn(move || {
         let mut stdin = std::io::BufReader::new(std::io::stdin());
@@ -114,11 +115,17 @@ fn make(converters: &mut HashMap<usize, Converter>, path: &Path, size: u32) -> O
     Some(Bgra { width: w, height: h, data })
 }
 
-/// This process's CPU, disk and memory priority to Windows' background mode (see `run`). Nothing happens when Windows refuses.
-fn background_priority() {
-    use windows::Win32::System::Threading::{GetCurrentProcess, PROCESS_MODE_BACKGROUND_BEGIN, SetPriorityClass};
+/// This process's CPU priority below normal (see `run`). Nothing happens when Windows refuses. `RUSTYFILES_VIDEO_PRIORITY` =
+/// `normal` or `background` (Windows' background mode) instead, for measuring the choice.
+fn lower_priority() {
+    use windows::Win32::System::Threading::{BELOW_NORMAL_PRIORITY_CLASS, GetCurrentProcess, PROCESS_MODE_BACKGROUND_BEGIN, SetPriorityClass};
+    let how = std::env::var("RUSTYFILES_VIDEO_PRIORITY").unwrap_or_default();
     unsafe {
-        let _ = SetPriorityClass(GetCurrentProcess(), PROCESS_MODE_BACKGROUND_BEGIN);
+        let _ = match how.trim() {
+            "normal" => return,
+            "background" => SetPriorityClass(GetCurrentProcess(), PROCESS_MODE_BACKGROUND_BEGIN),
+            _ => SetPriorityClass(GetCurrentProcess(), BELOW_NORMAL_PRIORITY_CLASS),
+        };
     }
 }
 
@@ -126,6 +133,10 @@ fn background_priority() {
 fn low_gpu_priority(device: &windows::Win32::Graphics::Direct3D11::ID3D11Device) {
     use windows::Win32::Graphics::Dxgi::IDXGIDevice;
     use windows::core::Interface;
+    // (`RUSTYFILES_VIDEO_GPU=normal`: left as it is, for measuring the choice)
+    if std::env::var("RUSTYFILES_VIDEO_GPU").is_ok_and(|v| v.trim() == "normal") {
+        return;
+    }
     if let Ok(dxgi) = device.cast::<IDXGIDevice>() {
         let _ = unsafe { dxgi.SetGPUThreadPriority(-7) };
     }

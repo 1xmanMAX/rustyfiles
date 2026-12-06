@@ -42,8 +42,9 @@ use rf_win::thumbs::Bgra;
 /// How long a caller waits for a helper's answer; a clip on a slow share or a hung driver ends here and the helper is killed.
 const LIMIT: Duration = Duration::from_secs(5);
 /// How many helpers (so how many pictures at once). One: each picture opens the card's video decoder with a set of large frames, and
-/// two at once made the whole PC stutter on a folder of 4K clips the first time (the user, 2026-12-06); one at a time, at background
-/// priority, is still a few seconds for a screenful.
+/// two at once made the whole PC stutter on a folder of 4K clips the first time (the user, 2026-12-06). Measured on 207 and 159 cold
+/// clips scrolled through: with two, the file manager's window stopped answering for about a second 10 to 13 times; with one, never
+/// over 7 ms, and one was also the faster (4.1 s against 14.3 s for 159 clips: two decoders at once fought over the card).
 const PERMITS: usize = 1;
 /// After this many failures in a row the video path stops until the program is started again.
 const GIVE_UP_AFTER: u32 = 3;
@@ -369,7 +370,20 @@ fn spawn_helper() -> io::Result<Conn> {
 
 fn pool() -> &'static Pool {
     static P: OnceLock<Pool> = OnceLock::new();
-    P.get_or_init(|| Pool::new(Box::new(spawn_helper), PERMITS, LIMIT, RECYCLE_AFTER))
+    P.get_or_init(|| Pool::new(Box::new(spawn_helper), helpers(), LIMIT, RECYCLE_AFTER))
+}
+
+/// How many helpers: `PERMITS`, or `RUSTYFILES_VIDEO_HELPERS` (1 to 4) for measuring the choice (see `notes/tools`).
+fn helpers() -> usize {
+    std::env::var("RUSTYFILES_VIDEO_HELPERS").ok().and_then(|v| v.trim().parse::<usize>().ok()).map_or(PERMITS, |n| n.clamp(1, 4))
+}
+
+/// `RUSTYFILES_VIDEO_TRACE=1`: each video thumbnail made says on stderr when it was ready, for measuring a folder's time.
+fn trace(ok: bool) {
+    static ON: OnceLock<bool> = OnceLock::new();
+    if *ON.get_or_init(|| std::env::var_os("RUSTYFILES_VIDEO_TRACE").is_some()) {
+        eprintln!("vthumb {} at {} ms", if ok { "made" } else { "none" }, rf_win::process_age_ms());
+    }
 }
 
 /// Hands the maker to rf-win (once).
@@ -384,7 +398,9 @@ pub fn thumbnail(path: &Path, size: u32) -> Option<Bgra> {
         // (before the pool exists: no helper is ever started for another kind of file)
         return None;
     }
-    pool().make(path, size)
+    let r = pool().make(path, size);
+    trace(r.is_some());
+    r
 }
 
 #[cfg(test)]
