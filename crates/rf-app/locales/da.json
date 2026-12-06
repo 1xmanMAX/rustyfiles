@@ -2724,5 +2724,7 @@
  "9951c9aa": "Drevenes kapacitetsbjælker",
  "8a2639f6": "Den tynde bjælke under hvert drevs navn, der viser, hvor fyldt det er",
  "46715048": "Vælg samme type",
- "9de6b920": "Tilpas alle kolonner"
+ "9de6b920": "Tilpas alle kolonner",
+ "b7b50f14": "Mappestørrelse kun efter anmodning",
+ "e71b56f2": "Eksempelvisningen måler ikke selv en valgt mappe; det sker, når dens knap Beregn størrelse trykkes"
 }

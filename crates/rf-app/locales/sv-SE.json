@@ -2724,5 +2724,7 @@
  "9951c9aa": "Enheternas kapacitetsstaplar",
  "8a2639f6": "Den tunna stapeln under varje enhets namn som visar hur full den är",
  "46715048": "Markera samma typ",
- "9de6b920": "Anpassa alla kolumner"
+ "9de6b920": "Anpassa alla kolumner",
+ "b7b50f14": "Mappstorlek bara på begäran",
+ "e71b56f2": "Förhandsvisningen mäter inte en markerad mapp av sig själv, utan när knappen Beräkna storlek trycks"
 }

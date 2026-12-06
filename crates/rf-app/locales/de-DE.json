@@ -2724,5 +2724,7 @@
  "9951c9aa": "Füllstandsbalken der Laufwerke",
  "8a2639f6": "Der dünne Balken unter dem Namen jedes Laufwerks, der zeigt, wie voll es ist",
  "46715048": "Gleichen Typ auswählen",
- "9de6b920": "Alle Spalten anpassen"
+ "9de6b920": "Alle Spalten anpassen",
+ "b7b50f14": "Ordnergröße nur auf Anfrage",
+ "e71b56f2": "Die Vorschau misst einen ausgewählten Ordner nicht von selbst, sondern erst, wenn ihre Schaltfläche „Größe berechnen“ gedrückt wird"
 }

@@ -1087,6 +1087,9 @@ pub struct Settings {
     /// With binary sizes: KiB, MiB, GiB instead of Explorer's KB, MB, GB (a request on Discord, 2026-11-23).
     pub binary_prefixes: bool,
     pub calculate_folder_sizes: bool,
+    /// The preview pane measures a selected folder's size only when its "Calculate size" button is pressed (off: at once). Discussion
+    /// 1127: selecting a big folder or a network one walked all of it.
+    pub preview_folder_size_on_request: bool,
     /// Folder sizes also on network drives and shares (a discussion of 2026-11-30: off keeps the network quiet while local folders
     /// are measured). Only counts while `calculate_folder_sizes` is on.
     pub folder_sizes_on_network: bool,
@@ -1627,6 +1630,7 @@ impl Default for Settings {
             decimal_sizes: false,
             binary_prefixes: false,
             calculate_folder_sizes: false,
+            preview_folder_size_on_request: false,
             folder_sizes_on_network: true,
             folder_sizes_everything: false,
             folder_size_on_disk: false,

@@ -2261,6 +2261,8 @@ pub const EN: &[(&str, &str)] = &[
     ("Yinelenen sekmeleri kapat", "Close duplicate tabs"),
     ("Aynı türdekileri seç", "Select the same type"),
     ("Tüm sütunları sığdır", "Size all columns to fit"),
+    ("Klasör boyutu yalnızca istenince", "Folder size only on request"),
+    ("Önizleme seçilen klasörün boyutunu kendiliğinden hesaplamaz; altındaki Boyutu hesapla düğmesine basılınca hesaplar", "The preview does not measure a selected folder by itself; it does when its Calculate size button is pressed"),
     ("Sürücülerin doluluk çubuğu", "Drives' capacity bars"),
     ("Her sürücünün adının altında ne kadarının dolu olduğunu gösteren ince çubuk", "The thin bar under each drive's name that shows how full it is"),
     ("Uzun işlemler bitince ses çal", "Play a sound when long operations finish"),

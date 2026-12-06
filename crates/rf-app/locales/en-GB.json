@@ -2724,5 +2724,7 @@
  "9951c9aa": "Drives' capacity bars",
  "8a2639f6": "The thin bar under each drive's name that shows how full it is",
  "46715048": "Select the same type",
- "9de6b920": "Size all columns to fit"
+ "9de6b920": "Size all columns to fit",
+ "b7b50f14": "Folder size only on request",
+ "e71b56f2": "The preview does not measure a selected folder by itself; it does when its Calculate size button is pressed"
 }

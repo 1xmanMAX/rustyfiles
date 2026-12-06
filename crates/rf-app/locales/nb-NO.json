@@ -2724,5 +2724,7 @@
  "9951c9aa": "Stasjonenes kapasitetsstolper",
  "8a2639f6": "Den tynne stolpen under hver stasjons navn som viser hvor full den er",
  "46715048": "Velg samme type",
- "9de6b920": "Tilpass alle kolonner"
+ "9de6b920": "Tilpass alle kolonner",
+ "b7b50f14": "Mappestørrelse bare på forespørsel",
+ "e71b56f2": "Forhåndsvisningen måler ikke en valgt mappe av seg selv, men når knappen Beregn størrelse trykkes"
 }

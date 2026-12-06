@@ -16499,5 +16499,17 @@
   "key": "Tüm sütunları sığdır",
   "tr": "Tüm sütunları sığdır",
   "en": "Size all columns to fit"
+ },
+ {
+  "id": "b7b50f14",
+  "key": "Klasör boyutu yalnızca istenince",
+  "tr": "Klasör boyutu yalnızca istenince",
+  "en": "Folder size only on request"
+ },
+ {
+  "id": "e71b56f2",
+  "key": "Önizleme seçilen klasörün boyutunu kendiliğinden hesaplamaz; altındaki Boyutu hesapla düğmesine basılınca hesaplar",
+  "tr": "Önizleme seçilen klasörün boyutunu kendiliğinden hesaplamaz; altındaki Boyutu hesapla düğmesine basılınca hesaplar",
+  "en": "The preview does not measure a selected folder by itself; it does when its Calculate size button is pressed"
  }
 ]

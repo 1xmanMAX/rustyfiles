@@ -2724,5 +2724,7 @@
  "9951c9aa": "Asemien täyttöpalkit",
  "8a2639f6": "Ohut palkki kunkin aseman nimen alla, joka näyttää, kuinka täynnä se on",
  "46715048": "Valitse samantyyppiset",
- "9de6b920": "Sovita kaikki sarakkeet"
+ "9de6b920": "Sovita kaikki sarakkeet",
+ "b7b50f14": "Kansion koko vain pyydettäessä",
+ "e71b56f2": "Esikatselu ei mittaa valittua kansiota itsestään, vaan vasta kun sen Laske koko -painiketta painetaan"
 }

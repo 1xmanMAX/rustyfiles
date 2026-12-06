@@ -2724,5 +2724,7 @@
  "9951c9aa": "Barele de ocupare ale unităților",
  "8a2639f6": "Bara subțire de sub numele fiecărei unități, care arată cât de plină este",
  "46715048": "Selectează același tip",
- "9de6b920": "Potrivește toate coloanele"
+ "9de6b920": "Potrivește toate coloanele",
+ "b7b50f14": "Dimensiunea folderului doar la cerere",
+ "e71b56f2": "Previzualizarea nu măsoară singură folderul selectat; o face când este apăsat butonul Calculează dimensiunea"
 }

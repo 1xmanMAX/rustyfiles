@@ -2724,5 +2724,7 @@
  "9951c9aa": "Pruhy zaplnění jednotek",
  "8a2639f6": "Tenký pruh pod názvem každé jednotky, který ukazuje, jak je zaplněná",
  "46715048": "Vybrat stejný typ",
- "9de6b920": "Přizpůsobit všechny sloupce"
+ "9de6b920": "Přizpůsobit všechny sloupce",
+ "b7b50f14": "Velikost složky jen na požádání",
+ "e71b56f2": "Náhled sám nezměří vybranou složku; udělá to po stisknutí tlačítka Vypočítat velikost"
 }

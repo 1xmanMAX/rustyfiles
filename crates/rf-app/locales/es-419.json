@@ -2724,5 +2724,7 @@
  "9951c9aa": "Barras de capacidad de las unidades",
  "8a2639f6": "La barra fina bajo el nombre de cada unidad que muestra qué tan llena está",
  "46715048": "Seleccionar el mismo tipo",
- "9de6b920": "Ajustar todas las columnas"
+ "9de6b920": "Ajustar todas las columnas",
+ "b7b50f14": "Tamaño de carpeta solo a pedido",
+ "e71b56f2": "La vista previa no mide por sí sola la carpeta seleccionada; lo hace al presionar su botón Calcular tamaño"
 }
