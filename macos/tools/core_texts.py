@@ -14,7 +14,7 @@ root, macloc = sys.argv[1], sys.argv[2]
 texts = set()
 for crate in ("rf-core", "rf-archive"):
     for f in glob.glob(os.path.join(root, "crates", crate, "src", "**", "*.rs"), recursive=True):
-        for m in re.finditer(r'\btr\("((?:[^"\\]|\\.)*)"\)', open(f, encoding="utf-8").read()):
+        for m in re.finditer(r'\b(?:tr\(\s*(?:T!\(\s*)?|T!\(\s*)"((?:[^"\\]|\\.)*)"', open(f, encoding="utf-8").read()):
             texts.add(json.loads('"' + m.group(1) + '"'))
 locales = os.path.join(root, "crates", "rf-app", "locales")
 source = {e["key"]: e for e in json.load(open(os.path.join(locales, "_source.json"), encoding="utf-8"))}
