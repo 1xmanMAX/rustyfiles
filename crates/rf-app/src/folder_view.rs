@@ -738,6 +738,12 @@ fn extend_range(anchor: usize, to: usize) -> std::ops::RangeInclusive<usize> {
 /// Selects `visible[from..=to]` (either way round) in place of everything else, and gives back the index the keyboard is left on.
 fn select_between(selected: &mut HashSet<u32>, visible: &[u32], from: usize, to: usize) -> usize {
     selected.clear();
+    add_between(selected, visible, from, to)
+}
+
+/// Adds `visible[from..=to]` (either way round) to what is selected: Ctrl+Shift and a click, as in Explorer (issue 1227: a second
+/// run of files beside the first). Gives back the index the keyboard is left on.
+fn add_between(selected: &mut HashSet<u32>, visible: &[u32], from: usize, to: usize) -> usize {
     let last = visible.len().saturating_sub(1);
     for vi in extend_range(from, to).take_while(|&vi| vi < visible.len()) {
         selected.insert(visible[vi]);
@@ -4556,7 +4562,13 @@ impl FolderView {
             }
             return;
         }
-        if ev.modifiers.shift {
+        if ev.modifiers.shift && ev.modifiers.control {
+            let anchor = self.anchor.unwrap_or(vi);
+            self.focus_walk = false;
+            self.cursor = Some(add_between(&mut self.selected, &self.visible, anchor, vi));
+            self.anchor = Some(anchor);
+            self.reveal_item(vi);
+        } else if ev.modifiers.shift {
             let anchor = self.anchor.unwrap_or(vi);
             self.select_range(anchor, vi);
             self.anchor = Some(anchor);
@@ -9073,7 +9085,20 @@ mod row_press_tests {
 mod extend_selection_tests {
     use std::collections::HashSet;
 
-    use super::{extend_range, select_between};
+    use super::{add_between, extend_range, select_between};
+
+    #[test]
+    fn ctrl_shift_adds_a_second_run_to_the_first() {
+        let visible: Vec<u32> = (0..20).collect();
+        let mut sel = HashSet::new();
+        select_between(&mut sel, &visible, 1, 3);
+        sel.insert(8); // a Ctrl click, the anchor goes there
+        let cursor = add_between(&mut sel, &visible, 8, 11);
+        let mut out: Vec<u32> = sel.into_iter().collect();
+        out.sort_unstable();
+        assert_eq!(out, [1, 2, 3, 8, 9, 10, 11]);
+        assert_eq!(cursor, 11);
+    }
 
     fn selected(from: usize, to: usize, n: u32) -> (Vec<u32>, usize) {
         let visible: Vec<u32> = (0..n).collect();
