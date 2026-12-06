@@ -387,6 +387,24 @@ fn bin_icon(images: &Entity<ImageCache>, it: &RecycleItem, cx: &mut Context<Recy
     images.update(cx, |c, cx| c.icon(dir, &entry, cx))
 }
 
+/// The side of a row's picture or icon slot: a little larger than an icon, so that a deleted photo's thumbnail can be told (discussion
+/// 1249: "a small thumbnail so they can see how the graphic looks before restoring"), and the same for every row, so the names line up.
+const ROW_PICTURE: f32 = 24.;
+
+/// A deleted picture's or video's own small thumbnail for its row, from its stored copy (`$R...`) through the shared cache; `None` for
+/// other items, while it is being made, and with thumbnails switched off.
+fn bin_thumb(images: &Entity<ImageCache>, it: &RecycleItem, cx: &mut Context<RecycleView>) -> Option<std::sync::Arc<RenderImage>> {
+    use crate::icons::Category;
+    if it.is_dir || !matches!(row_category(it), Category::Image | Category::Video) || !cx.global::<crate::settings::Settings>().show_thumbnails {
+        return None;
+    }
+    let path = std::path::Path::new(&it.parsing_path);
+    let (dir, name) = (path.parent()?, path.file_name()?.to_str()?);
+    let entry = rf_core::Entry::new(name, rf_core::EntryKind::File, 0, 0, 0, 0);
+    // (twice the slot: sharp on a high-DPI screen)
+    images.update(cx, |c, cx| c.thumbnail(dir, &entry, (ROW_PICTURE * 2.) as u32, cx))
+}
+
 /// The picture of a deleted picture or video, under the pointer on its row (discussion 1235: a name alone does not tell which photo it
 /// was). Made from the item's stored copy in the bin (`$R...`) by the shared cache; the tip draws again when the picture arrives.
 struct BinPictureTip {
@@ -655,6 +673,7 @@ impl Render for RecycleView {
                             let it = &this.items[i];
                             let sel = this.selected.contains(&i);
                             let shell_icon = bin_icon(&images, it, cx);
+                            let thumb = bin_thumb(&images, it, cx);
                             let tip = picture_tip(&images, it, cx);
                             h_flex()
                                 .id(("rb", i))
@@ -668,10 +687,20 @@ impl Render for RecycleView {
                                 .text_sm()
                                 .when(sel, |d| d.bg(p.selection))
                                 .when(!sel, |d| d.hover(|s| s.bg(p.hover)))
-                                .child(match shell_icon {
-                                    Some(im) => img(im).size(px(16.)).flex_shrink_0().into_any_element(),
-                                    None => Icon::new(row_icon(it)).size(px(16.)).text_color(theme::kind_color(row_category(it), p.dark)).into_any_element(),
-                                })
+                                .child(
+                                    div().size(px(ROW_PICTURE)).flex_shrink_0().flex().items_center().justify_center().child(match (thumb, shell_icon) {
+                                        (Some(im), _) => img(im)
+                                            .max_w(px(ROW_PICTURE))
+                                            .max_h(px(ROW_PICTURE))
+                                            .object_fit(ObjectFit::Contain)
+                                            .rounded(px(3.))
+                                            .into_any_element(),
+                                        (None, Some(im)) => img(im).size(px(16.)).flex_shrink_0().into_any_element(),
+                                        (None, None) => {
+                                            Icon::new(row_icon(it)).size(px(16.)).text_color(theme::kind_color(row_category(it), p.dark)).into_any_element()
+                                        }
+                                    }),
+                                )
                                 .child(div().flex_1().min_w_0().overflow_hidden().text_ellipsis().whitespace_nowrap().child(it.name.clone()))
                                 .child(
                                     div()
