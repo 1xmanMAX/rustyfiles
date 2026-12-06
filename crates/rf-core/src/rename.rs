@@ -171,6 +171,30 @@ const RESERVED: [&str; 22] = [
 ];
 
 /// Validates a single file name against Windows rules.
+/// File Explorer's rule for several items renamed to one name (discussion 1214): when every new name is the same, they become
+/// "name (1)", "name (2)", ... in order, the number before the extension ("photo (2).jpg"). `None` when the names differ (a pattern
+/// made them different already) or there is only one. `taken` says whether a name is used by another item of the folder (compared
+/// without case); such a number is skipped, as Explorer skips it.
+pub fn number_same_names(names: &[String], taken: impl Fn(&str) -> bool) -> Option<Vec<String>> {
+    if names.len() < 2 || names[0].is_empty() || names.iter().any(|n| n.to_lowercase() != names[0].to_lowercase()) {
+        return None;
+    }
+    let (stem, ext) = match names[0].rfind('.') {
+        Some(i) if i > 0 => (&names[0][..i], &names[0][i..]),
+        _ => (names[0].as_str(), ""),
+    };
+    let mut out = Vec::with_capacity(names.len());
+    let mut n = 1u32;
+    while out.len() < names.len() {
+        let candidate = format!("{stem} ({n}){ext}");
+        n += 1;
+        if !taken(&candidate) {
+            out.push(candidate);
+        }
+    }
+    Some(out)
+}
+
 pub fn validate(name: &str) -> Result<(), RenameError> {
     if name.trim().is_empty() {
         return Err(RenameError::Empty);
@@ -416,6 +440,20 @@ pub fn fill_tokens(text: &str, n: i64, modified_ms: i64, created_ms: i64) -> Str
 
 #[cfg(test)]
 mod tests {
+    /// Discussion 1214: several items renamed to one name are numbered as File Explorer numbers them.
+    #[test]
+    fn several_items_renamed_to_one_name_are_numbered() {
+        let same = vec!["Holiday".to_string(); 3];
+        assert_eq!(super::number_same_names(&same, |_| false).unwrap(), ["Holiday (1)", "Holiday (2)", "Holiday (3)"]);
+        let with_ext = vec!["photo.jpg".to_string(), "PHOTO.jpg".to_string()];
+        assert_eq!(super::number_same_names(&with_ext, |_| false).unwrap(), ["photo (1).jpg", "photo (2).jpg"]);
+        // a number another item of the folder already has is skipped
+        assert_eq!(super::number_same_names(&same[..2], |n| n == "Holiday (1)").unwrap(), ["Holiday (2)", "Holiday (3)"]);
+        assert!(super::number_same_names(&["a".to_string(), "b".to_string()], |_| false).is_none(), "different names stay");
+        assert!(super::number_same_names(&["a".to_string()], |_| false).is_none(), "one item stays");
+        assert_eq!(super::number_same_names(&vec![".env".to_string(); 2], |_| false).unwrap(), [".env (1)", ".env (2)"]);
+    }
+
     /// Issue 370's own examples, and the rest of the characters.
     #[test]
     fn a_name_with_characters_windows_refuses_is_tidied_as_written() {
