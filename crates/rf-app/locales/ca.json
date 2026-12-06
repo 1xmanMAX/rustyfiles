@@ -2703,5 +2703,12 @@
  "d674d172": "Inici només a la pantalla principal",
  "a5dd3b19": "Amb un Dock a cada pantalla, el botó Inici només és al Dock de la pantalla principal i Inici sempre s'obre allà.",
  "95cddeab": "Mantén la barra d'ordres a l'Inici",
- "5d0ea08e": "La barra d'ordres es queda mentre l'Inici és obert, amb els botons en gris: en doble panell les llistes ja no es mouen en canviar de panell"
+ "5d0ea08e": "La barra d'ordres es queda mentre l'Inici és obert, amb els botons en gris: en doble panell les llistes ja no es mouen en canviar de panell",
+ "881fa961": "Adreça del calendari (iCal)",
+ "e8e8f707": "No definida: cap esdeveniment al calendari",
+ "5c56b813": "Definida: els esdeveniments són al tauler del rellotge",
+ "a27364ef": "A Google Calendar: configuració del calendari › \"Adreça secreta en format iCal\". També funcionen els enllaços publicats d'Outlook i d'Apple. Els esdeveniments només es llegeixen, no s'inicia cap sessió i l'adreça es queda en aquest PC.",
+ "60495ab7": "Cap esdeveniment",
+ "dc8a1c59": "Tot el dia",
+ "4778563e": "+{n} més"
 }

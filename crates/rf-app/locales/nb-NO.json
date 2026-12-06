@@ -2703,5 +2703,12 @@
  "d674d172": "Start bare på hovedskjermen",
  "a5dd3b19": "Med en Dock på hver skjerm er Start-knappen bare i hovedskjermens Dock, og Start åpnes alltid der.",
  "95cddeab": "Behold kommandolinjen på Hjem",
- "5d0ea08e": "Kommandolinjen blir stående mens Hjem er åpen, med knappene nedtonet: i dobbeltrute flytter ikke listene seg lenger når du bytter rute"
+ "5d0ea08e": "Kommandolinjen blir stående mens Hjem er åpen, med knappene nedtonet: i dobbeltrute flytter ikke listene seg lenger når du bytter rute",
+ "881fa961": "Kalenderadresse (iCal)",
+ "e8e8f707": "Ikke angitt: ingen hendelser i kalenderen",
+ "5c56b813": "Angitt: hendelsene står i klokkepanelet",
+ "a27364ef": "I Google Kalender: kalenderens innstillinger › «Hemmelig adresse i iCal-format». Publiserte kalenderlenker fra Outlook og Apple fungerer også. Hendelsene leses bare, det logges ikke inn noe sted, og adressen blir på denne PC-en.",
+ "60495ab7": "Ingen hendelser",
+ "dc8a1c59": "Hele dagen",
+ "4778563e": "+{n} til"
 }

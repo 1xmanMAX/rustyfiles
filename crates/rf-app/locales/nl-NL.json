@@ -2703,5 +2703,12 @@
  "d674d172": "Start alleen op het hoofdscherm",
  "a5dd3b19": "Met een Dock op elk scherm staat de Start-knop alleen in het Dock van het hoofdscherm en opent Start altijd daar.",
  "95cddeab": "Opdrachtbalk ook op Start houden",
- "5d0ea08e": "De opdrachtbalk blijft staan terwijl Start open is, met grijze knoppen: in dubbel venster verschuiven de lijsten niet meer als je van venster wisselt"
+ "5d0ea08e": "De opdrachtbalk blijft staan terwijl Start open is, met grijze knoppen: in dubbel venster verschuiven de lijsten niet meer als je van venster wisselt",
+ "881fa961": "Agenda-adres (iCal)",
+ "e8e8f707": "Niet ingesteld: geen afspraken in de agenda",
+ "5c56b813": "Ingesteld: de afspraken staan in het klokpaneel",
+ "a27364ef": "In Google Agenda: instellingen van de agenda › 'Geheim adres in iCal-indeling'. Gepubliceerde agendalinks van Outlook en Apple werken ook. De afspraken worden alleen gelezen, er wordt nergens ingelogd en het adres blijft op deze pc.",
+ "60495ab7": "Geen afspraken",
+ "dc8a1c59": "Hele dag",
+ "4778563e": "+{n} meer"
 }

@@ -2703,5 +2703,12 @@
  "d674d172": "Start nur auf dem Hauptbildschirm",
  "a5dd3b19": "Mit einem Dock auf jedem Bildschirm ist die Start-Schaltfläche nur im Dock des Hauptbildschirms, und Start öffnet sich immer dort.",
  "95cddeab": "Befehlsleiste auch auf der Startseite",
- "5d0ea08e": "Die Befehlsleiste bleibt, während die Startseite offen ist, mit ausgegrauten Schaltflächen: im Zweifenstermodus springen die Listen beim Wechsel nicht mehr"
+ "5d0ea08e": "Die Befehlsleiste bleibt, während die Startseite offen ist, mit ausgegrauten Schaltflächen: im Zweifenstermodus springen die Listen beim Wechsel nicht mehr",
+ "881fa961": "Kalenderadresse (iCal)",
+ "e8e8f707": "Nicht festgelegt: keine Termine im Kalender",
+ "5c56b813": "Festgelegt: die Termine stehen im Uhrbereich",
+ "a27364ef": "In Google Kalender: Einstellungen des Kalenders › „Privatadresse im iCal-Format“. Veröffentlichte Kalenderlinks von Outlook und Apple gehen auch. Die Termine werden nur gelesen, es wird nichts angemeldet, und die Adresse bleibt auf diesem PC.",
+ "60495ab7": "Keine Termine",
+ "dc8a1c59": "Ganztägig",
+ "4778563e": "+{n} weitere"
 }

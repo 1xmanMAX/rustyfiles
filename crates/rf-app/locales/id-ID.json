@@ -2703,5 +2703,12 @@
  "d674d172": "Start hanya di layar utama",
  "a5dd3b19": "Dengan Dock di setiap layar, tombol Start hanya ada di Dock layar utama, dan Start selalu terbuka di sana.",
  "95cddeab": "Tetap tampilkan bilah perintah di Beranda",
- "5d0ea08e": "Bilah perintah tetap ada saat Beranda terbuka, tombolnya abu-abu: di panel ganda daftar tidak bergeser lagi saat berpindah panel"
+ "5d0ea08e": "Bilah perintah tetap ada saat Beranda terbuka, tombolnya abu-abu: di panel ganda daftar tidak bergeser lagi saat berpindah panel",
+ "881fa961": "Alamat kalender (iCal)",
+ "e8e8f707": "Belum diatur: tidak ada acara di kalender",
+ "5c56b813": "Diatur: acaranya ada di panel jam",
+ "a27364ef": "Di Google Kalender: setelan kalender › \"Alamat rahasia dalam format iCal\". Tautan kalender yang dipublikasikan dari Outlook dan Apple juga bisa. Acara hanya dibaca, tidak ada masuk akun, dan alamat tetap di PC ini.",
+ "60495ab7": "Tidak ada acara",
+ "dc8a1c59": "Sepanjang hari",
+ "4778563e": "+{n} lagi"
 }

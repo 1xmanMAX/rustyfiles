@@ -1258,6 +1258,10 @@ pub struct Settings {
     /// With a dock on every monitor: the Start button is on the main screen's dock only, and Start (its button, the Windows key, the
     /// corner, a search) always opens there (off; issue 907, as Windows' taskbar can be set).
     pub dock_start_main_only: bool,
+    /// A published calendar's address (iCal: Google Calendar's "secret address in iCal format", Outlook's or Apple's published link):
+    /// its events are shown in the Dock's calendar, read-only (empty: none, and nothing is fetched). A secret: never logged.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub dock_calendar_url: String,
     /// The dock's islands on a solid fill instead of the glass (off; issue 113).
     pub dock_opaque: bool,
     /// The glass's tone follows what is behind it (on): light glass with dark text over a bright page. Off: the theme alone decides,
@@ -1670,6 +1674,7 @@ impl Default for Settings {
             dock_autohide_windows: false,
             dock_autohide_delay: 9,
             dock_start_main_only: false,
+            dock_calendar_url: String::new(),
             dock_opaque: false,
             dock_adaptive_tone: true,
             dock_performance: false,

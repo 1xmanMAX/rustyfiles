@@ -2703,5 +2703,12 @@
  "d674d172": "Start doar pe ecranul principal",
  "a5dd3b19": "Cu un Dock pe fiecare ecran, butonul Start e doar în Dock-ul ecranului principal, iar Start se deschide mereu acolo.",
  "95cddeab": "Bara de comenzi rămâne și pe Acasă",
- "5d0ea08e": "Bara de comenzi rămâne cât e deschisă pagina Acasă, cu butoanele estompate: în panou dublu listele nu se mai mută când schimbi panoul"
+ "5d0ea08e": "Bara de comenzi rămâne cât e deschisă pagina Acasă, cu butoanele estompate: în panou dublu listele nu se mai mută când schimbi panoul",
+ "881fa961": "Adresa calendarului (iCal)",
+ "e8e8f707": "Nesetată: niciun eveniment în calendar",
+ "5c56b813": "Setată: evenimentele sunt în panoul ceasului",
+ "a27364ef": "În Google Calendar: setările calendarului › „Adresă secretă în format iCal”. Merg și linkurile publicate ale calendarelor Outlook și Apple. Evenimentele sunt doar citite, nu te conectezi nicăieri, iar adresa rămâne pe acest PC.",
+ "60495ab7": "Niciun eveniment",
+ "dc8a1c59": "Toată ziua",
+ "4778563e": "încă {n}"
 }

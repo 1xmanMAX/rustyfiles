@@ -2703,5 +2703,12 @@
  "d674d172": "Start on the main screen only",
  "a5dd3b19": "With a Dock on every screen, the Start button is on the main screen's Dock only, and Start always opens there.",
  "95cddeab": "Keep the command bar on Home",
- "5d0ea08e": "The command bar stays while Home is open, its buttons greyed out: in dual pane the lists no longer move when you switch panes"
+ "5d0ea08e": "The command bar stays while Home is open, its buttons greyed out: in dual pane the lists no longer move when you switch panes",
+ "881fa961": "Calendar address (iCal)",
+ "e8e8f707": "Not set: no events in the calendar",
+ "5c56b813": "Set: its events are in the clock's panel",
+ "a27364ef": "In Google Calendar: the calendar's settings › \"Secret address in iCal format\". Outlook's and Apple's published calendar links work too. The events are only read, nothing is signed in to, and the address stays on this PC.",
+ "60495ab7": "No events",
+ "dc8a1c59": "All day",
+ "4778563e": "+{n} more"
 }

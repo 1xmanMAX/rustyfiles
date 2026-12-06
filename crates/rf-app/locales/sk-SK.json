@@ -2703,5 +2703,12 @@
  "d674d172": "Štart len na hlavnej obrazovke",
  "a5dd3b19": "S Dockom na každej obrazovke je tlačidlo Štart len v Docku hlavnej obrazovky a Štart sa vždy otvára tam.",
  "95cddeab": "Panel príkazov aj na Domovskej stránke",
- "5d0ea08e": "Panel príkazov zostane, keď je otvorená Domovská stránka, s sivými tlačidlami: v dvoch paneloch sa zoznamy pri prepínaní už neposúvajú"
+ "5d0ea08e": "Panel príkazov zostane, keď je otvorená Domovská stránka, s sivými tlačidlami: v dvoch paneloch sa zoznamy pri prepínaní už neposúvajú",
+ "881fa961": "Adresa kalendára (iCal)",
+ "e8e8f707": "Nenastavené: v kalendári nie sú udalosti",
+ "5c56b813": "Nastavené: udalosti sú v paneli hodín",
+ "a27364ef": "V Kalendári Google: nastavenia kalendára › „Tajná adresa vo formáte iCal“. Fungujú aj zverejnené odkazy kalendárov Outlook a Apple. Udalosti sa len čítajú, nikam sa neprihlasuje a adresa zostáva v tomto počítači.",
+ "60495ab7": "Žiadne udalosti",
+ "dc8a1c59": "Celý deň",
+ "4778563e": "+{n} ďalšie"
 }

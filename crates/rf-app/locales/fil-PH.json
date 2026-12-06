@@ -2703,5 +2703,12 @@
  "d674d172": "Start sa pangunahing screen lang",
  "a5dd3b19": "Kapag may Dock sa bawat screen, nasa Dock lang ng pangunahing screen ang Start button, at doon laging bumubukas ang Start.",
  "95cddeab": "Panatilihin ang command bar sa Home",
- "5d0ea08e": "Nananatili ang command bar habang bukas ang Home, kulay-abo ang mga button: sa dual pane, hindi na gumagalaw ang mga listahan kapag lumipat ng pane"
+ "5d0ea08e": "Nananatili ang command bar habang bukas ang Home, kulay-abo ang mga button: sa dual pane, hindi na gumagalaw ang mga listahan kapag lumipat ng pane",
+ "881fa961": "Address ng kalendaryo (iCal)",
+ "e8e8f707": "Hindi nakatakda: walang event sa kalendaryo",
+ "5c56b813": "Nakatakda: nasa panel ng orasan ang mga event nito",
+ "a27364ef": "Sa Google Calendar: settings ng kalendaryo › \"Secret address in iCal format\". Gumagana rin ang mga na-publish na link ng kalendaryo ng Outlook at Apple. Binabasa lang ang mga event, walang sign-in, at nananatili ang address sa PC na ito.",
+ "60495ab7": "Walang event",
+ "dc8a1c59": "Buong araw",
+ "4778563e": "+{n} pa"
 }

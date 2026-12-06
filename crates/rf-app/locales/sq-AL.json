@@ -2703,5 +2703,12 @@
  "d674d172": "Start vetëm në ekranin kryesor",
  "a5dd3b19": "Me një Dock në çdo ekran, butoni Start është vetëm në Dock-un e ekranit kryesor dhe Start hapet gjithmonë aty.",
  "95cddeab": "Mbaje shiritin e komandave edhe te Kreu",
- "5d0ea08e": "Shiriti i komandave mbetet kur Kreu është i hapur, me butonat gri: në panel të dyfishtë listat nuk lëvizin më kur kalon nga një panel te tjetri"
+ "5d0ea08e": "Shiriti i komandave mbetet kur Kreu është i hapur, me butonat gri: në panel të dyfishtë listat nuk lëvizin më kur kalon nga një panel te tjetri",
+ "881fa961": "Adresa e kalendarit (iCal)",
+ "e8e8f707": "Nuk është caktuar: nuk ka ngjarje në kalendar",
+ "5c56b813": "E caktuar: ngjarjet e saj janë në panelin e orës",
+ "a27364ef": "Në Google Calendar: cilësimet e kalendarit › \"Adresa sekrete në formatin iCal\". Funksionojnë edhe lidhjet e publikuara të kalendarëve të Outlook dhe Apple. Ngjarjet vetëm lexohen, nuk hyhet askund dhe adresa mbetet në këtë kompjuter.",
+ "60495ab7": "Nuk ka ngjarje",
+ "dc8a1c59": "Gjithë ditën",
+ "4778563e": "+{n} të tjera"
 }

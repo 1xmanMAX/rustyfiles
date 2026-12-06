@@ -2703,5 +2703,12 @@
  "d674d172": "Sākt tikai galvenajā ekrānā",
  "a5dd3b19": "Ja Dock ir katrā ekrānā, poga Sākt ir tikai galvenā ekrāna Dock, un Sākt vienmēr atveras tur.",
  "95cddeab": "Komandjosla arī sākumlapā",
- "5d0ea08e": "Komandjosla paliek, kamēr atvērta sākumlapa, tās pogas ir pelēkas: divu rūšu režīmā saraksti vairs nepārvietojas, pārslēdzot rūtis"
+ "5d0ea08e": "Komandjosla paliek, kamēr atvērta sākumlapa, tās pogas ir pelēkas: divu rūšu režīmā saraksti vairs nepārvietojas, pārslēdzot rūtis",
+ "881fa961": "Kalendāra adrese (iCal)",
+ "e8e8f707": "Nav iestatīta: kalendārā nav notikumu",
+ "5c56b813": "Iestatīta: notikumi ir pulksteņa panelī",
+ "a27364ef": "Google kalendārā: kalendāra iestatījumi › “Slepenā adrese iCal formātā”. Der arī publicētās Outlook un Apple kalendāru saites. Notikumi tiek tikai lasīti, nekur nepiesakās, un adrese paliek šajā datorā.",
+ "60495ab7": "Nav notikumu",
+ "dc8a1c59": "Visu dienu",
+ "4778563e": "vēl {n}"
 }

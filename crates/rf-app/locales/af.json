@@ -2703,5 +2703,12 @@
  "d674d172": "Begin slegs op die hoofskerm",
  "a5dd3b19": "Met ’n Dock op elke skerm is die Begin-knoppie slegs op die hoofskerm se Dock, en Begin maak altyd daar oop.",
  "95cddeab": "Hou die opdragbalk op Tuis",
- "5d0ea08e": "Die opdragbalk bly terwyl Tuis oop is, met sy knoppies grys: in dubbelpaneel skuif die lyste nie meer as jy tussen panele wissel nie"
+ "5d0ea08e": "Die opdragbalk bly terwyl Tuis oop is, met sy knoppies grys: in dubbelpaneel skuif die lyste nie meer as jy tussen panele wissel nie",
+ "881fa961": "Kalenderadres (iCal)",
+ "e8e8f707": "Nie gestel nie: geen gebeure in die kalender nie",
+ "5c56b813": "Gestel: sy gebeure is in die horlosie se paneel",
+ "a27364ef": "In Google Calendar: die kalender se instellings › \"Geheime adres in iCal-formaat\". Outlook en Apple se gepubliseerde kalenderskakels werk ook. Die gebeure word net gelees, daar word nie aangemeld nie, en die adres bly op hierdie rekenaar.",
+ "60495ab7": "Geen gebeure nie",
+ "dc8a1c59": "Heeldag",
+ "4778563e": "+{n} meer"
 }

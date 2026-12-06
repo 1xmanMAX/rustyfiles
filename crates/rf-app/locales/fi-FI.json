@@ -2703,5 +2703,12 @@
  "d674d172": "Käynnistä vain päänäytöllä",
  "a5dd3b19": "Kun jokaisella näytöllä on Dock, Käynnistä-painike on vain päänäytön Dockissa ja Käynnistä avautuu aina siellä.",
  "95cddeab": "Pidä komentopalkki myös Aloitussivulla",
- "5d0ea08e": "Komentopalkki pysyy Aloitussivun ollessa auki, painikkeet himmennettyinä: kaksoisruudussa luettelot eivät enää liiku ruutua vaihdettaessa"
+ "5d0ea08e": "Komentopalkki pysyy Aloitussivun ollessa auki, painikkeet himmennettyinä: kaksoisruudussa luettelot eivät enää liiku ruutua vaihdettaessa",
+ "881fa961": "Kalenterin osoite (iCal)",
+ "e8e8f707": "Ei asetettu: kalenterissa ei ole tapahtumia",
+ "5c56b813": "Asetettu: tapahtumat ovat kellon paneelissa",
+ "a27364ef": "Google-kalenterissa: kalenterin asetukset › ”Salainen osoite iCal-muodossa”. Myös Outlookin ja Applen julkaistut kalenterilinkit toimivat. Tapahtumat vain luetaan, mihinkään ei kirjauduta ja osoite pysyy tällä tietokoneella.",
+ "60495ab7": "Ei tapahtumia",
+ "dc8a1c59": "Koko päivä",
+ "4778563e": "+{n} lisää"
 }

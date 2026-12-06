@@ -16373,5 +16373,47 @@
   "key": "Ana Sayfa açıkken komut çubuğu gizlenmez, düğmeleri soluk kalır: çift bölmede bölmeler arasında geçince listeler yerinden oynamaz",
   "tr": "Ana Sayfa açıkken komut çubuğu gizlenmez, düğmeleri soluk kalır: çift bölmede bölmeler arasında geçince listeler yerinden oynamaz",
   "en": "The command bar stays while Home is open, its buttons greyed out: in dual pane the lists no longer move when you switch panes"
+ },
+ {
+  "id": "881fa961",
+  "key": "Takvim adresi (iCal)",
+  "tr": "Takvim adresi (iCal)",
+  "en": "Calendar address (iCal)"
+ },
+ {
+  "id": "e8e8f707",
+  "key": "Ayarlanmadı: takvimde etkinlik gösterilmez",
+  "tr": "Ayarlanmadı: takvimde etkinlik gösterilmez",
+  "en": "Not set: no events in the calendar"
+ },
+ {
+  "id": "5c56b813",
+  "key": "Ayarlandı: etkinlikleri saatin panelinde",
+  "tr": "Ayarlandı: etkinlikleri saatin panelinde",
+  "en": "Set: its events are in the clock's panel"
+ },
+ {
+  "id": "a27364ef",
+  "key": "Google Takvim'de: takvimin ayarları › \"iCal biçimindeki gizli adres\". Outlook ve Apple takvimlerinin yayımlanmış bağlantıları da olur. Etkinlikler yalnızca okunur, oturum açılmaz; adres bu bilgisayarda kalır.",
+  "tr": "Google Takvim'de: takvimin ayarları › \"iCal biçimindeki gizli adres\". Outlook ve Apple takvimlerinin yayımlanmış bağlantıları da olur. Etkinlikler yalnızca okunur, oturum açılmaz; adres bu bilgisayarda kalır.",
+  "en": "In Google Calendar: the calendar's settings › \"Secret address in iCal format\". Outlook's and Apple's published calendar links work too. The events are only read, nothing is signed in to, and the address stays on this PC."
+ },
+ {
+  "id": "60495ab7",
+  "key": "Etkinlik yok",
+  "tr": "Etkinlik yok",
+  "en": "No events"
+ },
+ {
+  "id": "dc8a1c59",
+  "key": "Tüm gün",
+  "tr": "Tüm gün",
+  "en": "All day"
+ },
+ {
+  "id": "4778563e",
+  "key": "+{n} daha",
+  "tr": "+{n} daha",
+  "en": "+{n} more"
  }
 ]

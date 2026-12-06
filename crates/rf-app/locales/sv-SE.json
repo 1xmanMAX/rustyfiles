@@ -2703,5 +2703,12 @@
  "d674d172": "Start bara på huvudskärmen",
  "a5dd3b19": "Med en Dock på varje skärm finns Start-knappen bara i huvudskärmens Dock, och Start öppnas alltid där.",
  "95cddeab": "Behåll kommandofältet på Start",
- "5d0ea08e": "Kommandofältet stannar medan Start är öppen, med knapparna nedtonade: i dubbla fönster flyttar sig inte listorna längre när du byter ruta"
+ "5d0ea08e": "Kommandofältet stannar medan Start är öppen, med knapparna nedtonade: i dubbla fönster flyttar sig inte listorna längre när du byter ruta",
+ "881fa961": "Kalenderadress (iCal)",
+ "e8e8f707": "Inte angiven: inga händelser i kalendern",
+ "5c56b813": "Angiven: händelserna finns i klockans panel",
+ "a27364ef": "I Google Kalender: kalenderns inställningar › ”Hemlig adress i iCal-format”. Publicerade kalenderlänkar från Outlook och Apple fungerar också. Händelserna läses bara, inget loggas in och adressen stannar på den här datorn.",
+ "60495ab7": "Inga händelser",
+ "dc8a1c59": "Hela dagen",
+ "4778563e": "+{n} till"
 }

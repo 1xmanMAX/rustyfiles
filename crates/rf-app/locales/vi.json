@@ -2703,5 +2703,12 @@
  "d674d172": "Start chỉ trên màn hình chính",
  "a5dd3b19": "Khi mỗi màn hình đều có Dock, nút Start chỉ nằm trên Dock của màn hình chính và Start luôn mở ở đó.",
  "95cddeab": "Giữ thanh lệnh ở Trang chủ",
- "5d0ea08e": "Thanh lệnh vẫn hiện khi mở Trang chủ, các nút bị mờ: ở chế độ hai ngăn, danh sách không còn xê dịch khi chuyển ngăn"
+ "5d0ea08e": "Thanh lệnh vẫn hiện khi mở Trang chủ, các nút bị mờ: ở chế độ hai ngăn, danh sách không còn xê dịch khi chuyển ngăn",
+ "881fa961": "Địa chỉ lịch (iCal)",
+ "e8e8f707": "Chưa đặt: lịch không có sự kiện",
+ "5c56b813": "Đã đặt: sự kiện hiện trong bảng đồng hồ",
+ "a27364ef": "Trong Google Lịch: cài đặt lịch › \"Địa chỉ bí mật ở định dạng iCal\". Liên kết lịch đã xuất bản của Outlook và Apple cũng dùng được. Sự kiện chỉ được đọc, không đăng nhập ở đâu, và địa chỉ ở lại trên máy tính này.",
+ "60495ab7": "Không có sự kiện",
+ "dc8a1c59": "Cả ngày",
+ "4778563e": "+{n} sự kiện khác"
 }

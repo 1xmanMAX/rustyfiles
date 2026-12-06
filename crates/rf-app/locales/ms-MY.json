@@ -2703,5 +2703,12 @@
  "d674d172": "Mula pada skrin utama sahaja",
  "a5dd3b19": "Dengan Dock pada setiap skrin, butang Mula hanya ada pada Dock skrin utama, dan Mula sentiasa dibuka di situ.",
  "95cddeab": "Kekalkan bar arahan di Laman Utama",
- "5d0ea08e": "Bar arahan kekal semasa Laman Utama dibuka, butangnya kelabu: dalam anak tetingkap berkembar senarai tidak lagi beralih apabila anda menukar anak tetingkap"
+ "5d0ea08e": "Bar arahan kekal semasa Laman Utama dibuka, butangnya kelabu: dalam anak tetingkap berkembar senarai tidak lagi beralih apabila anda menukar anak tetingkap",
+ "881fa961": "Alamat kalendar (iCal)",
+ "e8e8f707": "Tidak ditetapkan: tiada acara dalam kalendar",
+ "5c56b813": "Ditetapkan: acaranya dalam panel jam",
+ "a27364ef": "Dalam Google Calendar: tetapan kalendar › \"Alamat rahsia dalam format iCal\". Pautan kalendar yang diterbitkan oleh Outlook dan Apple juga boleh. Acara hanya dibaca, tiada log masuk, dan alamat kekal pada PC ini.",
+ "60495ab7": "Tiada acara",
+ "dc8a1c59": "Sepanjang hari",
+ "4778563e": "+{n} lagi"
 }

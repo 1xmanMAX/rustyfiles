@@ -2703,5 +2703,12 @@
  "d674d172": "Inicio solo en la pantalla principal",
  "a5dd3b19": "Con un Dock en cada pantalla, el botón Inicio solo está en el Dock de la pantalla principal e Inicio siempre se abre allí.",
  "95cddeab": "Mantener la barra de comandos en Inicio",
- "5d0ea08e": "La barra de comandos se queda mientras Inicio está abierto, con los botones en gris: en doble panel las listas ya no se mueven al cambiar de panel"
+ "5d0ea08e": "La barra de comandos se queda mientras Inicio está abierto, con los botones en gris: en doble panel las listas ya no se mueven al cambiar de panel",
+ "881fa961": "Dirección del calendario (iCal)",
+ "e8e8f707": "Sin configurar: no hay eventos en el calendario",
+ "5c56b813": "Configurada: sus eventos están en el panel del reloj",
+ "a27364ef": "En Google Calendar: configuración del calendario › \"Dirección secreta en formato iCal\". También sirven los enlaces publicados de Outlook y Apple. Los eventos solo se leen, no se inicia sesión y la dirección se queda en esta PC.",
+ "60495ab7": "Sin eventos",
+ "dc8a1c59": "Todo el día",
+ "4778563e": "+{n} más"
 }

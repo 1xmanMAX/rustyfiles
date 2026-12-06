@@ -2703,5 +2703,12 @@
  "d674d172": "Start csak a fő képernyőn",
  "a5dd3b19": "Ha minden képernyőn van Dock, a Start gomb csak a fő képernyő Dockján van, és a Start mindig ott nyílik meg.",
  "95cddeab": "A parancssáv a Kezdőlapon is maradjon",
- "5d0ea08e": "A parancssáv megmarad, amíg a Kezdőlap nyitva van, a gombjai szürkék: kétpaneles nézetben a listák már nem mozdulnak el váltáskor"
+ "5d0ea08e": "A parancssáv megmarad, amíg a Kezdőlap nyitva van, a gombjai szürkék: kétpaneles nézetben a listák már nem mozdulnak el váltáskor",
+ "881fa961": "Naptár címe (iCal)",
+ "e8e8f707": "Nincs megadva: nincsenek események a naptárban",
+ "5c56b813": "Megadva: az eseményei az óra paneljén",
+ "a27364ef": "A Google Naptárban: a naptár beállításai › „Titkos cím iCal formátumban”. Az Outlook és az Apple közzétett naptárhivatkozásai is működnek. Az eseményeket csak olvassa, nem jelentkezik be sehová, és a cím ezen a gépen marad.",
+ "60495ab7": "Nincs esemény",
+ "dc8a1c59": "Egész nap",
+ "4778563e": "+{n} további"
 }

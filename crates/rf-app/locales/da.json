@@ -2703,5 +2703,12 @@
  "d674d172": "Start kun på hovedskærmen",
  "a5dd3b19": "Med en Dock på hver skærm er Start-knappen kun i hovedskærmens Dock, og Start åbner altid der.",
  "95cddeab": "Behold kommandolinjen på Startside",
- "5d0ea08e": "Kommandolinjen bliver, mens Startside er åben, med knapperne nedtonet: i dobbeltpanel flytter listerne sig ikke længere, når du skifter panel"
+ "5d0ea08e": "Kommandolinjen bliver, mens Startside er åben, med knapperne nedtonet: i dobbeltpanel flytter listerne sig ikke længere, når du skifter panel",
+ "881fa961": "Kalenderadresse (iCal)",
+ "e8e8f707": "Ikke angivet: ingen begivenheder i kalenderen",
+ "5c56b813": "Angivet: begivenhederne står i urets panel",
+ "a27364ef": "I Google Kalender: kalenderens indstillinger › \"Hemmelig adresse i iCal-format\". Outlooks og Apples offentliggjorte kalenderlinks virker også. Begivenhederne læses kun, der logges ikke ind, og adressen bliver på denne pc.",
+ "60495ab7": "Ingen begivenheder",
+ "dc8a1c59": "Hele dagen",
+ "4778563e": "+{n} mere"
 }

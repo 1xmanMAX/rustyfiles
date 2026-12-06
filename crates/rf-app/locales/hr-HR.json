@@ -2703,5 +2703,12 @@
  "d674d172": "Start samo na glavnom zaslonu",
  "a5dd3b19": "S Dockom na svakom zaslonu gumb Start je samo u Docku glavnog zaslona i Start se uvijek otvara ondje.",
  "95cddeab": "Traka naredbi i na Početnoj",
- "5d0ea08e": "Traka naredbi ostaje dok je Početna otvorena, s gumbima u sivom: u dvostrukom oknu popisi se više ne pomiču pri prelasku"
+ "5d0ea08e": "Traka naredbi ostaje dok je Početna otvorena, s gumbima u sivom: u dvostrukom oknu popisi se više ne pomiču pri prelasku",
+ "881fa961": "Adresa kalendara (iCal)",
+ "e8e8f707": "Nije postavljeno: nema događaja u kalendaru",
+ "5c56b813": "Postavljeno: njegovi događaji su u ploči sata",
+ "a27364ef": "U Google kalendaru: postavke kalendara › „Tajna adresa u iCal formatu”. Rade i objavljene poveznice kalendara iz Outlooka i Applea. Događaji se samo čitaju, nigdje se ne prijavljuje i adresa ostaje na ovom računalu.",
+ "60495ab7": "Nema događaja",
+ "dc8a1c59": "Cijeli dan",
+ "4778563e": "+{n} više"
 }

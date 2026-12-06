@@ -2703,5 +2703,12 @@
  "d674d172": "Start solo sullo schermo principale",
  "a5dd3b19": "Con un Dock su ogni schermo, il pulsante Start è solo nel Dock dello schermo principale e Start si apre sempre lì.",
  "95cddeab": "Mantieni la barra dei comandi nella Home",
- "5d0ea08e": "La barra dei comandi resta mentre la Home è aperta, con i pulsanti in grigio: nel doppio riquadro gli elenchi non si spostano più cambiando riquadro"
+ "5d0ea08e": "La barra dei comandi resta mentre la Home è aperta, con i pulsanti in grigio: nel doppio riquadro gli elenchi non si spostano più cambiando riquadro",
+ "881fa961": "Indirizzo del calendario (iCal)",
+ "e8e8f707": "Non impostato: nessun evento nel calendario",
+ "5c56b813": "Impostato: i suoi eventi sono nel pannello dell'orologio",
+ "a27364ef": "In Google Calendar: impostazioni del calendario › \"Indirizzo segreto in formato iCal\". Funzionano anche i link pubblicati dei calendari di Outlook e Apple. Gli eventi vengono solo letti, non si accede a nulla e l'indirizzo resta su questo PC.",
+ "60495ab7": "Nessun evento",
+ "dc8a1c59": "Tutto il giorno",
+ "4778563e": "+{n} altri"
 }

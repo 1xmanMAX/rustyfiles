@@ -2703,5 +2703,12 @@
  "d674d172": "Démarrer sur l’écran principal seulement",
  "a5dd3b19": "Avec un Dock sur chaque écran, le bouton Démarrer n’est que dans le Dock de l’écran principal, et Démarrer s’ouvre toujours là.",
  "95cddeab": "Garder la barre de commandes sur l’Accueil",
- "5d0ea08e": "La barre de commandes reste quand l’Accueil est ouvert, ses boutons grisés : en double volet, les listes ne bougent plus quand vous changez de volet"
+ "5d0ea08e": "La barre de commandes reste quand l’Accueil est ouvert, ses boutons grisés : en double volet, les listes ne bougent plus quand vous changez de volet",
+ "881fa961": "Adresse du calendrier (iCal)",
+ "e8e8f707": "Non définie : aucun événement dans le calendrier",
+ "5c56b813": "Définie : ses événements sont dans le panneau de l’horloge",
+ "a27364ef": "Dans Google Agenda : paramètres de l’agenda › « Adresse secrète au format iCal ». Les liens d’agenda publiés d’Outlook et d’Apple marchent aussi. Les événements sont seulement lus, aucune connexion n’a lieu et l’adresse reste sur ce PC.",
+ "60495ab7": "Aucun événement",
+ "dc8a1c59": "Toute la journée",
+ "4778563e": "+{n} de plus"
 }

@@ -2703,5 +2703,12 @@
  "d674d172": "Iniciar só no ecrã principal",
  "a5dd3b19": "Com um Dock em cada ecrã, o botão Iniciar fica só no Dock do ecrã principal, e o Iniciar abre sempre aí.",
  "95cddeab": "Manter a barra de comandos no Início",
- "5d0ea08e": "A barra de comandos fica enquanto o Início está aberto, com os botões esbatidos: em painel duplo as listas já não se mexem ao trocar de painel"
+ "5d0ea08e": "A barra de comandos fica enquanto o Início está aberto, com os botões esbatidos: em painel duplo as listas já não se mexem ao trocar de painel",
+ "881fa961": "Endereço do calendário (iCal)",
+ "e8e8f707": "Não definido: nenhum evento no calendário",
+ "5c56b813": "Definido: os eventos estão no painel do relógio",
+ "a27364ef": "No Google Calendar: definições do calendário › \"Endereço secreto em formato iCal\". As ligações publicadas de calendários do Outlook e da Apple também funcionam. Os eventos só são lidos, não é iniciada sessão e o endereço fica neste PC.",
+ "60495ab7": "Sem eventos",
+ "dc8a1c59": "Dia inteiro",
+ "4778563e": "+{n} mais"
 }

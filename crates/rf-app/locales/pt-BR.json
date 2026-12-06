@@ -2703,5 +2703,12 @@
  "d674d172": "Iniciar só na tela principal",
  "a5dd3b19": "Com um Dock em cada tela, o botão Iniciar fica só no Dock da tela principal, e o Iniciar sempre abre ali.",
  "95cddeab": "Manter a barra de comandos no Início",
- "5d0ea08e": "A barra de comandos fica enquanto o Início está aberto, com os botões esmaecidos: em painel duplo as listas não se movem mais ao trocar de painel"
+ "5d0ea08e": "A barra de comandos fica enquanto o Início está aberto, com os botões esmaecidos: em painel duplo as listas não se movem mais ao trocar de painel",
+ "881fa961": "Endereço da agenda (iCal)",
+ "e8e8f707": "Não definido: nenhum evento no calendário",
+ "5c56b813": "Definido: os eventos estão no painel do relógio",
+ "a27364ef": "No Google Agenda: configurações da agenda › \"Endereço secreto no formato iCal\". Links publicados de agendas do Outlook e da Apple também funcionam. Os eventos só são lidos, nenhum login é feito e o endereço fica neste PC.",
+ "60495ab7": "Nenhum evento",
+ "dc8a1c59": "Dia inteiro",
+ "4778563e": "+{n} mais"
 }

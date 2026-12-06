@@ -2703,5 +2703,12 @@
  "d674d172": "Start jen na hlavní obrazovce",
  "a5dd3b19": "S Dockem na každé obrazovce je tlačítko Start jen v Docku hlavní obrazovky a Start se vždy otevírá tam.",
  "95cddeab": "Panel příkazů i na Domů",
- "5d0ea08e": "Panel příkazů zůstane i při otevřené stránce Domů, s šedými tlačítky: ve dvou panelech se seznamy při přepínání už neposouvají"
+ "5d0ea08e": "Panel příkazů zůstane i při otevřené stránce Domů, s šedými tlačítky: ve dvou panelech se seznamy při přepínání už neposouvají",
+ "881fa961": "Adresa kalendáře (iCal)",
+ "e8e8f707": "Nenastaveno: v kalendáři nejsou události",
+ "5c56b813": "Nastaveno: události jsou v panelu hodin",
+ "a27364ef": "V Kalendáři Google: nastavení kalendáře › „Tajná adresa ve formátu iCal“. Fungují i publikované odkazy kalendářů Outlook a Apple. Události se jen čtou, nikam se nepřihlašuje a adresa zůstává v tomto počítači.",
+ "60495ab7": "Žádné události",
+ "dc8a1c59": "Celý den",
+ "4778563e": "+{n} další"
 }

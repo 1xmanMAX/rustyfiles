@@ -2703,5 +2703,12 @@
  "d674d172": "Start tylko na ekranie głównym",
  "a5dd3b19": "Gdy Dock jest na każdym ekranie, przycisk Start jest tylko w Docku ekranu głównego, a Start zawsze otwiera się tam.",
  "95cddeab": "Pasek poleceń także na Stronie głównej",
- "5d0ea08e": "Pasek poleceń zostaje, gdy otwarta jest Strona główna, z wyszarzonymi przyciskami: w dwóch panelach listy nie przesuwają się już przy przełączaniu"
+ "5d0ea08e": "Pasek poleceń zostaje, gdy otwarta jest Strona główna, z wyszarzonymi przyciskami: w dwóch panelach listy nie przesuwają się już przy przełączaniu",
+ "881fa961": "Adres kalendarza (iCal)",
+ "e8e8f707": "Nieustawiony: brak wydarzeń w kalendarzu",
+ "5c56b813": "Ustawiony: wydarzenia są w panelu zegara",
+ "a27364ef": "W Kalendarzu Google: ustawienia kalendarza › „Adres prywatny w formacie iCal”. Działają też opublikowane linki kalendarzy Outlook i Apple. Wydarzenia są tylko odczytywane, nie trzeba się nigdzie logować, a adres zostaje na tym komputerze.",
+ "60495ab7": "Brak wydarzeń",
+ "dc8a1c59": "Cały dzień",
+ "4778563e": "+{n} więcej"
 }
