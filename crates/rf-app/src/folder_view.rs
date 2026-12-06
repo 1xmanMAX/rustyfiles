@@ -935,6 +935,9 @@ pub struct FolderView {
     row_memory: Vec<(PathBuf, String, Pixels)>,
     /// The row of `row_memory` the folder being returned to puts back in its place, once it is listed (see `apply_reselect`).
     place_row: Option<(String, Pixels)>,
+    /// The row Back put back in its place (`place_row`): later size re-sorts keep it there while it is on the screen, selected or
+    /// not (`size_resort_anchor`). Gone at the next listing.
+    back_row: Option<String>,
     /// The item `reselect` names is brought to the middle of the list (Back or Up to a folder whose place is not remembered), not
     /// only just into view: at the very edge it looked like a jump to the top or the bottom.
     center_reselect: bool,
@@ -1213,6 +1216,7 @@ impl FolderView {
             scroll_memory: Vec::new(),
             row_memory: Vec::new(),
             place_row: None,
+            back_row: None,
             center_reselect: false,
             first_click: None,
             load_serial: 0,
@@ -1366,13 +1370,19 @@ impl FolderView {
             self.scroll_memory.remove(0);
         }
         self.row_memory.retain(|(p, ..)| *p != path);
+        // the selected row, else the first row on the screen: with "Select the previous folder when going up" off nothing is selected
+        // after Back, and the place has to be found by a row all the same (Discord: sorted by size, Back still landed elsewhere)
+        let rh = self.row_h();
+        let row = self
+            .cursor
+            .filter(|&vi| self.visible.get(vi).is_some_and(|ei| self.selected.contains(ei)))
+            .or_else(|| (y < px(-0.5)).then(|| (-y / rh).ceil() as usize));
         if self.view_mode == ViewMode::Details
             && !self.grouped()
-            && let Some(vi) = self.cursor
+            && let Some(vi) = row
             && let Some(&ei) = self.visible.get(vi)
-            && self.selected.contains(&ei)
         {
-            let from_top = self.row_h() * vi as f32 + y;
+            let from_top = rh * vi as f32 + y;
             self.row_memory.push((path, self.entries[ei as usize].name.to_string(), from_top));
             if self.row_memory.len() > KEPT {
                 self.row_memory.remove(0);
@@ -2207,6 +2217,7 @@ impl FolderView {
             self.focus_walk = false;
             self.error = None;
             self.load_ms = None;
+            self.back_row = None;
             self.scroll.scroll_to_item(0, ScrollStrategy::Top);
             // slow sources (offline share, FTP, big network folder): show a placeholder after a
             // moment instead of a blank pane; fast folders never see it
@@ -2782,6 +2793,10 @@ impl FolderView {
                     // back where the row was on the screen (`row_memory`); a later size re-sort keeps it there (`size_resort_anchor`)
                     self.col_carry = None;
                     self.center_reselect = false;
+                    self.back_row = Some(name.clone());
+                    // (the listing's "back to the top" may still wait for the next frame, and it would undo this: Discord, Back sorted by
+                    // size landed at the top now and then, when the listing came before that frame was drawn)
+                    self.scroll.0.borrow_mut().deferred_scroll_to_item = None;
                     self.put_row_at(self.visible[vi], from_top);
                 } else {
                     // (after a click in another column the list starts where that column stood, so the item does not jump)
@@ -2815,11 +2830,26 @@ impl FolderView {
             && let Some((dir, y)) = self.place_back.take()
             && self.location().path() == Some(dir.as_path())
         {
-            // back in a folder with nothing to select in it: where the list stood (see `return_to_place`)
-            let base = self.scroll.0.borrow().base_handle.clone();
-            let mut o = base.offset();
-            o.y = y;
-            base.set_offset(o);
+            // back in a folder with nothing to select in it: where the list stood (see `return_to_place`). In Details by the row that
+            // stood there (`row_memory`), as the rows may be in another order now (sorted by size, the sizes come again); a later size
+            // re-sort keeps that row in place (`size_resort_anchor`). By the pixels when the row is gone or in other layouts.
+            let row = self
+                .place_row
+                .take()
+                .filter(|_| self.view_mode == ViewMode::Details && !self.grouped())
+                .and_then(|(name, at)| self.visible.iter().copied().find(|&ei| *self.entries[ei as usize].name == *name).map(|ei| (ei, at)));
+            if let Some((ei, at)) = row {
+                self.back_row = Some(self.entries[ei as usize].name.to_string());
+                self.scroll.0.borrow_mut().deferred_scroll_to_item = None;
+                self.put_row_at(ei, at);
+            } else {
+                // (the listing's own "back to the top" may still wait for the next frame: it would undo this)
+                self.scroll.0.borrow_mut().deferred_scroll_to_item = None;
+                let base = self.scroll.0.borrow().base_handle.clone();
+                let mut o = base.offset();
+                o.y = y;
+                base.set_offset(o);
+            }
         }
         // in the columns layout a folder is entered on its first item, as in yazi (issue 51: "When entering a folder, you first have
         // to press down on the arrow keys to focus on the top entry"): Right goes on into it at once.
@@ -5357,11 +5387,12 @@ impl FolderView {
     /// Re-sorts when measured folder sizes changed what a Size sort shows.
     fn resort_for_sizes(&mut self, cx: &App) {
         let on_disk = cx.global::<crate::settings::Settings>().folder_size_on_disk;
+        // (chosen before the new sizes go in: a row whose size changes now is about to move, see `size_resort_anchor`)
+        let anchor = (self.sort.key == SortKey::Size).then(|| self.size_resort_anchor(on_disk)).flatten();
         if self.apply_dir_sizes(on_disk) && self.sort.key == SortKey::Size {
             // the row one is looking at stays where it is on the screen while the measured sizes move the others around (a user on
             // Discord, 2026-12-05: after Back in a big folder sorted by size the list stood "at a different area": the place was put
             // back in pixels, then the sizes that arrived after it reordered the rows under it)
-            let anchor = self.size_resort_anchor();
             let cursor_ei = self.cursor.and_then(|c| self.visible.get(c).copied());
             self.rebuild_visible();
             if let Some(ei) = cursor_ei {
@@ -5376,7 +5407,7 @@ impl FolderView {
     /// The row a Size re-sort keeps in place: the selected one when it is on the screen, else the first row whose top is on it, as
     /// (entry, its top minus the list's scrolled top). None at the very top of the list (there the biggest folder is to come up to the
     /// top, issue 283) and outside the plain Details layout (other layouts and groups place their rows another way).
-    fn size_resort_anchor(&self) -> Option<(u32, Pixels)> {
+    fn size_resort_anchor(&self, on_disk: bool) -> Option<(u32, Pixels)> {
         if self.view_mode != ViewMode::Details || self.grouped() {
             return None;
         }
@@ -5390,9 +5421,26 @@ impl FolderView {
         let rh = self.row_h();
         let first = (y / rh).ceil() as usize;
         let last = ((y + h) / rh).floor() as usize;
+        // without a selected row on the screen, the first row that will not move itself: a file, or a folder whose measured size is
+        // the one it is sorted by already. A folder whose size comes now jumps to its place, and the list went with it (Discord: Back
+        // with "Select the previous folder when going up" off landed at the top, the anchor was WinSxS as its 19 GB came in).
+        let settled = |vi: usize| {
+            self.visible.get(vi).is_some_and(|&ei| {
+                let e = &self.entries[ei as usize];
+                !e.is_dir()
+                    || self
+                        .path_of(ei)
+                        .is_some_and(|p| matches!(self.folder_sizes.get(&p), Some(DirSize::Done(s)) if DirSize::bytes(*s, on_disk) == e.size))
+            })
+        };
         let vi = self
             .cursor
             .filter(|&c| c >= first && c < last && self.visible.get(c).is_some_and(|ei| self.selected.contains(ei)))
+            .or_else(|| {
+                let name = self.back_row.as_deref()?;
+                (first..last.min(self.visible.len())).find(|&vi| *self.entries[self.visible[vi] as usize].name == *name)
+            })
+            .or_else(|| (first..last.min(self.visible.len())).find(|&vi| settled(vi)))
             .unwrap_or(first);
         let ei = *self.visible.get(vi)?;
         Some((ei, rh * vi as f32 - y))
