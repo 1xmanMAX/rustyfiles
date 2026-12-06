@@ -448,6 +448,26 @@ fn picture_tip(images: &Entity<ImageCache>, it: &RecycleItem, cx: &App) -> Optio
 }
 
 impl RecycleView {
+    /// Opens DirectLook on the one selected item's stored copy (`$R...`), or closes the DirectLook that is open. False when there was
+    /// nothing to do (no single item, a folder, DirectLook switched off).
+    fn look_selected(&mut self, cx: &mut Context<Self>) -> bool {
+        use std::sync::atomic::Ordering;
+        if !cx.global::<crate::settings::Settings>().directlook_enabled {
+            return false;
+        }
+        if crate::folder_view::QUICK_LOOK_OPEN.load(Ordering::Relaxed) {
+            crate::look::ipc::send(crate::look::ipc::Msg::Close, false);
+            crate::folder_view::QUICK_LOOK_OPEN.store(false, Ordering::Relaxed);
+            return true;
+        }
+        let mut sel = self.selected.iter().copied();
+        let (Some(i), None) = (sel.next(), sel.next()) else { return false };
+        let Some(it) = self.items.get(i).filter(|it| !it.is_dir && !it.parsing_path.is_empty()) else { return false };
+        crate::archive_view::look_send(std::path::PathBuf::from(&it.parsing_path), it.size, false);
+        crate::folder_view::QUICK_LOOK_OPEN.store(true, Ordering::Relaxed);
+        true
+    }
+
     /// Window position -> the list's content coordinates (the rows scroll under it).
     fn content_point(&self, pos: Point<Pixels>) -> Point<Pixels> {
         let st = self.scroll.0.borrow();
@@ -749,6 +769,17 @@ impl Render for RecycleView {
             .relative()
             .size_full()
             .track_focus(&self.focus)
+            // Space: DirectLook on the selected item's stored copy, as in a folder (a request in issue 1192's thread: "I have to restore
+            // files back to see what they are"); Space again closes it. The file list's own Space does not see the bin's selection.
+            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| {
+                let m = &ev.keystroke.modifiers;
+                if ev.keystroke.key != "space" || m.control || m.alt || m.shift || m.platform || ev.is_held {
+                    return;
+                }
+                if this.look_selected(cx) {
+                    cx.stop_propagation();
+                }
+            }))
             // the folder list's own Delete / Shift+Delete bindings reach here first, because the view has the focus
             .on_action(cx.listener(|this, _: &DeleteItems, window, cx| this.delete_key(window, cx)))
             .on_action(cx.listener(|this, _: &CutItems, _, cx| this.cut_selected(cx)))
