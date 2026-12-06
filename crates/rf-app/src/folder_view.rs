@@ -5998,6 +5998,14 @@ impl FolderView {
             Some(c) if self.selected.len() <= 1 => vec![c],
             _ => self.selected.iter().copied().collect(),
         };
+        if sel.is_empty() {
+            // Enter on nothing in an Open/Save window: its OK button, as in Windows' own (issue 1237: a folder picker took Enter
+            // only after a click on "Select Folder")
+            if self.picking {
+                cx.emit(FolderEvent::Picked(Vec::new()));
+            }
+            return;
+        }
         if sel.len() == 1 {
             self.open_entry(sel[0], cx);
         } else if self.picking {
