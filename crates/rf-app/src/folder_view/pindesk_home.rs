@@ -1,5 +1,6 @@
-//! PinDesk on the Home page: its quick actions (capture, note, task, its windows), the open tasks of every list (a click ticks one
-//! off) and the chats touched last (a click opens one). Hidden with Settings › PinDesk › "PinDesk on Home" (`home_hidden` key
+//! PinDesk on the Home page: its quick actions (note, task, its windows), the open tasks under the title of the list each belongs
+//! to (a click ticks one off) and a line with the few chats touched last (a click opens one). No capture button: from here it
+//! would only capture this window. Hidden with Settings › PinDesk › "PinDesk on Home" (`home_hidden` key
 //! "pindesk").
 //!
 //! What is shown is read from PinDesk's own files on the background executor (`crate::pindesk::read_home`), again at most every
@@ -81,7 +82,6 @@ impl FolderView {
         let actions = h_flex()
             .flex_wrap()
             .gap_2()
-            .child(action("pd-capture", L::Crop, t!("Yakala")).on_click(|_, window, cx| crate::pindesk::send(pd::capture(), window, cx)))
             .child(action("pd-task", L::ListTodo, t!("Yeni görev")).on_click(cx.listener(|this, _, window, cx| this.pindesk_ask(true, window, cx))))
             .child(action("pd-note", L::NotebookPen, t!("Yeni not")).on_click(cx.listener(|this, _, window, cx| this.pindesk_ask(false, window, cx))))
             .child(action("pd-tasks", L::ListChecks, t!("Görevler")).on_click(|_, window, cx| crate::pindesk::send(pd::window("tareas"), window, cx)))
@@ -89,39 +89,64 @@ impl FolderView {
             .child(action("pd-drop", L::Inbox, t!("Bırakma kutusu")).on_click(|_, window, cx| crate::pindesk::send(pd::drop_box(), window, cx)))
             .child(action("pd-open", L::Pin, t!("PinDesk'i aç")).on_click(|_, window, cx| crate::pindesk::send(pd::main_window(), window, cx)));
 
-        // the open tasks: a row each, the box ticks it off in PinDesk
-        let mut tasks = v_flex().gap_0p5().min_w_0();
-        if data.tasks.is_empty() {
+        // the open tasks, under the list each belongs to ("Groceries — Home chat"): the lists come in the order of their newest
+        // task, which is the order PinDesk's data gives (newest list first)
+        let mut groups: Vec<(pd::Project, String, String, Vec<pd::Task>)> = Vec::new();
+        for task in &data.tasks {
+            match groups.iter_mut().find(|g| g.0.id == task.project.id && g.1 == task.list) {
+                Some(g) => g.3.push(task.clone()),
+                None => groups.push((task.project.clone(), task.list.clone(), task.list_title.clone(), vec![task.clone()])),
+            }
+        }
+        let mut tasks = v_flex().gap_2().min_w_0();
+        if groups.is_empty() {
             tasks = tasks.child(div().px_2().py_1().text_sm().text_color(p.text_secondary).child(t!("Açık görev yok")));
         }
-        for (i, task) in data.tasks.iter().enumerate() {
-            let where_ = if task.list_title.is_empty() { task.project.name.clone() } else { format!("{} · {}", task.project.name, task.list_title) };
-            let t = task.clone();
-            tasks = tasks.child(
+        for (g, (project, _, title, list)) in groups.into_iter().enumerate() {
+            let head_title = if title.is_empty() { t!("Görev listesi").to_string() } else { title };
+            let pr = project.clone();
+            let mut group = v_flex().gap_0p5().min_w_0().child(
                 h_flex()
-                    .id(("pd-t", i))
-                    .gap_2()
+                    .id(("pd-g", g))
+                    .gap_1p5()
                     .px_2()
-                    .py_1()
                     .min_w_0()
-                    .rounded(theme::RADIUS_SM)
                     .cursor_pointer()
-                    .hover(|s| s.bg(p.hover))
-                    .tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new(t!("Bitti olarak işaretle")).build(w, cx))
-                    .child(div().flex_none().size(px(14.)).rounded(px(3.)).border_1().border_color(p.text_secondary))
-                    .child(div().flex_1().min_w_0().truncate().text_sm().text_color(p.text).child(task.text.clone()))
-                    .child(div().flex_none().max_w(px(200.)).truncate().text_xs().text_color(p.text_tertiary).child(where_))
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        crate::pindesk::send(pd::mark_task(&t, true), window, cx);
-                        // shown at once; the next read brings what PinDesk wrote
-                        if let Some(d) = this.pindesk_home.data.as_mut() {
-                            d.tasks.retain(|x| !(x.list == t.list && x.index == t.index && x.project.id == t.project.id));
-                            d.open_tasks = d.open_tasks.saturating_sub(1);
-                        }
-                        this.pindesk_home.read_at = Some(Instant::now());
-                        cx.notify();
-                    })),
+                    .tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new(t!("Sohbeti PinDesk'te aç")).build(w, cx))
+                    .child(Icon::new(L::ListChecks).size(px(13.)).text_color(p.accent))
+                    .child(div().flex_none().max_w(px(360.)).truncate().text_xs().font_weight(FontWeight::SEMIBOLD).text_color(p.text).child(head_title))
+                    .child(div().flex_1().min_w_0().truncate().text_xs().text_color(p.text_tertiary).child(format!("— {}", project.name)))
+                    .on_click(move |_, window, cx| crate::pindesk::send(pd::open_project(&pr), window, cx)),
             );
+            for task in list {
+                let t = task.clone();
+                group = group.child(
+                    h_flex()
+                        .id(SharedString::from(format!("pd-t-{}-{}-{}", task.project.id, task.list, task.index)))
+                        .gap_2()
+                        .pl_5()
+                        .pr_2()
+                        .py_1()
+                        .min_w_0()
+                        .rounded(theme::RADIUS_SM)
+                        .cursor_pointer()
+                        .hover(|s| s.bg(p.hover))
+                        .tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new(t!("Bitti olarak işaretle")).build(w, cx))
+                        .child(div().flex_none().size(px(14.)).rounded(px(3.)).border_1().border_color(p.text_secondary))
+                        .child(div().flex_1().min_w_0().truncate().text_sm().text_color(p.text).child(task.text.clone()))
+                        .on_click(cx.listener(move |this, _, window, cx| {
+                            crate::pindesk::send(pd::mark_task(&t, true), window, cx);
+                            // shown at once; the next read brings what PinDesk wrote
+                            if let Some(d) = this.pindesk_home.data.as_mut() {
+                                d.tasks.retain(|x| !(x.list == t.list && x.index == t.index && x.project.id == t.project.id));
+                                d.open_tasks = d.open_tasks.saturating_sub(1);
+                            }
+                            this.pindesk_home.read_at = Some(Instant::now());
+                            cx.notify();
+                        })),
+                );
+            }
+            tasks = tasks.child(group);
         }
         let more = data.open_tasks.saturating_sub(data.tasks.len());
         if more > 0 {
@@ -138,8 +163,9 @@ impl FolderView {
             );
         }
         let tasks_card = v_flex()
-            .gap_1()
+            .gap_2()
             .p_3()
+            .max_w(px(900.))
             .min_w_0()
             .rounded(theme::RADIUS)
             .bg(p.tile_bg)
@@ -148,33 +174,32 @@ impl FolderView {
             .child(div().text_xs().text_color(p.text_secondary).child(format!("{} ({})", t!("Açık görevler"), data.open_tasks)))
             .child(tasks);
 
-        // the chats touched last
-        let mut chats = div().grid().grid_cols(tile_cols((avail - 12.) / 2., 140., 220., 8.).max(1)).gap_2();
+        // the few chats touched last, as one line of small links (the full list is PinDesk's own)
+        let mut chats = h_flex().flex_wrap().gap_1p5().items_center().max_w(px(900.));
+        if !data.projects.is_empty() {
+            chats = chats.child(div().text_xs().text_color(p.text_tertiary).mr_1().child(t!("Son sohbetler")));
+        }
         for (i, project) in data.projects.iter().enumerate() {
             let pr = project.clone();
             chats = chats.child(
                 h_flex()
                     .id(("pd-c", i))
-                    .gap_2()
-                    .p_2()
-                    .min_w_0()
+                    .gap_1()
+                    .px_2()
+                    .py_0p5()
+                    .max_w(px(200.))
                     .rounded(theme::RADIUS_SM)
-                    .bg(p.tile_bg)
-                    .border_1()
-                    .border_color(p.border)
+                    .text_xs()
+                    .text_color(p.text_secondary)
                     .cursor_pointer()
-                    .hover(|s| s.bg(p.tile_hover))
-                    .child(Icon::new(L::MessageSquare).size(px(16.)).text_color(p.accent))
-                    .child(div().flex_1().min_w_0().truncate().text_sm().text_color(p.text).child(project.name.clone()))
+                    .hover(|s| s.bg(p.hover).text_color(p.text))
+                    .child(Icon::new(L::MessageSquare).size(px(12.)).text_color(p.accent))
+                    .child(div().min_w_0().truncate().child(project.name.clone()))
                     .on_click(move |_, window, cx| crate::pindesk::send(pd::open_project(&pr), window, cx)),
             );
         }
-        let wide = avail >= 760.;
-        let body = if wide {
-            h_flex().items_start().gap_3().child(div().flex_1().min_w_0().child(tasks_card)).child(div().flex_1().min_w_0().child(chats)).into_any_element()
-        } else {
-            v_flex().gap_3().child(tasks_card).child(chats).into_any_element()
-        };
+        let _ = avail;
+        let body = v_flex().gap_2().child(tasks_card).child(chats).into_any_element();
         Some(
             v_flex()
                 .gap_3()

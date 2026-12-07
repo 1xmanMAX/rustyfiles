@@ -74,7 +74,6 @@ gpui_kit::actions!(
         ViewDetails,
         ViewGrid,
         TogglePreview,
-        PinDeskCapture,
         PinDeskNewTask,
         PinDeskNewNote,
         PinDeskTasks,
