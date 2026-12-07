@@ -479,7 +479,7 @@ pub fn download_source(source: Source, dir: PathBuf, cx: &mut gpui_kit::App) {
                 let _ = cx.update(|cx| {
                     let p = path.clone();
                     let run: std::rc::Rc<dyn Fn(&mut gpui_kit::App)> = std::rc::Rc::new(move |_cx| {
-                        crate::look::ipc::send(crate::look::ipc::Msg::Show(p.clone(), crate::look::ShowOpts::default()), true);
+                        crate::pindesk::show_quietly(p.clone());
                     });
                     crate::status_center::set_live_action(cx, id, (crate::t!("İzle").to_string(), run));
                 });

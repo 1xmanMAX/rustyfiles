@@ -1251,7 +1251,7 @@ impl QuickSearch {
             }
             (Target::Path { path, .. }, How::Preview) => {
                 rf_win::look::win::allow_any_foreground();
-                crate::look::ipc::send(crate::look::ipc::Msg::Show(path.clone(), crate::look::ShowOpts::default()), true);
+                crate::pindesk::show_quietly(path.clone());
             }
             (Target::Path { path, dir: true }, How::Open) => {
                 // a folder opens in rustyfiles

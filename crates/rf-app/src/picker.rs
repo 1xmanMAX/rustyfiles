@@ -164,7 +164,6 @@ fn use_windows_dialog(ws: &mut Workspace, window: &mut Window, cx: &mut Context<
         });
     }
     s.answer(Response { ok: false, paths: Vec::new(), filter_index: s.filter_ix.get(), windows: true });
-    Workspace::release_preview_host(window);
     window.remove_window();
 }
 
@@ -345,7 +344,6 @@ fn finished_folder(mode: Mode, paths: &[PathBuf]) -> Option<PathBuf> {
 }
 
 fn open_window(pipe: File, req: Request, cx: &mut App) {
-    crate::preview_trace::process_facts("picker: window requested");
     // (bounded: a folder on a place that has to wake up first, a WSL distribution, must not hold the dialog's window back)
     let (pinned, last) = cx.try_global::<crate::settings::Settings>().map_or((None, None), |s| {
         let key = app_key(&req);
@@ -468,7 +466,6 @@ fn open_window(pipe: File, req: Request, cx: &mut App) {
                     view.read(cx).focus_handle(cx).focus(window, cx);
                 });
             }
-            crate::preview_trace::mark("picker: workspace built");
             ws
         })
     });
@@ -672,13 +669,11 @@ fn finish(ws: &mut Workspace, paths: Vec<PathBuf>, window: &mut Window, cx: &mut
         }
         s.answer(Response { ok: true, paths: paths.iter().map(|p| p.to_string_lossy().into_owned()).collect(), filter_index: s.filter_ix.get(), windows: false });
     }
-    Workspace::release_preview_host(window);
     window.remove_window();
 }
 
 pub(crate) fn cancel(ws: &mut Workspace, window: &mut Window) {
     answer_cancel(ws);
-    Workspace::release_preview_host(window);
     window.remove_window();
 }
 

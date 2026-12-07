@@ -196,7 +196,6 @@ impl ImageCache {
                 let ok = this
                     .update(cx, |c, cx| {
                         for r in batch {
-                            crate::preview_trace::pool_answer(r.urgent, r.dropped, r.image.is_some(), r.waited, r.took);
                             if r.dropped {
                                 c.map.remove(&r.key);
                                 // (and what was charged for it: a dropped pane picture is not asked for again once the

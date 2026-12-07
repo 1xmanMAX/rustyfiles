@@ -416,9 +416,9 @@ pub fn extract_items(paths: &[PathBuf], cancelled: &dyn Fn() -> bool, progress: 
     extract_items_max(paths, None, cancelled, progress)
 }
 
-/// The most a copy made without the user asking for it (the preview pane, DirectLook following the selection) may write: a member
-/// whose stream is far bigger than its header says is stopped there (a private security report: such a copy could fill TEMP).
-const AUTO_COPY_MAX: u64 = PREVIEW_EXTRACT_RESTED_MAX + (64 << 20);
+/// The most a copy made for a glance (Space on an archive member, for PinDesk) may write: a member whose stream is far bigger than
+/// its header says is stopped there (a private security report: such a copy could fill TEMP).
+const AUTO_COPY_MAX: u64 = (1 << 30) + (64 << 20);
 
 /// [`extract_items`] with a limit on the bytes written (see `rf_archive::Options::max_bytes`).
 pub fn extract_items_max(paths: &[PathBuf], max_bytes: Option<u64>, cancelled: &dyn Fn() -> bool, progress: &mut dyn FnMut(rf_archive::Progress)) -> anyhow::Result<Vec<PathBuf>> {
@@ -535,31 +535,9 @@ pub fn copy_items(cx: &mut gpui_kit::App, paths: Vec<PathBuf>) {
     });
 }
 
-/// Copies extracted for DirectLook: (archive, mtime, inner) → file. Moving through an archive
+/// Copies extracted for PinDesk (Space on an item inside an archive): (archive, mtime, inner) → file. Moving through an archive
 /// with the arrow keys must not extract the same member again and again.
 static LOOK_COPIES: Mutex<Option<HashMap<(PathBuf, i64, PathBuf), PathBuf>>> = Mutex::new(None);
-
-/// Members bigger than this are not extracted just because the selection passed over them.
-const LOOK_FOLLOW_MAX: u64 = 64 << 20;
-
-/// Sends a DirectLook message for `path`. An item inside an archive is extracted first (in the
-/// background) and DirectLook gets the real file; `follow` (selection moved) skips big members.
-pub fn look_send(path: PathBuf, size: u64, follow: bool) {
-    use crate::look::ipc::{Msg, send};
-    let msg = move |p: PathBuf| if follow { Msg::Follow(p) } else { Msg::Toggle(p) };
-    if path.exists() || split(&path).is_none() {
-        send(msg(path), !follow);
-        return;
-    }
-    if follow && size > LOOK_FOLLOW_MAX {
-        return;
-    }
-    std::thread::spawn(move || {
-        if let Some(real) = real_copy(&path) {
-            send(msg(real), !follow);
-        }
-    });
-}
 
 /// A real file for an item inside an archive: extracted once (blocking), then reused while the
 /// archive is unchanged. `None` when it isn't in an archive or can't be extracted.
@@ -593,41 +571,6 @@ pub fn real_copy_with(path: &Path, cancelled: &dyn Fn() -> bool) -> Option<PathB
     }
 }
 
-/// Members up to this size are extracted for the preview pane as the selection moves.
-pub const PREVIEW_EXTRACT_MAX: u64 = LOOK_FOLLOW_MAX;
-
-/// Bigger members, up to this size, are extracted for the pane once the selection has rested on them.
-pub const PREVIEW_EXTRACT_RESTED_MAX: u64 = 1 << 30;
-
-/// How long the selection must rest on a big member before the pane extracts it.
-pub const PREVIEW_REST: std::time::Duration = std::time::Duration::from_millis(600);
-
-/// When the preview pane extracts a member of an archive to show it.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum PaneCopy {
-    /// As soon as it is selected.
-    AtOnce,
-    /// Once the selection has rested on it for [`PREVIEW_REST`]; given up when the selection moves on.
-    Rested,
-    /// Only when the user asks for it (Play).
-    Asked,
-}
-
-/// The rule for a member of `size` bytes.
-///
-/// WHY (rustyfiles Discord, 2026-11-24: "large image files (>64MB) inside archives" showed in DirectLook and not in the pane): the
-/// pane took nothing over 64 MB, so that arrow-keying through an archive did not decode every big member on the way. Resting on
-/// one is not passing over it. A very big one is still left alone: its copy would fill the temp folder for a glance.
-pub fn pane_copy(size: u64) -> PaneCopy {
-    if size <= PREVIEW_EXTRACT_MAX {
-        PaneCopy::AtOnce
-    } else if size <= PREVIEW_EXTRACT_RESTED_MAX {
-        PaneCopy::Rested
-    } else {
-        PaneCopy::Asked
-    }
-}
-
 /// "a.txt" or "3 öğe" for a title.
 fn names(paths: &[PathBuf]) -> String {
     match paths {
@@ -639,15 +582,6 @@ fn names(paths: &[PathBuf]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn the_pane_extracts_small_members_at_once_big_ones_after_a_rest_and_huge_ones_only_when_asked() {
-        assert_eq!(pane_copy(0), PaneCopy::AtOnce);
-        assert_eq!(pane_copy(64 << 20), PaneCopy::AtOnce);
-        assert_eq!(pane_copy((64 << 20) + 1), PaneCopy::Rested);
-        assert_eq!(pane_copy(1 << 30), PaneCopy::Rested);
-        assert_eq!(pane_copy((1 << 30) + 1), PaneCopy::Asked);
-    }
 
     /// A pane in the archive or in a folder of it is found again after a rewrite; one on a folder that only begins the same is not.
     #[test]

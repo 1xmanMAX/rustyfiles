@@ -203,7 +203,7 @@ impl InfoView {
             .spawn(move || {
                 let mut last = std::time::Instant::now();
                 let tx2 = tx.clone();
-                let r = crate::preview::size_cache().get_or_compute(&dir, &|| cancel.load(Ordering::Relaxed), &mut |s| {
+                let r = crate::item_props::size_cache().get_or_compute(&dir, &|| cancel.load(Ordering::Relaxed), &mut |s| {
                     if last.elapsed().as_millis() > 150 {
                         last = std::time::Instant::now();
                         let _ = tx2.unbounded_send((s.files, s.dirs, s.bytes, false));

@@ -690,9 +690,6 @@ fn is_true(b: &bool) -> bool {
     *b
 }
 
-fn is_default_preview_height(h: &f32) -> bool {
-    *h == rf_core::previewpane::BOTTOM_DEFAULT_H
-}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
@@ -706,9 +703,6 @@ pub struct Settings {
     pub default_row_size: u8,
     pub default_grid_size: u8,
     pub show_hidden: bool,
-    pub preview_open: bool,
-    /// The preview pane of the Open/Save dialogs, kept apart from the main windows' (shown until it is closed once: issue 87).
-    pub picker_preview_open: bool,
     /// The Open/Save dialogs' sidebar starts as the strip of icons (it opens over the list while hovered); dragged wider in a dialog,
     /// the next dialogs start with it open (issue 473: "keep the sidebar expanded while saving a file").
     pub picker_sidebar_rail: bool,
@@ -753,6 +747,10 @@ pub struct Settings {
     /// The Home page's drives are three groups, as in This PC: local disks, removable drives (USB, discs) and network drives (off: one list).
     /// A group can be hidden on its own with `home_hidden` ("drives_local", "drives_removable", "drives_network").
     pub home_split_drives: bool,
+    /// The column view splits the window into at most three equal columns (the folder opened, the subfolder picked, and what is in
+    /// it) instead of a strip of fixed-width columns that scrolls sideways. Off: the strip, as before. On by default: it is the
+    /// column view this fork was asked for, and it changes nothing until the column view is chosen (Ctrl+Shift+3).
+    pub columns_three: bool,
     /// "Clear" on Home's recent items: only items used after this moment are listed (Windows'
     /// own list of recent items is left alone).
     pub recent_cleared_ms: i64,
@@ -786,22 +784,12 @@ pub struct Settings {
     pub menu_windows_icons: bool,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub toolbar_commands: Vec<crate::quick_commands::QuickCommand>,
-    pub preview_width: f32,
-    /// Where the preview pane sits: at the right of the list (the default) or under it. The key is written only for "bottom".
-    #[serde(skip_serializing_if = "rf_core::previewpane::PreviewPos::is_right")]
-    pub preview_position: rf_core::previewpane::PreviewPos,
     /// The Properties window's size (logical px) as the user last left it; `None`: the default size (`properties_view::DEFAULT_SIZE`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub props_size: Option<[f32; 2]>,
     /// The icon file of rustyfiles' own shortcuts (Start menu, desktop, taskbar pin); `None`: the program's own (`rf_win::app_icon`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub app_icon: Option<String>,
-    /// The pane's height at the bottom (drag its top edge). Written only once the user has moved it.
-    #[serde(skip_serializing_if = "is_default_preview_height")]
-    pub preview_height: f32,
-    /// The file's details under its preview (type, size, dates, location, the hash button). Asked for on the rustyfiles Discord: "Hope
-    /// the Properties can have an option to hide".
-    pub preview_details: bool,
     pub renderer: RendererPref,
     pub restore_session: bool,
     /// Last session's tab locations ("" = Home).
@@ -1107,9 +1095,6 @@ pub struct Settings {
     /// With binary sizes: KiB, MiB, GiB instead of Explorer's KB, MB, GB (a request on Discord, 2026-11-23).
     pub binary_prefixes: bool,
     pub calculate_folder_sizes: bool,
-    /// The preview pane measures a selected folder's size only when its "Calculate size" button is pressed (off: at once). Discussion
-    /// 1127: selecting a big folder or a network one walked all of it.
-    pub preview_folder_size_on_request: bool,
     /// Folder sizes also on network drives and shares (a discussion of 2026-11-30: off keeps the network quiet while local folders
     /// are measured). Only counts while `calculate_folder_sizes` is on.
     pub folder_sizes_on_network: bool,
@@ -1228,10 +1213,6 @@ pub struct Settings {
     pub show_flatten: bool,
 
     // ---- DirectLook (Hızlı Bakış, ayrı program): ayarları kendi dosyasında (`look::config`)
-    /// DirectLook kullanılsın mı (kapalıyken rustyfiles onu başlatmaz, Boşluk bir şey yapmaz).
-    pub directlook_enabled: bool,
-    /// Space hands the file to QuickLook (QL-Win) instead of DirectLook (`quicklook`).
-    pub space_quicklook: bool,
 
     // ---- Quick search (quick_search.rs)
     /// A global shortcut opens the quick search: apps, files, bookmarks, the web.
@@ -1481,8 +1462,6 @@ impl Default for Settings {
             default_row_size: 1,
             default_grid_size: 2,
             show_hidden: false,
-            preview_open: true,
-            picker_preview_open: true,
             picker_sidebar_rail: true,
             picker_see_through: false,
             picker_size: None,
@@ -1498,6 +1477,7 @@ impl Default for Settings {
             drive_place_icons: Vec::new(),
             home_hidden: Vec::new(),
             home_split_drives: false,
+            columns_three: true,
             recent_cleared_ms: 0,
             search_history: Vec::new(),
             toolbar_hidden: Vec::new(),
@@ -1510,9 +1490,6 @@ impl Default for Settings {
             menu_windows_icons: false,
             toolbar_extra: Vec::new(),
             toolbar_commands: Vec::new(),
-            preview_width: 300.,
-            preview_position: rf_core::previewpane::PreviewPos::Right,
-            preview_height: rf_core::previewpane::BOTTOM_DEFAULT_H,
             renderer: RendererPref::Auto,
             restore_session: true,
             session_tabs: Vec::new(),
@@ -1644,7 +1621,6 @@ impl Default for Settings {
             catch_explorer_windows: false,
             theme_folder: String::new(),
             tab_terminal_button: true,
-            preview_details: true,
             type_to_filter: false,
             type_to_search: false,
             double_click_up: true,
@@ -1653,7 +1629,6 @@ impl Default for Settings {
             decimal_sizes: false,
             binary_prefixes: false,
             calculate_folder_sizes: false,
-            preview_folder_size_on_request: false,
             folder_sizes_on_network: true,
             folder_sizes_everything: false,
             folder_size_on_disk: false,
@@ -1698,8 +1673,6 @@ impl Default for Settings {
             git_path: String::new(),
             git_integration: true,
             show_flatten: false,
-            space_quicklook: false,
-            directlook_enabled: true,
             quick_search: true,
             quick_search_keys: "alt-space".into(),
             web_search: WebSearch::Google,
@@ -2374,11 +2347,9 @@ pub fn prewarm_icon_pack(cx: &mut App) {
 /// Mutates the global settings, applies side effects, saves in the background and refreshes windows.
 pub fn update(cx: &mut App, f: impl FnOnce(&mut Settings)) {
     let old = cx.global::<Settings>().clone();
-    let explorer_theme_before = old.windows_file_explorer_theme;
     cx.update_global::<Settings, _>(|s, _| f(s));
     let s = cx.global::<Settings>().clone();
     // (DirectLook reads both from the file: the explorer theme, and background mode for whether it shows its own tray icon)
-    let directlook_reload = s.windows_file_explorer_theme != explorer_theme_before || s.run_in_background != old.run_in_background;
     // the dialog DLL reads its per-app list from a file of its own (issue 371)
     if s.dialog_windows_apps != old.dialog_windows_apps {
         crate::picker::mirror_windows_apps(s.dialog_windows_apps.clone());
@@ -2392,10 +2363,6 @@ pub fn update(cx: &mut App, f: impl FnOnce(&mut Settings)) {
     let theme_changed = s.theme != old.theme;
     std::thread::spawn(move || {
         s.save();
-        // after the save, or DirectLook reads the old value (two tray icons once background mode was turned on)
-        if directlook_reload {
-            crate::look::ipc::send(crate::look::ipc::Msg::Reload, false);
-        }
         // after the save: the dock process reads the file when it is told to reload
         crate::dock::control::sync_process(&s);
     });
@@ -2524,25 +2491,6 @@ mod tests {
         // an entry that names only its tab reads with the rest at their defaults
         let part: Settings = toml::from_str("[[session_panes]]\ntab = 1").unwrap();
         assert_eq!(part.session_panes, [SessionPane { tab: 1, location: String::new(), active: false }]);
-    }
-
-    #[test]
-    fn the_preview_position_leaves_no_key_until_it_is_asked_for() {
-        use rf_core::previewpane::{BOTTOM_DEFAULT_H, PreviewPos};
-        let d = Settings::default();
-        assert_eq!((d.preview_position, d.preview_height), (PreviewPos::Right, BOTTOM_DEFAULT_H));
-        let text = toml::to_string_pretty(&d).unwrap();
-        assert!(!text.contains("preview_position") && !text.contains("preview_height"), "default settings must not gain keys");
-        let bottom = Settings { preview_position: PreviewPos::Bottom, preview_height: 260., ..Default::default() };
-        let text = toml::to_string_pretty(&bottom).unwrap();
-        assert!(text.contains("preview_position = \"bottom\"") && text.contains("preview_height = 260.0"), "{text}");
-        let back: Settings = toml::from_str(&text).unwrap();
-        assert_eq!((back.preview_position, back.preview_height), (PreviewPos::Bottom, 260.));
-        // an unknown word does not break the file
-        let odd: Settings = toml::from_str("preview_position = \"left\"
-show_hidden = true").unwrap();
-        assert_eq!(odd.preview_position, PreviewPos::Right);
-        assert!(odd.show_hidden);
     }
 
     #[test]

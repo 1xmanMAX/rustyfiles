@@ -32,6 +32,8 @@ mod auto_cols;
 pub(crate) mod prop_cols;
 /// Sorting by tag, by path and by sync state.
 pub(crate) mod sort_ext;
+/// PinDesk's tasks, chats and quick actions on the Home page.
+mod pindesk_home;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ViewMode {
@@ -158,7 +160,7 @@ fn item_tip_card(
             .child(div().flex_1().min_w_0().text_color(p.text_secondary).child(value))
     };
     let mut table = v_flex().gap(px(4.)).text_xs().line_height(px(16.));
-    for (label, value) in crate::preview::item_property_rows(path, entry, folder_size, media) {
+    for (label, value) in crate::item_props::item_property_rows(path, entry, folder_size, media) {
         table = table.child(line(label.into(), div().child(value).into_any_element()));
     }
     if let Some(state) = git {
@@ -544,9 +546,6 @@ impl Render for ColumnGhost {
     }
 }
 
-/// Quick Look is showing (Esc closes it instead of clearing the selection).
-pub static QUICK_LOOK_OPEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-
 /// Filter + sort + grouping result, computable on any thread.
 struct View {
     visible: Vec<u32>,
@@ -896,6 +895,8 @@ pub struct FolderView {
     right_press: Option<Point<Pixels>>,
     /// The item of Home's recent list that a click selected: shown in the preview pane, given to the menu (issue 440).
     home_selected: Option<PathBuf>,
+    /// What the Home page shows of PinDesk (`pindesk_home`).
+    pindesk_home: pindesk_home::PinDeskHome,
     /// Ctrl and the wheel turned so far toward the next size step (a touchpad turns in small pixel steps).
     zoom_acc: f32,
     /// The mouse went down on an item's name (set by the name label, read by the row).
@@ -947,8 +948,6 @@ pub struct FolderView {
     load_serial: u64,
     /// Entries of an in-flight background refresh (swapped in atomically when complete).
     soft_pending: Option<Vec<Entry>>,
-    /// When Space opened Quick Look (a long press closes it again on release).
-    space_hold: Option<Instant>,
     /// When the current soft reload (watcher) started (for the live trace).
     soft_started: Instant,
     _watch: Option<rf_win::watch::DirWatch>,
@@ -993,6 +992,8 @@ pub struct FolderView {
     col_reveal: bool,
     /// The list width the strip was last revealed for.
     col_view_w: Pixels,
+    /// The width of one column as last drawn: [`COL_W`], or a share of the list in the three-column way (`columns_three`).
+    col_w: Pixels,
     col_key: Option<(PathBuf, Option<PathBuf>)>,
     /// The folder of the leftmost column, as last drawn (`column_ancestors`).
     col_root: Option<PathBuf>,
@@ -1199,6 +1200,7 @@ impl FolderView {
             home_press: None,
             right_press: None,
             home_selected: None,
+            pindesk_home: Default::default(),
             zoom_acc: 0.0,
             name_hit: false,
             icon_hit: false,
@@ -1221,7 +1223,6 @@ impl FolderView {
             first_click: None,
             load_serial: 0,
             soft_pending: None,
-            space_hold: None,
             soft_started: Instant::now(),
             _watch: None,
             _watch_task: None,
@@ -1258,6 +1259,7 @@ impl FolderView {
             col_scroll: ScrollHandle::new(),
             col_reveal: false,
             col_view_w: px(0.),
+            col_w: COL_W,
             col_key: None,
             col_root: None,
             col_scrolls: Default::default(),
@@ -1662,6 +1664,19 @@ impl FolderView {
             self.col_root = Some(dirs.first().unwrap_or(c).clone());
         }
         let next_dir = self.cursor_entry().filter(|&ei| self.entries[ei as usize].is_dir()).and_then(|ei| self.path_of(ei));
+        // Settings › PinDesk › "The column view in three layers" (the Finder-like way the user asked for): at most three columns share
+        // the list's width: the folder opened fills it, picking a subfolder splits it in two (the folder, then what is in the subfolder),
+        // going one deeper makes three, and deeper still the oldest column gives way. Nothing scrolls sideways then.
+        let three = cx.global::<crate::settings::Settings>().columns_three;
+        let ancestors = if three {
+            let skip = three_columns_skip(ancestors.len(), next_dir.is_some());
+            ancestors.into_iter().skip(skip).collect()
+        } else {
+            ancestors
+        };
+        let n_cols = ancestors.len() + 1 + usize::from(next_dir.is_some());
+        self.col_w = if three { (self.content_width / n_cols as f32).floor().max(px(120.)) } else { COL_W };
+        let col_w = self.col_w;
         for (d, _) in &ancestors {
             self.ensure_column(d.clone(), cx);
         }
@@ -1682,8 +1697,7 @@ impl FolderView {
             self.col_reveal = true;
         }
         if std::mem::take(&mut self.col_reveal) {
-            let n_cols = ancestors.len() + 1 + usize::from(next_dir.is_some());
-            let over = (COL_W * n_cols as f32 - self.content_width).max(px(0.));
+            let over = (col_w * n_cols as f32 - self.content_width).max(px(0.));
             self.col_scroll.set_offset(point(-over, px(0.)));
         }
 
@@ -1704,12 +1718,12 @@ impl FolderView {
                     }
                 }
             }
-            strip = strip.child(static_column(("col-anc", k).into(), dir, list, Some(on_path), Some(handle), p, entity.clone()));
+            strip = strip.child(static_column(("col-anc", k).into(), dir, list, Some(on_path), Some(handle), col_w, p, entity.clone()));
         }
         let count = self.visible.len();
         strip = strip.child(
             div()
-                .w(COL_W)
+                .w(col_w)
                 .flex_shrink_0()
                 .h_full()
                 .border_r_1()
@@ -1728,7 +1742,7 @@ impl FolderView {
             let list = self.column_cache.get(&nd).cloned();
             // (its scroll position is kept too: a click in it makes it the list's column, which starts where it stood)
             let handle = self.col_scrolls.entry(nd.clone()).or_insert_with(UniformListScrollHandle::new).clone();
-            strip = strip.child(static_column("col-next".into(), nd, list, None, Some(handle), p, entity));
+            strip = strip.child(static_column("col-next".into(), nd, list, None, Some(handle), col_w, p, entity));
         }
         strip.into_any_element()
     }
@@ -3714,11 +3728,6 @@ impl FolderView {
         cx.notify();
     }
 
-    /// The selection moves to the next or the previous item (DirectLook's arrow keys, see `workspace::step_quick_look`).
-    pub(crate) fn step_selection(&mut self, forward: bool, cx: &mut Context<Self>) {
-        self.move_cursor(if forward { 1 } else { -1 }, false, cx);
-    }
-
     /// Where an extending move starts from (`Home`, `End`, or a Shift step): the item the keyboard is on, else the last one the
     /// anchor held (the selection was cleared with Escape), else the first item for a move down or the last for a move up.
     fn extend_anchor(&self, delta: isize, last: usize) -> usize {
@@ -5129,7 +5138,7 @@ impl FolderView {
                     // the current column's rows (28 px under 4 px of padding), while the band touches that column (issue 263: it
                     // was drawn over the first column and selected nothing)
                     let (pad, h) = (4.0, 28.0);
-                    if y1 >= pad && x1 >= 0.0 && x0 <= f32::from(COL_W) {
+                    if y1 >= pad && x1 >= 0.0 && x0 <= f32::from(self.col_w) {
                         let first = ((y0 - pad).max(0.0) / h) as usize;
                         let last = (((y1 - pad) / h) as usize).min(n - 1);
                         for vi in first..=last.max(first).min(n - 1) {
@@ -5225,21 +5234,6 @@ impl FolderView {
         )
     }
 
-    /// Space held to peek (QuickLook's "hold to preview"): released after a long press, the
-    /// preview it opened closes. A short press keeps toggling as before.
-    fn on_key_up(&mut self, ev: &KeyUpEvent, cx: &mut Context<Self>) {
-        if ev.keystroke.key != "space" {
-            return;
-        }
-        let Some(pressed) = self.space_hold.take() else { return };
-        if pressed.elapsed() >= std::time::Duration::from_millis(400)
-            && QUICK_LOOK_OPEN.load(Ordering::Relaxed)
-            && crate::look::config::LookSettings::load().look_hold_to_close
-        {
-            cx.emit(FolderEvent::QuickLook);
-        }
-    }
-
     /// Explorer-style type-ahead: typing selects the next item whose name starts with the typed text.
     fn on_typeahead(&mut self, ev: &KeyDownEvent, cx: &mut Context<Self>) {
         let m = &ev.keystroke.modifiers;
@@ -5277,8 +5271,8 @@ impl FolderView {
                     cx.stop_propagation();
                     return;
                 }
-                if self.cursor_entry().is_some() || QUICK_LOOK_OPEN.load(Ordering::Relaxed) {
-                    self.space_hold = (!QUICK_LOOK_OPEN.load(Ordering::Relaxed)).then_some(now);
+                // the focused item goes to PinDesk, which shows it (it replaced our preview pane and DirectLook)
+                if self.cursor_entry().is_some() {
                     cx.emit(FolderEvent::QuickLook);
                     cx.stop_propagation();
                 }
@@ -7454,6 +7448,12 @@ impl FolderView {
     }
 
     fn render_home(&mut self, p: &Palette, window: &Window, cx: &mut Context<Self>) -> AnyElement {
+        // PinDesk first, above the places: it reads its own data, so it is built before `places` borrows the context
+        let pindesk = if cx.global::<crate::settings::Settings>().home_hidden.iter().any(|h| h == "pindesk") {
+            None
+        } else {
+            self.render_pindesk_home(p, f32::from(self.content_width) - 48., cx)
+        };
         let places = self.places.read(cx);
         let pinned = places.pinned.clone();
         let drives = places.drives.clone();
@@ -7951,6 +7951,7 @@ impl FolderView {
                 v_flex()
                     .p_6()
                     .gap_4()
+                    .when_some(pindesk, |d, pd| d.child(pd).child(div().h_2()))
                     .when(shown("quick"), |d| d.child(section(t!("Hızlı Erişim"))).child(pinned_grid).child(div().h_2()))
                     .children(drive_sections)
                     .when(has_devices, |d| d.child(div().h_2()).child(section(t!("Cihazlar"))).child(device_grid))
@@ -8273,6 +8274,30 @@ fn marquee_scroll_speed(over: f32) -> f32 {
 }
 
 const COL_W: Pixels = px(250.);
+
+/// In the three-column way (`columns_three`), how many of the `ancestors` columns give way: the current column always stays, the
+/// next one (a folder picked in it) when there is one, and ancestors fill what is left of three.
+fn three_columns_skip(ancestors: usize, has_next: bool) -> usize {
+    ancestors.saturating_sub(if has_next { 1 } else { 2 })
+}
+
+#[cfg(test)]
+mod three_columns_tests {
+    use super::three_columns_skip;
+
+    #[test]
+    fn at_most_three_columns_the_oldest_ancestor_gives_way() {
+        // the folder opened alone; a subfolder picked in it (two columns)
+        assert_eq!(three_columns_skip(0, false), 0);
+        assert_eq!(three_columns_skip(0, true), 0);
+        // one level in: the opened folder, the current one, and the subfolder picked
+        assert_eq!(three_columns_skip(1, true), 0);
+        assert_eq!(three_columns_skip(1, false), 0);
+        // deeper: only the nearest ancestors stay
+        assert_eq!(three_columns_skip(4, true), 3);
+        assert_eq!(three_columns_skip(4, false), 2);
+    }
+}
 /// The most columns left of the list's own.
 const COL_ANCESTORS_MOST: usize = 6;
 
@@ -8300,6 +8325,7 @@ fn static_column(
     list: Option<Arc<Vec<Entry>>>,
     highlight: Option<String>,
     scroll: Option<UniformListScrollHandle>,
+    width: Pixels,
     p: &Palette,
     view: Entity<FolderView>,
 ) -> impl IntoElement {
@@ -8398,7 +8424,7 @@ fn static_column(
         }
     };
     div()
-        .w(COL_W)
+        .w(width)
         .flex_shrink_0()
         .h_full()
         .border_r_1()
@@ -8768,10 +8794,6 @@ impl Render for FolderView {
                 }
             }))
             .on_action(cx.listener(|this, _: &ClearSelection, window, cx| {
-                if QUICK_LOOK_OPEN.load(Ordering::Relaxed) {
-                    cx.emit(FolderEvent::QuickLook);
-                    return;
-                }
                 if this.renaming.is_some() {
                     this.cancel_rename(window, cx);
                     return;
@@ -8870,7 +8892,6 @@ impl Render for FolderView {
                 this.end_autoscroll(cx);
                 this.on_typeahead(ev, cx)
             }))
-            .on_key_up(cx.listener(|this, ev: &KeyUpEvent, _, cx| this.on_key_up(ev, cx)))
             .on_mouse_down(MouseButton::Middle, cx.listener(|this, ev: &MouseDownEvent, window, cx| this.begin_autoscroll(ev.position, window, cx)))
             .on_mouse_down(
                 MouseButton::Navigate(NavigationDirection::Back),

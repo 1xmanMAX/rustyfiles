@@ -345,10 +345,6 @@ pub fn overlay(window: &Window, cx: &App) -> Option<AnyElement> {
     })
 }
 
-pub fn is_open(window: &Window, cx: &App) -> bool {
-    cx.try_global::<Host>().and_then(|h| h.0.as_ref()).is_some_and(|(handle, _, _)| *handle == window.window_handle())
-}
-
 /// Opens the rule editor: a new rule (`rule` is its starting point, e.g. the starter) or the
 /// rule with this id.
 pub fn edit_rule(id: Option<u32>, start: Option<Rule>, window: &mut Window, cx: &mut App) {

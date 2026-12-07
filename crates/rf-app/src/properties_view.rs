@@ -134,12 +134,6 @@ fn open_on_display(paths: Vec<PathBuf>, images: Entity<ImageCache>, locked: bool
     }
 }
 
-/// Opens Properties for one file on its Hashes page: the preview pane's "Calculate hash" (Discord, 2026-12-01: the hashes squeezed
-/// the preview; Files keeps them in Properties too). A Properties window of the file that is open already is brought forward.
-pub fn open_hashes(path: PathBuf, images: Entity<ImageCache>, cx: &mut App) {
-    open_on(vec![path], images, false, Page::Hashes, cx);
-}
-
 /// A Properties window renamed its item: it is that item's window from now on.
 fn items_changed(window: AnyWindowHandle, paths: &[PathBuf]) {
     OPEN.with(|o| {
@@ -603,7 +597,7 @@ impl PropsView {
             std::thread::Builder::new()
                 .name("rf-props".into())
                 .spawn(move || {
-                    let cache = crate::preview::size_cache();
+                    let cache = crate::item_props::size_cache();
                     let mut t = Totals::default();
                     let mut acc = [None; 6];
                     let mut first_file = true;
@@ -671,7 +665,7 @@ impl PropsView {
         if is_dir {
             self.folder = Some(None);
             let task = cx.background_spawn(async move {
-                crate::preview::size_cache().get_or_compute(&path, &|| cancel.load(Ordering::Relaxed), &mut |_| {}).ok()
+                crate::item_props::size_cache().get_or_compute(&path, &|| cancel.load(Ordering::Relaxed), &mut |_| {}).ok()
             });
             cx.spawn(async move |this, cx| {
                 let r = task.await;
@@ -1132,7 +1126,7 @@ impl PropsView {
                     if i.is_dir {
                         let (size, contents) = match &self.folder {
                             Some(Some(fs)) => (
-                                crate::preview::size_and_bytes(fs.bytes),
+                                crate::item_props::size_and_bytes(fs.bytes),
                                 format!("{} {}, {} {}", group(fs.files), t!("dosya"), group(fs.dirs), t!("klasör")),
                             ),
                             Some(None) if self.folder.is_some() => (t!("Hesaplanıyor…").into(), t!("Hesaplanıyor…").into()),
@@ -1140,13 +1134,13 @@ impl PropsView {
                         };
                         card1.push(row(p, t!("Boyut"), size));
                         if let Some(d) = self.folder.as_ref().and_then(|f| f.as_ref()).and_then(|fs| fs.allocated) {
-                            card1.push(row(p, t!("Disk üzerindeki boyut"), crate::preview::size_and_bytes(d)));
+                            card1.push(row(p, t!("Disk üzerindeki boyut"), crate::item_props::size_and_bytes(d)));
                         }
                         card1.push(row(p, t!("İçerik"), contents));
                     } else {
-                        card1.push(row(p, t!("Boyut"), crate::preview::size_and_bytes(i.size)));
+                        card1.push(row(p, t!("Boyut"), crate::item_props::size_and_bytes(i.size)));
                         if let Some(d) = i.size_on_disk {
-                            card1.push(row(p, t!("Disk üzerindeki boyut"), crate::preview::size_and_bytes(d)));
+                            card1.push(row(p, t!("Disk üzerindeki boyut"), crate::item_props::size_and_bytes(d)));
                         }
                     }
                 }
@@ -1163,8 +1157,8 @@ impl PropsView {
             card1.push(row(p, t!("Tür"), kind));
             card1.push(row(p, t!("Konum"), format!("{} {dir}", t!("Tümü şurada:"))));
             let suffix = if t.done { String::new() } else { format!(" — {}", t!("hesaplanıyor…")) };
-            card1.push(row(p, t!("Boyut"), format!("{}{suffix}", crate::preview::size_and_bytes(t.bytes))));
-            card1.push(row(p, t!("Disk üzerindeki boyut"), format!("{}{suffix}", crate::preview::size_and_bytes(t.on_disk))));
+            card1.push(row(p, t!("Boyut"), format!("{}{suffix}", crate::item_props::size_and_bytes(t.bytes))));
+            card1.push(row(p, t!("Disk üzerindeki boyut"), format!("{}{suffix}", crate::item_props::size_and_bytes(t.on_disk))));
             card1.push(row(p, t!("İçerik"), format!("{} {}, {} {}", group(t.files), t!("dosya"), group(t.dirs), t!("klasör"))));
         }
         out.push(card(p, card1));
@@ -1280,7 +1274,7 @@ impl PropsView {
         };
         let used = d.total.saturating_sub(d.free);
         let frac = d.used_fraction().clamp(0.0, 1.0);
-        let bytes = |n: u64| crate::preview::size_and_bytes(n);
+        let bytes = |n: u64| crate::item_props::size_and_bytes(n);
         let swatch = |c: Hsla| div().size(px(12.)).rounded(px(3.)).bg(c).flex_shrink_0();
         let full = frac > 0.9;
         let used_color = if full { p.danger } else { p.accent };
