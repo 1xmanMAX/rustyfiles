@@ -1651,7 +1651,8 @@ impl FolderView {
         // (a place that is no folder, a tag or search results, is the current column alone: it was an empty view, issue 255)
         let cur = self.current_dir();
         // The ancestor columns, each highlighting the child on the current path.
-        let dirs = cur.as_deref().map(|c| column_ancestors(c, self.col_root.as_deref())).unwrap_or_default();
+        let three = cx.global::<crate::settings::Settings>().columns_three;
+        let dirs = cur.as_deref().map(|c| column_ancestors_in(c, self.col_root.as_deref(), three)).unwrap_or_default();
         let ancestors: Vec<(PathBuf, String)> = dirs
             .iter()
             .enumerate()
@@ -1664,18 +1665,13 @@ impl FolderView {
             self.col_root = Some(dirs.first().unwrap_or(c).clone());
         }
         let next_dir = self.cursor_entry().filter(|&ei| self.entries[ei as usize].is_dir()).and_then(|ei| self.path_of(ei));
-        // Settings › PinDesk › "The column view in three layers" (the Finder-like way the user asked for): at most three columns share
-        // the list's width: the folder opened fills it, picking a subfolder splits it in two (the folder, then what is in the subfolder),
-        // going one deeper makes three, and deeper still the oldest column gives way. Nothing scrolls sideways then.
-        let three = cx.global::<crate::settings::Settings>().columns_three;
-        let ancestors = if three {
-            let skip = three_columns_skip(ancestors.len(), next_dir.is_some());
-            ancestors.into_iter().skip(skip).collect()
-        } else {
-            ancestors
-        };
+        // Settings › PinDesk › "The column view in three layers" (the Finder-like way the user asked for): the columns pile up
+        // from the folder opened (the first column) to the subfolder picked last, each keeping the folder picked in it
+        // highlighted, and three share the list's width: the folder opened fills it, picking a subfolder splits it in two, one
+        // deeper makes three, and deeper still the strip shows the newest three while the older ones wait to its left, a
+        // sideways swipe of two fingers on the touchpad (or Shift+wheel) away.
         let n_cols = ancestors.len() + 1 + usize::from(next_dir.is_some());
-        self.col_w = if three { (self.content_width / n_cols as f32).floor().max(px(120.)) } else { COL_W };
+        self.col_w = if three { (self.content_width / n_cols.min(3) as f32).floor().max(px(120.)) } else { COL_W };
         let col_w = self.col_w;
         for (d, _) in &ancestors {
             self.ensure_column(d.clone(), cx);
@@ -8275,29 +8271,6 @@ fn marquee_scroll_speed(over: f32) -> f32 {
 
 const COL_W: Pixels = px(250.);
 
-/// In the three-column way (`columns_three`), how many of the `ancestors` columns give way: the current column always stays, the
-/// next one (a folder picked in it) when there is one, and ancestors fill what is left of three.
-fn three_columns_skip(ancestors: usize, has_next: bool) -> usize {
-    ancestors.saturating_sub(if has_next { 1 } else { 2 })
-}
-
-#[cfg(test)]
-mod three_columns_tests {
-    use super::three_columns_skip;
-
-    #[test]
-    fn at_most_three_columns_the_oldest_ancestor_gives_way() {
-        // the folder opened alone; a subfolder picked in it (two columns)
-        assert_eq!(three_columns_skip(0, false), 0);
-        assert_eq!(three_columns_skip(0, true), 0);
-        // one level in: the opened folder, the current one, and the subfolder picked
-        assert_eq!(three_columns_skip(1, true), 0);
-        assert_eq!(three_columns_skip(1, false), 0);
-        // deeper: only the nearest ancestors stay
-        assert_eq!(three_columns_skip(4, true), 3);
-        assert_eq!(three_columns_skip(4, false), 2);
-    }
-}
 /// The most columns left of the list's own.
 const COL_ANCESTORS_MOST: usize = 6;
 
@@ -8306,13 +8279,22 @@ const COL_ANCESTORS_MOST: usize = 6;
 /// every column where it is and only the ones to its right change, as in Finder. With always two folders above the list's, a
 /// click in a column moved all of them over (issue 319). Anywhere else, and more than `COL_ANCESTORS_MOST` folders under the
 /// root, the two folders above the list's.
+#[cfg(test)]
 fn column_ancestors(cur: &Path, root: Option<&Path>) -> Vec<PathBuf> {
+    column_ancestors_in(cur, root, false)
+}
+
+/// [`column_ancestors`], and in the three-layer way (`three`, Settings › PinDesk) the columns pile up without a limit from the
+/// folder opened, which is the first column: a folder reached from anywhere but a column (the address bar, the sidebar, Back,
+/// a parent) starts the strip again at itself, with no folders above it.
+fn column_ancestors_in(cur: &Path, root: Option<&Path>, three: bool) -> Vec<PathBuf> {
     // (the parent first)
     let chain: Vec<&Path> = cur.ancestors().skip(1).filter(|p| !p.as_os_str().is_empty()).collect();
-    let usual = chain.len().min(2);
+    let usual = if three { 0 } else { chain.len().min(2) };
+    let most = if three { usize::MAX } else { COL_ANCESTORS_MOST };
     let keep = match root {
         Some(r) if r == cur => 0,
-        Some(r) => chain.iter().position(|p| *p == r).filter(|&i| i < COL_ANCESTORS_MOST).map_or(usual, |i| i + 1),
+        Some(r) => chain.iter().position(|p| *p == r).filter(|&i| i < most).map_or(usual, |i| i + 1),
         None => usual,
     };
     chain[..keep].iter().rev().map(|p| p.to_path_buf()).collect()
@@ -9372,6 +9354,19 @@ mod column_tests {
     fn far_under_the_leftmost_column_the_columns_start_again() {
         assert_eq!(dirs("C:/1/2/3/4/5/6", Some("C:/")).len(), 6);
         assert_eq!(dirs("C:/1/2/3/4/5/6/7", Some("C:/")), paths(&["C:/1/2/3/4/5", "C:/1/2/3/4/5/6"]));
+    }
+
+    #[test]
+    fn in_three_layers_the_columns_pile_up_from_the_folder_opened() {
+        let three = |cur: &str, root: Option<&str>| super::column_ancestors_in(Path::new(cur), root.map(Path::new), true);
+        // the folder opened is the first column, alone
+        assert_eq!(three("C:/a/b", None), paths(&[]));
+        assert_eq!(three("C:/a/b", Some("D:/x")), paths(&[]), "another place");
+        // going in keeps every column from it, however deep
+        assert_eq!(three("C:/a/b/c/d/e/f/g/h/i", Some("C:/a/b")).len(), 7);
+        assert_eq!(three("C:/a/b/c", Some("C:/a/b")), paths(&["C:/a/b"]));
+        // going up past it starts again at the parent
+        assert_eq!(three("C:/a", Some("C:/a/b")), paths(&[]));
     }
 }
 
