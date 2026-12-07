@@ -718,7 +718,39 @@ impl FolderView {
             if let Some(first) = first {
                 sub.push(Item::action(t!("PinDesk'te göster"), icon(L::Eye), move |w, cx| crate::pindesk::show(first.clone(), w, cx)).hint("Space"));
             }
-            sub.push(Item::action(t!("Ekranda sabitle"), icon(L::Pin), move |w, cx| crate::pindesk::pin(&files, w, cx)));
+            sub.push(Item::action(t!("Ekranda sabitle"), icon(L::Pin), { let files = files.clone(); move |w, cx| crate::pindesk::pin(&files, w, cx) }));
+            sub.push(Item::Separator);
+            // the chats and devices were read on a worker (a menu must not read PinDesk's files); the first menu of a run may
+            // come before that read, and then offers PinDesk itself
+            let known = crate::pindesk::menu_data();
+            // "Send to chat": the files go as one message of that chat, as when they are dropped on it
+            let mut chats = Vec::new();
+            for project in known.as_ref().map(|d| d.projects.clone()).unwrap_or_default() {
+                let (files, name) = (files.clone(), project.name.clone());
+                let icon_of = if project.saved { L::Bookmark } else { L::MessageSquare };
+                chats.push(Item::action(name, icon(icon_of), move |w, cx| crate::pindesk::send_to_chat(project.clone(), files.clone(), w, cx)));
+            }
+            if chats.is_empty() {
+                chats.push(Item::action(t!("PinDesk'i aç"), icon(L::Pin), |w, cx| crate::pindesk::send(rf_core::pindesk::main_window(), w, cx)));
+            }
+            sub.push(Item::sub(t!("Sohbete gönder"), icon(L::MessageSquareShare), chats));
+            // "Send to device": the other devices of PinDesk's sync group, every one of them first
+            let devices = known.map(|d| d.devices).unwrap_or_default();
+            if !devices.is_empty() {
+                let mut to = Vec::new();
+                if devices.len() > 1 {
+                    let files = files.clone();
+                    to.push(Item::action(t!("Tüm cihazlar"), icon(L::MonitorSmartphone), move |w, cx| crate::pindesk::send_to_device(rf_core::pindesk::ALL_DEVICES.to_string(), files.clone(), w, cx)));
+                }
+                for d in devices.iter() {
+                    let (files, id) = (files.clone(), d.id.clone());
+                    let label = if d.online == Some(true) { format!("{}  ●", d.name) } else { d.name.clone() };
+                    to.push(Item::action(label, icon(L::Smartphone), move |w, cx| crate::pindesk::send_to_device(id.clone(), files.clone(), w, cx)));
+                }
+                sub.push(Item::sub(t!("Cihaza gönder"), icon(L::Smartphone), to));
+                // what the devices have new comes to this PC (PinDesk puts it in its chats)
+                sub.push(Item::action(t!("Cihazlardan al (eşitle)"), icon(L::RefreshCw), |w, cx| crate::pindesk::send(rf_core::pindesk::sync(rf_core::pindesk::ALL_DEVICES), w, cx)));
+            }
             sub.push(Item::action(t!("Bırakma kutusu"), icon(L::Inbox), |w, cx| crate::pindesk::send(rf_core::pindesk::drop_box(), w, cx)));
             v.push(Item::sub("PinDesk", icon(L::Pin), sub));
         }

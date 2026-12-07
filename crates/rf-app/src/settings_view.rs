@@ -3853,7 +3853,7 @@ fn pindesk_page(p: &Palette, s: &Settings) -> Vec<AnyElement> {
         p,
         L::Columns3,
         t!("Sütun görünümü üç katmanda"),
-        Some(t!("Sütun görünümünde pencere en çok üç eşit sütuna bölünür: açtığınız klasör, seçtiğiniz alt klasör ve onun içi")),
+        Some(t!("Sütunlar açtığınız klasörden başlayıp her alt klasörle birikir; pencerede üç eşit sütun görünür, öncekilere dokunmatik yüzeyde iki parmakla yana kaydırarak ulaşırsınız")),
         sw("columns-three", p, s.columns_three, |s, v| s.columns_three = v),
     ));
     v

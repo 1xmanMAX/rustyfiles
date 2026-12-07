@@ -276,11 +276,6 @@ pub fn new_note(text: &str) -> Value {
     request("nota_nueva", json!({ "texto": text, "proyecto": Value::Null }))
 }
 
-/// A screen capture of a region.
-pub fn capture() -> Value {
-    request("capturar", json!({ "modo": "zona" }))
-}
-
 /// One of the app's windows: `tareas`, `galeria`, `lecciones`, `clase`.
 pub fn window(which: &str) -> Value {
     request("ventana", json!({ "cual": which }))
@@ -294,6 +289,124 @@ pub fn main_window() -> Value {
 /// The floating box that takes dropped files, for the saved messages.
 pub fn drop_box() -> Value {
     request("soltar", json!({ "proyecto": Value::Null }))
+}
+
+// --- Files to a chat or a device ---------------------------------------------------------------------------------------------
+
+/// Whether PinDesk takes the file as an image (shown in the message) rather than as an attachment: the extensions its
+/// Flow Launcher plugin sends as `imagenes`.
+fn is_image(path: &Path) -> bool {
+    path.extension()
+        .map(|e| e.to_string_lossy().to_ascii_lowercase())
+        .is_some_and(|e| matches!(e.as_str(), "png" | "jpg" | "jpeg" | "bmp" | "gif" | "webp"))
+}
+
+/// `texto`, `imagenes` and `archivos` of a request that carries files: each file is a token in the text (`[img 01]` for an
+/// image, `[archivo 01]` for anything else, numbered within its kind) and its path in the matching list, as the plugin's
+/// `imagenes::con_imagenes` sends them.
+fn with_files(fields: Value, paths: &[PathBuf]) -> Value {
+    let (mut images, mut files, mut tokens) = (Vec::new(), Vec::new(), Vec::new());
+    for p in paths {
+        let path = p.to_string_lossy().to_string();
+        if is_image(p) {
+            images.push(path);
+            tokens.push(format!("[img {:02}]", images.len()));
+        } else {
+            files.push(path);
+            tokens.push(format!("[archivo {:02}]", files.len()));
+        }
+    }
+    let mut f = fields;
+    f["texto"] = json!(tokens.join(" "));
+    if !images.is_empty() {
+        f["imagenes"] = json!(images);
+    }
+    if !files.is_empty() {
+        f["archivos"] = json!(files);
+    }
+    f
+}
+
+/// Send files to a chat, as attachments of one message (images shown in it).
+pub fn send_to_chat(project: &Project, paths: &[PathBuf]) -> Value {
+    request("chat", with_files(json!({ "proyecto": project.request_id() }), paths))
+}
+
+/// What `aparato` takes for every device of the group.
+pub const ALL_DEVICES: &str = "todos";
+
+/// Send files to a device of the sync group (or [`ALL_DEVICES`]): it gets them in what it has open.
+pub fn send_to_device(device: &str, paths: &[PathBuf]) -> Value {
+    request("enviar_al_movil", with_files(json!({ "aparato": device }), paths))
+}
+
+/// Sync with a device (or [`ALL_DEVICES`]): what it has new comes to this PC.
+pub fn sync(device: &str) -> Value {
+    request("sincronizar", json!({ "aparato": device }))
+}
+
+/// A device of PinDesk's sync group (not this PC).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Device {
+    pub id: String,
+    pub name: String,
+    /// Whether it answered PinDesk's last check (a check older than 3 minutes says nothing: `None`).
+    pub online: Option<bool>,
+}
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(default)]
+struct RawMember {
+    id: String,
+    nombre: String,
+}
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(default)]
+struct RawIdentity {
+    yo: RawMember,
+    codigo: Option<String>,
+    miembros: Vec<RawMember>,
+}
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(default)]
+struct RawSyncState {
+    cuando: i64,
+    responden: std::collections::BTreeMap<String, bool>,
+}
+
+/// The other devices of the sync group (`sincro\identidad.json`, with `sincro\estado.json` for who answers), the ones online
+/// first; empty when this PC is in no group. `now` is in ms since 1970.
+pub fn devices(root: &Path, now: i64) -> Vec<Device> {
+    let sync = root.join("sincro");
+    let Some(id) = std::fs::read_to_string(sync.join("identidad.json"))
+        .ok()
+        .and_then(|t| serde_json::from_str::<RawIdentity>(t.trim_start_matches('\u{feff}')).ok())
+    else {
+        return Vec::new();
+    };
+    if id.codigo.as_deref().is_none_or(|c| c.trim().is_empty()) {
+        return Vec::new();
+    }
+    let state: RawSyncState = std::fs::read_to_string(sync.join("estado.json"))
+        .ok()
+        .and_then(|t| serde_json::from_str(t.trim_start_matches('\u{feff}')).ok())
+        .unwrap_or_default();
+    // PinDesk checks every minute while running: an older answer may no longer hold
+    let fresh = state.cuando > 0 && now - state.cuando <= 3 * 60_000;
+    let mut out: Vec<Device> = id
+        .miembros
+        .into_iter()
+        .filter(|m| !m.id.is_empty() && m.id != id.yo.id)
+        .map(|m| Device {
+            online: if fresh { state.responden.get(&m.id).copied() } else { None },
+            name: if m.nombre.trim().is_empty() { m.id.clone() } else { m.nombre.trim().to_string() },
+            id: m.id,
+        })
+        .collect();
+    out.sort_by(|a, b| (b.online == Some(true)).cmp(&(a.online == Some(true))).then_with(|| a.name.cmp(&b.name)));
+    out
 }
 
 #[cfg(test)]
@@ -379,6 +492,40 @@ mod tests {
         assert_eq!(data_folder_in(&r), r.join("PixPinMax"));
         std::fs::write(r.join("PixPinMax").join("MOVIDO-A-PINDESK.txt"), "").unwrap();
         assert_eq!(data_folder_in(&r), r.join("PinDesk"));
+        let _ = std::fs::remove_dir_all(&r);
+    }
+
+    #[test]
+    fn files_go_as_tokens_images_apart() {
+        let saved = Project { id: "g".into(), name: SAVED_NAME.into(), touched: 0, saved: true };
+        let r = send_to_chat(&saved, &[PathBuf::from("C:\\a\\x.PNG"), PathBuf::from("C:\\a\\doc.pdf"), PathBuf::from("C:\\a\\y.jpg")]);
+        assert_eq!(r["accion"], "chat");
+        assert_eq!(r["proyecto"], Value::Null);
+        assert_eq!(r["texto"], "[img 01] [archivo 01] [img 02]");
+        assert_eq!(r["imagenes"], json!(["C:\\a\\x.PNG", "C:\\a\\y.jpg"]));
+        assert_eq!(r["archivos"], json!(["C:\\a\\doc.pdf"]));
+        let d = send_to_device(ALL_DEVICES, &[PathBuf::from("C:\\a\\doc.pdf")]);
+        assert_eq!(d["accion"], "enviar_al_movil");
+        assert_eq!(d["aparato"], "todos");
+        assert!(d.get("imagenes").is_none());
+    }
+
+    #[test]
+    fn devices_of_the_group() {
+        let r = root("devices");
+        assert!(devices(&r, 0).is_empty());
+        std::fs::create_dir_all(r.join("sincro")).unwrap();
+        std::fs::write(
+            r.join("sincro").join("identidad.json"),
+            json!({"yo":{"id":"pc"},"codigo":"ABC","miembros":[{"id":"pc","nombre":"PC"},{"id":"m1","nombre":"Móvil"},{"id":"t1","nombre":"Tablet"}]}).to_string(),
+        )
+        .unwrap();
+        std::fs::write(r.join("sincro").join("estado.json"), json!({"cuando":1000,"responden":{"t1":true,"m1":false}}).to_string()).unwrap();
+        let d = devices(&r, 2000);
+        assert_eq!(d.iter().map(|d| d.id.as_str()).collect::<Vec<_>>(), ["t1", "m1"]);
+        assert_eq!(d[0].online, Some(true));
+        // an old check says nothing
+        assert!(devices(&r, 1000 + 10 * 60_000).iter().all(|d| d.online.is_none()));
         let _ = std::fs::remove_dir_all(&r);
     }
 }

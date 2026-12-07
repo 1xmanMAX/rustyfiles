@@ -98,7 +98,6 @@ fn commands() -> Vec<Cmd> {
         cmd!("Bölmeyi üst üste böl", "", L::Rows2, SplitPaneStacked),
         cmd!("Etkin bölmeyi kapat", "Ctrl+Shift+W", L::X, CloseActivePane),
         cmd!("PinDesk'te göster", "Alt+P", L::Pin, TogglePreview),
-        cmd!("PinDesk: ekranı yakala", "", L::Crop, PinDeskCapture),
         cmd!("PinDesk: yeni görev…", "", L::ListTodo, PinDeskNewTask),
         cmd!("PinDesk: yeni not…", "", L::NotebookPen, PinDeskNewNote),
         cmd!("PinDesk: görevler", "", L::ListChecks, PinDeskTasks),

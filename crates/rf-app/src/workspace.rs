@@ -7127,7 +7127,6 @@ impl Render for Workspace {
             .on_action(cx.listener(|this, _: &TogglePreview, window, cx| {
                 this.show_in_pindesk(window, cx);
             }))
-            .on_action(|_: &PinDeskCapture, window, cx| crate::pindesk::send(rf_core::pindesk::capture(), window, cx))
             .on_action(|_: &PinDeskNewTask, window, cx| crate::pindesk::ask(true, window, cx))
             .on_action(|_: &PinDeskNewNote, window, cx| crate::pindesk::ask(false, window, cx))
             .on_action(|_: &PinDeskTasks, window, cx| crate::pindesk::send(rf_core::pindesk::window("tareas"), window, cx))
