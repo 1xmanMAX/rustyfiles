@@ -1619,6 +1619,7 @@ impl FolderView {
                         overlay,
                     ), self.part_frac(ei))))
                     .child(name_el)
+                    .children(self.tag_dots_after_name(ei, cx))
                     .when(is_dir, |d| d.child(Icon::new(L::ChevronRight).size(px(12.)).text_color(p.text_tertiary)))
                     .on_mouse_down(
                         MouseButton::Left,
@@ -3107,6 +3108,22 @@ impl FolderView {
             });
         })
         .detach();
+    }
+
+    /// The item's color tags as small dots, for the end of its name (details and columns layouts); none when it has no tag.
+    fn tag_dots_after_name(&self, ei: u32, cx: &App) -> Option<Div> {
+        let path = self.path_of(ei)?;
+        let store = &cx.global::<crate::tags::Tags>().0;
+        let ids = store.tags_of(&path);
+        (!ids.is_empty()).then(|| {
+            let mut row = h_flex().gap_0p5().flex_shrink_0();
+            for id in ids {
+                if let Some(d) = store.def(*id) {
+                    row = row.child(div().size(px(8.)).rounded_full().bg(crate::tags::color(d.color)));
+                }
+            }
+            row
+        })
     }
 
     fn refresh_tag_snap(&mut self, cx: &App) {
@@ -6824,19 +6841,8 @@ impl FolderView {
                 }
                 cell
             });
-            let tag_dots = (!col_tags).then_some(()).and(self.path_of(ei)).and_then(|path| {
-                let store = &cx.global::<crate::tags::Tags>().0;
-                let ids = store.tags_of(&path);
-                (!ids.is_empty()).then(|| {
-                    let mut row = h_flex().gap_0p5().flex_shrink_0();
-                    for id in ids {
-                        if let Some(d) = store.def(*id) {
-                            row = row.child(div().size(px(8.)).rounded_full().bg(crate::tags::color(d.color)));
-                        }
-                    }
-                    row
-                })
-            });
+            // (also when the Tags column is on: the dots belong at the end of the name)
+            let tag_dots = self.tag_dots_after_name(ei, cx);
             // OneDrive & co. (Files' sync status): online-only = cloud, always kept here = check
             let sync_cell = col_sync.then(|| {
                 const PINNED: u32 = 0x80000;
