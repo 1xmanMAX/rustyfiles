@@ -101,6 +101,9 @@ pub struct Filter {
     pub patterns: String,
     /// Open/Save dialog picking a folder: files are hidden.
     pub folders_only: bool,
+    /// PinDesk's own files (`.pixpin2d`, `.pixpin-lectura`, `.pixpin-marcos`…) are left out: it keeps them next to the files they
+    /// belong to and they only fill the list.
+    pub hide_pindesk: bool,
 }
 
 impl Filter {
@@ -109,6 +112,9 @@ impl Filter {
             return false;
         }
         if !self.show_system && e.is_system() && e.is_hidden() {
+            return false;
+        }
+        if self.hide_pindesk && !e.is_dir() && is_pindesk_format(&e.name) {
             return false;
         }
         if !e.is_dir() && (self.folders_only || (!self.patterns.is_empty() && !matches_patterns(&self.patterns, &e.name))) {
@@ -128,6 +134,12 @@ impl Filter {
         }
         true
     }
+}
+
+/// A file PinDesk wrote for itself: its extension starts with `pixpin` or `pindesk` (`a.pdf.pixpin-lectura`, `b.png.pixpin2d`).
+pub fn is_pindesk_format(name: &str) -> bool {
+    let ext = name.rsplit_once('.').map_or("", |(_, e)| e).to_ascii_lowercase();
+    ext.starts_with("pixpin") || ext.starts_with("pindesk")
 }
 
 /// Does `name` match one of the patterns of `spec` ("*.txt;*.md", "*.*", "rapor-??.pdf")?
@@ -244,6 +256,20 @@ mod tests {
         assert_eq!(&e.name[..e.stem_len()], "x");
         let k = Entry::new("a.\u{212A}", EntryKind::File, 0, 0, 0, 0);
         assert_eq!(&k.name[..k.stem_len()], "a");
+    }
+
+    #[test]
+    fn pindesk_files_are_left_out_only_when_asked() {
+        let file = |n: &str| Entry::new(n, EntryKind::File, 0, 0, 0, 0);
+        let hide = Filter { hide_pindesk: true, ..Default::default() };
+        for n in ["a.png.pixpin2d", "b.pdf.pixpin-lectura", "c.png.PIXPIN-marcos", "d.pixpin"] {
+            assert!(!hide.accepts(&file(n)), "{n}");
+            assert!(Filter::default().accepts(&file(n)), "{n} shows when not asked");
+        }
+        for n in ["a.png", "pixpin.txt", "notes", "x.pixpinner.txt"] {
+            assert!(hide.accepts(&file(n)), "{n}");
+        }
+        assert!(hide.accepts(&Entry::new("folder.pixpin2d", EntryKind::Dir, 0, 0, 0, 0)), "a folder is never hidden");
     }
 
     #[test]

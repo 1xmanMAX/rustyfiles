@@ -1168,6 +1168,7 @@ impl FolderView {
                 show_hidden: prefs.show_hidden,
                 show_system: prefs.show_system_files,
                 dot_hidden: !prefs.show_dot_files,
+                hide_pindesk: true,
                 ..Filter::default()
             },
             selected: HashSet::new(),
@@ -1494,6 +1495,7 @@ impl FolderView {
             show_hidden: self.filter.show_hidden,
             show_system: self.filter.show_system,
             dot_hidden: self.filter.dot_hidden,
+            hide_pindesk: self.filter.hide_pindesk,
             patterns: self.filter.patterns.clone(),
             folders_only: self.filter.folders_only,
             ..Default::default()
@@ -6058,6 +6060,8 @@ impl FolderView {
             cx.emit(FolderEvent::Picked(vec![path]));
         } else if is_lnk(&path) {
             self.open_shortcut(path, cx);
+        } else if crate::pindesk::open_in_viewer(&path) {
+            // every file opens in PinDesk's quick viewer
         } else {
             open_in_background_sorted(path, self.sort.key, self.sort.dir == SortDir::Asc, cx);
         }
@@ -6084,7 +6088,9 @@ impl FolderView {
             if path.is_dir() {
                 self.navigate(Location::Path(path), cx);
             } else {
-                open_in_background(path, cx);
+                if !crate::pindesk::open_in_viewer(&path) {
+                    open_in_background(path, cx);
+                }
             }
             return;
         }
@@ -6116,7 +6122,9 @@ impl FolderView {
                             // extracted together, one Status Center entry
                             in_archive.push(p);
                         } else {
-                            open_in_background(p, cx);
+                            if !crate::pindesk::open_in_viewer(&p) {
+                                open_in_background(p, cx);
+                            }
                         }
                     }
                 }

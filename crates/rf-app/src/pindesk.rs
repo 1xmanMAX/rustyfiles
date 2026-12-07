@@ -5,7 +5,7 @@
 //! it when needed) is `rf_win::pindesk`. Both block, so they run on the background executor and only the answer comes back to
 //! the window: a PinDesk that is missing or too old is said in a notice, never by freezing the list.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use gpui_kit::*;
 use rf_core::pindesk as pd;
@@ -69,6 +69,8 @@ pub struct HomeData {
     pub open_tasks: usize,
     /// The chats touched last (at most [`HOME_PROJECTS`]).
     pub projects: Vec<pd::Project>,
+    /// The pin groups PinDesk keeps (Ctrl+G there), in its order.
+    pub pin_groups: Vec<pd::PinGroup>,
 }
 
 pub const HOME_TASKS: usize = 10;
@@ -85,6 +87,7 @@ pub fn read_home() -> HomeData {
         open_tasks: all.len(),
         tasks: all.into_iter().take(HOME_TASKS).collect(),
         projects: pd::projects(&root).into_iter().take(HOME_PROJECTS).collect(),
+        pin_groups: pd::pin_groups(&root),
     }
 }
 
@@ -95,6 +98,23 @@ pub fn send_quietly(request: serde_json::Value) {
         let sent = rf_win::pindesk::send(&request);
         log::info!("pindesk: {} -> {sent:?}", request["accion"].as_str().unwrap_or_default());
     });
+}
+
+/// Programs and scripts: run by the system, as a viewer would not do (a file here is opened with PinDesk, see [`open_in_viewer`]).
+fn is_runnable(path: &Path) -> bool {
+    let ext = path.extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
+    matches!(ext.as_str(), "exe" | "com" | "scr" | "msi" | "msix" | "appx" | "bat" | "cmd" | "ps1" | "vbs" | "vbe" | "js" | "jse" | "wsf" | "reg" | "lnk" | "url" | "cpl" | "jar")
+}
+
+/// Opening a file (Enter, double click) shows it in PinDesk's quick viewer, when PinDesk is installed: true when it took the file.
+/// Programs and scripts still run, and an item inside an archive (no path PinDesk can open, and checking would touch the disk
+/// here) goes the usual way.
+pub fn open_in_viewer(path: &Path) -> bool {
+    if !installed_cached() || is_runnable(path) || crate::nav_touch::may_hold_archive(path) {
+        return false;
+    }
+    show_quietly(path.to_path_buf());
+    true
 }
 
 /// [`show`] without a window.

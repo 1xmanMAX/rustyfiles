@@ -98,14 +98,16 @@ impl FolderView {
                 None => groups.push((task.project.clone(), task.list.clone(), task.list_title.clone(), vec![task.clone()])),
             }
         }
-        let mut tasks = v_flex().gap_2().min_w_0();
+        // one card per list, side by side: a row that scrolls sideways when they do not fit
+        let card = || v_flex().flex_none().w(px(280.)).gap_1().p_3().rounded(theme::RADIUS).bg(p.tile_bg).border_1().border_color(p.border);
+        let mut tasks = h_flex().id("pd-cards").gap_3().items_start().w_full().min_w_0().max_w(px(avail.max(240.))).overflow_x_scroll();
         if groups.is_empty() {
-            tasks = tasks.child(div().px_2().py_1().text_sm().text_color(p.text_secondary).child(t!("Açık görev yok")));
+            tasks = tasks.child(card().child(div().text_sm().text_color(p.text_secondary).child(t!("Açık görev yok"))));
         }
         for (g, (project, _, title, list)) in groups.into_iter().enumerate() {
             let head_title = if title.is_empty() { t!("Görev listesi").to_string() } else { title };
             let pr = project.clone();
-            let mut group = v_flex().gap_0p5().min_w_0().child(
+            let mut group = card().child(
                 h_flex()
                     .id(("pd-g", g))
                     .gap_1p5()
@@ -151,10 +153,7 @@ impl FolderView {
         let more = data.open_tasks.saturating_sub(data.tasks.len());
         if more > 0 {
             tasks = tasks.child(
-                div()
-                    .id("pd-more")
-                    .px_2()
-                    .py_1()
+                card().id("pd-more")
                     .text_xs()
                     .text_color(p.accent)
                     .cursor_pointer()
@@ -162,17 +161,36 @@ impl FolderView {
                     .on_click(|_, window, cx| crate::pindesk::send(pd::window("tareas"), window, cx)),
             );
         }
-        let tasks_card = v_flex()
-            .gap_2()
-            .p_3()
-            .max_w(px(900.))
-            .min_w_0()
-            .rounded(theme::RADIUS)
-            .bg(p.tile_bg)
-            .border_1()
-            .border_color(p.border)
-            .child(div().text_xs().text_color(p.text_secondary).child(format!("{} ({})", t!("Açık görevler"), data.open_tasks)))
-            .child(tasks);
+        // the cards sit under their own heading, below the pin groups and chats
+        let tasks_card = v_flex().gap_2().min_w_0().child(div().text_xs().text_color(p.text_secondary).child(format!("{} ({})", t!("Açık görevler"), data.open_tasks))).child(tasks);
+
+        // the pin groups saved in PinDesk (Ctrl+G there): a click only opens PinDesk (no request to open one group is known)
+        let mut pin_groups = h_flex().flex_wrap().gap_1p5().items_center().max_w(px(900.));
+        if !data.pin_groups.is_empty() {
+            pin_groups = pin_groups.child(div().text_xs().text_color(p.text_tertiary).mr_1().child(t!("Pin grupları")));
+        }
+        for (i, g) in data.pin_groups.iter().enumerate() {
+            pin_groups = pin_groups.child(
+                h_flex()
+                    .id(("pd-pg", i))
+                    .gap_1p5()
+                    .px_2()
+                    .py_0p5()
+                    .max_w(px(240.))
+                    .rounded(theme::RADIUS_SM)
+                    .border_1()
+                    .border_color(if g.current { p.accent } else { p.border })
+                    .bg(p.tile_bg)
+                    .text_xs()
+                    .text_color(p.text)
+                    .cursor_pointer()
+                    .hover(|s| s.bg(p.tile_hover))
+                    .child(Icon::new(L::Pin).size(px(12.)).text_color(p.accent))
+                    .child(div().min_w_0().truncate().child(g.name.clone()))
+                    .child(div().flex_none().text_color(p.text_tertiary).child(format!("{} {}", g.pins, t!("pin"))))
+                    .on_click(|_, window, cx| crate::pindesk::send(pd::main_window(), window, cx)),
+            );
+        }
 
         // the few chats touched last, as one line of small links (the full list is PinDesk's own)
         let mut chats = h_flex().flex_wrap().gap_1p5().items_center().max_w(px(900.));
@@ -198,8 +216,7 @@ impl FolderView {
                     .on_click(move |_, window, cx| crate::pindesk::send(pd::open_project(&pr), window, cx)),
             );
         }
-        let _ = avail;
-        let body = v_flex().gap_2().child(tasks_card).child(chats).into_any_element();
+        let body = v_flex().gap_3().child(pin_groups).child(chats).child(tasks_card).into_any_element();
         Some(
             v_flex()
                 .gap_3()

@@ -2777,4 +2777,6 @@ pub const EN: &[(&str, &str)] = &[
     ("Görev listesi", "Task list"),
     ("Sohbeti PinDesk'te aç", "Open the chat in PinDesk"),
     ("Son sohbetler", "Recent chats"),
+    ("Pin grupları", "Pin groups"),
+    ("pin", "pins"),
 ];

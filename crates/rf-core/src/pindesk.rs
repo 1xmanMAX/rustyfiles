@@ -143,6 +143,47 @@ pub fn projects(root: &Path) -> Vec<Project> {
     out
 }
 
+/// A group of pins saved in PinDesk (Ctrl+G there): a set of pinned windows it brings back together.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PinGroup {
+    pub id: String,
+    pub name: String,
+    /// How many pins it holds.
+    pub pins: usize,
+    /// The group PinDesk has open now.
+    pub current: bool,
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct RawPinGroups {
+    actual: String,
+    grupos: Vec<RawPinGroup>,
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct RawPinGroup {
+    id: String,
+    nombre: String,
+    // only counted: each member's placement is PinDesk's own
+    miembros: Vec<serde::de::IgnoredAny>,
+}
+
+/// The pin groups in `grupos-de-ventanas.json`, in the order PinDesk keeps them. A file that is missing or broken is no groups:
+/// PinDesk's own file is read, never written.
+pub fn pin_groups(root: &Path) -> Vec<PinGroup> {
+    let raw = std::fs::read_to_string(root.join("grupos-de-ventanas.json"))
+        .ok()
+        .and_then(|t| serde_json::from_str::<RawPinGroups>(t.trim_start_matches('\u{feff}')).ok())
+        .unwrap_or_default();
+    raw.grupos
+        .into_iter()
+        .filter(|g| !g.id.is_empty())
+        .map(|g| PinGroup { current: g.id == raw.actual, name: g.nombre.trim().to_string(), pins: g.miembros.len(), id: g.id })
+        .collect()
+}
+
 /// Every task of every list in `root`, the open ones first (newest list first), then the done ones.
 pub fn tasks(root: &Path) -> Vec<Task> {
     let mut out = Vec::new();
@@ -425,6 +466,31 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let text: Vec<String> = lines.iter().map(Value::to_string).collect();
         std::fs::write(dir.join("guardados.jsonl"), text.join("\n")).unwrap();
+    }
+
+    #[test]
+    fn pin_groups_are_counted_from_their_file() {
+        let r = root("pingroups");
+        assert!(pin_groups(&r).is_empty(), "no file is no groups");
+        std::fs::write(
+            r.join("grupos-de-ventanas.json"),
+            json!({ "version": 2, "actual": "g2", "grupos": [
+                { "id": "g1", "nombre": " Tesis ", "miembros": [{ "visible": true }, { "visible": false }] },
+                { "id": "g2", "nombre": "Clase", "miembros": [{}] },
+                { "id": "", "nombre": "no id", "miembros": [] },
+            ] })
+            .to_string(),
+        )
+        .unwrap();
+        assert_eq!(
+            pin_groups(&r),
+            vec![
+                PinGroup { id: "g1".into(), name: "Tesis".into(), pins: 2, current: false },
+                PinGroup { id: "g2".into(), name: "Clase".into(), pins: 1, current: true },
+            ]
+        );
+        std::fs::write(r.join("grupos-de-ventanas.json"), "{ broken").unwrap();
+        assert!(pin_groups(&r).is_empty(), "a broken file is no groups");
     }
 
     #[test]
