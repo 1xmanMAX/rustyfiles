@@ -153,7 +153,7 @@ Step 'received' {
     Click ($b.Right - 10) 400
     Start-Sleep -Seconds 1
     Shot '07-raf-abierto-con-pindesk'
-    Click 600 600
+    Click 982 166   # the Shelf's close button, so it does not cover the next pictures
 }
 
 # back and forward: the Browser Back key, then a WM_APPCOMMAND as a touchpad's swipe sends it
@@ -178,7 +178,9 @@ Step 'columns' {
 # typing in the list: HyperSearch over every drive
 Step 'search' {
     Click 600 300
-    Keys 'boceto' 4
+    Keys 'boceto' 2
+    # the runner's C: holds millions of files: the index takes a while, and the open search fills in once it is ready
+    Start-Sleep -Seconds 40
     Shot '12-escribir-busca'
     Keys '{ESC}' 1
 }

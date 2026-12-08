@@ -2511,6 +2511,10 @@ impl Workspace {
             })
             .detach();
             self.compact = Some(CompactRestore { rect: restore, maximized, topmost });
+            // The overlay is narrow: a Shelf left open would cover most of its columns. It stays on the edge as its tab, and a
+            // file dragged to the edge still opens it.
+            self.shelf_open = false;
+            self.shelf_auto = false;
         }
         self.apply_compact_columns(window, cx);
         cx.notify();
