@@ -241,6 +241,39 @@ pub fn send_to_device(device: String, paths: Vec<PathBuf>, window: &mut Window, 
     send_files(paths, move |f| pd::send_to_device(&device, f), window, cx);
 }
 
+/// The devices of PinDesk's sync group, as read for the menus (empty until the first read, or without a group).
+pub fn devices_cached() -> Vec<pd::Device> {
+    menu_data().map(|d| d.devices).unwrap_or_default()
+}
+
+/// The file manager's own "Send to <device>" (the user: sending to the other devices is THE PinDesk feature to reach fast, not
+/// a submenu of a submenu): one device gives one row "Send to Pixel", several give "Send to device ›" with "All devices" first.
+/// Nothing without a sync group.
+pub fn device_items(files: Vec<PathBuf>) -> Vec<crate::fluent_menu::Item> {
+    use crate::fluent_menu::{Item, MenuIcon};
+    use gpui_kit::assets::IconName as L;
+    let icon = MenuIcon::Lucide;
+    let devices = devices_cached();
+    let row = |d: &pd::Device, files: Vec<PathBuf>, label: String| {
+        let id = d.id.clone();
+        Item::action(label, icon(L::Smartphone), move |w, cx| send_to_device(id.clone(), files.clone(), w, cx))
+    };
+    match devices.as_slice() {
+        [] => Vec::new(),
+        [one] => vec![row(one, files, t!("{name} cihazına gönder").replace("{name}", &one.name))],
+        many => {
+            let mut to = Vec::new();
+            let all = files.clone();
+            to.push(Item::action(t!("Tüm cihazlar"), icon(L::MonitorSmartphone), move |w, cx| send_to_device(pd::ALL_DEVICES.to_string(), all.clone(), w, cx)));
+            for d in many {
+                let label = if d.online == Some(true) { format!("{}  ●", d.name) } else { d.name.clone() };
+                to.push(row(d, files.clone(), label));
+            }
+            vec![Item::sub(t!("Cihaza gönder"), icon(L::Smartphone), to)]
+        }
+    }
+}
+
 /// "Send to chat ›" and "Send to device ›" (with "Receive from devices") for `files`, for the context menu's PinDesk submenu and
 /// the Shelf. The chats and devices were read on a worker (a menu must not read PinDesk's files); the first menu of a run may
 /// come before that read, and then offers PinDesk itself.

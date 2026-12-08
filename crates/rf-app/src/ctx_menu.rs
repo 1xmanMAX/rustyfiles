@@ -710,6 +710,10 @@ impl FolderView {
             let shelf_items = items.to_vec();
             v.push(Item::action(t!("Rafa ekle"), icon(L::Inbox), act(me, move |_, _, cx| cx.emit(FolderEvent::AddToShelf(shelf_items.clone())))).hint(crate::keymap_editor::menu_keys("Ctrl+Shift+S", cx)));
         }
+        // PinDesk's other devices, at the top level: sending there is what the PinDesk menu is used for most
+        if !in_archive && crate::pindesk::installed_cached() {
+            v.extend(crate::pindesk::device_items(items.to_vec()));
+        }
         // PinDesk: show the item there (as Space does), pin files on top of every window, or add them to its chats
         if !in_archive && crate::pindesk::installed_cached() {
             let first = items.first().cloned();
