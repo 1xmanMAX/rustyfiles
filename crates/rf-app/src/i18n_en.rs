@@ -2805,4 +2805,6 @@ pub const EN: &[(&str, &str)] = &[
     ("Enter: seç · Ctrl+F: içinde ara", "Enter: select · Ctrl+F: search inside"),
     ("Dosyalar", "Files"),
     ("Enter: klasöre gir", "Enter: go into it"),
+    ("Sistem ve önbellek dosyalarını gizle", "Hide system and cache files"),
+    (".ico, .dll, geçici ve önbellek dosyaları, node_modules gibi klasörler çıkmaz; uzantıyı yazınca (.ico) yine bulunur", ".ico, .dll, temporary and cache files and folders like node_modules are left out; typing the extension (.ico) still finds them"),
 ];

@@ -260,6 +260,56 @@ pub fn lines_with(body: &str, words: &[String]) -> Vec<(usize, String)> {
 }
 
 // ---------------------------------------------------------------------------------------------
+// What nobody looks for
+
+/// Settings → HyperSearch → "Hide system and cache files" (on): see [`noise_name`] and [`noise_path`].
+static HIDE_NOISE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+pub fn set_hide_noise(on: bool) {
+    HIDE_NOISE.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Kinds of files a person does not look for by name (the user: ".ico and the others nobody uses or needs to see"): icons and
+/// cursors, the parts of programs and of Windows, build output, temporary and cache files, crash dumps.
+const NOISE_EXT: &[&str] = &[
+    "ico", "cur", "ani", "dll", "sys", "mui", "cat", "nls", "tlb", "ocx", "drv", "efi", "mum", "manifest", "winmd", "pdb", "obj", "o",
+    "lib", "a", "pyc", "pyo", "class", "tmp", "temp", "cache", "etl", "pf", "dmp", "mdmp", "dat", "db-journal", "db-wal", "db-shm",
+    "ldb", "idx", "pack", "map", "chk", "lock",
+];
+
+/// Whether a file named `name` is left out of the results for `query` (folded): one of [`NOISE_EXT`], a Thumbs.db or desktop.ini,
+/// or an Office lock file (`~$Report.docx`). A query that names the extension (`.ico`, `logo.ico`, `*.dll`) still finds them.
+pub fn noise_name(name: &str, query: &str) -> bool {
+    if !HIDE_NOISE.load(std::sync::atomic::Ordering::Relaxed) {
+        return false;
+    }
+    let lower = name.to_lowercase();
+    if lower == "thumbs.db" || lower == "desktop.ini" || lower.starts_with("~$") {
+        return true;
+    }
+    let Some((_, ext)) = lower.rsplit_once('.') else { return false };
+    NOISE_EXT.contains(&ext) && !query.contains(&format!(".{ext}"))
+}
+
+/// Folders whose contents nobody looks for by name: Windows' own stores, caches, version control and package folders, the
+/// Recycle Bin, temporary files.
+const NOISE_DIRS: &[&str] = &[
+    "\\node_modules\\", "\\.git\\", "\\__pycache__\\", "\\$recycle.bin\\", "\\system volume information\\", "\\windows\\winsxs\\",
+    "\\windows\\installer\\", "\\windows\\servicing\\", "\\windows\\assembly\\", "\\windows\\softwaredistribution\\",
+    "\\appdata\\local\\temp\\", "\\appdata\\local\\packages\\", "\\inetcache\\", "\\cache\\", "\\code cache\\", "\\gpucache\\",
+    "\\cachestorage\\", "\\crashdumps\\", "\\target\\debug\\", "\\target\\release\\",
+];
+
+/// Whether `path` lies in one of [`NOISE_DIRS`] (unless the query is a path itself).
+pub fn noise_path(path: &Path, query: &str) -> bool {
+    if !HIDE_NOISE.load(std::sync::atomic::Ordering::Relaxed) || query.contains('\\') {
+        return false;
+    }
+    let p = format!("{}\\", path.to_string_lossy().to_lowercase());
+    NOISE_DIRS.iter().any(|d| p.contains(d))
+}
+
+// ---------------------------------------------------------------------------------------------
 // One folder
 
 /// Files and folders under `folder` whose names match `query`, from the name index of its drive when that is ready, else by walking
@@ -270,8 +320,14 @@ pub fn search_under(folder: &Path, query: &str, include_hidden: bool) -> Vec<Ite
         return Vec::new();
     }
     let glob = query.contains(['*', '?']);
-    let rank = |name: &str| if glob { Some(500) } else { crate::quick_search::score(name, &q) };
-    let found = rf_win::indexer::search_ranked(query.trim(), folder, include_hidden, MAX_UNDER, &rank).unwrap_or_else(|| walk(folder, &q, include_hidden));
+    let rank = |name: &str| {
+        if noise_name(name, &q) {
+            return None;
+        }
+        if glob { Some(500) } else { crate::quick_search::score(name, &q) }
+    };
+    let mut found = rf_win::indexer::search_ranked(query.trim(), folder, include_hidden, MAX_UNDER * 2, &rank).unwrap_or_else(|| walk(folder, &q, include_hidden));
+    found.retain(|(_, p)| !noise_path(p, &q));
     let base = folder.components().count() as i32;
     let mut items: Vec<Item> = found
         .into_iter()
@@ -319,7 +375,7 @@ fn walk(folder: &Path, q: &str, include_hidden: bool) -> Vec<(i32, PathBuf)> {
             }
         }
     };
-    listing.iter().filter_map(|(name, p)| crate::quick_search::score(name, q).map(|s| (s, p.clone()))).collect()
+    listing.iter().filter(|(name, _)| !noise_name(name, q)).filter_map(|(name, p)| crate::quick_search::score(name, q).map(|s| (s, p.clone()))).collect()
 }
 
 /// Every name under `folder`, nearest first (at most `WALK_MOST` entries and `WALK_TIME`).
@@ -367,6 +423,16 @@ mod tests {
         assert_eq!(lines_with(body, &words), vec![(2, "el informe FINAL de obra".to_string())]);
         let one = vec![fold("línea")];
         assert_eq!(lines_with(body, &one), vec![(1, "Primera línea".to_string())]);
+    }
+
+    #[test]
+    fn noise_is_left_out_unless_asked_for() {
+        assert!(noise_name("app.ico", "app"));
+        assert!(!noise_name("app.ico", "app.ico"));
+        assert!(noise_name("~$Informe.docx", "informe"));
+        assert!(!noise_name("Informe.docx", "informe"));
+        assert!(noise_path(Path::new(r"C:\code\web\node_modules\left-pad\README.md"), "readme"));
+        assert!(!noise_path(Path::new(r"C:\Users\Max\Documents\README.md"), "readme"));
     }
 
     #[test]

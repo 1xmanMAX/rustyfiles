@@ -819,6 +819,10 @@ fn search(query: &str, engine: WebSearch, with_bookmarks: bool, index_on: bool, 
         }
         let hidden = INCLUDE_HIDDEN.load(std::sync::atomic::Ordering::Relaxed);
         let mut items = crate::qs_more::search_under(folder, query, hidden);
+        // the installed apps too, above (the user: "it should find the apps as well"), from two letters on
+        if fold(query.trim()).chars().count() >= 2 {
+            items.extend(search_local(query, engine, false).into_iter().filter(|i| i.section == Section::Apps));
+        }
         split_folders(&mut items);
         if let Some(result) = crate::calc::answer(query) {
             items.insert(0, Item { title: result.clone(), detail: t!("Panoya kopyala").to_string(), target: Target::Calc { result }, section: Section::Calc, score: 0 });
@@ -989,11 +993,19 @@ pub(crate) fn search_files(query: &str, index_on: bool) -> FilesFound {
         }
         // the best names first, whatever their place in the index (a common fragment matches
         // tens of thousands of files)
-        let rank = |name: &str| if glob { Some(500) } else { score(name, &q) };
+        // (system, cache and temporary files never take a place among the best: `qs_more::noise_name`)
+        let rank = |name: &str| {
+            if crate::qs_more::noise_name(name, &q) {
+                return None;
+            }
+            if glob { Some(500) } else { score(name, &q) }
+        };
         let hidden = INCLUDE_HIDDEN.load(std::sync::atomic::Ordering::Relaxed);
         if let Some(found) = rf_win::indexer::search_ranked(query.trim(), &root, hidden, 60, &rank) {
             for (_, p) in found {
-                add(p, &mut hits);
+                if !crate::qs_more::noise_path(&p, &q) {
+                    add(p, &mut hits);
+                }
             }
         }
     }
