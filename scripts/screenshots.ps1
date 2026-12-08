@@ -149,6 +149,13 @@ function Click([int]$x, [int]$y, [switch]$Right) {
     else { [W]::mouse_event(0x2, 0, 0, 0, [UIntPtr]::Zero); [W]::mouse_event(0x4, 0, 0, 0, [UIntPtr]::Zero) }
     Start-Sleep -Milliseconds 600
 }
+# keys held together (virtual-key codes), as SendKeys cannot send the Windows key: down in order, up in reverse
+function Combo([byte[]]$vks, [int]$wait = 2) {
+    foreach ($v in $vks) { [W]::keybd_event($v, 0, 0, [UIntPtr]::Zero) }
+    [array]::Reverse($vks)
+    foreach ($v in $vks) { [W]::keybd_event($v, 0, 2, [UIntPtr]::Zero) }
+    Start-Sleep -Seconds $wait
+}
 function Step([string]$what, [scriptblock]$do) {
     try { & $do } catch { Write-Host "step '$what' failed: $_" }
 }
@@ -159,6 +166,22 @@ for ($i = 0; $i -lt 60 -and $p.MainWindowHandle -eq 0; $i++) { Start-Sleep -Mill
 if ($p.HasExited) { throw "rustyfiles exited with $($p.ExitCode)" }
 $script:hwnd = $p.MainWindowHandle
 Write-Host "rustyfiles pid $($p.Id) window $hwnd exited $($p.HasExited)"
+# Shift+Enter brings an app from another virtual desktop to this one: Notepad open on the first desktop, a second desktop
+# (Win+Ctrl+D), HyperSearch there (Alt+Space), "notep", Shift+Enter: Notepad should come up here
+Step 'bring-here' {
+    $np = Start-Process notepad -PassThru
+    Start-Sleep -Seconds 3
+    Combo @(0x5B, 0x11, 0x44) 4
+    Shot '16a-escritorio-2'
+    Combo @(0x12, 0x20) 3
+    Press 'notep' 3
+    Shot '16b-buscar-notepad'
+    Press '+{ENTER}' 4
+    Shot '16c-notepad-traido-aqui'
+    Combo @(0x5B, 0x11, 0x25) 3
+    Shot '16d-escritorio-1'
+}
+
 Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'rustyfiles|pindesk' } | ForEach-Object { Write-Host "  proc $($_.ProcessId) parent $($_.ParentProcessId) $($_.CommandLine)" }
 Get-ChildItem $config | ForEach-Object { Write-Host "  config: $($_.Name)" }
 [W]::ShowWindow($hwnd, 3) | Out-Null   # maximized

@@ -230,38 +230,62 @@ pub fn centred_in(work: [i32; 4], size: (i32, i32)) -> [i32; 4] {
     [x, y, x + w, y + h]
 }
 
-/// Brings a window to the screen the pointer is on (the one the search was used on), in the middle of it, and gives it the
-/// keyboard. A maximised window comes maximised; a minimised one is restored. On its own screen already, it only comes forward.
+/// Whether a window is on the virtual desktop in use (`None`: the shell did not say).
+fn on_current_desktop(hwnd: isize) -> Option<bool> {
+    use crate::switcher::{ComRoute, Desktop, source::desktops};
+    match desktops(vec![hwnd], ComRoute::ShellThread).get(&hwnd) {
+        Some(Desktop::Current) => Some(true),
+        Some(Desktop::Other) => Some(false),
+        _ => None,
+    }
+}
+
+/// Brings a window to the user, instead of taking the user to it (Shift+Enter in HyperSearch): onto the virtual desktop in use,
+/// onto the screen the pointer is on, in the middle of it, and gives it the keyboard. A maximised window comes maximised; a
+/// minimised one is restored.
+///
+/// The first version only moved a window that was on another screen, and only brought it forward otherwise: an app on another
+/// virtual desktop took the user there, as Enter does (the user: "Shift+Enter takes me to the app instead of bringing it").
 pub fn bring_here(hwnd: isize) {
     use windows::Win32::Foundation::{HWND, POINT, RECT};
     use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromPoint, MonitorFromWindow};
     use windows::Win32::UI::WindowsAndMessaging::{
-        GetCursorPos, GetWindowRect, IsIconic, IsWindow, IsZoomed, SW_MAXIMIZE, SW_RESTORE, SWP_NOACTIVATE, SWP_NOZORDER, SetWindowPos, ShowWindow,
+        GetCursorPos, GetWindowRect, IsIconic, IsWindow, IsZoomed, SW_HIDE, SW_MAXIMIZE, SW_RESTORE, SW_SHOWNA, SWP_NOACTIVATE, SWP_NOZORDER,
+        SetWindowPos, ShowWindow,
     };
     let h = HWND(hwnd as *mut _);
     unsafe {
         if !IsWindow(Some(h)).as_bool() {
             return;
         }
+        // On another virtual desktop: the documented desktop manager moves only our own windows, and the shell's internal one
+        // changes with every Windows build. A window hidden and shown again comes up on the desktop in use (as a program brought
+        // back from the tray does), so that is what is done.
+        if on_current_desktop(hwnd) == Some(false) {
+            let _ = ShowWindow(h, SW_HIDE);
+            let _ = ShowWindow(h, SW_SHOWNA);
+            if on_current_desktop(hwnd) == Some(false) {
+                log::info!("apps: the window {hwnd:#x} stayed on its virtual desktop");
+            }
+        }
         let mut pt = POINT::default();
         if GetCursorPos(&mut pt).is_ok() {
             let here = MonitorFromPoint(pt, MONITOR_DEFAULTTONEAREST);
-            if here != MonitorFromWindow(h, MONITOR_DEFAULTTONEAREST) {
-                let mut mi = MONITORINFO { cbSize: std::mem::size_of::<MONITORINFO>() as u32, ..Default::default() };
-                if GetMonitorInfoW(here, &mut mi).as_bool() {
-                    let maximized = IsZoomed(h).as_bool();
-                    // a maximised or minimised window is moved as its normal self, then maximised again there
-                    if maximized || IsIconic(h).as_bool() {
-                        let _ = ShowWindow(h, SW_RESTORE);
-                    }
-                    let mut r = RECT::default();
-                    let _ = GetWindowRect(h, &mut r);
-                    let w = mi.rcWork;
-                    let to = centred_in([w.left, w.top, w.right, w.bottom], (r.right - r.left, r.bottom - r.top));
-                    let _ = SetWindowPos(h, None, to[0], to[1], to[2] - to[0], to[3] - to[1], SWP_NOZORDER | SWP_NOACTIVATE);
-                    if maximized {
-                        let _ = ShowWindow(h, SW_MAXIMIZE);
-                    }
+            let maximized = IsZoomed(h).as_bool();
+            // a maximised window on this screen already fills it: nothing to move
+            let mut mi = MONITORINFO { cbSize: std::mem::size_of::<MONITORINFO>() as u32, ..Default::default() };
+            if !(maximized && here == MonitorFromWindow(h, MONITOR_DEFAULTTONEAREST)) && GetMonitorInfoW(here, &mut mi).as_bool() {
+                // a maximised or minimised window is moved as its normal self, then maximised again there
+                if maximized || IsIconic(h).as_bool() {
+                    let _ = ShowWindow(h, SW_RESTORE);
+                }
+                let mut r = RECT::default();
+                let _ = GetWindowRect(h, &mut r);
+                let w = mi.rcWork;
+                let to = centred_in([w.left, w.top, w.right, w.bottom], (r.right - r.left, r.bottom - r.top));
+                let _ = SetWindowPos(h, None, to[0], to[1], to[2] - to[0], to[3] - to[1], SWP_NOZORDER | SWP_NOACTIVATE);
+                if maximized {
+                    let _ = ShowWindow(h, SW_MAXIMIZE);
                 }
             }
         }
