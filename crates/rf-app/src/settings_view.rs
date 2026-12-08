@@ -3853,8 +3853,15 @@ fn pindesk_page(p: &Palette, s: &Settings) -> Vec<AnyElement> {
         p,
         L::Columns3,
         t!("Sütun görünümü üç katmanda"),
-        Some(t!("Sütunlar açtığınız klasörden başlayıp her alt klasörle birikir; pencerede üç eşit sütun görünür, öncekilere dokunmatik yüzeyde iki parmakla yana kaydırarak ulaşırsınız")),
+        Some(t!("Sürücüden açık klasöre kadar her klasör bir sütundur; pencerede üç eşit sütun görünür, öncekilere ve sürücüye dokunmatik yüzeyde iki parmakla yana kaydırarak ulaşırsınız")),
         sw("columns-three", p, s.columns_three, |s, v| s.columns_three = v),
+    ));
+    v.push(card(
+        p,
+        L::Inbox,
+        t!("Sağ kenarda raf"),
+        Some(t!("Dosyaları pencerenin sağ kenarına sürüklemek rafı açar; boş kalırsa sürükleme bitince kapanır")),
+        sw("shelf-edge", p, s.shelf_edge, |s, v| s.shelf_edge = v),
     ));
     v
 }

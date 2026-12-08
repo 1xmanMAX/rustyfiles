@@ -126,6 +126,9 @@ pub struct Workspace {
     ops: Entity<crate::status_center::Ops>,
     shelf: Entity<crate::shelf_view::ShelfView>,
     shelf_open: bool,
+    /// The shelf was opened by a drag reaching the window's right edge (`shelf_edge`): it closes again if the drag ends with
+    /// nothing put on it.
+    shelf_auto: bool,
     address: Entity<InputState>,
     editing_address: bool,
     /// The Omnibar is in search mode (Ctrl+F / its search button) instead of showing the path.
@@ -1106,6 +1109,7 @@ impl Workspace {
             ops,
             shelf,
             shelf_open: false,
+            shelf_auto: false,
             address,
             editing_address: false,
             search_mode: false,
@@ -1521,6 +1525,7 @@ impl Workspace {
                     s.add(paths, cx);
                 });
                 this.shelf_open = true;
+                this.shelf_auto = false;
                 cx.notify();
             }
         });
@@ -2298,8 +2303,26 @@ impl Workspace {
         self.focus_active(window, cx);
     }
 
+    /// How near the window's right edge a dragged file opens the shelf.
+    const SHELF_EDGE: f32 = 36.;
+
+    /// A drag of files over the window: reaching its right edge opens the shelf (once per drag; it stays open while the drag goes on).
+    fn shelf_edge_drag(&mut self, ev: &DragMoveEvent<ExternalPaths>, cx: &mut Context<Self>) {
+        if self.shelf_open || !cx.global::<crate::settings::Settings>().shelf_edge {
+            return;
+        }
+        let (at, b) = (ev.event.position, ev.bounds);
+        if b.contains(&at) && at.x >= b.right() - px(Self::SHELF_EDGE) {
+            self.shelf_open = true;
+            self.shelf_auto = true;
+            self.shelf.update(cx, |s, cx| s.prune(cx));
+            cx.notify();
+        }
+    }
+
     fn toggle_shelf(&mut self, cx: &mut Context<Self>) {
         self.shelf_open = !self.shelf_open;
+        self.shelf_auto = false;
         if self.shelf_open {
             self.shelf.update(cx, |s, cx| s.prune(cx));
         }
@@ -2479,6 +2502,44 @@ impl Workspace {
             self.compact = Some(CompactRestore { rect: restore, maximized, topmost });
         }
         cx.notify();
+    }
+
+    /// In the compact overlay (which hides the sidebar), a strip of places over the list: Home, the pinned folders (Quick access)
+    /// and the drives, each a click away, scrolled sideways when they do not fit. Elsewhere nothing.
+    fn compact_places(&self, p: &Palette, cx: &mut Context<Self>) -> Option<AnyElement> {
+        self.compact.as_ref()?;
+        let places = self.places.read(cx);
+        let mut to: Vec<(SharedString, L, Location)> = vec![(t!("Ana sayfa").into(), L::House, Location::Home)];
+        to.extend(places.pinned.iter().map(|f| (f.title.clone().into(), f.icon, Location::Path(f.path.clone()))));
+        to.extend(places.drives.iter().map(|d| {
+            let label = if d.label.is_empty() { format!("{}:", d.letter) } else { format!("{} ({}:)", d.label, d.letter) };
+            (label.into(), L::HardDrive, Location::Path(d.root.clone()))
+        }));
+        let here = self.tabs.get(self.active).map(|t| t.left.read(cx).location().clone());
+        let p = *p;
+        let mut strip = h_flex().id("compact-places").flex_none().gap_1().px_2().py_1().overflow_x_scroll().border_b_1().border_color(p.divider);
+        for (i, (label, icon, loc)) in to.into_iter().enumerate() {
+            let on = here.as_ref() == Some(&loc);
+            strip = strip.child(
+                h_flex()
+                    .id(("compact-place", i))
+                    .flex_none()
+                    .gap_1()
+                    .items_center()
+                    .px_2()
+                    .py_0p5()
+                    .max_w(px(160.))
+                    .rounded(theme::RADIUS_SM)
+                    .text_xs()
+                    .cursor_pointer()
+                    .when(on, |d| d.bg(p.selection))
+                    .when(!on, |d| d.hover(|s| s.bg(p.hover)))
+                    .child(Icon::new(icon).size(px(13.)).text_color(p.accent))
+                    .child(div().min_w_0().truncate().child(label))
+                    .on_click(cx.listener(move |this, _, window, cx| this.navigate(loc.clone(), window, cx))),
+            );
+        }
+        Some(strip.into_any_element())
     }
 
     fn toggle_always_on_top(&mut self, window: &mut Window) {
@@ -7044,8 +7105,30 @@ impl Render for Workspace {
             // Drop a tab here: it moves into a new window.
             .drag_over::<TabDrag>(move |s, _, _, _| s.bg(p.selection))
             .on_drop(cx.listener(|this, d: &TabDrag, window, cx| this.detach_tab(d.ix, window, cx)))
-            .child(content);
-        let main_row: AnyElement = h_flex().flex_1().min_h_0().child(list_slot).children(shelf).into_any_element();
+            .child(match self.compact_places(&p, cx) {
+                // the compact overlay has no sidebar: its places are a strip over the list, one click away
+                Some(strip) => v_flex().size_full().child(strip).child(div().flex_1().min_h_0().relative().child(content)).into_any_element(),
+                None => content,
+            });
+        let main_row: AnyElement = h_flex()
+            .id("main-row")
+            .flex_1()
+            .min_h_0()
+            // files dragged up to the right edge open the shelf, to drop them there (Settings › PinDesk › "Shelf at the right edge")
+            .on_drag_move::<ExternalPaths>(cx.listener(|this, ev: &DragMoveEvent<ExternalPaths>, _, cx| this.shelf_edge_drag(ev, cx)))
+            // a shelf the edge opened and nothing was put on: closed once the drag is over and the pointer moves on in the window
+            .on_mouse_move(cx.listener(|this, ev: &MouseMoveEvent, _, cx| {
+                if this.shelf_auto && !ev.dragging() && !cx.has_active_drag() {
+                    this.shelf_auto = false;
+                    if this.shelf_open && this.shelf.read(cx).is_empty() {
+                        this.shelf_open = false;
+                        cx.notify();
+                    }
+                }
+            }))
+            .child(list_slot)
+            .children(shelf)
+            .into_any_element();
 
         v_flex()
             .id("workspace")

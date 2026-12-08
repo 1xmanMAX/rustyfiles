@@ -1,6 +1,8 @@
 //! Shelf pane (Files' "Shelf"): collect items from different folders, then copy or move them all
-//! into the folder you are in, or clear the shelf. Items are added from the context menu or with
-//! Ctrl+Shift+S; the pane opens on its own when something lands on it.
+//! into the folder you are in, or clear the shelf. Items are added from the context menu, with
+//! Ctrl+Shift+S or by dropping them on it; the pane opens on its own when something lands on it,
+//! and when files dragged in the window come near its right edge (the workspace, `shelf_edge`).
+//! Each item, or all of them from the header, can be dragged back out to any folder or program.
 //!
 //! The view only holds the list; the workspace performs the transfer (it knows the active folder).
 
@@ -28,11 +30,36 @@ impl EventEmitter<ShelfEvent> for ShelfView {}
 pub struct ShelfView {
     shelf: Shelf,
     _prune: Option<Task<()>>,
+    /// An item (or all of them: `None` inside) pressed with the left button, and where: moved far enough, it is dragged out.
+    press: Option<(Option<PathBuf>, Point<Pixels>)>,
 }
 
 impl ShelfView {
     pub fn new(_cx: &mut Context<Self>) -> Self {
-        Self { shelf: Shelf::default(), _prune: None }
+        Self { shelf: Shelf::default(), _prune: None, press: None }
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.shelf.items().is_empty()
+    }
+
+    /// Starts an OLE drag of what was pressed once the pointer has moved far enough from where it was pressed (as the list does):
+    /// the items go wherever they are dropped, another folder, the desktop or another program, and leave the shelf only if moved
+    /// (the next look at the shelf prunes what is gone).
+    fn follow_press(&mut self, ev: &MouseMoveEvent) {
+        let Some((what, from)) = self.press.clone() else { return };
+        if ev.pressed_button != Some(MouseButton::Left) {
+            self.press = None;
+            return;
+        }
+        if (ev.position - from).magnitude() > 6.0 {
+            self.press = None;
+            let items = match what {
+                Some(one) => vec![one],
+                None => self.shelf.items().to_vec(),
+            };
+            crate::ops::drag_paths_out(items);
+        }
     }
 
     pub fn add(&mut self, paths: Vec<PathBuf>, cx: &mut Context<Self>) -> usize {
@@ -95,7 +122,27 @@ impl Render for ShelfView {
                     .items_center()
                     .child(Icon::new(L::Inbox).size(px(14.)).text_color(p.accent))
                     .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(crate::t!("Raf")))
-                    .when(!empty, |d| d.child(div().text_xs().text_color(p.text_tertiary).child(format!("{}", items.len())))),
+                    .when(!empty, |d| d.child(div().text_xs().text_color(p.text_tertiary).child(format!("{}", items.len()))))
+                    // a grip that drags every item at once
+                    .when(!empty, |d| {
+                        d.child(
+                            h_flex()
+                                .id("shelf-drag-all")
+                                .gap_1()
+                                .items_center()
+                                .ml_1()
+                                .px_1p5()
+                                .py_0p5()
+                                .rounded(theme::RADIUS_SM)
+                                .text_xs()
+                                .text_color(p.text_secondary)
+                                .cursor_grab()
+                                .hover(|s| s.bg(p.hover))
+                                .child(Icon::new(L::GripVertical).size(px(11.)))
+                                .child(crate::t!("Hepsini sürükle"))
+                                .on_mouse_down(MouseButton::Left, cx.listener(|this, ev: &MouseDownEvent, _, _| this.press = Some((None, ev.position)))),
+                        )
+                    }),
             )
             .child(
                 div()
@@ -128,7 +175,7 @@ impl Render for ShelfView {
                         .w_full()
                         .min_w_0()
                         .whitespace_normal()
-                        .child(crate::t!("Öğeleri sağ tık → \"Rafa ekle\" (Ctrl+Shift+S) ile buraya toplayın, sonra hepsini istediğiniz klasöre kopyalayın veya taşıyın.")),
+                        .child(crate::t!("Dosyaları buraya sürükleyip bırakın (pencerenin sağ kenarına sürüklemek rafı açar) ya da sağ tık → \"Rafa ekle\" (Ctrl+Shift+S). Sonra hepsini bir klasöre kopyalayın, taşıyın veya buradan sürükleyin.")),
                 )
                 .into_any_element()
         } else {
@@ -150,6 +197,10 @@ impl Render for ShelfView {
                         .rounded(theme::RADIUS_SM)
                         .hover(|s| s.bg(p.hover))
                         .cursor_pointer()
+                        .on_mouse_down(MouseButton::Left, {
+                            let path = path.clone();
+                            cx.listener(move |this, ev: &MouseDownEvent, _, _| this.press = Some((Some(path.clone()), ev.position)))
+                        })
                         .on_click(cx.listener(move |_, ev: &ClickEvent, _, cx| {
                             if ev.click_count() >= 2 {
                                 cx.emit(ShelfEvent::Reveal(reveal.clone()));
@@ -232,6 +283,14 @@ impl Render for ShelfView {
             .border_1()
             .border_color(gpui_kit::transparent_black())
             .drag_over::<ExternalPaths>(move |s, _, _, _| s.bg(drop_fill).border_color(drop_line))
+            .on_mouse_move(cx.listener(|this, ev: &MouseMoveEvent, _, _| this.follow_press(ev)))
+            .on_mouse_up(MouseButton::Left, cx.listener(|this, _: &MouseUpEvent, _, _| this.press = None))
+            // items dragged out and moved elsewhere leave the shelf when the pointer comes back to it
+            .on_hover(cx.listener(|this, on: &bool, _, cx| {
+                if *on && this.press.is_none() && !this.is_empty() {
+                    this.prune(cx);
+                }
+            }))
             .on_drop(cx.listener(|this, paths: &ExternalPaths, _, cx| {
                 let added = this.add(paths.paths().to_vec(), cx);
                 log::info!("shelf: {added} dropped item(s) added");
