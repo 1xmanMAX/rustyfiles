@@ -6,8 +6,8 @@
 //!   (`PIXPIN_PRO_PLUGIN_FLOWLAUNCHER`, `pindesk-lanzador`), asked the way Flow asks it (one process per query, the request as a JSON
 //!   argument, Flow's result list on stdout). So everything `p` does in Flow (chats, tasks, notes, lessons, the gallery, `p t` a new
 //!   task, `p s` the devices, `p = 2x+3=7`) works here with the same words, icons and actions, and stays PinDesk's to change.
-//! - **Inside a file**: the lines of a text file that hold the words, or a PDF, Word or PowerPoint document opened in PinDesk's
-//!   reader with the words already in its search box.
+//! - **Inside a file**: each place the words are in a PDF, Word, PowerPoint, Excel, OpenDocument or text file, with its page
+//!   (slide, sheet, line) and the words around it (`rf_win::doc_text`); Enter opens PinDesk's reader at that page.
 //!
 //! - **Scopes typed first**: `g ` and Google's suggestions as you type, `f ` files only, `folder ` folders only, `.pdf ` one kind of
 //!   file only (the words in Settings).
@@ -197,51 +197,91 @@ pub fn pindesk_action(action: &str) -> After {
 // ---------------------------------------------------------------------------------------------
 // Inside a file
 
-/// Documents PinDesk's reader searches (`abrir` with `buscar`).
-pub fn is_document(path: &Path) -> bool {
+/// PDF, Word and PowerPoint: PinDesk's reader opens them at a page with the words marked (`abrir` with `pagina` and `buscar`).
+fn reader_opens_at_page(path: &Path) -> bool {
     let ext = path.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
-    matches!(ext.as_str(), "pdf" | "docx" | "doc" | "pptx" | "ppt")
+    matches!(ext.as_str(), "pdf" | "docx" | "docm" | "doc" | "pptx" | "pptm" | "ppt")
 }
 
-/// The most lines listed from one file.
-const MAX_LINES: usize = 60;
-/// A larger file is not read whole for its lines.
-const MAX_TEXT: u64 = 32 * 1024 * 1024;
+/// The most places listed from one file.
+const MAX_HITS: usize = 60;
 
-/// What `text` finds inside `path`: its lines that hold every word, or for a document one row that opens it in PinDesk searching.
+/// The text of the file searched last, kept while the words are typed (a PDF is read once, not at every letter), with the time
+/// the file was changed: a file saved meanwhile is read again.
+type Read = std::sync::Arc<Result<Vec<rf_win::doc_text::Part>, rf_win::doc_text::NoText>>;
+static READ: std::sync::Mutex<Option<(PathBuf, Option<std::time::SystemTime>, Read)>> = std::sync::Mutex::new(None);
+
+fn text_of(path: &Path) -> Read {
+    let changed = std::fs::metadata(path).and_then(|m| m.modified()).ok();
+    if let Some((p, c, r)) = READ.lock().ok().and_then(|g| g.clone())
+        && p == path
+        && c == changed
+    {
+        return r;
+    }
+    let r: Read = std::sync::Arc::new(rf_win::doc_text::text_of(path));
+    if let Ok(mut g) = READ.lock() {
+        *g = Some((path.to_path_buf(), changed, r.clone()));
+    }
+    r
+}
+
+/// How a place in a file is said on its row: "Sayfa 3", "Slayt 2", "Sayfa: Ventas", "Satır 12".
+fn place_label(place: &rf_win::doc_text::Place) -> String {
+    use rf_win::doc_text::Place;
+    match place {
+        Place::Page(n) => format!("{} {n}", t!("Sayfa")),
+        Place::Slide(n) => format!("{} {n}", t!("Slayt")),
+        Place::Sheet(name) => format!("{}: {name}", t!("Çalışma sayfası")),
+        Place::Line(n) => format!("{} {n}", t!("Satır")),
+    }
+}
+
+/// What `text` finds inside `path` (the user: "Max, and right there the results: on page such, with a few words before and after,
+/// on one line"): one row per place, with its page (slide, sheet, line) and the words around it; Enter opens the document there.
+/// PDF, Word, PowerPoint, Excel, OpenDocument, RTF and any text file (`rf_win::doc_text`).
 pub fn inside(path: &Path, text: &str) -> Vec<Item> {
-    let words: Vec<String> = fold(text).split_whitespace().map(str::to_string).collect();
-    if words.is_empty() {
+    use rf_win::doc_text::{NoText, Place};
+    let query = text.trim();
+    if query.is_empty() {
         return Vec::new();
     }
     let name = crate::quick_search::file_name(path);
-    if is_document(path) {
-        return vec![Item {
-            title: format!("\u{201c}{}\u{201d} · {name}", text.trim()),
-            detail: if crate::pindesk::installed_cached() { t!("PinDesk'te bu sözcükler aranmış olarak açılır").to_string() } else { t!("Belge açılır (PinDesk ile içinde aranır)").to_string() },
-            target: Target::Inside { path: path.to_path_buf(), page: None, line: None, query: text.trim().to_string() },
-            section: Section::Inside,
-            score: 0,
-        }];
+    let pindesk = crate::pindesk::installed_cached();
+    let row = |title: String, detail: String, page: Option<u32>, line: Option<u32>| Item {
+        title,
+        detail,
+        target: Target::Inside { path: path.to_path_buf(), page, line, query: query.to_string() },
+        section: Section::Inside,
+        score: 0,
+    };
+    let read = text_of(path);
+    let parts = match &*read {
+        Ok(parts) => parts,
+        Err(why) => {
+            let said = match why {
+                NoText::Scanned => t!("Bu PDF taranmış bir resim: içinde aranacak metin yok"),
+                NoText::Encrypted => t!("Dosya parolayla korunuyor: içi okunamıyor"),
+                NoText::TooBig => t!("Dosya içinde aramak için çok büyük"),
+                NoText::Unsupported | NoText::Unreadable => t!("Bu dosyanın içi okunamıyor"),
+            };
+            // PinDesk may still read it (its reader decrypts, and reads pictures' text): one row that opens it searching
+            let detail = if pindesk && reader_opens_at_page(path) { t!("PinDesk'te bu sözcükler aranmış olarak açılır").to_string() } else { name.clone() };
+            return vec![row(said.to_string(), detail, None, None)];
+        }
+    };
+    let hits = rf_win::doc_text::find_in(parts, query, MAX_HITS);
+    if hits.is_empty() {
+        return vec![row(format!("\u{201c}{query}\u{201d} {}", t!("bulunamadı")), name, None, None)];
     }
-    if std::fs::metadata(path).map(|m| m.len() > MAX_TEXT).unwrap_or(true) {
-        return Vec::new();
-    }
-    let Ok(bytes) = std::fs::read(path) else { return Vec::new() };
-    // a file with NUL bytes near its start is not text: no lines to show
-    if bytes.iter().take(8192).any(|b| *b == 0) {
-        return Vec::new();
-    }
-    let body = String::from_utf8_lossy(&bytes);
-    lines_with(&body, &words)
-        .into_iter()
-        .take(MAX_LINES)
-        .map(|(n, line)| Item {
-            title: line,
-            detail: format!("{} {n} · {name}", t!("Satır")),
-            target: Target::Inside { path: path.to_path_buf(), page: None, line: Some(n as u32), query: text.trim().to_string() },
-            section: Section::Inside,
-            score: 0,
+    hits.into_iter()
+        .map(|h| {
+            let (page, line) = match &h.place {
+                Place::Page(n) | Place::Slide(n) => (Some(*n), None),
+                Place::Line(n) => (None, Some(*n)),
+                Place::Sheet(_) => (None, None),
+            };
+            row(format!("{}{}{}", h.before, h.matched, h.after), format!("{} · {name}", place_label(&h.place)), page, line)
         })
         .collect()
 }
@@ -271,22 +311,6 @@ pub fn match_range(text: &str, query: &str) -> Option<std::ops::Range<usize>> {
     let words: Vec<String> = fold(query).split_whitespace().map(str::to_string).collect();
     let find = |q: &str| folded.find(q).filter(|_| !q.is_empty()).map(|i| origin[i].0..origin[i + q.len() - 1].1);
     find(&words.join(" ")).or_else(|| find(words.first()?))
-}
-
-/// The lines of `body` (numbered from 1, trimmed and cut to 200 characters) that hold every one of the folded `words`.
-pub fn lines_with(body: &str, words: &[String]) -> Vec<(usize, String)> {
-    body.lines()
-        .enumerate()
-        .filter(|(_, l)| {
-            let f = fold(l);
-            words.iter().all(|w| f.contains(w.as_str()))
-        })
-        .map(|(i, l)| {
-            let t = l.trim();
-            let cut: String = t.chars().take(200).collect();
-            (i + 1, if cut.len() < t.len() { format!("{cut}…") } else { cut })
-        })
-        .collect()
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -491,15 +515,6 @@ mod tests {
         assert_eq!(pindesk_query("  P  geometria"), Some("geometria"));
         assert_eq!(pindesk_query("pdf"), None);
         assert_eq!(pindesk_query("presupuesto"), None);
-    }
-
-    #[test]
-    fn lines_hold_every_word() {
-        let body = "Primera línea\nel informe FINAL de obra\n\notra cosa final\n";
-        let words: Vec<String> = ["final", "informe"].iter().map(|s| s.to_string()).collect();
-        assert_eq!(lines_with(body, &words), vec![(2, "el informe FINAL de obra".to_string())]);
-        let one = vec![fold("línea")];
-        assert_eq!(lines_with(body, &one), vec![(1, "Primera línea".to_string())]);
     }
 
     #[test]
