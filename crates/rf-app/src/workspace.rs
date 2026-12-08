@@ -2510,7 +2510,7 @@ impl Workspace {
         self.compact.as_ref()?;
         let places = self.places.read(cx);
         let mut to: Vec<(SharedString, L, Location)> = vec![(t!("Ana sayfa").into(), L::House, Location::Home)];
-        to.extend(places.pinned.iter().map(|f| (f.title.clone().into(), f.icon, Location::Path(f.path.clone()))));
+        to.extend(places.pinned.iter().map(|f| (crate::i18n::td(&f.title).into(), f.icon, Location::Path(f.path.clone()))));
         to.extend(places.drives.iter().map(|d| {
             let label = if d.label.is_empty() { format!("{}:", d.letter) } else { format!("{} ({}:)", d.label, d.letter) };
             (label.into(), L::HardDrive, Location::Path(d.root.clone()))
@@ -7084,9 +7084,11 @@ impl Render for Workspace {
                 }
             }
         };
+        // (narrower in the compact overlay, whose 420 px it would otherwise more than half fill)
+        let shelf_w = if self.compact.is_some() { 180. } else { 260. };
         let shelf = self.shelf_open.then(|| {
             div()
-                .w(px(260.))
+                .w(px(shelf_w))
                 .flex_shrink_0()
                 .h_full()
                 .border_l_1()
