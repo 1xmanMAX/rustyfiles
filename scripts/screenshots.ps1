@@ -55,7 +55,8 @@ try {
     Invoke-WebRequest -Uri 'https://github.com/1xmanMAX/PINDESK-/releases/latest/download/PinDesk-Windows-x64.zip' -OutFile $zip
     $x = Join-Path $env:RUNNER_TEMP 'pindesk-x'
     Expand-Archive -Path $zip -DestinationPath $x -Force
-    $exe = Get-ChildItem $x -Recurse -Filter 'pindesk.exe' | Select-Object -First 1
+    Write-Host "PinDesk zip: $((Get-Item $zip).Length) bytes"; Get-ChildItem $x -Recurse | ForEach-Object { Write-Host "  zip: $($_.FullName)" }
+    $exe = Get-ChildItem $x -Recurse -File | Where-Object { $_.Name -ieq 'pindesk.exe' } | Select-Object -First 1
     New-Item -ItemType Directory -Force $pdDir | Out-Null
     Copy-Item (Join-Path $exe.DirectoryName '*') $pdDir -Recurse -Force
     Write-Host "PinDesk in $pdDir"; Get-ChildItem $pdDir | Select-Object -First 20 | ForEach-Object { Write-Host "  $($_.Name)" }
@@ -109,6 +110,9 @@ $p = Start-Process -FilePath (Resolve-Path $Exe).Path -ArgumentList $demo -PassT
 for ($i = 0; $i -lt 60 -and $p.MainWindowHandle -eq 0; $i++) { Start-Sleep -Milliseconds 500; $p.Refresh() }
 if ($p.HasExited) { throw "rustyfiles exited with $($p.ExitCode)" }
 $script:hwnd = $p.MainWindowHandle
+Write-Host "rustyfiles pid $($p.Id) window $hwnd exited $($p.HasExited)"
+Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'rustyfiles|pindesk' } | ForEach-Object { Write-Host "  proc $($_.ProcessId) parent $($_.ParentProcessId) $($_.CommandLine)" }
+Get-ChildItem $config | ForEach-Object { Write-Host "  config: $($_.Name)" }
 [W]::ShowWindow($hwnd, 3) | Out-Null   # maximized
 Front
 Start-Sleep -Seconds 6
@@ -195,5 +199,8 @@ Step 'compact' {
     Shot '15-compacta-dentro'
 }
 
+Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'rustyfiles|pindesk' } | ForEach-Object { Write-Host "  proc $($_.ProcessId) parent $($_.ParentProcessId) $($_.CommandLine)" }
 Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+Get-ChildItem $config -Recurse | ForEach-Object { Write-Host "  config: $($_.FullName)" }
 Copy-Item (Join-Path $config '*.log') $Out -ErrorAction SilentlyContinue
+Copy-Item (Join-Path $env:APPDATA 'rustyfiles\*.log') $Out -ErrorAction SilentlyContinue
