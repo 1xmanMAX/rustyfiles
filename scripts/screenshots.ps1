@@ -32,7 +32,7 @@ foreach ($d in 'Documentos', 'Fotos', 'Música', 'Descargas', 'Clientes antiguos
 foreach ($f in 'Notas.txt', 'Presupuesto.xlsx', 'Informe final.pdf', 'Logo.png', 'Contrato.docx') {
     Set-Content -Path (Join-Path $demo $f) -Value "muestra $f"
 }
-foreach ($f in 'Portada.png', 'Boceto 1.png', 'Boceto 2.png', 'Guía de estilo.pdf', 'Paleta.txt') {
+foreach ($f in 'Portada.png', 'Boceto 1.png', 'Boceto 2.png', 'Guía de estilo.pdf', 'Paleta.txt', 'boceto.ico', 'boceto-cache.tmp', '~$Boceto.docx') {
     Set-Content -Path (Join-Path $deep $f) -Value "muestra $f"
 }
 Set-Content -Path (Join-Path $deep 'Paleta.txt') -Value "Colores del cliente A`nAzul corporativo #0A84FF`nRojo de alerta #FF453A`nGris de fondo #F2F2F2`nAzul claro para enlaces #64B5F6"
@@ -222,6 +222,9 @@ Step 'search pick' {
     Press 'c' 2
     Press 'liente' 3
     Shot '12h-carpetas-y-archivos'
+    Press '^a' 1
+    Press 'notep' 3
+    Shot '12j-apps-desde-carpeta'
     Press '{ESC}' 1
     Keys '^l'
     Keys "$deep{ENTER}" 3

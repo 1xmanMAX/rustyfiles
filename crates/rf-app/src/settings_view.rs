@@ -1060,6 +1060,13 @@ fn quick_search_cards(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement
             Some(t!("Kapalıyken HyperSearch bir şey yazılana kadar boş açılır")),
             sw("qs-recent", p, s.quick_search_recent, |s, v| s.quick_search_recent = v),
         ),
+        card(
+            p,
+            L::EyeOff,
+            t!("Sistem ve önbellek dosyalarını gizle"),
+            Some(t!(".ico, .dll, geçici ve önbellek dosyaları, node_modules gibi klasörler çıkmaz; uzantıyı yazınca (.ico) yine bulunur")),
+            sw("qs-noise", p, s.quick_search_hide_noise, |s, v| s.quick_search_hide_noise = v),
+        ),
     ]
 }
 

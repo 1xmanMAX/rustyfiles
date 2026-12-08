@@ -1235,6 +1235,9 @@ pub struct Settings {
     /// With nothing typed, HyperSearch lists what was opened lately; off: it shows nothing until something is typed (issue 41:
     /// "Add an option to show/hide recent searches").
     pub quick_search_recent: bool,
+    /// HyperSearch leaves out files nobody looks for by name (.ico, .dll, temporary and cache files, node_modules...): see
+    /// `qs_more::noise_name`. A query that names the extension still finds them.
+    pub quick_search_hide_noise: bool,
     /// The command palette (Ctrl+Shift+P) lists past folders among the commands once something is typed (`folder_history`). Off:
     /// commands only; Ctrl+P still searches past folders.
     pub palette_folder_history: bool,
@@ -1691,6 +1694,7 @@ impl Default for Settings {
             web_search: WebSearch::Google,
             quick_search_bookmarks: true,
             quick_search_recent: true,
+            quick_search_hide_noise: true,
             palette_folder_history: true,
             dock_enabled: false,
             dock_reserve: true,
@@ -2188,6 +2192,7 @@ impl Settings {
         crate::i18n::set(self.language);
         crate::aliases::set(self.folder_aliases.clone());
         crate::quick_search::set_include_hidden(self.show_hidden);
+        crate::qs_more::set_hide_noise(self.quick_search_hide_noise);
         rf_win::openrules::set(self.open_rules.clone());
         rf_win::shell::set_terminal(&self.terminal_path);
         rf_win::git_program::set(&self.git_path);
