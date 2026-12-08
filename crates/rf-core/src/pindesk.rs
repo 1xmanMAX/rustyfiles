@@ -298,6 +298,12 @@ pub fn open_file_searching(path: &Path, text: &str) -> Value {
     request("abrir", json!({ "que": { "tipo": "fichero", "ruta": path.to_string_lossy(), "buscar": text } }))
 }
 
+/// [`open_file_searching`] at a page (from 1; a slide of a presentation): the reader opens there and marks the first match of
+/// `text` from that page on (`pagina` with `buscar`).
+pub fn open_file_at(path: &Path, page: u32, text: &str) -> Value {
+    request("abrir", json!({ "que": { "tipo": "fichero", "ruta": path.to_string_lossy(), "pagina": page.max(1), "buscar": text } }))
+}
+
 /// PinDesk's launcher (`pindesk-lanzador.exe`, the program behind its Flow Launcher plugin): beside PinDesk itself, where its
 /// installer puts it, or in Flow Launcher's plugin folder.
 pub fn launcher_exe() -> Option<PathBuf> {
@@ -487,6 +493,15 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let text: Vec<String> = lines.iter().map(Value::to_string).collect();
         std::fs::write(dir.join("guardados.jsonl"), text.join("\n")).unwrap();
+    }
+
+    #[test]
+    fn a_document_opens_at_a_page_with_its_search() {
+        let r = open_file_at(Path::new(r"C:\Docs\Informe.pdf"), 3, "Max");
+        assert_eq!(r["accion"], "abrir");
+        assert_eq!(r["que"]["pagina"], 3);
+        assert_eq!(r["que"]["buscar"], "Max");
+        assert_eq!(open_file_at(Path::new("a.pdf"), 0, "x")["que"]["pagina"], 1, "pages count from 1");
     }
 
     #[test]

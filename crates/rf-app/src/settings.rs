@@ -1238,6 +1238,11 @@ pub struct Settings {
     /// HyperSearch leaves out files nobody looks for by name (.ico, .dll, temporary and cache files, node_modules...): see
     /// `qs_more::noise_name`. A query that names the extension still finds them.
     pub quick_search_hide_noise: bool,
+    /// HyperSearch shows only the kinds of file people open themselves (documents, pictures, music, video, archives, programs):
+    /// `qs_more::noise_name`. A query that names the extension still finds the others.
+    pub quick_search_common_only: bool,
+    /// The order of HyperSearch's sections ("apps", "settings", "folders", "documents", "files"): `quick_search::ORDERED`.
+    pub quick_search_order: Vec<String>,
     /// The command palette (Ctrl+Shift+P) lists past folders among the commands once something is typed (`folder_history`). Off:
     /// commands only; Ctrl+P still searches past folders.
     pub palette_folder_history: bool,
@@ -1695,6 +1700,8 @@ impl Default for Settings {
             quick_search_bookmarks: true,
             quick_search_recent: true,
             quick_search_hide_noise: true,
+            quick_search_common_only: true,
+            quick_search_order: crate::quick_search::ORDERED.iter().map(|(k, _)| k.to_string()).collect(),
             palette_folder_history: true,
             dock_enabled: false,
             dock_reserve: true,
@@ -2193,6 +2200,8 @@ impl Settings {
         crate::aliases::set(self.folder_aliases.clone());
         crate::quick_search::set_include_hidden(self.show_hidden);
         crate::qs_more::set_hide_noise(self.quick_search_hide_noise);
+        crate::qs_more::set_common_only(self.quick_search_common_only);
+        crate::quick_search::set_order(&self.quick_search_order);
         rf_win::openrules::set(self.open_rules.clone());
         rf_win::shell::set_terminal(&self.terminal_path);
         rf_win::git_program::set(&self.git_path);

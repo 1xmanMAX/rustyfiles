@@ -1067,7 +1067,74 @@ fn quick_search_cards(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement
             Some(t!(".ico, .dll, geçici ve önbellek dosyaları, node_modules gibi klasörler çıkmaz; uzantıyı yazınca (.ico) yine bulunur")),
             sw("qs-noise", p, s.quick_search_hide_noise, |s, v| s.quick_search_hide_noise = v),
         ),
+        card(
+            p,
+            L::FileCheck,
+            t!("Yalnızca bilinen dosya türleri"),
+            Some(t!("Belgeler, resimler, müzik, video, arşivler ve programlar; .h, .pod, .tgz gibi dosyalar çıkmaz. Uzantıyı yazınca yine bulunur")),
+            sw("qs-common", p, s.quick_search_common_only, |s, v| s.quick_search_common_only = v),
+        ),
+        card(p, L::ArrowUpDown, t!("Sonuçların sırası"), Some(t!("Bir bölümü öne almak için okları kullanın")), quick_search_order(p, &s.quick_search_order)),
     ]
+}
+
+/// The sections of HyperSearch in the chosen order, each with an arrow that moves it one place to the left (earlier) and one
+/// to the right (later).
+fn quick_search_order(p: &Palette, order: &[String]) -> AnyElement {
+    let name = |k: &str| match k {
+        "apps" => t!("Uygulamalar"),
+        "settings" => t!("Ayarlar"),
+        "folders" => t!("Klasörler"),
+        "documents" => t!("Belgeler"),
+        _ => t!("Dosyalar"),
+    };
+    // what is saved, completed with any section it lacks (an older settings file)
+    let mut keys: Vec<String> = order.iter().filter(|k| crate::quick_search::ORDERED.iter().any(|(o, _)| o == k)).cloned().collect();
+    for (k, _) in crate::quick_search::ORDERED {
+        if !keys.iter().any(|x| x == k) {
+            keys.push(k.to_string());
+        }
+    }
+    keys.dedup();
+    let n = keys.len();
+    let p = *p;
+    let arrow = move |id: (&'static str, usize), icon: L, on: bool, keys: Vec<String>, from: usize, to: usize| {
+        div()
+            .id(id)
+            .size(px(20.))
+            .flex()
+            .items_center()
+            .justify_center()
+            .rounded(theme::RADIUS_SM)
+            .text_color(if on { p.text_secondary } else { p.text_tertiary.opacity(0.4) })
+            .when(on, |d| {
+                d.cursor_pointer().hover(|s| s.bg(p.hover).text_color(p.text)).on_click(move |_, _, cx| {
+                    let mut k = keys.clone();
+                    k.swap(from, to);
+                    settings::update(cx, |s| s.quick_search_order = k);
+                })
+            })
+            .child(Icon::new(icon).size(px(12.)))
+    };
+    let mut row = h_flex().flex_wrap().gap_1().items_center().max_w(px(520.));
+    for (i, k) in keys.iter().enumerate() {
+        row = row.child(
+            h_flex()
+                .gap_0p5()
+                .items_center()
+                .pl_1()
+                .pr_2()
+                .py_0p5()
+                .rounded(theme::RADIUS_SM)
+                .border_1()
+                .border_color(p.border)
+                .bg(p.tile_bg)
+                .child(arrow(("qs-order-l", i), L::ChevronLeft, i > 0, keys.clone(), i, i.saturating_sub(1)))
+                .child(div().text_xs().text_color(p.text).child(format!("{}. {}", i + 1, name(k))))
+                .child(arrow(("qs-order-r", i), L::ChevronRight, i + 1 < n, keys.clone(), i, (i + 1).min(n - 1))),
+        );
+    }
+    row.into_any_element()
 }
 
 fn general(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {

@@ -216,7 +216,7 @@ pub fn inside(path: &Path, text: &str) -> Vec<Item> {
         return vec![Item {
             title: format!("\u{201c}{}\u{201d} · {name}", text.trim()),
             detail: if crate::pindesk::installed_cached() { t!("PinDesk'te bu sözcükler aranmış olarak açılır").to_string() } else { t!("Belge açılır (PinDesk ile içinde aranır)").to_string() },
-            target: Target::Inside { path: path.to_path_buf(), line: None, query: text.trim().to_string() },
+            target: Target::Inside { path: path.to_path_buf(), page: None, line: None, query: text.trim().to_string() },
             section: Section::Inside,
             score: 0,
         }];
@@ -236,11 +236,38 @@ pub fn inside(path: &Path, text: &str) -> Vec<Item> {
         .map(|(n, line)| Item {
             title: line,
             detail: format!("{} {n} · {name}", t!("Satır")),
-            target: Target::Inside { path: path.to_path_buf(), line: Some(n as u32), query: text.trim().to_string() },
+            target: Target::Inside { path: path.to_path_buf(), page: None, line: Some(n as u32), query: text.trim().to_string() },
             section: Section::Inside,
             score: 0,
         })
         .collect()
+}
+
+/// Where `query` stands in `text`, as a byte range of `text`, matched as the search matches (case and accents folded, any run of
+/// spaces between its words): for the row to show the words found in bold. The first word alone when the whole is not there.
+pub fn match_range(text: &str, query: &str) -> Option<std::ops::Range<usize>> {
+    // the folded text, and for each of its bytes the original character's start and end
+    let mut folded = String::new();
+    let mut origin: Vec<(usize, usize)> = Vec::new();
+    let mut last_space = false;
+    for (at, ch) in text.char_indices() {
+        let f = if ch.is_whitespace() { " ".to_string() } else { fold(&ch.to_string()) };
+        if f == " " && last_space {
+            // runs of spaces are one, in the text as in the query
+            if let Some(o) = origin.last_mut() {
+                o.1 = at + ch.len_utf8();
+            }
+            continue;
+        }
+        last_space = f == " ";
+        for _ in 0..f.len() {
+            origin.push((at, at + ch.len_utf8()));
+        }
+        folded.push_str(&f);
+    }
+    let words: Vec<String> = fold(query).split_whitespace().map(str::to_string).collect();
+    let find = |q: &str| folded.find(q).filter(|_| !q.is_empty()).map(|i| origin[i].0..origin[i + q.len() - 1].1);
+    find(&words.join(" ")).or_else(|| find(words.first()?))
 }
 
 /// The lines of `body` (numbered from 1, trimmed and cut to 200 characters) that hold every one of the folded `words`.
@@ -280,15 +307,62 @@ const NOISE_EXT: &[&str] = &[
 /// Whether a file named `name` is left out of the results for `query` (folded): one of [`NOISE_EXT`], a Thumbs.db or desktop.ini,
 /// or an Office lock file (`~$Report.docx`). A query that names the extension (`.ico`, `logo.ico`, `*.dll`) still finds them.
 pub fn noise_name(name: &str, query: &str) -> bool {
-    if !HIDE_NOISE.load(std::sync::atomic::Ordering::Relaxed) {
+    let (noise, common) = (HIDE_NOISE.load(std::sync::atomic::Ordering::Relaxed), COMMON_ONLY.load(std::sync::atomic::Ordering::Relaxed));
+    if !(noise || common) {
         return false;
     }
     let lower = name.to_lowercase();
-    if lower == "thumbs.db" || lower == "desktop.ini" || lower.starts_with("~$") {
+    if noise && (lower == "thumbs.db" || lower == "desktop.ini" || lower.starts_with("~$")) {
         return true;
     }
-    let Some((_, ext)) = lower.rsplit_once('.') else { return false };
-    NOISE_EXT.contains(&ext) && !query.contains(&format!(".{ext}"))
+    let Some(ext) = extension(&lower) else { return false };
+    // a query that names the extension ("informe.h", ".tgz") wants exactly those
+    if query.contains(&format!(".{ext}")) {
+        return false;
+    }
+    (noise && NOISE_EXT.contains(&ext)) || (common && !is_common_ext(ext))
+}
+
+/// What reads as a file's extension: after the last dot, one to six characters with a letter among them and nothing but letters
+/// and digits. "Python3.12" or "v1.0" (folders, versions) have none, so the common-types filter never hides them.
+fn extension(lower: &str) -> Option<&str> {
+    let (stem, ext) = lower.rsplit_once('.')?;
+    (!stem.is_empty() && (1..=6).contains(&ext.len()) && ext.bytes().all(|b| b.is_ascii_alphanumeric()) && ext.bytes().any(|b| b.is_ascii_alphabetic()))
+        .then_some(ext)
+}
+
+/// Settings → HyperSearch → "Only common file types" (on): files whose extension is not one people open themselves (.h, .pod,
+/// .tgz, .json...) are left out of the results, as the user asked ("I don't know what those formats are"). Naming the extension
+/// in the query still finds them.
+static COMMON_ONLY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+pub fn set_common_only(on: bool) {
+    COMMON_ONLY.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Documents: their own section in the results, and Enter opens them in PinDesk's reader when it is installed.
+const DOC_EXT: &[&str] = &[
+    "pdf", "doc", "docx", "docm", "dot", "dotx", "odt", "rtf", "txt", "md", "xls", "xlsx", "xlsm", "xlsb", "csv", "ods", "ppt", "pptx",
+    "pptm", "pps", "ppsx", "odp", "epub", "xps", "oxps", "one", "pages", "numbers", "key", "dwg", "dxf",
+];
+
+/// The other kinds of file people look for by name: pictures, sound, video, archives, programs and shortcuts, web pages and
+/// design files.
+const COMMON_EXT: &[&str] = &[
+    "jpg", "jpeg", "png", "gif", "bmp", "webp", "heic", "heif", "avif", "tif", "tiff", "svg", "raw", "cr2", "cr3", "nef", "arw", "dng",
+    "psd", "ai", "eps", "xd", "fig", "sketch", "cdr", "indd", "afdesign", "afphoto", "kra", "blend", "skp", "rvt", "ifc", "mp3", "wav",
+    "flac", "m4a", "aac", "ogg", "opus", "wma", "mid", "mp4", "mkv", "avi", "mov", "wmv", "webm", "m4v", "flv", "3gp", "zip", "rar",
+    "7z", "iso", "exe", "msi", "lnk", "url", "appref", "html", "htm", "mht", "mhtml", "eml", "msg", "vcf", "ics", "ttf", "otf",
+    "srt", "apk", "torrent", "leccion",
+];
+
+fn is_common_ext(ext: &str) -> bool {
+    DOC_EXT.contains(&ext) || COMMON_EXT.contains(&ext)
+}
+
+/// Whether a file of this name is a document (see [`DOC_EXT`]).
+pub fn is_document_name(name: &str) -> bool {
+    extension(&name.to_lowercase()).is_some_and(|e| DOC_EXT.contains(&e))
 }
 
 /// Folders whose contents nobody looks for by name: Windows' own stores, caches, version control and package folders, the
@@ -427,6 +501,20 @@ mod tests {
 
     #[test]
     fn noise_is_left_out_unless_asked_for() {
+        let t = "…el informe lo firmó  José Pérez el martes…";
+        assert_eq!(&t[match_range(t, "jose perez").unwrap()], "José Pérez");
+        assert_eq!(&t[match_range(t, "FIRMO").unwrap()], "firmó");
+        assert_eq!(&t[match_range(t, "informe nada").unwrap()], "informe", "the first word when the whole is not there");
+        assert_eq!(match_range(t, "xyz"), None);
+        assert!(noise_name("stdio.h", "stdio"), "a header file is not a common type");
+        assert!(noise_name("perlfunc.pod", "perl"));
+        assert!(noise_name("paquete.tgz", "paq"));
+        assert!(!noise_name("stdio.h", "stdio.h"), "unless the query names it");
+        assert!(!noise_name("Python3.12", "python"), "a version is not an extension");
+        assert!(!noise_name("Clientes antiguos", "client"));
+        assert!(!noise_name("Informe CB.pdf", "cb"));
+        assert!(!noise_name("foto.JPG", "foto"));
+        assert!(is_document_name("Informe.DOCX") && !is_document_name("foto.jpg") && !is_document_name("Documentos"));
         assert!(noise_name("app.ico", "app"));
         assert!(!noise_name("app.ico", "app.ico"));
         assert!(noise_name("~$Informe.docx", "informe"));
