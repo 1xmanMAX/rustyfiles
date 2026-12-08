@@ -98,7 +98,7 @@ function Shot([string]$name) {
 }
 function Front { [W]::SetForegroundWindow($script:hwnd) | Out-Null }
 # keys to whatever window has the foreground (HyperSearch's own: bringing the main window forward would close it)
-function Type([string]$k, [int]$wait = 1) { $shell.SendKeys($k); Start-Sleep -Seconds $wait }
+function Press([string]$k, [int]$wait = 1) { $shell.SendKeys($k); Start-Sleep -Seconds $wait }
 function Keys([string]$k, [int]$wait = 1) { Front; $shell.SendKeys($k); Start-Sleep -Seconds $wait }
 function Click([int]$x, [int]$y, [switch]$Right) {
     [W]::SetCursorPos($x, $y) | Out-Null; Start-Sleep -Milliseconds 200
@@ -183,32 +183,32 @@ Step 'search' {
     Keys '^l'
     Keys "$deep{ENTER}" 3
     Click 900 600
-    Type 'b' 2
-    Type 'oceto' 3
+    Press 'b' 2
+    Press 'oceto' 3
     Shot '12-buscar-en-esta-carpeta'
-    Type '{TAB}' 5
+    Press '{TAB}' 5
     Shot '12b-buscar-en-todo-el-equipo'
-    Type '{TAB}' 1
-    Type '^a' 1
-    Type 'paleta' 3
-    Type '^f' 1
-    Type 'azul' 3
+    Press '{TAB}' 1
+    Press '^a' 1
+    Press 'paleta' 3
+    Press '^f' 1
+    Press 'azul' 3
     Shot '12c-buscar-dentro-del-archivo'
-    Type '{BACKSPACE 4}' 1
-    Type '{BACKSPACE}' 2
-    Type '{TAB}' 1
-    Type '^a' 1
-    Type 'apagar' 3
+    Press '{BACKSPACE 4}' 1
+    Press '{BACKSPACE}' 2
+    Press '{TAB}' 1
+    Press '^a' 1
+    Press 'apagar' 3
     Shot '12d-comandos'
     # (the first Enter only asks: the second would shut the runner down, and is never sent)
-    Type '{ENTER}' 1
+    Press '{ENTER}' 1
     Shot '12e-comando-pide-confirmar'
-    Type '^a' 1
-    Type 'p ' 4
+    Press '^a' 1
+    Press 'p ' 4
     Shot '12f-pindesk'
-    Type 't comprar leche' 4
+    Press 't comprar leche' 4
     Shot '12g-pindesk-tarea'
-    Type '{ESC}' 1
+    Press '{ESC}' 1
 }
 
 Step 'home' {
