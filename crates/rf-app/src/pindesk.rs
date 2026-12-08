@@ -64,8 +64,10 @@ pub fn pin(paths: &[PathBuf], window: &mut Window, cx: &mut App) {
 #[derive(Debug, Clone, Default)]
 pub struct HomeData {
     pub installed: bool,
-    /// The open tasks, newest list first (at most [`HOME_TASKS`]), and how many are open in all.
-    pub tasks: Vec<pd::Task>,
+    /// Every task list of every chat, each with its open tasks: the lists that still have some come first (newest first),
+    /// then those that are all done. Home shows each as a card of its own, all of them, side by side.
+    pub lists: Vec<TaskList>,
+    /// How many tasks are open in all.
     pub open_tasks: usize,
     /// The chats touched last (at most [`HOME_PROJECTS`]).
     pub projects: Vec<pd::Project>,
@@ -73,7 +75,44 @@ pub struct HomeData {
     pub pin_groups: Vec<pd::PinGroup>,
 }
 
-pub const HOME_TASKS: usize = 10;
+/// One task list ("Groceries" in the Home chat) as Home shows it.
+#[derive(Debug, Clone)]
+pub struct TaskList {
+    pub project: pd::Project,
+    /// The list's message id and its title (empty when it has none).
+    pub list: String,
+    pub title: String,
+    /// Its open tasks, in the list's order, and how many it has in all (done ones too).
+    pub open: Vec<pd::Task>,
+    pub total: usize,
+    pub when: i64,
+}
+
+/// The flat task list of [`pd::tasks`] gathered by list, in the order [`HomeData::lists`] gives.
+pub fn task_lists(tasks: Vec<pd::Task>) -> Vec<TaskList> {
+    let mut lists: Vec<TaskList> = Vec::new();
+    for task in tasks {
+        let i = match lists.iter().position(|l| l.project.id == task.project.id && l.list == task.list) {
+            Some(i) => i,
+            None => {
+                lists.push(TaskList { project: task.project.clone(), list: task.list.clone(), title: task.list_title.clone(), when: task.when, open: Vec::new(), total: 0 });
+                lists.len() - 1
+            }
+        };
+        let l = &mut lists[i];
+        l.total += 1;
+        if !task.done {
+            l.open.push(task);
+        }
+    }
+    for l in &mut lists {
+        l.open.sort_by_key(|t| t.index);
+    }
+    // the lists with work left first, then the finished ones; newest first in each
+    lists.sort_by(|a, b| a.open.is_empty().cmp(&b.open.is_empty()).then(b.when.cmp(&a.when)));
+    lists
+}
+
 /// Only the few chats touched last: Home is about files, the full list is PinDesk's.
 pub const HOME_PROJECTS: usize = 4;
 
@@ -81,11 +120,11 @@ pub const HOME_PROJECTS: usize = 4;
 pub fn read_home() -> HomeData {
     let installed = pd::installed();
     let Some(root) = pd::data_root().filter(|r| r.is_dir()) else { return HomeData { installed, ..Default::default() } };
-    let all: Vec<pd::Task> = pd::tasks(&root).into_iter().filter(|t| !t.done).collect();
+    let lists = task_lists(pd::tasks(&root));
     HomeData {
         installed,
-        open_tasks: all.len(),
-        tasks: all.into_iter().take(HOME_TASKS).collect(),
+        open_tasks: lists.iter().map(|l| l.open.len()).sum(),
+        lists,
         projects: pd::projects(&root).into_iter().take(HOME_PROJECTS).collect(),
         pin_groups: pd::pin_groups(&root),
     }
@@ -365,4 +404,42 @@ pub fn watch_received(on_new: impl Fn(PathBuf, String) + Send + Sync + 'static) 
             Err(e) => log::warn!("pindesk: cannot watch the received files: {e}"),
         }
     });
+}
+
+#[cfg(test)]
+mod home_tests {
+    use super::{pd, task_lists};
+
+    fn task(project: &str, list: &str, index: usize, done: bool, when: i64) -> pd::Task {
+        pd::Task {
+            project: pd::Project { id: project.into(), name: project.into(), touched: 0, saved: false },
+            list: list.into(),
+            list_title: list.into(),
+            index,
+            text: format!("{list} {index}"),
+            done,
+            when,
+        }
+    }
+
+    #[test]
+    fn every_list_is_kept_and_finished_ones_go_last() {
+        // as pd::tasks gives them: open first, newest list first
+        let mut all = vec![task("a", "old", 0, false, 1), task("b", "new", 1, false, 9), task("b", "new", 0, false, 9)];
+        all.extend((0..12).map(|i| task("a", "big", i, false, 5)));
+        all.extend([task("a", "done", 0, true, 20), task("b", "new", 2, true, 9)]);
+        let lists = task_lists(all);
+        let names: Vec<&str> = lists.iter().map(|l| l.list.as_str()).collect();
+        assert_eq!(names, ["new", "big", "old", "done"]);
+        assert_eq!(lists[0].open.iter().map(|t| t.index).collect::<Vec<_>>(), [0, 1]);
+        assert_eq!(lists[0].total, 3);
+        assert_eq!(lists[1].open.len(), 12, "no cap drops tasks or lists");
+        assert!(lists[3].open.is_empty() && lists[3].total == 1);
+    }
+
+    #[test]
+    fn same_list_id_in_two_chats_is_two_lists() {
+        let lists = task_lists(vec![task("a", "m1", 0, false, 1), task("b", "m1", 0, false, 1)]);
+        assert_eq!(lists.len(), 2);
+    }
 }

@@ -1,5 +1,5 @@
-//! PinDesk on the Home page: its quick actions (note, task, its windows), the open tasks under the title of the list each belongs
-//! to (a click ticks one off) and a line with the few chats touched last (a click opens one). No capture button: from here it
+//! PinDesk on the Home page: its quick actions (note, task, its windows), every task list as a card of its own in one row, with
+//! its open tasks (a click ticks one off) and a line with the few chats touched last (a click opens one). No capture button: from here it
 //! would only capture this window. Hidden with Settings › PinDesk › "PinDesk on Home" (`home_hidden` key
 //! "pindesk").
 //!
@@ -12,6 +12,9 @@ use rf_core::pindesk as pd;
 
 /// How old what Home shows of PinDesk may get before it is read again.
 const REREAD: Duration = Duration::from_secs(20);
+
+/// The open tasks a list's card shows before "+N more".
+const CARD_TASKS: usize = 8;
 
 /// What a folder view keeps of PinDesk for its Home page.
 #[derive(Default)]
@@ -89,45 +92,55 @@ impl FolderView {
             .child(action("pd-drop", L::Inbox, t!("Bırakma kutusu")).on_click(|_, window, cx| crate::pindesk::send(pd::drop_box(), window, cx)))
             .child(action("pd-open", L::Pin, t!("PinDesk'i aç")).on_click(|_, window, cx| crate::pindesk::send(pd::main_window(), window, cx)));
 
-        // the open tasks, under the list each belongs to ("Groceries — Home chat"): the lists come in the order of their newest
-        // task, which is the order PinDesk's data gives (newest list first)
-        let mut groups: Vec<(pd::Project, String, String, Vec<pd::Task>)> = Vec::new();
-        for task in &data.tasks {
-            match groups.iter_mut().find(|g| g.0.id == task.project.id && g.1 == task.list) {
-                Some(g) => g.3.push(task.clone()),
-                None => groups.push((task.project.clone(), task.list.clone(), task.list_title.clone(), vec![task.clone()])),
-            }
+        // every task list of every chat, one card each, side by side in a row that scrolls sideways when they do not fit: a
+        // list never drops out because others are long; a long list shows its first tasks and "+N more"
+        let card = || v_flex().flex_none().w(px(260.)).gap_1().p_3().rounded(theme::RADIUS).bg(p.tile_bg).border_1().border_color(p.border);
+        let mut tasks = h_flex().id("pd-cards").gap_3().items_start().w_full().min_w_0().max_w(px(avail.max(240.))).overflow_x_scroll().pb_1();
+        if data.lists.is_empty() {
+            tasks = tasks.child(card().child(div().text_sm().text_color(p.text_secondary).child(t!("Görev listesi yok"))));
         }
-        // one card per list, side by side: a row that scrolls sideways when they do not fit
-        let card = || v_flex().flex_none().w(px(280.)).gap_1().p_3().rounded(theme::RADIUS).bg(p.tile_bg).border_1().border_color(p.border);
-        let mut tasks = h_flex().id("pd-cards").gap_3().items_start().w_full().min_w_0().max_w(px(avail.max(240.))).overflow_x_scroll();
-        if groups.is_empty() {
-            tasks = tasks.child(card().child(div().text_sm().text_color(p.text_secondary).child(t!("Açık görev yok"))));
-        }
-        for (g, (project, _, title, list)) in groups.into_iter().enumerate() {
-            let head_title = if title.is_empty() { t!("Görev listesi").to_string() } else { title };
-            let pr = project.clone();
+        for (g, list) in data.lists.iter().enumerate() {
+            let head_title = if list.title.is_empty() { t!("Görev listesi").to_string() } else { list.title.clone() };
+            let pr = list.project.clone();
+            let done = list.total - list.open.len();
             let mut group = card().child(
-                h_flex()
+                v_flex()
                     .id(("pd-g", g))
-                    .gap_1p5()
-                    .px_2()
+                    .px_1()
+                    .pb_1()
                     .min_w_0()
                     .cursor_pointer()
                     .tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new(t!("Sohbeti PinDesk'te aç")).build(w, cx))
-                    .child(Icon::new(L::ListChecks).size(px(13.)).text_color(p.accent))
-                    .child(div().flex_none().max_w(px(360.)).truncate().text_xs().font_weight(FontWeight::SEMIBOLD).text_color(p.text).child(head_title))
-                    .child(div().flex_1().min_w_0().truncate().text_xs().text_color(p.text_tertiary).child(format!("— {}", project.name)))
+                    .child(
+                        h_flex()
+                            .gap_1p5()
+                            .min_w_0()
+                            .child(Icon::new(L::ListChecks).size(px(14.)).text_color(p.accent))
+                            .child(div().flex_1().min_w_0().truncate().text_sm().font_weight(FontWeight::SEMIBOLD).text_color(p.text).child(head_title))
+                            .child(div().flex_none().text_xs().text_color(p.text_tertiary).child(format!("{done}/{}", list.total))),
+                    )
+                    .child(div().pl_5().min_w_0().truncate().text_xs().text_color(p.text_tertiary).child(list.project.name.clone()))
                     .on_click(move |_, window, cx| crate::pindesk::send(pd::open_project(&pr), window, cx)),
             );
-            for task in list {
+            if list.open.is_empty() {
+                group = group.child(
+                    h_flex()
+                        .gap_2()
+                        .px_2()
+                        .py_1()
+                        .text_sm()
+                        .text_color(p.text_secondary)
+                        .child(Icon::new(L::Check).size(px(14.)).text_color(p.accent))
+                        .child(t!("Hepsi bitti")),
+                );
+            }
+            for task in list.open.iter().take(CARD_TASKS) {
                 let t = task.clone();
                 group = group.child(
                     h_flex()
                         .id(SharedString::from(format!("pd-t-{}-{}-{}", task.project.id, task.list, task.index)))
                         .gap_2()
-                        .pl_5()
-                        .pr_2()
+                        .px_2()
                         .py_1()
                         .min_w_0()
                         .rounded(theme::RADIUS_SM)
@@ -140,7 +153,9 @@ impl FolderView {
                             crate::pindesk::send(pd::mark_task(&t, true), window, cx);
                             // shown at once; the next read brings what PinDesk wrote
                             if let Some(d) = this.pindesk_home.data.as_mut() {
-                                d.tasks.retain(|x| !(x.list == t.list && x.index == t.index && x.project.id == t.project.id));
+                                if let Some(l) = d.lists.iter_mut().find(|l| l.list == t.list && l.project.id == t.project.id) {
+                                    l.open.retain(|x| x.index != t.index);
+                                }
                                 d.open_tasks = d.open_tasks.saturating_sub(1);
                             }
                             this.pindesk_home.read_at = Some(Instant::now());
@@ -148,21 +163,28 @@ impl FolderView {
                         })),
                 );
             }
+            let more = list.open.len().saturating_sub(CARD_TASKS);
+            if more > 0 {
+                let pr = list.project.clone();
+                group = group.child(
+                    div()
+                        .id(("pd-more", g))
+                        .px_2()
+                        .pt_1()
+                        .text_xs()
+                        .text_color(p.accent)
+                        .cursor_pointer()
+                        .child(format!("+{more} {}", t!("görev daha")))
+                        .on_click(move |_, window, cx| crate::pindesk::send(pd::open_project(&pr), window, cx)),
+                );
+            }
             tasks = tasks.child(group);
         }
-        let more = data.open_tasks.saturating_sub(data.tasks.len());
-        if more > 0 {
-            tasks = tasks.child(
-                card().id("pd-more")
-                    .text_xs()
-                    .text_color(p.accent)
-                    .cursor_pointer()
-                    .child(format!("+{more} {}", t!("görev daha")))
-                    .on_click(|_, window, cx| crate::pindesk::send(pd::window("tareas"), window, cx)),
-            );
-        }
-        // the cards sit under their own heading, below the pin groups and chats
-        let tasks_card = v_flex().gap_2().min_w_0().child(div().text_xs().text_color(p.text_secondary).child(format!("{} ({})", t!("Açık görevler"), data.open_tasks))).child(tasks);
+        let tasks_card = v_flex()
+            .gap_2()
+            .min_w_0()
+            .child(div().text_xs().text_color(p.text_secondary).child(format!("{} · {} ({})", t!("Görev listeleri"), t!("Açık görevler"), data.open_tasks)))
+            .child(tasks);
 
         // the pin groups saved in PinDesk (Ctrl+G there): a click only opens PinDesk (no request to open one group is known)
         let mut pin_groups = h_flex().flex_wrap().gap_1p5().items_center().max_w(px(900.));
@@ -216,7 +238,7 @@ impl FolderView {
                     .on_click(move |_, window, cx| crate::pindesk::send(pd::open_project(&pr), window, cx)),
             );
         }
-        let body = v_flex().gap_3().child(pin_groups).child(chats).child(tasks_card).into_any_element();
+        let body = v_flex().gap_3().child(tasks_card).child(pin_groups).child(chats).into_any_element();
         Some(
             v_flex()
                 .gap_3()
