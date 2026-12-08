@@ -1568,7 +1568,8 @@ impl QuickSearch {
         let mut how = how;
         // Opened by typing in a list: Enter (or a click) takes that list to the file, selected, or into the folder; Ctrl+Enter
         // opens it instead.
-        if let (Some(back), Target::Path { path, .. } | Target::Inside { path, .. }) = (&self.back, &item.target) {
+        // (a place inside a file opens the document there, as everywhere: going to the file would lose the page)
+        if let (Some(back), Target::Path { path, .. }) = (&self.back, &item.target) {
             match how {
                 How::Open => {
                     let (view, win, path) = (back.view.clone(), back.window, path.clone());
@@ -1975,6 +1976,7 @@ impl Render for QuickSearch {
             );
         }
         let on_answer = matches!(self.items.get(self.selected), Some(Item { target: Target::Calc { .. }, .. }));
+        let inside_mode = self.inside.is_some();
         let chips = self.chips(&p, cx);
         let back = self.back.is_some();
         let width = WIDTH;
@@ -2074,8 +2076,9 @@ impl Render for QuickSearch {
                                     .border_color(p.divider)
                                     .text_xs()
                                     .text_color(p.text_tertiary)
-                                    .when(!on_answer && !back, |d| d.child(t!("Enter: aç")).child(t!("Ctrl+Enter: klasörde göster")).child(t!("Shift+Enter: önizle")))
-                                    .when(!on_answer && back, |d| d.child(t!("Enter: konumuna git ve seç")).child(t!("Ctrl+Enter: aç")).child(t!("Shift+Enter: önizle")))
+                                    .when(!on_answer && !back && !inside_mode, |d| d.child(t!("Enter: aç")).child(t!("Ctrl+Enter: klasörde göster")).child(t!("Shift+Enter: önizle")))
+                                    .when(!on_answer && back && !inside_mode, |d| d.child(t!("Enter: konumuna git ve seç")).child(t!("Ctrl+Enter: aç")).child(t!("Shift+Enter: önizle")))
+                                    .when(!on_answer && inside_mode, |d| d.child(t!("Enter: o sayfada aç")).child(t!("Ctrl+Enter: klasörde göster")))
                                     .when(on_answer, |d| d.child(format!("Enter: {}", t!("Panoya kopyala"))))
                                     .child(t!("Esc: kapat")),
                             )

@@ -2781,6 +2781,8 @@ pub const EN: &[(&str, &str)] = &[
     ("Belgeler, resimler, müzik, video, arşivler ve programlar; .h, .pod, .tgz gibi dosyalar çıkmaz. Uzantıyı yazınca yine bulunur", "Documents, pictures, music, video, archives and programs; files like .h, .pod, .tgz are left out. Typing the extension still finds them"),
     ("Sonuçların sırası", "Order of the results"),
     ("Slayt", "Slide"),
+    ("Enter: o sayfada aç", "Enter: open at that page"),
+    ("Belge sayfası", "Page"),
     ("Çalışma sayfası", "Sheet"),
     ("bulunamadı", "not found"),
     ("Bu PDF taranmış bir resim: içinde aranacak metin yok", "This PDF is a scanned picture: there is no text to search"),

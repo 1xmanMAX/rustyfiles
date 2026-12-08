@@ -230,7 +230,7 @@ fn text_of(path: &Path) -> Read {
 fn place_label(place: &rf_win::doc_text::Place) -> String {
     use rf_win::doc_text::Place;
     match place {
-        Place::Page(n) => format!("{} {n}", t!("Sayfa")),
+        Place::Page(n) => format!("{} {n}", t!("Belge sayfası")),
         Place::Slide(n) => format!("{} {n}", t!("Slayt")),
         Place::Sheet(name) => format!("{}: {name}", t!("Çalışma sayfası")),
         Place::Line(n) => format!("{} {n}", t!("Satır")),
