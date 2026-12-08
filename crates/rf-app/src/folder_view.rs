@@ -5275,7 +5275,7 @@ impl FolderView {
     }
 
     /// Explorer-style type-ahead: typing selects the next item whose name starts with the typed text.
-    fn on_typeahead(&mut self, ev: &KeyDownEvent, cx: &mut Context<Self>) {
+    fn on_typeahead(&mut self, ev: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         let m = &ev.keystroke.modifiers;
         // Ctrl+Alt together is AltGr on Windows (Turkish Q: AltGr+ı = i, AltGr+Q = @): that is text
         let altgr = m.control && m.alt;
@@ -5327,13 +5327,17 @@ impl FolderView {
             (s.type_to_search, s.type_to_filter, s.type_to_hypersearch)
         };
         // (Settings → "Typing in a folder" → every drive: HyperSearch opens with the letter, over the index of every drive)
-        if !ch.is_empty() && to_hyper && !self.picking && !ch.trim().is_empty() {
+        // In an Open/Save dialog of another program it always does (the user: "a page asks me for a file to upload: I just start
+        // typing and it finds it"), over the whole PC first; Tab narrows it to the folder.
+        if !ch.is_empty() && (to_hyper || self.picking) && !ch.trim().is_empty() {
             // (in a folder it offers "this folder" first, and Tab widens it to every drive)
             let here = match self.location() {
                 Location::Path(p) => Some(p.clone()),
                 _ => None,
             };
-            crate::quick_search::open_in(ch.clone(), here, cx);
+            // what is picked there comes back to this view: it goes to the file's folder and selects it
+            let back = crate::quick_search::Back { view: cx.entity().downgrade(), window: window.window_handle(), whole: self.picking };
+            crate::quick_search::open_in(ch.clone(), here, Some(back), cx);
             cx.stop_propagation();
             return;
         }
@@ -5786,6 +5790,21 @@ impl FolderView {
 
     pub(crate) fn set_reselect(&mut self, name: String) {
         self.reselect = Some(name);
+    }
+
+    /// Goes to where `path` is and selects it there (a folder is opened instead): HyperSearch's result picked in a tab or in an
+    /// Open/Save dialog, so that the file is right there to drag, send or open with the dialog's button.
+    pub(crate) fn go_and_select(&mut self, path: &std::path::Path, cx: &mut Context<Self>) {
+        if path.is_dir() {
+            self.navigate(Location::Path(path.to_path_buf()), cx);
+            return;
+        }
+        let (Some(dir), Some(name)) = (path.parent(), path.file_name()) else { return };
+        let here = matches!(self.location(), Location::Path(p) if p.to_string_lossy().trim_end_matches('\\').eq_ignore_ascii_case(dir.to_string_lossy().trim_end_matches('\\')));
+        if !here {
+            self.navigate(Location::Path(dir.to_path_buf()), cx);
+        }
+        self.select_now(name.to_string_lossy().into_owned(), cx);
     }
 
     /// Selects `name` and scrolls to it: now when the folder is listed, or once it is.
@@ -8951,10 +8970,10 @@ impl Render for FolderView {
                 let bg = this.selected.is_empty();
                 this.show_context_menu(bg, window, cx)
             }))
-            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| {
+            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {
                 // a key ends a wheel click's auto-scroll (and still does its own job)
                 this.end_autoscroll(cx);
-                this.on_typeahead(ev, cx)
+                this.on_typeahead(ev, window, cx)
             }))
             .on_mouse_down(MouseButton::Middle, cx.listener(|this, ev: &MouseDownEvent, window, cx| this.begin_autoscroll(ev.position, window, cx)))
             .on_mouse_down(

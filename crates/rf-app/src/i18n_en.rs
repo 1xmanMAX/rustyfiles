@@ -2800,4 +2800,8 @@ pub const EN: &[(&str, &str)] = &[
     ("Tab: değiştir", "Tab: switch"),
     ("Ctrl+F: içinde ara", "Ctrl+F: search inside"),
     ("Emin misiniz? Onaylamak için Enter'a yeniden basın", "Are you sure? Press Enter again to confirm"),
+    ("Enter: konumuna git ve seç", "Enter: go to it, selected"),
+    ("Ctrl+Enter: aç", "Ctrl+Enter: open"),
+    ("Enter: seç · Ctrl+F: içinde ara", "Enter: select · Ctrl+F: search inside"),
+    ("Dosyalar", "Files"),
 ];

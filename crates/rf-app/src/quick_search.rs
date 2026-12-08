@@ -726,6 +726,8 @@ pub enum Section {
     Settings,
     /// What PinDesk's launcher answered for `p ...`.
     PinDesk,
+    /// Folders found by name, above the files (the user: "tell folders and files apart").
+    Folders,
     Files,
     /// Lines inside the file being searched (`QuickSearch::inside`).
     Inside,
@@ -781,6 +783,16 @@ pub(crate) fn file_name(p: &Path) -> String {
     p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| p.to_string_lossy().into_owned())
 }
 
+/// Folders found by name get a section of their own, above the files.
+pub(crate) fn split_folders(items: &mut [Item]) {
+    for i in items.iter_mut() {
+        if i.section == Section::Files && matches!(i.target, Target::Path { dir: true, .. }) {
+            i.section = Section::Folders;
+        }
+    }
+    items.sort_by_key(|i| i.section);
+}
+
 /// Where the search looks besides everywhere: one folder and what is under it, or inside one file.
 #[derive(Clone, Default)]
 struct Mode {
@@ -807,6 +819,7 @@ fn search(query: &str, engine: WebSearch, with_bookmarks: bool, index_on: bool, 
         }
         let hidden = INCLUDE_HIDDEN.load(std::sync::atomic::Ordering::Relaxed);
         let mut items = crate::qs_more::search_under(folder, query, hidden);
+        split_folders(&mut items);
         if let Some(result) = crate::calc::answer(query) {
             items.insert(0, Item { title: result.clone(), detail: t!("Panoya kopyala").to_string(), target: Target::Calc { result }, section: Section::Calc, score: 0 });
         }
@@ -825,6 +838,7 @@ fn search(query: &str, engine: WebSearch, with_bookmarks: bool, index_on: bool, 
         files.items.clear();
     }
     let mut items = merge(query, local, files.items);
+    split_folders(&mut items);
     if let Some(result) = answer {
         items.insert(0, Item { title: result.clone(), detail: t!("Panoya kopyala").to_string(), target: Target::Calc { result }, section: Section::Calc, score: 0 });
     }
@@ -936,6 +950,11 @@ pub(crate) fn set_include_hidden(on: bool) {
 
 pub(crate) fn search_files(query: &str, index_on: bool) -> FilesFound {
     let q = fold(query.trim());
+    // One letter matches millions of names: ranking them all only delays the second letter's search, which comes a moment later
+    // (the window opens with the first letter typed in a folder). The files come from two letters on.
+    if q.chars().count() < 2 && !query.contains(['*', '?']) {
+        return FilesFound { items: Vec::new(), index_building: false, index_off: !index_on };
+    }
     let (used, lift) = lifts(query);
     let mut index_building = false;
     let status = rf_win::indexer::status();
@@ -1082,16 +1101,27 @@ pub fn open_with(text: String, cx: &mut App) {
     }
 }
 
-/// [`open_with`] from a folder's tab: the first search is under `folder` ("this folder"), and Tab widens it to every drive.
-pub fn open_in(text: String, folder: Option<PathBuf>, cx: &mut App) {
+/// Where a search opened by typing in a list (a tab, or an Open/Save dialog) sends what is picked: that view goes to the file's
+/// folder and selects it (the user: "it takes me to where the file is, selected, so I can send it right away").
+pub struct Back {
+    pub view: WeakEntity<crate::folder_view::FolderView>,
+    pub window: AnyWindowHandle,
+    /// Search the whole PC first (an Open/Save dialog: the file is rarely in the folder it opened on); else this folder first.
+    pub whole: bool,
+}
+
+/// [`open_with`] from a folder's list: the first search is under `folder` ("this folder", or the whole PC for a dialog) and Tab
+/// switches; what is picked goes back to the list (`back`).
+pub fn open_in(text: String, folder: Option<PathBuf>, back: Option<Back>, cx: &mut App) {
     let open = host(cx).window.is_some_and(|w| w.update(cx, |_, _, _| ()).is_ok());
-    if !open && let Some(f) = folder {
+    if !open {
         host(cx).window = None;
         toggle(cx);
         if let Some(w) = host(cx).window {
             let _ = w.update(cx, |qs, _, _| {
-                qs.folder = Some(f);
-                qs.whole = false;
+                qs.whole = back.as_ref().is_some_and(|b| b.whole) || folder.is_none();
+                qs.folder = folder;
+                qs.back = back;
             });
         }
     }
@@ -1201,6 +1231,8 @@ pub struct QuickSearch {
     confirm: Option<String>,
     /// A query PinDesk's launcher asked for, to type in at the next frame.
     next_query: Option<String>,
+    /// The list the search was opened from by typing: Enter on a file or folder goes there (`Back`).
+    back: Option<Back>,
 }
 
 impl QuickSearch {
@@ -1273,6 +1305,7 @@ impl QuickSearch {
             inside: None,
             confirm: None,
             next_query: None,
+            back: None,
         };
         this.run_search(cx);
         this
@@ -1416,6 +1449,28 @@ impl QuickSearch {
             return;
         }
         let Some(item) = self.items.get(self.selected).cloned() else { return };
+        let mut how = how;
+        // Opened by typing in a list: Enter (or a click) takes that list to the file, selected, or into the folder; Ctrl+Enter
+        // opens it instead.
+        if let (Some(back), Target::Path { path, .. } | Target::Inside { path, .. }) = (&self.back, &item.target) {
+            match how {
+                How::Open => {
+                    let (view, win, path) = (back.view.clone(), back.window, path.clone());
+                    let query = self.input.read(cx).value().to_string();
+                    remember_for(&query, &item);
+                    close_later(cx);
+                    cx.defer(move |cx| {
+                        let _ = win.update(cx, |_, window, cx| {
+                            window.activate_window();
+                            let _ = view.update(cx, |v, cx| v.go_and_select(&path, cx));
+                        });
+                    });
+                    return;
+                }
+                How::ShowInFolder => how = How::Open,
+                How::Preview => {}
+            }
+        }
         let engine = cx.global::<Settings>().web_search;
         match (&item.target, how) {
             (Target::App { id, name }, _) => {
@@ -1575,7 +1630,8 @@ pub(crate) fn section_title(s: Section) -> &'static str {
         Section::Recent => t!("Son kullanılanlar"),
         Section::Best => t!("En iyi eşleşme"),
         Section::Apps => t!("Uygulamalar"),
-        Section::Files => t!("Dosyalar ve klasörler"),
+        Section::Files => t!("Dosyalar"),
+        Section::Folders => t!("Klasörler"),
         Section::Settings => t!("Ayarlar"),
         Section::Bookmarks => t!("Yer imleri"),
         Section::Web => t!("Web"),
@@ -1704,6 +1760,7 @@ impl Render for QuickSearch {
             };
             let hint = if sel {
                 match &item.target {
+                    Target::Path { dir: false, .. } if self.back.is_some() => t!("Enter: seç · Ctrl+F: içinde ara"),
                     Target::Path { dir: false, .. } => t!("Ctrl+F: içinde ara"),
                     Target::Path { .. } => t!("Ctrl+Enter: klasörde göster"),
                     _ => "Enter",
@@ -1770,6 +1827,7 @@ impl Render for QuickSearch {
         }
         let on_answer = matches!(self.items.get(self.selected), Some(Item { target: Target::Calc { .. }, .. }));
         let chips = self.chips(&p, cx);
+        let back = self.back.is_some();
         let width = WIDTH;
         let vh = window.viewport_size().height;
         let max_h = self.max_h;
@@ -1867,7 +1925,8 @@ impl Render for QuickSearch {
                                     .border_color(p.divider)
                                     .text_xs()
                                     .text_color(p.text_tertiary)
-                                    .when(!on_answer, |d| d.child(t!("Enter: aç")).child(t!("Ctrl+Enter: klasörde göster")).child(t!("Shift+Enter: önizle")))
+                                    .when(!on_answer && !back, |d| d.child(t!("Enter: aç")).child(t!("Ctrl+Enter: klasörde göster")).child(t!("Shift+Enter: önizle")))
+                                    .when(!on_answer && back, |d| d.child(t!("Enter: konumuna git ve seç")).child(t!("Ctrl+Enter: aç")).child(t!("Shift+Enter: önizle")))
                                     .when(on_answer, |d| d.child(format!("Enter: {}", t!("Panoya kopyala"))))
                                     .child(t!("Esc: kapat")),
                             )
