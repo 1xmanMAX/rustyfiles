@@ -2798,8 +2798,6 @@ pub const EN: &[(&str, &str)] = &[
     ("Bir uzantı da olur: .pdf ve adı yalnızca PDF'leri arar", "An extension works too: .pdf and the name searches PDFs only"),
     ("Yalnızca klasörleri ara", "Search folders only"),
     ("Google · öneriler", "Google · suggestions"),
-    ("Yalnızca dosyalar", "Files only"),
-    ("Yalnızca klasörler", "Folders only"),
     ("Yalnızca", "Only"),
     ("Google'da ara", "Search Google"),
     ("Enter: uygulamaya git · Shift+Enter: buraya getir", "Enter: go to the app · Shift+Enter: bring it here"),
