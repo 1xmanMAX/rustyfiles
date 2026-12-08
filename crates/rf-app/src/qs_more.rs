@@ -846,9 +846,13 @@ pub fn pinned_matches(query: &str) -> Vec<Item> {
 }
 
 /// `pinned` first, and the same folders found again by the file search left out.
-pub fn put_pinned_first(items: &mut Vec<Item>, pinned: Vec<Item>) {
+pub fn put_pinned_first(items: &mut Vec<Item>, mut pinned: Vec<Item>) {
     if pinned.is_empty() {
         return;
+    }
+    // the first of them is the best match (above Windows' settings named "Downloads..."), unless what was picked before already is
+    if !items.iter().any(|i| i.section == Section::Best) {
+        pinned[0].section = Section::Best;
     }
     items.retain(|i| !pinned.iter().any(|p| matches!((&p.target, &i.target), (Target::Path { path: a, .. }, Target::Path { path: b, .. }) if a == b)));
     items.splice(0..0, pinned);
