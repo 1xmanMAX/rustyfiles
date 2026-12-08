@@ -40,6 +40,10 @@ Set-Content -Path (Join-Path $demo 'Lista de clientes.xlsx') -Value 'muestra'
 # files named "CB" of every kind: the documents come in a section of their own, .h / .pod / .tgz are left out
 New-Item -ItemType Directory -Force (Join-Path $deep 'CB fotos') | Out-Null
 foreach ($f in 'CB presupuesto.xlsx', 'CB logo.png', 'cb.h', 'cb.pod', 'cb.tgz') { Set-Content -Path (Join-Path $deep $f) -Value "muestra $f" }
+# what is in "CB fotos" (walked into with → in the search), and other folders named Downloads (the pinned one should come first)
+foreach ($f in 'Sesion 1.jpg', 'Sesion 2.jpg', 'Notas.txt') { Set-Content -Path (Join-Path (Join-Path $deep 'CB fotos') $f) -Value "muestra $f" }
+New-Item -ItemType Directory -Force (Join-Path (Join-Path $deep 'CB fotos') 'Elegidas') | Out-Null
+foreach ($d in 'Copia\Downloads', 'Viejo\Downloads') { New-Item -ItemType Directory -Force (Join-Path $demo $d) | Out-Null }
 # a real two-page PDF with text, written by hand (offsets counted), to search inside
 function Write-Pdf([string]$path, [string[]]$pages) {
     $objs = New-Object System.Collections.Generic.List[string]
@@ -173,7 +177,9 @@ Step 'bring-here' {
     Start-Sleep -Seconds 3
     Combo @(0x5B, 0x11, 0x44) 4
     Shot '16a-escritorio-2'
-    Combo @(0x12, 0x20) 3
+    # (the search as its shortcut opens it: its own process, as the runner's Alt+Space does not reach it)
+    Start-Process -FilePath $rfExe -ArgumentList '--quick-search' | Out-Null
+    Start-Sleep -Seconds 4
     Press 'notep' 3
     Shot '16b-buscar-notepad'
     Press '+{ENTER}' 4
@@ -302,6 +308,26 @@ Step 'inside-pdf' {
     Press '^f' 1
     Press 'max' 4
     Shot '12l-dentro-del-pdf-con-pagina'
+    Press '{ESC}' 1
+}
+
+# walking folders in the search: → into "CB fotos", ← back out to the search; then "downl" on the whole PC: the pinned Downloads first
+Step 'browse' {
+    Keys '^l'
+    Keys "$deep{ENTER}" 3
+    Keys '^+1' 2
+    Click 900 670
+    Press 'c' 2
+    Press 'b fot' 3
+    Shot '17a-carpeta-en-busqueda'
+    Press '{RIGHT}' 3
+    Shot '17b-dentro-con-flecha-derecha'
+    Press '{LEFT}' 3
+    Shot '17c-fuera-con-flecha-izquierda'
+    Press '^a' 1
+    Press 'downl' 2
+    Press '{TAB}' 4
+    Shot '17d-descargas-ancladas-primero'
     Press '{ESC}' 1
 }
 

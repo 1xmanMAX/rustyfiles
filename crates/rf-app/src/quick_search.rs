@@ -38,7 +38,13 @@ const FILE_NAME_MATCH: i32 = 60;
 const RUN_COMMAND: i32 = 990;
 /// Results per kind.
 const MAX_APPS: usize = 4;
-const MAX_FILES: usize = 7;
+/// The files shown, and the folders: apart, so folders named exactly as typed never push the files out (the user found nothing but
+/// folders for "pindesk": seven places shared by both were all taken by folders called PinDesk, and the PinDesk-….exe just
+/// downloaded was not among them).
+const MAX_FILES: usize = 25;
+const MAX_DIRS: usize = 6;
+/// The names the index ranks first, among which those shown are chosen (by kind, then the newest files first).
+const FILE_POOL: usize = 300;
 const MAX_BOOKMARKS: usize = 3;
 /// An app list older than this is refreshed (in the background) when the window opens.
 const APPS_STALE: Duration = Duration::from_secs(300);
@@ -851,12 +857,19 @@ struct Mode {
     under: Option<PathBuf>,
     /// Inside this file.
     inside: Option<PathBuf>,
+    /// What is in this folder (walked into with →).
+    browse: Option<PathBuf>,
 }
 
 /// Searches every source for `query` (blocks: run off the UI thread).
 fn search(query: &str, engine: WebSearch, with_bookmarks: bool, index_on: bool, show_recent: bool, mode: Mode) -> Found {
     if let Some(file) = &mode.inside {
         return Found { items: crate::qs_more::inside(file, query), index_building: false, index_off: false };
+    }
+    if let Some(dir) = &mode.browse {
+        let mut items = crate::qs_more::list_folder(dir, query, INCLUDE_HIDDEN.load(std::sync::atomic::Ordering::Relaxed));
+        split_folders(&mut items);
+        return Found { items, index_building: false, index_off: false };
     }
     // `p ...`: PinDesk's launcher answers, as in Flow Launcher (`p` alone lists what it can do)
     if crate::pindesk::installed_cached()
@@ -897,6 +910,8 @@ fn search(query: &str, engine: WebSearch, with_bookmarks: bool, index_on: bool, 
         files.items.clear();
     }
     let mut items = merge(query, local, files.items);
+    // the pinned folders (Downloads, Documents...) before every other folder of their name
+    crate::qs_more::put_pinned_first(&mut items, crate::qs_more::pinned_matches(query));
     split_folders(&mut items);
     if let Some(result) = answer {
         items.insert(0, Item { title: result.clone(), detail: t!("Panoya kopyala").to_string(), target: Target::Calc { result }, section: Section::Calc, score: 0 });
@@ -930,6 +945,9 @@ fn scoped_search(scope: &crate::qs_more::Scope, rest: &str, index_on: bool, mode
         }
         _ => false,
     });
+    if *scope == Scope::Folders && mode.under.is_none() {
+        crate::qs_more::put_pinned_first(&mut items, crate::qs_more::pinned_matches(rest));
+    }
     split_folders(&mut items);
     Found { items, index_building: building, index_off: off }
 }
@@ -1114,7 +1132,7 @@ pub(crate) fn search_files_where(query: &str, index_on: bool, keep: &(dyn Fn(&st
             if glob { Some(500) } else { score(name, &q) }
         };
         let hidden = INCLUDE_HIDDEN.load(std::sync::atomic::Ordering::Relaxed);
-        if let Some(found) = rf_win::indexer::search_ranked(query.trim(), &root, hidden, 60, &rank) {
+        if let Some(found) = rf_win::indexer::search_ranked(query.trim(), &root, hidden, FILE_POOL, &rank) {
             for (_, p) in found {
                 if !crate::qs_more::noise_path(&p, &q) {
                     add(p, &mut hits);
@@ -1141,13 +1159,29 @@ pub(crate) fn search_files_where(query: &str, index_on: bool, keep: &(dyn Fn(&st
         })
         .collect();
     f.sort_by_key(|i| std::cmp::Reverse(i.score));
-    f.truncate(MAX_FILES);
-    for i in &mut f {
-        if let Target::Path { path, dir } = &mut i.target {
-            *dir = std::fs::metadata(&*path).is_ok_and(|m| m.is_dir());
+    FilesFound { items: newest_first(f), index_building, index_off }
+}
+
+/// Of what matched the name (best first): the best folders, then the files from the newest to the oldest (the user: "the most
+/// recent files first"), each kind to its own cap. Reads each candidate's metadata (blocks: the search's background task).
+pub(crate) fn newest_first(found: Vec<Item>) -> Vec<Item> {
+    let mut dirs = Vec::new();
+    let mut files: Vec<(std::time::SystemTime, Item)> = Vec::new();
+    for mut i in found {
+        let Target::Path { path, dir } = &mut i.target else { continue };
+        let Ok(meta) = std::fs::metadata(&*path) else { continue };
+        *dir = meta.is_dir();
+        if *dir {
+            if dirs.len() < MAX_DIRS {
+                dirs.push(i);
+            }
+        } else {
+            files.push((meta.modified().unwrap_or(std::time::UNIX_EPOCH), i));
         }
     }
-    FilesFound { items: f, index_building, index_off }
+    files.sort_by(|a, b| b.0.cmp(&a.0));
+    dirs.extend(files.into_iter().take(MAX_FILES).map(|(_, i)| i));
+    dirs
 }
 
 /// What was opened before (for the candidates it adds) and what use lifts an item by for this query: how often it is opened
@@ -1206,7 +1240,11 @@ fn host(cx: &mut App) -> &mut Host {
 
 pub fn close(cx: &mut App) {
     if let Some(w) = host(cx).window.take() {
-        let _ = w.update(cx, |_, window, _| window.remove_window());
+        let _ = w.update(cx, |qs, window, cx| {
+            // kept for the next opening by the shortcut (`restore_saved`)
+            qs.save(cx);
+            window.remove_window()
+        });
     }
 }
 
@@ -1216,7 +1254,7 @@ pub fn open_with(text: String, cx: &mut App) {
     let open = host(cx).window.is_some_and(|w| w.update(cx, |_, _, _| ()).is_ok());
     if !open {
         host(cx).window = None;
-        toggle(cx);
+        show(cx);
     }
     if let Some(w) = host(cx).window {
         let _ = w.update(cx, |qs, window, cx| {
@@ -1242,7 +1280,7 @@ pub fn open_in(text: String, folder: Option<PathBuf>, back: Option<Back>, cx: &m
     let open = host(cx).window.is_some_and(|w| w.update(cx, |_, _, _| ()).is_ok());
     if !open {
         host(cx).window = None;
-        toggle(cx);
+        show(cx);
         if let Some(w) = host(cx).window {
             let _ = w.update(cx, |qs, _, _| {
                 qs.whole = back.as_ref().is_some_and(|b| b.whole) || folder.is_none();
@@ -1264,6 +1302,15 @@ pub fn toggle(cx: &mut App) {
         }
         host(cx).window = None;
     }
+    show(cx);
+    // the shortcut opens it where it was left (typing a letter in a list, `open_with`, starts afresh)
+    if let Some(w) = host(cx).window {
+        let _ = w.update(cx, |qs, _, cx| qs.restore_saved(cx));
+    }
+}
+
+/// The window, opened empty.
+fn show(cx: &mut App) {
     let images = match host(cx).images.clone() {
         Some(i) => i,
         None => {
@@ -1359,7 +1406,48 @@ pub struct QuickSearch {
     next_query: Option<String>,
     /// The list the search was opened from by typing: Enter on a file or folder goes there (`Back`).
     back: Option<Back>,
+    /// Walking folders in the search: the folder listed (→ on a folder's row went in), and the way back (← comes out).
+    browse: Option<PathBuf>,
+    trail: Vec<Crumb>,
+    /// The row to select when the next results come (back out of a folder: the one that was selected there).
+    restore: Option<Restore>,
+    /// The text typed in at the next frame is selected whole (the search opened again where it was left).
+    select_next: bool,
+    /// A press on a row (its index and where), which becomes a drag of its file when the pointer moves on (`drag_threshold`).
+    press: Option<(usize, Point<Pixels>)>,
+    /// The press became a drag: its release is no click.
+    dragged: bool,
 }
+
+/// Where the search was before → went into a folder.
+#[derive(Clone)]
+struct Crumb {
+    query: String,
+    browse: Option<PathBuf>,
+    selected: usize,
+}
+
+#[derive(Clone)]
+enum Restore {
+    Row(usize),
+    Path(PathBuf),
+}
+
+/// How far the pointer moves with the button down before a press on a row becomes a drag of its file.
+const DRAG_PX: f32 = 6.;
+
+/// What the search held when it closed, given back when the shortcut opens it again (the user: "I come back and it is where I was,
+/// with what I typed, selected").
+#[derive(Clone)]
+struct Saved {
+    query: String,
+    inside: Option<PathBuf>,
+    browse: Option<PathBuf>,
+    trail: Vec<Crumb>,
+    selected: usize,
+}
+
+static SAVED: std::sync::Mutex<Option<Saved>> = std::sync::Mutex::new(None);
 
 impl QuickSearch {
     fn new(images: Entity<ImageCache>, max_h: f32, glassy: bool, window: &mut Window, cx: &mut Context<Self>) -> Self {
@@ -1432,6 +1520,12 @@ impl QuickSearch {
             confirm: None,
             next_query: None,
             back: None,
+            browse: None,
+            trail: Vec::new(),
+            restore: None,
+            select_next: false,
+            press: None,
+            dragged: false,
         };
         this.run_search(cx);
         this
@@ -1450,7 +1544,7 @@ impl QuickSearch {
         let query = self.input.read(cx).value().to_string();
         let s = cx.global::<Settings>();
         let (engine, with_bookmarks, index_on, show_recent) = (s.web_search, s.quick_search_bookmarks, s.name_index, s.quick_search_recent);
-        let mode = Mode { under: self.folder.clone().filter(|_| !self.whole), inside: self.inside.clone() };
+        let mode = Mode { under: self.folder.clone().filter(|_| !self.whole), inside: self.inside.clone(), browse: self.browse.clone() };
         let work = cx.background_spawn(async move { search(&query, engine, with_bookmarks, index_on, show_recent, mode) });
         self._search = Some(cx.spawn(async move |this, cx| {
             let found = work.await;
@@ -1465,7 +1559,11 @@ impl QuickSearch {
                 this.index_off = found.index_off;
                 this.items_generation = generation;
                 if !again {
-                    this.selected = 0;
+                    this.selected = match this.restore.take() {
+                        Some(Restore::Row(r)) => r.min(this.items.len().saturating_sub(1)),
+                        Some(Restore::Path(p)) => this.items.iter().position(|i| matches!(&i.target, Target::Path { path, .. } if *path == p)).unwrap_or(0),
+                        None => 0,
+                    };
                     this.reveal = true;
                 } else {
                     this.selected = this.selected.min(this.items.len().saturating_sub(1));
@@ -1523,6 +1621,69 @@ impl QuickSearch {
         cx.notify();
     }
 
+    /// → on a folder's row: what is in it is listed here, to walk on (the user: "right arrow goes into the folder").
+    fn enter_folder(&mut self, cx: &mut Context<Self>) -> bool {
+        let Some(Item { target: Target::Path { path, dir: true }, .. }) = self.items.get(self.selected) else { return false };
+        let path = path.clone();
+        self.trail.push(Crumb { query: self.input.read(cx).value().to_string(), browse: self.browse.clone(), selected: self.selected });
+        self.browse = Some(path);
+        self.inside = None;
+        self.restore = Some(Restore::Row(0));
+        self.next_query = Some(String::new());
+        cx.notify();
+        true
+    }
+
+    /// ← while walking folders: back to where → was pressed (the search, or the folder before), its row selected again; with no
+    /// way back (the search opened again in a folder), up to the folder that holds it.
+    fn leave_folder(&mut self, cx: &mut Context<Self>) -> bool {
+        let Some(dir) = self.browse.clone() else { return false };
+        match self.trail.pop() {
+            Some(c) => {
+                self.browse = c.browse;
+                self.restore = Some(Restore::Row(c.selected));
+                self.next_query = Some(c.query);
+            }
+            None => {
+                self.browse = dir.parent().map(Path::to_path_buf);
+                self.restore = Some(Restore::Path(dir));
+                self.next_query = Some(String::new());
+            }
+        }
+        cx.notify();
+        true
+    }
+
+    /// What is kept for the next opening (`SAVED`).
+    fn save(&self, cx: &App) {
+        let saved = Saved {
+            query: self.input.read(cx).value().to_string(),
+            inside: self.inside.clone(),
+            browse: self.browse.clone(),
+            trail: self.trail.clone(),
+            selected: self.selected,
+        };
+        if let Ok(mut s) = SAVED.lock() {
+            *s = Some(saved);
+        }
+    }
+
+    /// Opened again by the shortcut: back where it was left, the text selected (typing replaces it, an arrow or a click keeps it).
+    fn restore_saved(&mut self, cx: &mut Context<Self>) {
+        let Some(saved) = SAVED.lock().ok().and_then(|s| s.clone()) else { return };
+        if saved.query.is_empty() && saved.inside.is_none() && saved.browse.is_none() {
+            return;
+        }
+        // (a file or folder that is gone since: the plain search)
+        self.inside = saved.inside.filter(|p| p.is_file());
+        self.browse = saved.browse.filter(|p| p.is_dir());
+        self.trail = if self.browse.is_some() { saved.trail } else { Vec::new() };
+        self.restore = Some(Restore::Row(saved.selected));
+        self.select_next = true;
+        self.next_query = Some(saved.query);
+        cx.notify();
+    }
+
     /// The chips under the box: the file searched inside, or "this folder" and "every drive" when opened from a folder's tab.
     fn chips(&self, p: &Palette, cx: &mut Context<Self>) -> Option<AnyElement> {
         let chip = |id: &'static str, icon: L, label: String, on: bool| {
@@ -1550,6 +1711,23 @@ impl QuickSearch {
                         .on_click(cx.listener(|this, _, _, cx| this.leave_inside(cx))),
                 )
                 .child(div().text_xs().text_color(p.text_tertiary).child(t!("Boşken Backspace: geri")))
+                .into_any_element(),
+            );
+        }
+        // walking folders: the one listed, × or ← back out
+        if let Some(dir) = &self.browse {
+            return Some(
+                row.child(
+                    chip("qs-browse", L::Folder, file_name(dir), true)
+                        .child(Icon::new(L::X).size(px(11.)))
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.trail.clear();
+                            this.browse = None;
+                            this.next_query = Some(String::new());
+                            cx.notify();
+                        })),
+                )
+                .child(div().text_xs().text_color(p.text_tertiary).child(t!("←: geri")))
                 .into_any_element(),
             );
         }
@@ -1895,7 +2073,13 @@ fn img_el(i: Arc<RenderImage>) -> impl IntoElement {
 impl Render for QuickSearch {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         if let Some(q) = self.next_query.take() {
-            self.input.update(cx, |s, cx| s.set_value(q, window, cx));
+            let select = std::mem::take(&mut self.select_next);
+            self.input.update(cx, |s, cx| {
+                s.set_value(q, window, cx);
+                if select {
+                    s.select_all(window, cx);
+                }
+            });
             self.run_search(cx);
         }
         let p = Palette::for_window(window);
@@ -1950,7 +2134,7 @@ impl Render for QuickSearch {
                     Target::Path { dir: false, .. } if self.back.is_some() => t!("Enter: seç · Ctrl+F: içinde ara"),
                     Target::Path { dir: false, .. } => t!("Ctrl+F: içinde ara"),
                     Target::Path { .. } if self.back.is_some() => t!("Enter: klasöre gir"),
-                    Target::Path { .. } => t!("Ctrl+Enter: klasörde göster"),
+                    Target::Path { .. } => t!("→: içine gir · Ctrl+Enter: klasörde göster"),
                     Target::App { .. } => t!("Enter: uygulamaya git · Shift+Enter: buraya getir"),
                     _ => "Enter",
                 }
@@ -1959,6 +2143,10 @@ impl Render for QuickSearch {
             };
             let icon = self.icon(item, &p, cx);
             let recent = item.section == Section::Recent;
+            let drag_path = match &item.target {
+                Target::Path { path, .. } | Target::Inside { path, .. } => Some(path.clone()),
+                _ => None,
+            };
             list = list.child(
                 h_flex()
                     .id(("qs", ix))
@@ -2016,7 +2204,33 @@ impl Render for QuickSearch {
                                 })),
                         )
                     })
+                    // a file or folder is dragged out of the list, onto a chat (WhatsApp, Telegram), a mail or a folder
+                    .when_some(drag_path, |d, path| {
+                        d.on_mouse_down(MouseButton::Left, cx.listener(move |this, ev: &MouseDownEvent, _, _| {
+                            this.press = Some((ix, ev.position));
+                            this.dragged = false;
+                        }))
+                        .on_mouse_move(cx.listener(move |this, ev: &MouseMoveEvent, _, cx| {
+                            let Some((at, from)) = this.press else { return };
+                            if at != ix || ev.pressed_button != Some(MouseButton::Left) {
+                                return;
+                            }
+                            let d = ev.position - from;
+                            if f32::from(d.x).abs() < DRAG_PX && f32::from(d.y).abs() < DRAG_PX {
+                                return;
+                            }
+                            this.press = None;
+                            this.dragged = true;
+                            this.selected = ix;
+                            cx.notify();
+                            crate::ops::drag_paths_out(vec![path.clone()]);
+                        }))
+                    })
                     .on_click(cx.listener(move |this, ev: &ClickEvent, _, cx| {
+                        this.press = None;
+                        if std::mem::take(&mut this.dragged) {
+                            return;
+                        }
                         this.selected = ix;
                         let m = ev.modifiers();
                         this.activate(if m.control { How::ShowInFolder } else if m.shift { How::Preview } else { How::Open }, cx);
@@ -2079,6 +2293,20 @@ impl Render for QuickSearch {
                     "backspace" if this.inside.is_some() && this.input.read(cx).value().is_empty() => {
                         cx.stop_propagation();
                         this.leave_inside(cx);
+                    }
+                    // → on a folder's row (the caret at the end of the text, where → has nothing to do in it) goes into the folder;
+                    // ← while walking folders (the caret at the start, or nothing typed) comes back out
+                    "right" if !m.shift && !m.control && {
+                        let s = this.input.read(cx);
+                        s.cursor() >= s.value().len()
+                    } && this.enter_folder(cx) => {
+                        cx.stop_propagation();
+                    }
+                    "left" if !m.shift && !m.control && this.browse.is_some() && this.input.read(cx).cursor() == 0 && this.leave_folder(cx) => {
+                        cx.stop_propagation();
+                    }
+                    "backspace" if this.browse.is_some() && this.input.read(cx).value().is_empty() && this.leave_folder(cx) => {
+                        cx.stop_propagation();
                     }
                     "enter" => {
                         cx.stop_propagation();

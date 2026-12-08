@@ -447,11 +447,10 @@ pub fn search_under(folder: &Path, query: &str, include_hidden: bool) -> Vec<Ite
         })
         .collect();
     items.sort_by_key(|i| std::cmp::Reverse(i.score));
-    items.truncate(MAX_UNDER);
-    items
+    crate::quick_search::newest_first(items)
 }
 
-const MAX_UNDER: usize = 40;
+const MAX_UNDER: usize = 150;
 const WALK_MOST: usize = 200_000;
 const WALK_TIME: Duration = Duration::from_millis(1500);
 
@@ -504,9 +503,77 @@ fn list_under(folder: &Path, include_hidden: bool) -> Vec<(String, PathBuf)> {
     out
 }
 
+// ---------------------------------------------------------------------------------------------
+// Walking folders in the search
+
+/// The most entries of one folder listed while walking folders in HyperSearch.
+const MAX_LISTED: usize = 400;
+
+/// What is in `dir`, for walking folders inside HyperSearch (→ on a folder goes in, ← comes back out: the user's "navigate in
+/// the search itself"): its folders first, then its files, by name; `query` keeps the names that hold it. Hidden items only when
+/// they are shown; files nobody opens follow the same filters as the search.
+pub fn list_folder(dir: &Path, query: &str, include_hidden: bool) -> Vec<Item> {
+    let q = fold(query.trim());
+    let Ok(rd) = std::fs::read_dir(dir) else { return Vec::new() };
+    let mut found: Vec<(bool, String, PathBuf)> = Vec::new();
+    for e in rd.flatten() {
+        let name = e.file_name().to_string_lossy().into_owned();
+        let Ok(meta) = e.metadata() else { continue };
+        #[cfg(windows)]
+        let hidden = {
+            use std::os::windows::fs::MetadataExt;
+            // FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM
+            meta.file_attributes() & 0x6 != 0
+        };
+        #[cfg(not(windows))]
+        let hidden = false;
+        if !include_hidden && (hidden || name.starts_with('.')) {
+            continue;
+        }
+        let is_dir = meta.is_dir();
+        if !is_dir && noise_name(&name, &q) {
+            continue;
+        }
+        if !q.is_empty() && !fold(&name).contains(&q) {
+            continue;
+        }
+        found.push((is_dir, name, e.path()));
+        if found.len() >= MAX_LISTED * 4 {
+            break;
+        }
+    }
+    found.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.to_lowercase().cmp(&b.1.to_lowercase())));
+    found.truncate(MAX_LISTED);
+    found
+        .into_iter()
+        .map(|(is_dir, name, path)| Item {
+            title: name,
+            detail: String::new(),
+            target: Target::Path { path, dir: is_dir },
+            section: if is_dir { Section::Folders } else { Section::Files },
+            score: 0,
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_folder_lists_its_folders_first_then_its_files() {
+        let d = std::env::temp_dir().join(format!("rf-qs-list-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(d.join("Zeta")).unwrap();
+        std::fs::create_dir_all(d.join("alfa")).unwrap();
+        for f in ["b.pdf", "A.docx", "cache.tmp"] {
+            std::fs::write(d.join(f), "x").unwrap();
+        }
+        let names = |q: &str| list_folder(&d, q, false).into_iter().map(|i| i.title).collect::<Vec<_>>();
+        assert_eq!(names(""), ["alfa", "Zeta", "A.docx", "b.pdf"], "folders first, by name; no cache file");
+        assert_eq!(names("ALF"), ["alfa"]);
+        let _ = std::fs::remove_dir_all(&d);
+    }
 
     #[test]
     fn the_keyword_takes_what_follows_it() {
@@ -725,4 +792,64 @@ mod scope_tests {
         assert_eq!(site_of("https://www.google.com/search?q=x"), Some(Scope::Google));
         assert_eq!(site_of("https://example.com"), None);
     }
+}
+
+/// The folders pinned in the sidebar (Settings' pins, or Windows' own: Desktop, Downloads, Documents...), which a search names
+/// before any other folder of the same name (the user: "I have several Downloads; the one I want is the one with its quick
+/// access, the one I go to all the time").
+static PINNED: std::sync::RwLock<Option<Vec<PathBuf>>> = std::sync::RwLock::new(None);
+
+pub fn set_pinned(pins: Option<Vec<PathBuf>>) {
+    if let Ok(mut p) = PINNED.write() {
+        *p = pins;
+    }
+}
+
+/// Above any other folder's score: a pinned folder that matches leads the folders.
+const PINNED_LIFT: i32 = 5_000;
+
+/// The pinned folders whose name matches `query`: the name on disk (`Downloads`), the name Windows shows for it in its language
+/// (`Descargas`), and the app's own (`İndirilenler`). Touches the disk (the shown name): called from the search's worker.
+pub fn pinned_matches(query: &str) -> Vec<Item> {
+    let q = fold(query.trim());
+    if q.chars().count() < 2 {
+        return Vec::new();
+    }
+    let known = rf_win::known_folders();
+    let pins: Vec<PathBuf> = match PINNED.read().ok().and_then(|p| p.clone()) {
+        Some(p) => p,
+        None => known.iter().map(|(_, p)| p.clone()).collect(),
+    };
+    let mut out: Vec<Item> = pins
+        .into_iter()
+        .filter_map(|path| {
+            let mut names = vec![crate::quick_search::file_name(&path)];
+            if let Some(l) = rf_win::localized::folder_label(&path, None) {
+                names.push(l.to_string());
+            }
+            if let Some((k, _)) = known.iter().find(|(_, p)| *p == path) {
+                names.push(k.title().to_string());
+            }
+            let s = names.iter().filter_map(|n| score_with(n, &q, false)).max()?;
+            let title = names.get(1).cloned().unwrap_or_else(|| names[0].clone());
+            Some(Item {
+                score: s + PINNED_LIFT,
+                title,
+                detail: path.display().to_string(),
+                section: Section::Folders,
+                target: Target::Path { path, dir: true },
+            })
+        })
+        .collect();
+    out.sort_by_key(|i| std::cmp::Reverse(i.score));
+    out
+}
+
+/// `pinned` first, and the same folders found again by the file search left out.
+pub fn put_pinned_first(items: &mut Vec<Item>, pinned: Vec<Item>) {
+    if pinned.is_empty() {
+        return;
+    }
+    items.retain(|i| !pinned.iter().any(|p| matches!((&p.target, &i.target), (Target::Path { path: a, .. }, Target::Path { path: b, .. }) if a == b)));
+    items.splice(0..0, pinned);
 }

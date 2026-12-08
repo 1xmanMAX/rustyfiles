@@ -845,6 +845,8 @@ pub const EN: &[(&str, &str)] = &[
     ("Web", "Web"),
     ("için webde ara", "search the web"),
     ("Ctrl+Enter: klasörde göster", "Ctrl+Enter: show in folder"),
+    ("→: içine gir · Ctrl+Enter: klasörde göster", "→: go in · Ctrl+Enter: show in folder"),
+    ("←: geri", "←: back"),
     ("Dosya dizini hazırlanıyor: bazı dosyalar henüz çıkmayabilir", "The file index is being built: some files may not show yet"),
     ("Enter: aç", "Enter: open"),
     ("Shift+Enter: önizle", "Shift+Enter: preview"),
