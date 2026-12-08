@@ -35,6 +35,7 @@ foreach ($f in 'Notas.txt', 'Presupuesto.xlsx', 'Informe final.pdf', 'Logo.png',
 foreach ($f in 'Portada.png', 'Boceto 1.png', 'Boceto 2.png', 'Guía de estilo.pdf', 'Paleta.txt') {
     Set-Content -Path (Join-Path $deep $f) -Value "muestra $f"
 }
+Set-Content -Path (Join-Path $deep 'Paleta.txt') -Value "Colores del cliente A`nAzul corporativo #0A84FF`nRojo de alerta #FF453A`nGris de fondo #F2F2F2`nAzul claro para enlaces #64B5F6"
 foreach ($f in 'Brief.docx', 'Cronograma.xlsx') { Set-Content -Path (Join-Path (Split-Path $deep) $f) -Value "muestra $f" }
 
 # --- rustyfiles' own settings folder, a few files tagged (default tag ids: 1 red, 2 orange, 4 green, 5 blue) -----------------
@@ -96,6 +97,8 @@ function Shot([string]$name) {
     Write-Host "shot $name"
 }
 function Front { [W]::SetForegroundWindow($script:hwnd) | Out-Null }
+# keys to whatever window has the foreground (HyperSearch's own: bringing the main window forward would close it)
+function Press([string]$k, [int]$wait = 1) { $shell.SendKeys($k); Start-Sleep -Seconds $wait }
 function Keys([string]$k, [int]$wait = 1) { Front; $shell.SendKeys($k); Start-Sleep -Seconds $wait }
 function Click([int]$x, [int]$y, [switch]$Right) {
     [W]::SetCursorPos($x, $y) | Out-Null; Start-Sleep -Milliseconds 200
@@ -175,14 +178,37 @@ Step 'columns' {
     Shot '11-columnas'
 }
 
-# typing in the list: HyperSearch over every drive
+# typing in a folder: HyperSearch under that folder first, Tab for the whole PC, Ctrl+F inside a file, commands, PinDesk
 Step 'search' {
-    Click 600 300
-    Keys 'boceto' 2
-    # the runner's C: holds millions of files: the index takes a while, and the open search fills in once it is ready
-    Start-Sleep -Seconds 40
-    Shot '12-escribir-busca'
-    Keys '{ESC}' 1
+    Keys '^l'
+    Keys "$deep{ENTER}" 3
+    Click 900 600
+    Press 'b' 2
+    Press 'oceto' 3
+    Shot '12-buscar-en-esta-carpeta'
+    Press '{TAB}' 5
+    Shot '12b-buscar-en-todo-el-equipo'
+    Press '{TAB}' 1
+    Press '^a' 1
+    Press 'paleta' 3
+    Press '^f' 1
+    Press 'azul' 3
+    Shot '12c-buscar-dentro-del-archivo'
+    Press '{BACKSPACE 4}' 1
+    Press '{BACKSPACE}' 2
+    Press '{TAB}' 1
+    Press '^a' 1
+    Press 'apagar' 3
+    Shot '12d-comandos'
+    # (the first Enter only asks: the second would shut the runner down, and is never sent)
+    Press '{ENTER}' 1
+    Shot '12e-comando-pide-confirmar'
+    Press '^a' 1
+    Press 'p ' 4
+    Shot '12f-pindesk'
+    Press 't comprar leche' 4
+    Shot '12g-pindesk-tarea'
+    Press '{ESC}' 1
 }
 
 Step 'home' {

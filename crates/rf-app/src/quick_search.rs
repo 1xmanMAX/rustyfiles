@@ -391,7 +391,7 @@ pub(crate) fn remember_for(query: &str, item: &Item) {
 
 pub(crate) fn remember(item: &Item) {
     // a typed web search or calculation is not something to offer again (and stays off the disk)
-    if matches!(item.target, Target::Web { .. } | Target::Calc { .. }) {
+    if matches!(item.target, Target::Web { .. } | Target::Calc { .. } | Target::PinDesk { .. } | Target::Inside { .. }) {
         return;
     }
     let key = item.target.key();
@@ -552,7 +552,7 @@ pub(crate) fn best_is_a_file(query: &str) -> bool {
 /// Keeps the choice of `target` for the typed `query` (not a web search, not without a query). The use count is another matter
 /// ([`remember`]).
 pub(crate) fn remember_pick(query: &str, target: &Target) {
-    if matches!(target, Target::Web { .. } | Target::Calc { .. }) {
+    if matches!(target, Target::Web { .. } | Target::Calc { .. } | Target::PinDesk { .. } | Target::Inside { .. }) {
         return;
     }
     let key = target.key();
@@ -686,6 +686,13 @@ pub enum Target {
     Setting { launch: String, name: String },
     /// The answer to a typed calculation (`calc.rs`): copied, never opened or remembered.
     Calc { result: String },
+    /// A command of the system (`qs_more::find_commands`): lock, shut down...
+    Command { id: String },
+    /// A result of PinDesk's launcher (`qs_more::pindesk_results`): the Flow request Enter sends it, its picture (a file, or
+    /// `glyph:` and a Segoe Fluent Icons character) and whether the search stays open after it. Never remembered.
+    PinDesk { action: String, icon: String, keep: bool },
+    /// A line inside a file (from 1), or a document to open in PinDesk searching `query` (`line` None). Never remembered.
+    Inside { path: PathBuf, line: Option<u32>, query: String },
 }
 
 impl Target {
@@ -697,6 +704,9 @@ impl Target {
             Target::Web { query } => format!("web:{query}"),
             Target::Setting { launch, name } => format!("setting:{launch}:{}", name.to_lowercase()),
             Target::Calc { result } => format!("calc:{result}"),
+            Target::Command { id } => format!("cmd:{id}"),
+            Target::PinDesk { action, .. } => format!("pindesk:{action}"),
+            Target::Inside { path, line, .. } => format!("inside:{}:{line:?}", path.to_string_lossy().to_lowercase()),
         }
     }
 }
@@ -709,10 +719,16 @@ pub enum Section {
     /// The one item the picks speak for most for this query (`merge_with`): first, whatever its kind.
     Best,
     Apps,
+    /// Lock, sleep, shut down... (`qs_more`)
+    Commands,
     /// Windows' settings and tools: before the files, as Windows' own search has them (seven files named like the query would push
     /// the page the user wants out of sight).
     Settings,
+    /// What PinDesk's launcher answered for `p ...`.
+    PinDesk,
     Files,
+    /// Lines inside the file being searched (`QuickSearch::inside`).
+    Inside,
     Bookmarks,
     Web,
 }
@@ -765,13 +781,43 @@ pub(crate) fn file_name(p: &Path) -> String {
     p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| p.to_string_lossy().into_owned())
 }
 
+/// Where the search looks besides everywhere: one folder and what is under it, or inside one file.
+#[derive(Clone, Default)]
+struct Mode {
+    /// Only under this folder (the tab HyperSearch was opened from, while "this folder" is chosen).
+    under: Option<PathBuf>,
+    /// Inside this file.
+    inside: Option<PathBuf>,
+}
+
 /// Searches every source for `query` (blocks: run off the UI thread).
-fn search(query: &str, engine: WebSearch, with_bookmarks: bool, index_on: bool, show_recent: bool) -> Found {
+fn search(query: &str, engine: WebSearch, with_bookmarks: bool, index_on: bool, show_recent: bool, mode: Mode) -> Found {
+    if let Some(file) = &mode.inside {
+        return Found { items: crate::qs_more::inside(file, query), index_building: false, index_off: false };
+    }
+    // `p ...`: PinDesk's launcher answers, as in Flow Launcher (`p` alone lists what it can do)
+    if crate::pindesk::installed_cached()
+        && let Some(rest) = crate::qs_more::pindesk_query(query)
+    {
+        return Found { items: crate::qs_more::pindesk_results(rest), index_building: false, index_off: false };
+    }
+    if let Some(folder) = &mode.under {
+        if fold(query.trim()).is_empty() {
+            return Found { items: Vec::new(), index_building: false, index_off: false };
+        }
+        let hidden = INCLUDE_HIDDEN.load(std::sync::atomic::Ordering::Relaxed);
+        let mut items = crate::qs_more::search_under(folder, query, hidden);
+        if let Some(result) = crate::calc::answer(query) {
+            items.insert(0, Item { title: result.clone(), detail: t!("Panoya kopyala").to_string(), target: Target::Calc { result }, section: Section::Calc, score: 0 });
+        }
+        return Found { items, index_building: false, index_off: false };
+    }
     if fold(query.trim()).is_empty() {
         // nothing typed: what was opened most lately, unless the setting says to show nothing (`quick_search_recent`)
         return Found { items: if show_recent { recent() } else { Vec::new() }, index_building: false, index_off: false };
     }
-    let local = search_local(query, engine, with_bookmarks);
+    let mut local = search_local(query, engine, with_bookmarks);
+    local.extend(crate::qs_more::find_commands(query));
     let mut files = search_files(query, index_on);
     let answer = crate::calc::answer(query);
     // the "*" of a multiplication is not a wildcard: what the index matched with it is noise
@@ -1036,6 +1082,22 @@ pub fn open_with(text: String, cx: &mut App) {
     }
 }
 
+/// [`open_with`] from a folder's tab: the first search is under `folder` ("this folder"), and Tab widens it to every drive.
+pub fn open_in(text: String, folder: Option<PathBuf>, cx: &mut App) {
+    let open = host(cx).window.is_some_and(|w| w.update(cx, |_, _, _| ()).is_ok());
+    if !open && let Some(f) = folder {
+        host(cx).window = None;
+        toggle(cx);
+        if let Some(w) = host(cx).window {
+            let _ = w.update(cx, |qs, _, _| {
+                qs.folder = Some(f);
+                qs.whole = false;
+            });
+        }
+    }
+    open_with(text, cx);
+}
+
 /// The hotkey: opens the window, or closes it when it is open.
 pub fn toggle(cx: &mut App) {
     if let Some(w) = host(cx).window {
@@ -1129,6 +1191,16 @@ pub struct QuickSearch {
     _glass_watch: Option<Task<()>>,
     _search: Option<Task<()>>,
     _subs: Vec<Subscription>,
+    /// The folder of the tab HyperSearch was opened from by typing (`open_in`): files are looked for under it while `whole` is
+    /// off; Tab switches.
+    folder: Option<PathBuf>,
+    whole: bool,
+    /// Searching inside this file (Ctrl+F on a file's row; Backspace in an empty box or its chip's × leaves).
+    inside: Option<PathBuf>,
+    /// The command waiting for its second Enter (restart, shut down, sign out).
+    confirm: Option<String>,
+    /// A query PinDesk's launcher asked for, to type in at the next frame.
+    next_query: Option<String>,
 }
 
 impl QuickSearch {
@@ -1196,6 +1268,11 @@ impl QuickSearch {
             _glass_watch: glass_watch,
             _search: None,
             _subs: subs,
+            folder: None,
+            whole: false,
+            inside: None,
+            confirm: None,
+            next_query: None,
         };
         this.run_search(cx);
         this
@@ -1203,6 +1280,8 @@ impl QuickSearch {
 
     fn run_search(&mut self, cx: &mut Context<Self>) {
         self.generation += 1;
+        // (a new query: a command waiting for its second Enter asks again; the index's own look-again keeps it)
+        self.confirm = None;
         self.search_again(cx);
     }
 
@@ -1212,7 +1291,8 @@ impl QuickSearch {
         let query = self.input.read(cx).value().to_string();
         let s = cx.global::<Settings>();
         let (engine, with_bookmarks, index_on, show_recent) = (s.web_search, s.quick_search_bookmarks, s.name_index, s.quick_search_recent);
-        let work = cx.background_spawn(async move { search(&query, engine, with_bookmarks, index_on, show_recent) });
+        let mode = Mode { under: self.folder.clone().filter(|_| !self.whole), inside: self.inside.clone() };
+        let work = cx.background_spawn(async move { search(&query, engine, with_bookmarks, index_on, show_recent, mode) });
         self._search = Some(cx.spawn(async move |this, cx| {
             let found = work.await;
             let _ = this.update(cx, |this, cx| {
@@ -1270,6 +1350,66 @@ impl QuickSearch {
         cx.notify();
     }
 
+    /// Searching inside the selected file from now on (Ctrl+F): the box is emptied for the words.
+    fn enter_inside(&mut self, cx: &mut Context<Self>) {
+        let Some(Item { target: Target::Path { path, dir: false }, .. }) = self.items.get(self.selected) else { return };
+        self.inside = Some(path.clone());
+        self.next_query = Some(String::new());
+        cx.notify();
+    }
+
+    fn leave_inside(&mut self, cx: &mut Context<Self>) {
+        self.inside = None;
+        self.next_query = Some(String::new());
+        cx.notify();
+    }
+
+    /// The chips under the box: the file searched inside, or "this folder" and "every drive" when opened from a folder's tab.
+    fn chips(&self, p: &Palette, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let chip = |id: &'static str, icon: L, label: String, on: bool| {
+            h_flex()
+                .id(id)
+                .gap_1()
+                .items_center()
+                .px_2()
+                .py(px(3.))
+                .rounded(theme::RADIUS_SM)
+                .border_1()
+                .text_xs()
+                .cursor_pointer()
+                .when(on, |d| d.bg(p.selection).border_color(p.accent).text_color(p.text))
+                .when(!on, |d| d.border_color(p.divider).text_color(p.text_secondary).hover(|s| s.bg(p.hover)))
+                .child(Icon::new(icon).size(px(12.)))
+                .child(label)
+        };
+        let row = h_flex().px_4().pb_2().gap_2().items_center();
+        if let Some(file) = &self.inside {
+            return Some(
+                row.child(
+                    chip("qs-inside", L::FileSearch, format!("{} {}", t!("İçinde:"), file_name(file)), true)
+                        .child(Icon::new(L::X).size(px(11.)))
+                        .on_click(cx.listener(|this, _, _, cx| this.leave_inside(cx))),
+                )
+                .child(div().text_xs().text_color(p.text_tertiary).child(t!("Boşken Backspace: geri")))
+                .into_any_element(),
+            );
+        }
+        let folder = self.folder.as_ref()?;
+        let here = format!("{} \u{201c}{}\u{201d}", t!("Bu klasörde"), file_name(folder));
+        Some(
+            row.child(chip("qs-here", L::Folder, here, !self.whole).on_click(cx.listener(|this, _, _, cx| {
+                this.whole = false;
+                this.run_search(cx);
+            })))
+            .child(chip("qs-everywhere", L::HardDrive, t!("Tüm bilgisayarda").to_string(), self.whole).on_click(cx.listener(|this, _, _, cx| {
+                this.whole = true;
+                this.run_search(cx);
+            })))
+            .child(div().text_xs().text_color(p.text_tertiary).child(t!("Tab: değiştir")))
+            .into_any_element(),
+        )
+    }
+
     fn activate(&mut self, how: How, cx: &mut Context<Self>) {
         if self.items_generation != self.generation {
             self.pending = Some(how);
@@ -1318,6 +1458,66 @@ impl QuickSearch {
                 });
             }
             (Target::Calc { result }, _) => cx.write_to_clipboard(ClipboardItem::new_string(result.clone())),
+            (Target::Command { id }, _) => {
+                // restart, shut down and sign out close programs: the first Enter asks, the second does it
+                if crate::qs_more::needs_confirmation(id) && self.confirm.as_deref() != Some(id.as_str()) {
+                    self.confirm = Some(id.clone());
+                    cx.notify();
+                    return;
+                }
+                let id = id.clone();
+                launch(move || crate::qs_more::run_command(&id));
+            }
+            (Target::PinDesk { action, keep, .. }, _) => {
+                // the launcher does it, and says what comes next: another query (a step of `p t`), a copy, a folder, or nothing
+                let (action, keep) = (action.clone(), *keep);
+                let work = cx.background_spawn(async move { crate::qs_more::pindesk_action(&action) });
+                cx.spawn(async move |this, cx| {
+                    let after = work.await;
+                    let _ = this.update(cx, |this, cx| match after {
+                        crate::qs_more::After::Query(q) => {
+                            // (typed in at the next frame, which has the window the box needs)
+                            this.next_query = Some(q);
+                            cx.notify();
+                        }
+                        crate::qs_more::After::Copy(text) => {
+                            cx.write_to_clipboard(ClipboardItem::new_string(text));
+                            close_later(cx);
+                        }
+                        crate::qs_more::After::Folder(dir) => {
+                            let msg = dir.display().to_string();
+                            cx.defer(move |cx| crate::workspace::route_ipc(msg, cx));
+                            close_later(cx);
+                        }
+                        crate::qs_more::After::Done => {
+                            if keep {
+                                this.run_search(cx);
+                            } else {
+                                close_later(cx);
+                            }
+                        }
+                    });
+                })
+                .detach();
+                return;
+            }
+            (Target::Inside { path, .. }, How::ShowInFolder) => {
+                let msg = format!("{}{}", crate::workspace::SELECT_HERE_PREFIX, path.display());
+                cx.defer(move |cx| crate::workspace::route_ipc(msg, cx));
+            }
+            (Target::Inside { path, line: None, query }, _) if crate::pindesk::installed_cached() => {
+                // a PDF, Word or PowerPoint document: PinDesk's reader opens it with the words in its search box
+                rf_win::look::win::allow_any_foreground();
+                crate::pindesk::send_quietly(rf_core::pindesk::open_file_searching(path, query));
+            }
+            (Target::Inside { path, .. }, _) => {
+                let p = path.clone();
+                launch(move || {
+                    if let Err(e) = rf_win::openrules::open(&p) {
+                        log::warn!("quick search: open {}: {e:#}", p.display());
+                    }
+                });
+            }
         }
         // (an answer has nothing to preview: every way of choosing it copies and closes)
         if !matches!(how, How::Preview) || matches!(item.target, Target::Calc { .. }) {
@@ -1379,6 +1579,9 @@ pub(crate) fn section_title(s: Section) -> &'static str {
         Section::Settings => t!("Ayarlar"),
         Section::Bookmarks => t!("Yer imleri"),
         Section::Web => t!("Web"),
+        Section::Commands => t!("Sistem"),
+        Section::PinDesk => "PinDesk",
+        Section::Inside => t!("Dosyanın içinde"),
         // (no header: see `render`)
         Section::Calc => "",
     }
@@ -1407,7 +1610,28 @@ impl QuickSearch {
             Target::Web { .. } => L::Search,
             Target::Setting { .. } => L::Settings,
             Target::Calc { .. } => L::Copy,
+            Target::Command { id } => match id.as_str() {
+                "lock" => L::Lock,
+                "sleep" | "hibernate" => L::Moon,
+                "signout" => L::LogOut,
+                "restart" => L::RotateCw,
+                "recycle" => L::Trash,
+                _ => L::Power,
+            },
+            Target::PinDesk { .. } => L::Pin,
+            Target::Inside { line: Some(_), .. } => L::TextSearch,
+            Target::Inside { .. } => L::FileSearch,
         };
+        // PinDesk's results bring their own picture: a Segoe Fluent Icons glyph, or an image file (Flow's `glyph` and `icoPath`)
+        if let Target::PinDesk { icon, .. } = &item.target {
+            let pic = div().size(px(28.)).flex_shrink_0().flex().items_center().justify_center();
+            if let Some(g) = icon.strip_prefix("glyph:") {
+                return pic.child(div().font_family("Segoe Fluent Icons").text_size(px(20.)).text_color(p.text_secondary).child(g.to_string())).into_any_element();
+            }
+            if !icon.is_empty() {
+                return pic.child(gpui_kit::img(PathBuf::from(icon)).size(px(24.)).object_fit(ObjectFit::Contain)).into_any_element();
+            }
+        }
         div()
             .size(px(28.))
             .flex_shrink_0()
@@ -1427,6 +1651,10 @@ fn img_el(i: Arc<RenderImage>) -> impl IntoElement {
 
 impl Render for QuickSearch {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if let Some(q) = self.next_query.take() {
+            self.input.update(cx, |s, cx| s.set_value(q, window, cx));
+            self.run_search(cx);
+        }
         let p = Palette::for_window(window);
         let n = self.items.len();
         let mut list = v_flex().px_2().pb_2();
@@ -1476,6 +1704,7 @@ impl Render for QuickSearch {
             };
             let hint = if sel {
                 match &item.target {
+                    Target::Path { dir: false, .. } => t!("Ctrl+F: içinde ara"),
                     Target::Path { .. } => t!("Ctrl+Enter: klasörde göster"),
                     _ => "Enter",
                 }
@@ -1502,7 +1731,15 @@ impl Render for QuickSearch {
                             .flex_1()
                             .min_w_0()
                             .child(div().text_sm().truncate().child(title))
-                            .when(!item.detail.is_empty(), |d| d.child(div().text_xs().text_color(p.text_tertiary).truncate().child(item.detail.clone()))),
+                            .map(|d| {
+                                // the command waiting for its second Enter says so on its own row
+                                let asking = matches!(&item.target, Target::Command { id } if self.confirm.as_deref() == Some(id.as_str()));
+                                if asking {
+                                    d.child(div().text_xs().text_color(p.accent).truncate().child(t!("Emin misiniz? Onaylamak için Enter'a yeniden basın")))
+                                } else {
+                                    d.when(!item.detail.is_empty(), |d| d.child(div().text_xs().text_color(p.text_tertiary).truncate().child(item.detail.clone())))
+                                }
+                            }),
                     )
                     .when(!hint.is_empty(), |d| d.child(div().flex_shrink_0().text_xs().text_color(p.text_tertiary).child(hint)))
                     // a recent item can be taken off the list: its × under the pointer, Shift+Delete on the selected row (issue 1230)
@@ -1532,6 +1769,7 @@ impl Render for QuickSearch {
             );
         }
         let on_answer = matches!(self.items.get(self.selected), Some(Item { target: Target::Calc { .. }, .. }));
+        let chips = self.chips(&p, cx);
         let width = WIDTH;
         let vh = window.viewport_size().height;
         let max_h = self.max_h;
@@ -1552,12 +1790,14 @@ impl Render for QuickSearch {
                 match ev.keystroke.key.as_str() {
                     "down" if n > 0 => {
                         this.selected = (this.selected + 1) % n;
+                        this.confirm = None;
                         this.reveal = true;
                         cx.stop_propagation();
                         cx.notify();
                     }
                     "up" if n > 0 => {
                         this.selected = (this.selected + n - 1) % n;
+                        this.confirm = None;
                         this.reveal = true;
                         cx.stop_propagation();
                         cx.notify();
@@ -1566,6 +1806,22 @@ impl Render for QuickSearch {
                         cx.stop_propagation();
                         let ix = this.selected;
                         this.forget_recent(Some(ix), cx);
+                    }
+                    // Tab: this folder ⇄ every drive (only when opened from a folder's tab)
+                    "tab" if this.folder.is_some() && this.inside.is_none() => {
+                        cx.stop_propagation();
+                        this.whole = !this.whole;
+                        this.run_search(cx);
+                    }
+                    // Ctrl+F on a file's row: search inside it
+                    "f" if m.control && !m.shift && !m.alt => {
+                        cx.stop_propagation();
+                        this.enter_inside(cx);
+                    }
+                    // Backspace in an empty box leaves the file
+                    "backspace" if this.inside.is_some() && this.input.read(cx).value().is_empty() => {
+                        cx.stop_propagation();
+                        this.leave_inside(cx);
                     }
                     "enter" => {
                         cx.stop_propagation();
@@ -1591,6 +1847,7 @@ impl Render for QuickSearch {
                                 .child(Icon::new(L::Search).size(px(20.)).text_color(p.text_secondary))
                                 .child(div().flex_1().text_lg().child(crate::text_menu::input(&self.input).appearance(false))),
                         )
+                        .children(chips)
                         .when(n > 0 || self.index_building, |d| d.child(div().h(px(1.)).w_full().bg(p.divider)))
                         .when(self.index_building, |d| {
                             d.child(div().px_4().pt_2().text_xs().text_color(p.text_tertiary).child(t!("Dosya dizini hazırlanıyor: bazı dosyalar henüz çıkmayabilir")))

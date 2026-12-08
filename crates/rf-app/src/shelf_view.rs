@@ -102,7 +102,8 @@ impl ShelfView {
         }));
     }
 
-    fn button(id: &'static str, label: &'static str, icon: L, p: &Palette, primary: bool) -> Stateful<Div> {
+    fn button(id: impl Into<ElementId>, label: impl Into<SharedString>, icon: L, p: &Palette, primary: bool) -> Stateful<Div> {
+        let label: SharedString = label.into();
         h_flex()
             .id(id)
             .gap_1()
@@ -283,6 +284,20 @@ impl Render for ShelfView {
                 this.labels.clear();
                 cx.notify();
             })))
+            // everything on the shelf straight to another device of PinDesk's group, a button each (up to two; more go in the menu)
+            .when(crate::pindesk::installed_cached(), |d| {
+                let devices = crate::pindesk::devices_cached();
+                let few = devices.len() <= 2;
+                d.children(devices.into_iter().filter(|_| few).enumerate().map(|(i, dev)| {
+                    let id = dev.id.clone();
+                    Self::button(("shelf-device", i), dev.name.clone(), L::Smartphone, &p, false).on_click(cx.listener(move |this, _, window, cx| {
+                        let items = this.shelf.items().to_vec();
+                        if !items.is_empty() {
+                            crate::pindesk::send_to_device(id.clone(), items, window, cx);
+                        }
+                    }))
+                }))
+            })
             // everything on the shelf to a PinDesk chat or device, from the same menu as the files' own
             .when(crate::pindesk::installed_cached(), |d| {
                 d.child(Self::button("shelf-pindesk", "PinDesk", L::Send, &p, false).on_click(cx.listener(|this, ev: &ClickEvent, window, cx| {

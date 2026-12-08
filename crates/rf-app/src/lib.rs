@@ -85,6 +85,7 @@ mod undo;
 mod program_launch;
 mod properties_view;
 mod quick_commands;
+mod qs_more;
 mod quick_search;
 mod pindesk;
 mod item_props;
