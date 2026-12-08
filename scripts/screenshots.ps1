@@ -259,7 +259,9 @@ Step 'search' {
 Step 'inside-pdf' {
     Keys '^l'
     Keys "$deep{ENTER}" 3
-    Click 900 600
+    # (the details list, and a click below its rows: in columns a click there would enter the folder "CB fotos")
+    Keys '^+1' 2
+    Click 900 670
     Press 'c' 2
     Press 'b' 3
     Shot '12k-cb-por-tipos'
