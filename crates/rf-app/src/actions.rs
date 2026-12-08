@@ -252,6 +252,10 @@ fn bind(cx: &mut App) {
     bind_defaults(cx, [
         KeyBinding::new("alt-left", GoBack, None),
         KeyBinding::new("alt-right", GoForward, None),
+        // the Browser Back / Forward keys (VK_BROWSER_BACK/FORWARD), which keyboards have and which Windows' touchpad gestures send
+        // when three fingers to the side are set to go back and forward
+        KeyBinding::new("back", GoBack, None),
+        KeyBinding::new("forward", GoForward, None),
         KeyBinding::new("alt-up", GoUp, None),
         KeyBinding::new("alt-home", GoHome, None),
         // Backspace goes back only from the list itself (issue 171: "after deleting letters rustyfiles navigates up"): a text box
