@@ -751,6 +751,10 @@ pub struct Settings {
     /// it) instead of a strip of fixed-width columns that scrolls sideways. Off: the strip, as before. On by default: it is the
     /// column view this fork was asked for, and it changes nothing until the column view is chosen (Ctrl+Shift+3).
     pub columns_three: bool,
+    /// Files dragged in the window up to its right edge open the Shelf, to drop them there (Dropover/Yoink's way, asked for by the
+    /// user); a shelf opened that way and left empty closes again once the drag is over. On by default: it was asked for, and it
+    /// does nothing until a file is dragged to the edge.
+    pub shelf_edge: bool,
     /// "Clear" on Home's recent items: only items used after this moment are listed (Windows'
     /// own list of recent items is left alone).
     pub recent_cleared_ms: i64,
@@ -1478,6 +1482,7 @@ impl Default for Settings {
             home_hidden: Vec::new(),
             home_split_drives: false,
             columns_three: true,
+            shelf_edge: true,
             recent_cleared_ms: 0,
             search_history: Vec::new(),
             toolbar_hidden: Vec::new(),

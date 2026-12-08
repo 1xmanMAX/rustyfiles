@@ -2764,7 +2764,7 @@ pub const EN: &[(&str, &str)] = &[
     ("PinDesk: yeni görev…", "PinDesk: new task…"),
     ("PinDesk: yeni not…", "PinDesk: new note…"),
     ("Sütun görünümü üç katmanda", "Column view in three layers"),
-    ("Sütunlar açtığınız klasörden başlayıp her alt klasörle birikir; pencerede üç eşit sütun görünür, öncekilere dokunmatik yüzeyde iki parmakla yana kaydırarak ulaşırsınız", "The columns pile up from the folder you opened with each subfolder you pick; three equal columns fit the window, and a sideways two-finger swipe on the touchpad reaches the earlier ones"),
+    ("Sürücüden açık klasöre kadar her klasör bir sütundur; pencerede üç eşit sütun görünür, öncekilere ve sürücüye dokunmatik yüzeyde iki parmakla yana kaydırarak ulaşırsınız", "Every folder from the drive down to the open one is a column; three equal columns fit the window, and a sideways two-finger swipe on the touchpad reaches the earlier ones and the drive"),
     ("Yeni görev", "New task"),
     ("Yeni not", "New note"),
     ("görev daha", "more tasks"),
@@ -2779,4 +2779,8 @@ pub const EN: &[(&str, &str)] = &[
     ("Son sohbetler", "Recent chats"),
     ("Pin grupları", "Pin groups"),
     ("pin", "pins"),
+    ("Hepsini sürükle", "Drag all"),
+    ("Sağ kenarda raf", "Shelf at the right edge"),
+    ("Dosyaları pencerenin sağ kenarına sürüklemek rafı açar; boş kalırsa sürükleme bitince kapanır", "Dragging files to the window's right edge opens the Shelf; if nothing is put on it, it closes when the drag is over"),
+    ("Dosyaları buraya sürükleyip bırakın (pencerenin sağ kenarına sürüklemek rafı açar) ya da sağ tık → \"Rafa ekle\" (Ctrl+Shift+S). Sonra hepsini bir klasöre kopyalayın, taşıyın veya buradan sürükleyin.", "Drop files here (dragging them to the window's right edge opens the Shelf) or right-click → \"Add to Shelf\" (Ctrl+Shift+S). Then copy or move them all into a folder, or drag them out from here."),
 ];

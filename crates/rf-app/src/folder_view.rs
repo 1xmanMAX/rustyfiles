@@ -1668,10 +1668,9 @@ impl FolderView {
             self.col_root = Some(dirs.first().unwrap_or(c).clone());
         }
         let next_dir = self.cursor_entry().filter(|&ei| self.entries[ei as usize].is_dir()).and_then(|ei| self.path_of(ei));
-        // Settings › PinDesk › "The column view in three layers" (the Finder-like way the user asked for): the columns pile up
-        // from the folder opened (the first column) to the subfolder picked last, each keeping the folder picked in it
-        // highlighted, and three share the list's width: the folder opened fills it, picking a subfolder splits it in two, one
-        // deeper makes three, and deeper still the strip shows the newest three while the older ones wait to its left, a
+        // Settings › PinDesk › "The column view in three layers" (the Finder-like way the user asked for): every folder from the
+        // drive down to the subfolder picked last is a column, each keeping the folder picked in it highlighted, and three share
+        // the list's width: the strip shows the newest three while the older ones, back to the drive, wait to its left, a
         // sideways swipe of two fingers on the touchpad (or Shift+wheel) away.
         let n_cols = ancestors.len() + 1 + usize::from(next_dir.is_some());
         self.col_w = if three { (self.content_width / n_cols.min(3) as f32).floor().max(px(120.)) } else { COL_W };
@@ -6830,13 +6829,11 @@ impl FolderView {
             let tag_cell = col_tags.then(|| {
                 let store = &cx.global::<crate::tags::Tags>().0;
                 let ids: Vec<u32> = self.path_of(ei).map(|path| store.tags_of(&path).to_vec()).unwrap_or_default();
-                let mut cell = h_flex().w(px(cw[4])).flex_shrink_0().px_2().gap_1().items_center().overflow_hidden().text_color(p.text_secondary);
-                for (i, id) in ids.iter().enumerate() {
+                // only the colors: a tag is its color, as in Finder (the user found "Red" written beside the dot redundant)
+                let mut cell = h_flex().w(px(cw[4])).flex_shrink_0().px_2().gap_1().items_center().overflow_hidden();
+                for id in &ids {
                     if let Some(d) = store.def(*id) {
-                        cell = cell.child(div().size(px(8.)).flex_shrink_0().rounded_full().bg(crate::tags::color(d.color)));
-                        if i == 0 {
-                            cell = cell.child(Self::held_text(crate::i18n::td(&d.name), cx));
-                        }
+                        cell = cell.child(div().size(px(10.)).flex_shrink_0().rounded_full().bg(crate::tags::color(d.color)));
                     }
                 }
                 cell
@@ -8298,13 +8295,16 @@ fn column_ancestors(cur: &Path, root: Option<&Path>) -> Vec<PathBuf> {
     column_ancestors_in(cur, root, false)
 }
 
-/// [`column_ancestors`], and in the three-layer way (`three`, Settings › PinDesk) the columns pile up without a limit from the
-/// folder opened, which is the first column: a folder reached from anywhere but a column (the address bar, the sidebar, Back,
-/// a parent) starts the strip again at itself, with no folders above it.
+/// [`column_ancestors`], and in the three-layer way (`three`, Settings › PinDesk) every folder from the drive down is a column,
+/// however deep: three share the window and the strip scrolls sideways to the drive, the origin (the user: "not limited to two
+/// columns ... so that at the end I can scroll sideways to see the origin quickly").
 fn column_ancestors_in(cur: &Path, root: Option<&Path>, three: bool) -> Vec<PathBuf> {
     // (the parent first)
     let chain: Vec<&Path> = cur.ancestors().skip(1).filter(|p| !p.as_os_str().is_empty()).collect();
-    let usual = if three { 0 } else { chain.len().min(2) };
+    if three {
+        return chain.iter().rev().map(|p| p.to_path_buf()).collect();
+    }
+    let usual = chain.len().min(2);
     let most = if three { usize::MAX } else { COL_ANCESTORS_MOST };
     let keep = match root {
         Some(r) if r == cur => 0,
@@ -9371,16 +9371,12 @@ mod column_tests {
     }
 
     #[test]
-    fn in_three_layers_the_columns_pile_up_from_the_folder_opened() {
+    fn in_three_layers_every_folder_from_the_drive_is_a_column() {
         let three = |cur: &str, root: Option<&str>| super::column_ancestors_in(Path::new(cur), root.map(Path::new), true);
-        // the folder opened is the first column, alone
-        assert_eq!(three("C:/a/b", None), paths(&[]));
-        assert_eq!(three("C:/a/b", Some("D:/x")), paths(&[]), "another place");
-        // going in keeps every column from it, however deep
-        assert_eq!(three("C:/a/b/c/d/e/f/g/h/i", Some("C:/a/b")).len(), 7);
-        assert_eq!(three("C:/a/b/c", Some("C:/a/b")), paths(&["C:/a/b"]));
-        // going up past it starts again at the parent
-        assert_eq!(three("C:/a", Some("C:/a/b")), paths(&[]));
+        assert_eq!(three("C:/a/b", None), paths(&["C:/", "C:/a"]));
+        assert_eq!(three("C:/a/b", Some("D:/x")), paths(&["C:/", "C:/a"]), "another place");
+        assert_eq!(three("C:/a/b/c/d/e/f/g/h/i", Some("C:/a/b")).len(), 9);
+        assert_eq!(three("C:/", Some("C:/a/b")), paths(&[]));
     }
 }
 
