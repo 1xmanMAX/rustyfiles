@@ -1,0 +1,366 @@
+//! More of HyperSearch's sources, beside apps, settings, files and the web (`quick_search.rs`):
+//!
+//! - **Commands of the system**: lock, sleep, hibernate, sign out, restart, shut down, empty the Recycle Bin. Found by their names in
+//!   Turkish, English and Spanish; restart, shut down and sign out ask for a second Enter (`QuickSearch::confirm`).
+//! - **PinDesk**: `p ` and what follows goes to PinDesk's launcher, the program behind its Flow Launcher plugin
+//!   (`PIXPIN_PRO_PLUGIN_FLOWLAUNCHER`, `pindesk-lanzador`), asked the way Flow asks it (one process per query, the request as a JSON
+//!   argument, Flow's result list on stdout). So everything `p` does in Flow (chats, tasks, notes, lessons, the gallery, `p t` a new
+//!   task, `p s` the devices, `p = 2x+3=7`) works here with the same words, icons and actions, and stays PinDesk's to change.
+//! - **Inside a file**: the lines of a text file that hold the words, or a PDF, Word or PowerPoint document opened in PinDesk's
+//!   reader with the words already in its search box.
+//!
+//! Everything that reads the disk or starts a process here blocks: it runs on the search's background task.
+
+use std::path::{Path, PathBuf};
+use std::time::Duration;
+
+use crate::quick_search::{Item, Section, Target, fold, score_with};
+use crate::t;
+
+// ---------------------------------------------------------------------------------------------
+// Commands
+
+/// A command: its id (`Target::Command`), its name as shown, and the words it is found by (folded, any language).
+struct Command {
+    id: &'static str,
+    name: &'static str,
+    words: &'static [&'static str],
+}
+
+fn commands() -> [Command; 7] {
+    [
+        Command { id: "lock", name: t!("Bilgisayarı kilitle"), words: &["lock", "bloquear", "kilitle", "bloquear pantalla"] },
+        Command { id: "sleep", name: t!("Uyku"), words: &["sleep", "suspender", "dormir", "uyku"] },
+        Command { id: "hibernate", name: t!("Hazırda beklet"), words: &["hibernate", "hibernar", "hazirda beklet"] },
+        Command { id: "signout", name: t!("Oturumu kapat"), words: &["sign out", "log off", "logout", "cerrar sesion", "oturumu kapat"] },
+        Command { id: "restart", name: t!("Yeniden başlat"), words: &["restart", "reboot", "reiniciar", "yeniden baslat"] },
+        Command { id: "shutdown", name: t!("Bilgisayarı kapat"), words: &["shut down", "shutdown", "power off", "apagar", "kapat"] },
+        Command { id: "recycle", name: t!("Geri Dönüşüm Kutusu'nu boşalt"), words: &["empty recycle bin", "vaciar papelera", "papelera", "recycle bin", "geri donusum"] },
+    ]
+}
+
+/// Whether choosing the command closes programs or the session: a second Enter is asked first.
+pub fn needs_confirmation(id: &str) -> bool {
+    matches!(id, "restart" | "shutdown" | "signout")
+}
+
+/// The commands whose name or words match `query` (two letters at least: "a" must not offer to shut the PC down).
+pub fn find_commands(query: &str) -> Vec<Item> {
+    let q = fold(query.trim());
+    if q.chars().count() < 2 {
+        return Vec::new();
+    }
+    let mut found: Vec<Item> = commands()
+        .into_iter()
+        .filter(|c| c.id != "hibernate" || rf_win::dock::power::hibernate_offered())
+        .filter_map(|c| {
+            let s = std::iter::once(c.name).chain(c.words.iter().copied()).filter_map(|w| score_with(w, &q, false)).max()?;
+            Some(Item { title: c.name.to_string(), detail: t!("Sistem komutu").to_string(), target: Target::Command { id: c.id.to_string() }, section: Section::Commands, score: s })
+        })
+        .collect();
+    found.sort_by_key(|i| std::cmp::Reverse(i.score));
+    found.truncate(3);
+    found
+}
+
+/// Runs a command (on a worker: the calls wait for Windows).
+pub fn run_command(id: &str) {
+    use rf_win::dock::power::{Action, perform};
+    let action = match id {
+        "lock" => Action::Lock,
+        "sleep" => Action::Sleep,
+        "hibernate" => Action::Hibernate,
+        "signout" => Action::SignOut,
+        "restart" => Action::Restart,
+        "shutdown" => Action::Shutdown,
+        "recycle" => {
+            // (Windows asks itself, with the number of items, as from the desktop)
+            if let Err(e) = rf_win::recycle::empty(true) {
+                log::warn!("quick search: empty the Recycle Bin: {e:#}");
+            }
+            return;
+        }
+        _ => return,
+    };
+    if let Err(e) = perform(action) {
+        log::warn!("quick search: {id}: {e:#}");
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// PinDesk's launcher
+
+/// The word that sends the rest of the query to PinDesk, as in Flow Launcher.
+pub const PINDESK_KEYWORD: &str = "p";
+
+/// What follows the keyword (`"p t milk"` gives `"t milk"`; `"p"` alone gives `""`), or `None` when the query is not for PinDesk.
+pub fn pindesk_query(query: &str) -> Option<&str> {
+    let q = query.trim_start();
+    let rest = q.strip_prefix(PINDESK_KEYWORD).or_else(|| q.strip_prefix("P"))?;
+    if rest.is_empty() {
+        return Some("");
+    }
+    rest.starts_with(' ').then(|| rest.trim_start())
+}
+
+/// Runs the launcher with one Flow request and gives back what it wrote (`None`: no launcher, or it failed or took too long).
+fn ask_launcher(request: &serde_json::Value) -> Option<serde_json::Value> {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    let exe = rf_core::pindesk::launcher_exe()?;
+    let mut cmd = std::process::Command::new(&exe);
+    cmd.arg(request.to_string()).stdin(std::process::Stdio::null()).stderr(std::process::Stdio::null()).creation_flags(CREATE_NO_WINDOW);
+    if let Some(dir) = exe.parent() {
+        cmd.current_dir(dir);
+    }
+    // (read on a thread of its own: a launcher that hangs must not hold the search)
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = tx.send(cmd.output());
+    });
+    let out = match rx.recv_timeout(Duration::from_secs(4)) {
+        Ok(Ok(o)) => o,
+        Ok(Err(e)) => {
+            log::warn!("pindesk launcher {}: {e}", exe.display());
+            return None;
+        }
+        Err(_) => {
+            log::warn!("pindesk launcher: no answer in 4 s");
+            return None;
+        }
+    };
+    let text = String::from_utf8_lossy(&out.stdout);
+    serde_json::from_str(text.trim()).ok()
+}
+
+/// PinDesk's results for `text` (what follows `p `), as Flow shows them.
+pub fn pindesk_results(text: &str) -> Vec<Item> {
+    let Some(answer) = ask_launcher(&serde_json::json!({ "method": "query", "parameters": [text] })) else { return Vec::new() };
+    let list = answer.get("result").and_then(|r| r.as_array()).cloned().unwrap_or_default();
+    list.iter().enumerate().filter_map(|(i, r)| flow_result(r, i)).collect()
+}
+
+/// One of Flow's results as a row.
+fn flow_result(r: &serde_json::Value, i: usize) -> Option<Item> {
+    let title = r.get("title")?.as_str()?.to_string();
+    let detail = r.get("subTitle").and_then(|s| s.as_str()).unwrap_or_default().to_string();
+    let action = r.get("jsonRPCAction").cloned().unwrap_or_default();
+    let keep = action.get("dontHideAfterAction").and_then(|k| k.as_bool()).unwrap_or(false);
+    // (Flow draws the glyph when the result has one, else the picture)
+    let glyph = r.get("glyph").and_then(|g| g.get("glyph")).and_then(|g| g.as_str()).map(|g| format!("glyph:{g}"));
+    let icon = glyph.or_else(|| r.get("icoPath").and_then(|p| p.as_str()).map(str::to_string)).unwrap_or_default();
+    Some(Item {
+        title,
+        detail,
+        target: Target::PinDesk { action: serde_json::json!({ "method": action.get("method"), "parameters": action.get("parameters") }).to_string(), icon, keep },
+        section: Section::PinDesk,
+        // Flow's own order
+        score: 10_000 - i as i32,
+    })
+}
+
+/// What PinDesk's launcher asked for after an action.
+pub enum After {
+    /// Nothing more: the search closes (unless the result said to stay).
+    Done,
+    /// Type this in the search box (a step of `p t`, `p s`...).
+    Query(String),
+    /// Put this on the clipboard.
+    Copy(String),
+    /// Show this folder.
+    Folder(PathBuf),
+}
+
+/// Runs a result's action (`Target::PinDesk::action`) through the launcher (blocks: on a worker).
+pub fn pindesk_action(action: &str) -> After {
+    let Ok(request) = serde_json::from_str::<serde_json::Value>(action) else { return After::Done };
+    let Some(answer) = ask_launcher(&request) else { return After::Done };
+    let params = answer.get("parameters").and_then(|p| p.as_array()).cloned().unwrap_or_default();
+    let first = params.first().and_then(|p| p.as_str()).map(str::to_string);
+    match (answer.get("method").and_then(|m| m.as_str()), first) {
+        (Some("Flow.Launcher.ChangeQuery"), Some(q)) => After::Query(q),
+        (Some("Flow.Launcher.CopyToClipboard"), Some(t)) => After::Copy(t),
+        (Some("Flow.Launcher.OpenDirectory"), Some(d)) => After::Folder(PathBuf::from(d)),
+        _ => After::Done,
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Inside a file
+
+/// Documents PinDesk's reader searches (`abrir` with `buscar`).
+pub fn is_document(path: &Path) -> bool {
+    let ext = path.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
+    matches!(ext.as_str(), "pdf" | "docx" | "doc" | "pptx" | "ppt")
+}
+
+/// The most lines listed from one file.
+const MAX_LINES: usize = 60;
+/// A larger file is not read whole for its lines.
+const MAX_TEXT: u64 = 32 * 1024 * 1024;
+
+/// What `text` finds inside `path`: its lines that hold every word, or for a document one row that opens it in PinDesk searching.
+pub fn inside(path: &Path, text: &str) -> Vec<Item> {
+    let words: Vec<String> = fold(text).split_whitespace().map(str::to_string).collect();
+    if words.is_empty() {
+        return Vec::new();
+    }
+    let name = crate::quick_search::file_name(path);
+    if is_document(path) {
+        return vec![Item {
+            title: format!("\u{201c}{}\u{201d} · {name}", text.trim()),
+            detail: if crate::pindesk::installed_cached() { t!("PinDesk'te bu sözcükler aranmış olarak açılır").to_string() } else { t!("Belge açılır (PinDesk ile içinde aranır)").to_string() },
+            target: Target::Inside { path: path.to_path_buf(), line: None, query: text.trim().to_string() },
+            section: Section::Inside,
+            score: 0,
+        }];
+    }
+    if std::fs::metadata(path).map(|m| m.len() > MAX_TEXT).unwrap_or(true) {
+        return Vec::new();
+    }
+    let Ok(bytes) = std::fs::read(path) else { return Vec::new() };
+    // a file with NUL bytes near its start is not text: no lines to show
+    if bytes.iter().take(8192).any(|b| *b == 0) {
+        return Vec::new();
+    }
+    let body = String::from_utf8_lossy(&bytes);
+    lines_with(&body, &words)
+        .into_iter()
+        .take(MAX_LINES)
+        .map(|(n, line)| Item {
+            title: line,
+            detail: format!("{} {n} · {name}", t!("Satır")),
+            target: Target::Inside { path: path.to_path_buf(), line: Some(n as u32), query: text.trim().to_string() },
+            section: Section::Inside,
+            score: 0,
+        })
+        .collect()
+}
+
+/// The lines of `body` (numbered from 1, trimmed and cut to 200 characters) that hold every one of the folded `words`.
+pub fn lines_with(body: &str, words: &[String]) -> Vec<(usize, String)> {
+    body.lines()
+        .enumerate()
+        .filter(|(_, l)| {
+            let f = fold(l);
+            words.iter().all(|w| f.contains(w.as_str()))
+        })
+        .map(|(i, l)| {
+            let t = l.trim();
+            let cut: String = t.chars().take(200).collect();
+            (i + 1, if cut.len() < t.len() { format!("{cut}…") } else { cut })
+        })
+        .collect()
+}
+
+// ---------------------------------------------------------------------------------------------
+// One folder
+
+/// Files and folders under `folder` whose names match `query`, from the name index of its drive when that is ready, else by walking
+/// the folder (bounded: at most `WALK_MOST` entries and `WALK_TIME`). Best first.
+pub fn search_under(folder: &Path, query: &str, include_hidden: bool) -> Vec<Item> {
+    let q = fold(query.trim());
+    if q.is_empty() {
+        return Vec::new();
+    }
+    let glob = query.contains(['*', '?']);
+    let rank = |name: &str| if glob { Some(500) } else { crate::quick_search::score(name, &q) };
+    let found = rf_win::indexer::search_ranked(query.trim(), folder, include_hidden, MAX_UNDER, &rank).unwrap_or_else(|| walk(folder, &q, include_hidden));
+    let base = folder.components().count() as i32;
+    let mut items: Vec<Item> = found
+        .into_iter()
+        .map(|(s, p)| {
+            // nearer the folder is likelier what is meant
+            let depth = p.components().count() as i32 - base;
+            let dir = p.is_dir();
+            let rel = p.parent().and_then(|d| d.strip_prefix(folder).ok()).map(|r| r.display().to_string()).unwrap_or_default();
+            Item {
+                title: crate::quick_search::file_name(&p),
+                detail: if rel.is_empty() { folder.display().to_string() } else { format!("{} › {rel}", crate::quick_search::file_name(folder)) },
+                target: Target::Path { path: p, dir },
+                section: Section::Files,
+                score: s - depth * 4,
+            }
+        })
+        .collect();
+    items.sort_by_key(|i| std::cmp::Reverse(i.score));
+    items.truncate(MAX_UNDER);
+    items
+}
+
+const MAX_UNDER: usize = 40;
+const WALK_MOST: usize = 200_000;
+const WALK_TIME: Duration = Duration::from_millis(1500);
+
+fn walk(folder: &Path, q: &str, include_hidden: bool) -> Vec<(i32, PathBuf)> {
+    let start = std::time::Instant::now();
+    let mut out = Vec::new();
+    let mut queue = std::collections::VecDeque::from([folder.to_path_buf()]);
+    let mut seen = 0usize;
+    while let Some(dir) = queue.pop_front() {
+        let Ok(rd) = std::fs::read_dir(&dir) else { continue };
+        for e in rd.flatten() {
+            seen += 1;
+            if seen > WALK_MOST || start.elapsed() > WALK_TIME {
+                return out;
+            }
+            let name = e.file_name().to_string_lossy().into_owned();
+            if !include_hidden && name.starts_with('.') {
+                continue;
+            }
+            let Ok(ft) = e.file_type() else { continue };
+            if let Some(s) = crate::quick_search::score(&name, q) {
+                out.push((s, e.path()));
+            }
+            if ft.is_dir() && !ft.is_symlink() {
+                queue.push_back(e.path());
+            }
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_keyword_takes_what_follows_it() {
+        assert_eq!(pindesk_query("p t comprar leche"), Some("t comprar leche"));
+        assert_eq!(pindesk_query("p"), Some(""));
+        assert_eq!(pindesk_query("  P  geometria"), Some("geometria"));
+        assert_eq!(pindesk_query("pdf"), None);
+        assert_eq!(pindesk_query("presupuesto"), None);
+    }
+
+    #[test]
+    fn lines_hold_every_word() {
+        let body = "Primera línea\nel informe FINAL de obra\n\notra cosa final\n";
+        let words: Vec<String> = ["final", "informe"].iter().map(|s| s.to_string()).collect();
+        assert_eq!(lines_with(body, &words), vec![(2, "el informe FINAL de obra".to_string())]);
+        let one = vec![fold("línea")];
+        assert_eq!(lines_with(body, &one), vec![(1, "Primera línea".to_string())]);
+    }
+
+    #[test]
+    fn two_letters_at_least_for_a_command() {
+        assert!(find_commands("a").is_empty());
+        assert!(find_commands("apag").iter().any(|i| i.target == Target::Command { id: "shutdown".into() }));
+        assert!(find_commands("bloq").iter().any(|i| i.target == Target::Command { id: "lock".into() }));
+        assert!(needs_confirmation("shutdown") && !needs_confirmation("lock"));
+    }
+
+    #[test]
+    fn a_flow_result_becomes_a_row() {
+        let r = serde_json::json!({ "title": "Comprar leche", "subTitle": "Tarea · Casa", "icoPath": "C:\\x.png",
+            "jsonRPCAction": { "method": "pedir", "parameters": [{ "pindesk": 1, "accion": "abrir" }], "dontHideAfterAction": false } });
+        let item = flow_result(&r, 0).unwrap();
+        assert_eq!(item.title, "Comprar leche");
+        let Target::PinDesk { action, icon, keep } = item.target else { panic!() };
+        assert_eq!(icon, "C:\\x.png");
+        assert!(!keep);
+        let a: serde_json::Value = serde_json::from_str(&action).unwrap();
+        assert_eq!(a["method"], "pedir");
+        assert_eq!(a["parameters"][0]["accion"], "abrir");
+    }
+}

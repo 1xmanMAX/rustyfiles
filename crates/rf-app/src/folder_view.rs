@@ -5328,7 +5328,12 @@ impl FolderView {
         };
         // (Settings → "Typing in a folder" → every drive: HyperSearch opens with the letter, over the index of every drive)
         if !ch.is_empty() && to_hyper && !self.picking && !ch.trim().is_empty() {
-            crate::quick_search::open_with(ch.clone(), cx);
+            // (in a folder it offers "this folder" first, and Tab widens it to every drive)
+            let here = match self.location() {
+                Location::Path(p) => Some(p.clone()),
+                _ => None,
+            };
+            crate::quick_search::open_in(ch.clone(), here, cx);
             cx.stop_propagation();
             return;
         }

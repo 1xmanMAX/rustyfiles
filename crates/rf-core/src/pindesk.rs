@@ -292,6 +292,27 @@ pub fn open_file(path: &Path) -> Value {
     request("abrir", json!({ "que": { "tipo": "fichero", "ruta": path.to_string_lossy() } }))
 }
 
+/// Open a PDF, Word or PowerPoint document in PinDesk's reader with its search box already holding `text` (the `buscar` of
+/// `abrir`, PinDesk's protocol since 14-oct-2026).
+pub fn open_file_searching(path: &Path, text: &str) -> Value {
+    request("abrir", json!({ "que": { "tipo": "fichero", "ruta": path.to_string_lossy(), "buscar": text } }))
+}
+
+/// PinDesk's launcher (`pindesk-lanzador.exe`, the program behind its Flow Launcher plugin): beside PinDesk itself, where its
+/// installer puts it, or in Flow Launcher's plugin folder.
+pub fn launcher_exe() -> Option<PathBuf> {
+    let beside = installed_exe().and_then(|e| e.parent().map(|d| d.join("pindesk-lanzador.exe"))).filter(|p| p.is_file());
+    beside.or_else(|| {
+        let plugins = PathBuf::from(std::env::var_os("APPDATA")?).join("FlowLauncher").join("Plugins");
+        std::fs::read_dir(plugins)
+            .ok()?
+            .flatten()
+            .filter(|d| d.file_name().to_string_lossy().to_lowercase().starts_with("pindesk"))
+            .map(|d| d.path().join("pindesk-lanzador.exe"))
+            .find(|p| p.is_file())
+    })
+}
+
 /// Pin a file on top of every window.
 pub fn pin(path: &Path) -> Value {
     request("pinear", json!({ "ruta": path.to_string_lossy() }))

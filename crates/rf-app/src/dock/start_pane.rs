@@ -107,7 +107,7 @@ pub(super) fn kind_of(entry: &Entry) -> Kind {
             Target::Url { .. } => Kind::Link,
             Target::Web { .. } => Kind::Web,
             // (a calculation's answer is the quick search's alone: it never comes here)
-            Target::Setting { .. } | Target::Calc { .. } => Kind::Setting,
+            Target::Setting { .. } | Target::Calc { .. } | Target::Command { .. } | Target::PinDesk { .. } | Target::Inside { .. } => Kind::Setting,
         },
     }
 }
@@ -375,7 +375,7 @@ impl StartView {
                     glyph(L::Search),
                     Some(web_engine_name(cx.global::<Settings>().web_search).to_string()),
                 ),
-                Target::Setting { .. } | Target::Calc { .. } => (item.title.clone().into(), glyph(L::Settings), (!item.detail.is_empty()).then(|| item.detail.clone())),
+                Target::Setting { .. } | Target::Calc { .. } | Target::Command { .. } | Target::PinDesk { .. } | Target::Inside { .. } => (item.title.clone().into(), glyph(L::Settings), (!item.detail.is_empty()).then(|| item.detail.clone())),
             },
         }
     }

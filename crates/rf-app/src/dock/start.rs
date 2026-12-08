@@ -1215,6 +1215,8 @@ impl StartView {
                         cx.write_to_clipboard(ClipboardItem::new_string(result.clone()));
                         self.finish(cx);
                     }
+                    // (the quick search's alone too: the Start panel's sources have no commands, PinDesk rows or lines of a file)
+                    (Target::Command { .. } | Target::PinDesk { .. } | Target::Inside { .. }, _) => self.finish(cx),
                 }
                 quick_search::remember_for(&self.query, &item);
             }
@@ -1814,7 +1816,7 @@ impl StartView {
                         Target::Url { .. } => Icon::new(L::Globe).size(px(20.)).text_color(secondary).into_any_element(),
                         Target::Web { .. } => Icon::new(L::Search).size(px(20.)).text_color(secondary).into_any_element(),
                         Target::Setting { .. } => Icon::new(L::Settings).size(px(20.)).text_color(secondary).into_any_element(),
-                        Target::Calc { .. } => Icon::new(L::Copy).size(px(20.)).text_color(secondary).into_any_element(),
+                        Target::Calc { .. } | Target::Command { .. } | Target::PinDesk { .. } | Target::Inside { .. } => Icon::new(L::Copy).size(px(20.)).text_color(secondary).into_any_element(),
                     };
                     (title, item.detail.clone(), icon)
                 }
