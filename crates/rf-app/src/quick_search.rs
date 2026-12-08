@@ -40,6 +40,7 @@ const RUN_COMMAND: i32 = 990;
 const MAX_APPS: usize = 4;
 const MAX_FILES: usize = 7;
 const MAX_BOOKMARKS: usize = 3;
+const MAX_CAPTURES: usize = 4;
 /// An app list older than this is refreshed (in the background) when the window opens.
 const APPS_STALE: Duration = Duration::from_secs(300);
 
@@ -713,6 +714,8 @@ pub enum Section {
     /// the page the user wants out of sight).
     Settings,
     Files,
+    /// PinDesk's captures whose text (read by PinDesk's OCR) has the query: under the files, the same kind of thing.
+    PinDesk,
     Bookmarks,
     Web,
 }
@@ -779,10 +782,29 @@ fn search(query: &str, engine: WebSearch, with_bookmarks: bool, index_on: bool, 
         files.items.clear();
     }
     let mut items = merge(query, local, files.items);
+    // PinDesk's captures by the text in them (its gallery's search; the index is read from PinDesk's disk, here, off the UI thread)
+    if answer.is_none() {
+        items.extend(capture_items(query));
+        items.sort_by_key(|i| i.section);
+    }
     if let Some(result) = answer {
         items.insert(0, Item { title: result.clone(), detail: t!("Panoya kopyala").to_string(), target: Target::Calc { result }, section: Section::Calc, score: 0 });
     }
     Found { items, index_building: files.index_building, index_off: files.index_off }
+}
+
+/// The rows of PinDesk's captures found by their text for `query` (blocks: see `pindesk::search_captures`).
+fn capture_items(query: &str) -> Vec<Item> {
+    crate::pindesk::search_captures(query, MAX_CAPTURES)
+        .into_iter()
+        .map(|h| Item {
+            title: file_name(&h.capture.path),
+            detail: if h.snippet.is_empty() { t!("PinDesk yakalaması").to_string() } else { h.snippet },
+            target: Target::Path { path: h.capture.path, dir: false },
+            section: Section::PinDesk,
+            score: h.score,
+        })
+        .collect()
 }
 
 /// Whether the app `id` is among the installed apps. An empty list (not read yet, or the read failed) keeps everything: nothing is
@@ -1236,6 +1258,16 @@ impl QuickSearch {
         }
         let Some(item) = self.items.get(self.selected).cloned() else { return };
         let engine = cx.global::<Settings>().web_search;
+        // a PinDesk capture: Enter pins it on screen, as a double click in PinDesk's gallery does (Ctrl+Enter still shows it in its
+        // folder, Shift+Enter in PinDesk's viewer); not kept among the recent items, which are the user's own files and apps
+        if item.section == Section::PinDesk
+            && let (Target::Path { path, .. }, How::Open) = (&item.target, how)
+        {
+            rf_win::look::win::allow_any_foreground();
+            crate::pindesk::send_quietly(rf_core::pindesk::pin(path));
+            close_later(cx);
+            return;
+        }
         match (&item.target, how) {
             (Target::App { id, name }, _) => {
                 let app = rf_win::apps::App { id: id.clone(), name: name.clone() };
@@ -1336,6 +1368,7 @@ pub(crate) fn section_title(s: Section) -> &'static str {
         Section::Apps => t!("Uygulamalar"),
         Section::Files => t!("Dosyalar ve klasörler"),
         Section::Settings => t!("Ayarlar"),
+        Section::PinDesk => t!("PinDesk yakalamaları"),
         Section::Bookmarks => t!("Yer imleri"),
         Section::Web => t!("Web"),
         // (no header: see `render`)
@@ -1354,7 +1387,9 @@ impl QuickSearch {
                 let name = file_name(path);
                 let e = rf_core::Entry::new(&name, if *dir { rf_core::EntryKind::Dir } else { rf_core::EntryKind::File }, 0, 0, 0, 0);
                 let parent = path.parent().map(Path::to_path_buf).unwrap_or_default();
-                self.images.update(cx, |c, cx| c.icon(&parent, &e, cx))
+                // a capture shows its picture (the type's icon until it comes)
+                let thumb = if item.section == Section::PinDesk { self.images.update(cx, |c, cx| c.thumbnail(&parent, &e, 64, cx)) } else { None };
+                thumb.or_else(|| self.images.update(cx, |c, cx| c.icon(&parent, &e, cx)))
             }
             _ => None,
         };

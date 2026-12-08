@@ -82,6 +82,14 @@ struct RawMessage {
     miniapp: Option<String>,
     #[serde(rename = "enBuzon")]
     en_buzon: bool,
+    /// The file of an attachment or a voice note (`voz-1.m4a`).
+    nombre: String,
+    /// What a voice note says, when it was transcribed.
+    transcripcion: Option<String>,
+    /// The reminder's time, ms since 1970 in UTC (`recordatorios::CAMPO` of the app, the phone's `Mensaje.recuerdaEn`). Anything
+    /// but an integer there means no reminder, as in the app.
+    #[serde(rename = "recuerdaEn")]
+    recuerda_en: Value,
 }
 
 /// What the app shows for the project marked `guardados` (its own saved messages), whatever the index calls it.
@@ -147,15 +155,7 @@ pub fn projects(root: &Path) -> Vec<Project> {
 pub fn tasks(root: &Path) -> Vec<Task> {
     let mut out = Vec::new();
     for project in projects(root) {
-        let Ok(text) = std::fs::read_to_string(root.join("proyectos").join(&project.id).join("guardados.jsonl")) else { continue };
-        for m in text
-            .lines()
-            .map(|l| l.trim().trim_start_matches('\u{feff}'))
-            .filter(|l| !l.is_empty())
-            // a broken line is skipped, as the app does
-            .filter_map(|l| serde_json::from_str::<RawMessage>(l).ok())
-            .filter(|m| !m.id.is_empty() && !m.en_buzon && m.clase == "MINIAPP" && m.miniapp.as_deref() == Some("tareas"))
-        {
+        for m in messages(root, &project).into_iter().filter(is_task_list) {
             let doc = m.texto.as_deref().unwrap_or("");
             let title = document_title(doc);
             for (index, (text, done)) in doc.lines().filter_map(checkbox).enumerate() {
@@ -173,6 +173,22 @@ pub fn tasks(root: &Path) -> Vec<Task> {
     }
     out.sort_by(|a, b| a.done.cmp(&b.done).then(b.when.cmp(&a.when)).then(a.index.cmp(&b.index)));
     out
+}
+
+/// The messages of a project's chat (`guardados.jsonl`, one JSON message per line); a broken line is skipped, as the app does.
+fn messages(root: &Path, project: &Project) -> Vec<RawMessage> {
+    let Ok(text) = std::fs::read_to_string(root.join("proyectos").join(&project.id).join("guardados.jsonl")) else { return Vec::new() };
+    text.lines()
+        .map(|l| l.trim().trim_start_matches('\u{feff}'))
+        .filter(|l| !l.is_empty())
+        .filter_map(|l| serde_json::from_str::<RawMessage>(l).ok())
+        .filter(|m| !m.id.is_empty())
+        .collect()
+}
+
+/// A task list that is in the chat (one in the drop box is not shown by the app's task window either).
+fn is_task_list(m: &RawMessage) -> bool {
+    !m.en_buzon && m.clase == "MINIAPP" && m.miniapp.as_deref() == Some("tareas")
 }
 
 /// The document's title: `# Title` on its first line (the app's `mini::titulo`).
@@ -409,6 +425,442 @@ pub fn devices(root: &Path, now: i64) -> Vec<Device> {
     out
 }
 
+// --- Work groups -------------------------------------------------------------------------------------------------------------
+//
+// PinDesk's work groups (`grupos_ventanas.rs` of the app, `pindesk_store::grupos_de_trabajo`): a named set of pins and viewer
+// windows (a PDF, a drawing, a model, a note...) that opens again where each was. They live in `<root>\grupos-de-ventanas.json`,
+// version 2 an object `{version, actual, grupos: [{id, nombre, miembros: [{clase: {clase: "lector", ruta}, visible, ...}],
+// guardado}]}`, version 1 a bare list of groups whose members were called `ventanas`. The app writes the file; here it is only read,
+// and a change (add files, open, close) is a request.
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(default)]
+struct RawGroups {
+    actual: Option<String>,
+    grupos: Vec<RawGroup>,
+}
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(default)]
+struct RawGroup {
+    id: String,
+    nombre: String,
+    #[serde(alias = "ventanas")]
+    miembros: Vec<RawGroupMember>,
+    guardado: i64,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(default)]
+struct RawGroupMember {
+    clase: RawMemberKind,
+    visible: bool,
+}
+
+impl Default for RawGroupMember {
+    // a member without `visible` (the version 1 file) is shown, as the app reads it
+    fn default() -> Self {
+        RawGroupMember { clase: RawMemberKind::default(), visible: true }
+    }
+}
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(default)]
+struct RawMemberKind {
+    /// `lector` (a document in its viewer), `lienzo`, `nota`, `pin`, or one a newer app knows.
+    clase: String,
+    ruta: Option<String>,
+}
+
+/// A saved work group of PinDesk.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WorkGroup {
+    pub id: String,
+    /// What requests name it by.
+    pub name: String,
+    /// How many members it has, and how many of them open with it (the rest are hidden for a while).
+    pub members: usize,
+    pub visible: usize,
+    /// The documents among its members (the files a viewer shows), for a tooltip.
+    pub files: Vec<PathBuf>,
+    /// Last change, ms since 1970.
+    pub saved: i64,
+    /// The group Ctrl+G adds to in PinDesk (the one used last).
+    pub current: bool,
+}
+
+/// The file of the work groups.
+fn groups_file(root: &Path) -> PathBuf {
+    root.join("grupos-de-ventanas.json")
+}
+
+/// The groups in a groups file's text, the one changed last first; a file that cannot be read is no groups (as in the app).
+pub fn parse_work_groups(text: &str) -> Vec<WorkGroup> {
+    let text = text.trim_start_matches('\u{feff}');
+    let raw = match serde_json::from_str::<RawGroups>(text) {
+        Ok(g) => g,
+        Err(_) => RawGroups { actual: None, grupos: serde_json::from_str::<Vec<RawGroup>>(text).unwrap_or_default() },
+    };
+    let mut out: Vec<WorkGroup> = raw
+        .grupos
+        .into_iter()
+        .filter(|g| !g.nombre.trim().is_empty())
+        .map(|g| WorkGroup {
+            current: raw.actual.as_deref() == Some(g.id.as_str()),
+            members: g.miembros.len(),
+            visible: g.miembros.iter().filter(|m| m.visible).count(),
+            files: g
+                .miembros
+                .iter()
+                .filter(|m| m.clase.clase == "lector")
+                .filter_map(|m| m.clase.ruta.as_deref().filter(|r| !r.is_empty()).map(PathBuf::from))
+                .collect(),
+            name: g.nombre.trim().to_string(),
+            id: g.id,
+            saved: g.guardado,
+        })
+        .collect();
+    out.sort_by(|a, b| b.saved.cmp(&a.saved));
+    out
+}
+
+/// PinDesk's work groups (see above), the one changed last first.
+pub fn work_groups(root: &Path) -> Vec<WorkGroup> {
+    std::fs::read_to_string(groups_file(root)).map(|t| parse_work_groups(&t)).unwrap_or_default()
+}
+
+/// Add files to a work group: the group named `name`, or a new one PinDesk names when `name` is `None`. PinDesk opens each in its
+/// viewer and keeps where it is.
+pub fn group_add(paths: &[PathBuf], name: Option<&str>) -> Value {
+    let mut f = json!({ "operacion": "anadir", "rutas": paths.iter().map(|p| p.to_string_lossy()).collect::<Vec<_>>() });
+    if let Some(n) = name.map(str::trim).filter(|n| !n.is_empty()) {
+        f["nombre"] = json!(n);
+    }
+    request("grupo", f)
+}
+
+/// Open a work group: its visible members come back where they were.
+pub fn group_open(name: &str) -> Value {
+    request("grupo", json!({ "operacion": "abrir", "nombre": name }))
+}
+
+/// Close a work group's windows (PinDesk notes where each was first).
+pub fn group_close(name: &str) -> Value {
+    request("grupo", json!({ "operacion": "cerrar", "nombre": name }))
+}
+
+/// Pin what the clipboard holds (a picture, text, copied files) on top of every window.
+pub fn pin_clipboard() -> Value {
+    request("pinear_portapapeles", json!({}))
+}
+
+// --- Captures --------------------------------------------------------------------------------------------------------------
+//
+// PinDesk's screen captures (`galeria_capturas.rs` of the app): the files of `<root>\capturas` (png, jpg, jpeg, bmp, gif, webp,
+// mp4), the newest first. The text Windows' OCR read in each is kept by the app in its gallery's cache, `<root>\cache\galeria\
+// <stem>-<modified s>-<bytes>.txt` (beside the thumbnail of the same name, `.png`): the name changes when the capture does, so an old
+// text is never taken for a new capture. That text is what the gallery's search finds; here it is read, never made (OCR is the
+// app's).
+
+/// The extensions the gallery lists.
+const CAPTURE_EXTENSIONS: [&str; 7] = ["png", "jpg", "jpeg", "bmp", "gif", "webp", "mp4"];
+
+/// A capture of PinDesk's gallery.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Capture {
+    pub path: PathBuf,
+    /// Last change, whole seconds since 1970 (what names its cache files) and ms (for a list's entry).
+    pub modified_s: u64,
+    pub modified_ms: i64,
+    pub size: u64,
+}
+
+impl Capture {
+    /// Whether it is a video (no picture, no text).
+    pub fn is_video(&self) -> bool {
+        self.path.extension().is_some_and(|e| e.eq_ignore_ascii_case("mp4"))
+    }
+
+    /// The file name of what the gallery keeps of it (`<stem>-<s>-<bytes>.<ext>`).
+    fn cache_name(&self, ext: &str) -> String {
+        let stem = self.path.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+        format!("{stem}-{}-{}.{ext}", self.modified_s, self.size)
+    }
+}
+
+/// The folder of the captures.
+pub fn captures_folder(root: &Path) -> PathBuf {
+    root.join("capturas")
+}
+
+/// The gallery's cache (thumbnails and read text).
+fn gallery_cache(root: &Path) -> PathBuf {
+    root.join("cache").join("galeria")
+}
+
+/// The captures, newest first (at equal times by name, backwards, as the gallery sorts them); `most` of them at most. A missing
+/// folder is no captures; an empty file is one still being written and is left out, as in the gallery.
+pub fn captures(root: &Path, most: usize) -> Vec<Capture> {
+    let Ok(list) = std::fs::read_dir(captures_folder(root)) else { return Vec::new() };
+    let mut v: Vec<Capture> = list
+        .flatten()
+        .filter_map(|e| {
+            let path = e.path();
+            let ext = path.extension()?.to_string_lossy().to_ascii_lowercase();
+            if !CAPTURE_EXTENSIONS.contains(&ext.as_str()) {
+                return None;
+            }
+            let meta = e.metadata().ok().filter(|m| m.is_file() && m.len() > 0)?;
+            let since = meta.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).unwrap_or_default();
+            Some(Capture { path, modified_s: since.as_secs(), modified_ms: since.as_millis() as i64, size: meta.len() })
+        })
+        .collect();
+    v.sort_by(|a, b| b.modified_ms.cmp(&a.modified_ms).then_with(|| b.path.cmp(&a.path)));
+    v.truncate(most);
+    v
+}
+
+/// The text PinDesk read in a capture (empty when it has not been read yet, or there is none).
+pub fn capture_text(root: &Path, capture: &Capture) -> String {
+    if capture.is_video() {
+        return String::new();
+    }
+    std::fs::read_to_string(gallery_cache(root).join(capture.cache_name("txt"))).unwrap_or_default()
+}
+
+/// Lower case without accents (and the Turkish dotless i as i): what the search compares. OCR text loses or mistakes accents.
+pub fn fold(s: &str) -> String {
+    use unicode_normalization::UnicodeNormalization as _;
+    s.nfd()
+        .filter(|c| !('\u{300}'..='\u{36f}').contains(c))
+        .flat_map(char::to_lowercase)
+        .map(|c| if c == 'ı' { 'i' } else { c })
+        .collect()
+}
+
+/// The captures with their text folded once, for a search at every keystroke.
+#[derive(Debug, Clone, Default)]
+pub struct CaptureIndex {
+    items: Vec<(Capture, String, String, String)>,
+}
+
+/// A capture a search found: with a piece of its text around what was found.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CaptureHit {
+    pub capture: Capture,
+    pub snippet: String,
+    pub score: i32,
+}
+
+impl CaptureIndex {
+    /// Reads every capture's text from the gallery's cache (blocks: disk).
+    pub fn read(root: &Path) -> Self {
+        let items = captures(root, usize::MAX)
+            .into_iter()
+            .filter(|c| !c.is_video())
+            .map(|c| {
+                let text = capture_text(root, &c).split_whitespace().collect::<Vec<_>>().join(" ");
+                let name = c.path.file_name().map(|n| fold(&n.to_string_lossy())).unwrap_or_default();
+                (c, fold(&text), name, text)
+            })
+            .collect();
+        CaptureIndex { items }
+    }
+
+    /// From captures and their texts (tests, and a caller that has them already).
+    pub fn from_texts(items: Vec<(Capture, String)>) -> Self {
+        let items = items
+            .into_iter()
+            .map(|(c, text)| {
+                let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
+                let name = c.path.file_name().map(|n| fold(&n.to_string_lossy())).unwrap_or_default();
+                (c, fold(&text), name, text)
+            })
+            .collect();
+        CaptureIndex { items }
+    }
+
+    pub fn len(&self) -> usize {
+        self.items.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.items.is_empty()
+    }
+
+    /// The captures whose text (or name) has every word of `query`, the best first (a word found at a word's start counts more,
+    /// in the name more still), the newest first among equals; `most` at most. Words shorter than two letters are not looked for:
+    /// a single letter is in every capture's text.
+    pub fn search(&self, query: &str, most: usize) -> Vec<CaptureHit> {
+        let words: Vec<String> = fold(query).split_whitespace().filter(|w| w.chars().count() >= 2).map(str::to_string).collect();
+        if words.is_empty() {
+            return Vec::new();
+        }
+        let mut hits: Vec<CaptureHit> = self
+            .items
+            .iter()
+            .filter_map(|(c, folded, name, text)| {
+                let mut score = 0;
+                for w in &words {
+                    score += if name.contains(w.as_str()) {
+                        30
+                    } else if let Some(at) = word_start(folded, w) {
+                        20 - (at / 200).min(5) as i32
+                    } else if folded.contains(w.as_str()) {
+                        10
+                    } else {
+                        return None;
+                    };
+                }
+                Some(CaptureHit { capture: c.clone(), snippet: snippet(text, &words[0]), score })
+            })
+            .collect();
+        hits.sort_by(|a, b| b.score.cmp(&a.score).then(b.capture.modified_ms.cmp(&a.capture.modified_ms)));
+        hits.truncate(most);
+        hits
+    }
+}
+
+/// Where `w` begins a word of the folded `text`, if it does somewhere.
+fn word_start(text: &str, w: &str) -> Option<usize> {
+    text.match_indices(w).map(|(i, _)| i).find(|&i| i == 0 || !text[..i].chars().last().is_some_and(char::is_alphanumeric))
+}
+
+/// A few words of `text` around the first word that has `w` (folded), with "…" where it was cut.
+fn snippet(text: &str, w: &str) -> String {
+    let words: Vec<&str> = text.split(' ').filter(|s| !s.is_empty()).collect();
+    let Some(at) = words.iter().position(|x| fold(x).contains(w)) else {
+        // found in the name only: the text's beginning
+        let mut s: String = words.iter().take(10).copied().collect::<Vec<_>>().join(" ");
+        if words.len() > 10 {
+            s.push('…');
+        }
+        return s;
+    };
+    let from = at.saturating_sub(4);
+    let to = (at + 7).min(words.len());
+    let mut s = words[from..to].join(" ");
+    if from > 0 {
+        s.insert(0, '…');
+    }
+    if to < words.len() {
+        s.push('…');
+    }
+    s
+}
+
+// --- Reminders ---------------------------------------------------------------------------------------------------------------
+//
+// What PinDesk will remind of (`recordatorios.rs` and `tareas.rs` of the app): there is no file of alarms. A message of a chat (a
+// note, a voice note...) carries its time in `recuerdaEn` (ms since 1970, UTC, the phone's field); a task carries it in its text as
+// `⏰ YYYY-MM-DD HH:MM`, local time, and stops reminding once ticked off. A reminder that went off stays in the message, so only the
+// ones of the last [`OVERDUE_KEPT_MS`] and the coming ones are pending here.
+
+/// How long after its time a reminder is still shown as pending (overdue).
+pub const OVERDUE_KEPT_MS: i64 = 2 * 24 * 3600 * 1000;
+
+/// What a reminder is on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ReminderKind {
+    /// A task of a list: "Done" ticks it off.
+    Task,
+    /// A voice note with a time.
+    Voice,
+    /// Another message with a time (a note, a picture, a file).
+    Message,
+}
+
+/// A pending reminder of PinDesk.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Reminder {
+    pub project: Project,
+    /// The message with the time (for a task, its list's message).
+    pub message: String,
+    /// A task's number in its list, from 0.
+    pub task: Option<usize>,
+    pub kind: ReminderKind,
+    pub text: String,
+    /// When it goes off, ms since 1970 in UTC.
+    pub when: i64,
+}
+
+/// The local time (ms since 1970, as if it were UTC) of a task's `⏰ YYYY-MM-DD HH:MM`, and where the mark begins.
+fn task_time(text: &str) -> Option<(usize, i64)> {
+    let i = text.rfind('\u{23f0}')?;
+    let rest = text[i + '\u{23f0}'.len_utf8()..].trim_start();
+    let b = rest.as_bytes();
+    if b.len() < 16 || b[4] != b'-' || b[7] != b'-' || b[13] != b':' {
+        return None;
+    }
+    let num = |a: usize, z: usize| rest.get(a..z).and_then(|s| s.parse::<u32>().ok());
+    let date = chrono::NaiveDate::from_ymd_opt(num(0, 4)? as i32, num(5, 7)?, num(8, 10)?)?;
+    let at = date.and_hms_opt(num(11, 13)?, num(14, 16)?, 0)?;
+    Some((i, at.and_utc().timestamp_millis()))
+}
+
+/// The pending reminders (see above), the soonest first. `now` is UTC ms; `local_offset_ms` is how far the local clock is ahead of
+/// UTC (what a task's local time is turned into UTC with).
+pub fn reminders(root: &Path, now: i64, local_offset_ms: i64) -> Vec<Reminder> {
+    let mut out = Vec::new();
+    for project in projects(root) {
+        for m in messages(root, &project) {
+            if is_task_list(&m) {
+                let doc = m.texto.as_deref().unwrap_or("");
+                for (index, (text, done)) in doc.lines().filter_map(checkbox).enumerate() {
+                    let Some((at, local)) = task_time(&text).filter(|_| !done) else { continue };
+                    out.push(Reminder {
+                        project: project.clone(),
+                        message: m.id.clone(),
+                        task: Some(index),
+                        kind: ReminderKind::Task,
+                        text: task_text(&text[..at]),
+                        when: local - local_offset_ms,
+                    });
+                }
+            } else if let Some(when) = m.recuerda_en.as_i64() {
+                let voice = m.clase == "VOZ";
+                // what the app shows: the transcription, the text, the file's name
+                let text = [m.transcripcion.as_deref().unwrap_or(""), m.texto.as_deref().unwrap_or(""), m.nombre.as_str()]
+                    .into_iter()
+                    .map(str::trim)
+                    .find(|t| !t.is_empty())
+                    .unwrap_or("");
+                out.push(Reminder {
+                    project: project.clone(),
+                    message: m.id.clone(),
+                    task: None,
+                    kind: if voice { ReminderKind::Voice } else { ReminderKind::Message },
+                    text: task_text(text.lines().next().unwrap_or("")),
+                    when,
+                });
+            }
+        }
+    }
+    out.retain(|r| r.when >= now - OVERDUE_KEPT_MS);
+    out.sort_by(|a, b| a.when.cmp(&b.when).then_with(|| a.message.cmp(&b.message)));
+    out
+}
+
+/// "Snooze": the reminder goes off again in `minutes` (the "+10 min" of PinDesk's notification).
+pub fn snooze(r: &Reminder, minutes: u32) -> Value {
+    let mut f = json!({ "proyecto": r.project.request_id(), "mensaje": r.message, "minutos": minutes });
+    if let Some(i) = r.task {
+        f["indice"] = json!(i);
+    }
+    request("posponer", f)
+}
+
+/// "Done" of a task's reminder: the task is ticked off (a message's reminder has no such request).
+pub fn reminder_done(r: &Reminder) -> Option<Value> {
+    let i = r.task?;
+    Some(request("marcar_tarea", json!({ "proyecto": r.project.request_id(), "codigo": r.message, "indice": i, "hecha": true })))
+}
+
+/// Open the message of a reminder in its chat.
+pub fn open_message(project: &Project, message: &str) -> Value {
+    request("abrir", json!({ "que": { "tipo": "mensaje", "proyecto": project.request_id(), "codigo": message } }))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -526,6 +978,127 @@ mod tests {
         assert_eq!(d[0].online, Some(true));
         // an old check says nothing
         assert!(devices(&r, 1000 + 10 * 60_000).iter().all(|d| d.online.is_none()));
+        let _ = std::fs::remove_dir_all(&r);
+    }
+    #[test]
+    fn work_groups_of_both_versions_with_fields_more_and_less() {
+        // version 2, with fields this reader does not know and members of every kind
+        let v2 = json!({
+            "version": 2, "actual": "g-2", "nuevo": [1, 2],
+            "grupos": [
+                { "id": "g-1", "nombre": " Obra ", "guardado": 5, "miembros": [
+                    { "clase": { "clase": "lector", "ruta": "C:\\a.pdf" }, "colocacion": { "mostrar": 1 }, "escala_por_cien": 125, "visible": true },
+                    { "clase": { "clase": "pin", "entrada": 9 }, "pin": { "x": 1 }, "visible": false },
+                    { "clase": { "clase": "nota", "destino": { "Mensaje": { "proyecto": "p1", "codigo": "U1" } } } },
+                ] },
+                { "id": "g-2", "nombre": "Tesis", "guardado": 9, "miembros": [{ "clase": { "clase": "lienzo", "proyecto": "p", "referencia": "d" }, "otra": true }] },
+                { "id": "g-3", "nombre": "  ", "miembros": [] },
+                { "id": "g-4", "nombre": "Vacío" },
+            ]
+        });
+        let g = parse_work_groups(&format!("\u{feff}{v2}"));
+        assert_eq!(g.iter().map(|g| g.name.as_str()).collect::<Vec<_>>(), ["Tesis", "Obra", "Vacío"]);
+        assert!(g[0].current && !g[1].current);
+        assert_eq!((g[1].members, g[1].visible), (3, 2));
+        assert_eq!(g[1].files, [PathBuf::from("C:\\a.pdf")]);
+        assert_eq!(g[2].members, 0);
+        // version 1: a list of groups with `ventanas`, no `visible`
+        let v1 = r#"[{"id":"g-1","nombre":"Obra","guardado":1,"ventanas":[{"clase":{"clase":"lector","ruta":"C:\\a.pdf"},"colocacion":{"mostrar":1}}]}]"#;
+        let g = parse_work_groups(v1);
+        assert_eq!((g[0].name.as_str(), g[0].members, g[0].visible), ("Obra", 1, 1));
+        // broken: no groups
+        assert!(parse_work_groups("{ not json").is_empty());
+        assert!(parse_work_groups("").is_empty());
+    }
+
+    #[test]
+    fn group_and_clipboard_requests() {
+        let r = group_add(&[PathBuf::from("C:\\a.pdf"), PathBuf::from("C:\\b.dwg")], Some(" Obra "));
+        assert_eq!(r, json!({ "pindesk": 1, "accion": "grupo", "operacion": "anadir", "rutas": ["C:\\a.pdf", "C:\\b.dwg"], "nombre": "Obra" }));
+        assert!(group_add(&[PathBuf::from("C:\\a.pdf")], None).get("nombre").is_none());
+        assert_eq!(group_open("Obra"), json!({ "pindesk": 1, "accion": "grupo", "operacion": "abrir", "nombre": "Obra" }));
+        assert_eq!(group_close("Obra")["operacion"], "cerrar");
+        assert_eq!(pin_clipboard(), json!({ "pindesk": 1, "accion": "pinear_portapapeles" }));
+    }
+
+    fn capture(name: &str, s: u64) -> Capture {
+        Capture { path: PathBuf::from(format!("C:\\d\\capturas\\{name}")), modified_s: s, modified_ms: s as i64 * 1000, size: 10 }
+    }
+
+    #[test]
+    fn captures_and_their_text_come_from_the_gallery_and_its_cache() {
+        let r = root("captures");
+        assert!(captures(&r, 10).is_empty());
+        let dir = captures_folder(&r);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("captura-20261201-100000.png"), b"png").unwrap();
+        std::fs::write(dir.join("vacia.png"), b"").unwrap();
+        std::fs::write(dir.join("leeme.txt"), b"x").unwrap();
+        std::fs::write(dir.join("clip.mp4"), b"mp4").unwrap();
+        let c = captures(&r, 10);
+        assert_eq!(c.len(), 2);
+        let png = c.iter().find(|c| !c.is_video()).unwrap().clone();
+        assert_eq!(capture_text(&r, &png), "");
+        let cache = r.join("cache").join("galeria");
+        std::fs::create_dir_all(&cache).unwrap();
+        std::fs::write(cache.join(format!("captura-20261201-100000-{}-3.txt", png.modified_s)), "Factura\nJR. ANTISUYO 123").unwrap();
+        assert_eq!(capture_text(&r, &png), "Factura\nJR. ANTISUYO 123");
+        let idx = CaptureIndex::read(&r);
+        assert_eq!(idx.len(), 1);
+        assert_eq!(idx.search("antisuyo", 5)[0].snippet, "Factura JR. ANTISUYO 123");
+        assert_eq!(captures(&r, 1).len(), 1);
+        let _ = std::fs::remove_dir_all(&r);
+    }
+
+    #[test]
+    fn the_capture_search_needs_every_word_without_accents() {
+        let idx = CaptureIndex::from_texts(vec![
+            (capture("captura-1.png", 1), "Reunión de obra: cálculo de la losa".into()),
+            (capture("captura-2.png", 2), "presupuesto losa aligerada".into()),
+            (capture("factura-luz.png", 3), "".into()),
+        ]);
+        let found: Vec<String> = idx.search("LOSA", 5).iter().map(|h| h.capture.path.to_string_lossy().to_string()).collect();
+        assert_eq!(found.len(), 2);
+        // the newest first among equals
+        assert!(found[0].ends_with("captura-2.png"));
+        let h = idx.search("reunion calculo", 5);
+        assert_eq!(h.len(), 1);
+        assert!(h[0].snippet.starts_with("Reunión"));
+        // by its name too
+        assert_eq!(idx.search("factura", 5).len(), 1);
+        assert!(idx.search("losa piso", 5).is_empty());
+        assert!(idx.search("a", 5).is_empty());
+        assert_eq!(fold("Şarkı ÁÉ"), "sarki ae");
+    }
+
+    #[test]
+    fn reminders_of_tasks_and_messages() {
+        let r = root("reminders");
+        std::fs::write(r.join("proyectos").join("indice.json"), json!({ "proyectos": [{ "id": "P1", "nombre": "Obra", "tocado": 1 }] }).to_string()).unwrap();
+        let day = 86_400_000i64;
+        // 2026-12-07 00:00 UTC
+        let now = chrono::NaiveDate::from_ymd_opt(2026, 12, 7).unwrap().and_hms_opt(0, 0, 0).unwrap().and_utc().timestamp_millis();
+        project(&r, "P1", &[
+            json!({ "id": "t1", "cuando": 1, "clase": "MINIAPP", "miniapp": "tareas", "otro": 3,
+                    "texto": "# Hoy\n- [ ] llamar ➕ 2026-12-01 ⏰ 2026-12-07 10:30\n- [x] hecha ⏰ 2026-12-07 09:00\n- [ ] sin hora\n- [ ] mal ⏰ 2026-13-07 10:30" }),
+            json!({ "id": "v1", "clase": "VOZ", "nombre": "voz-1.m4a", "transcripcion": "comprar cemento", "recuerdaEn": now + day }),
+            json!({ "id": "n1", "clase": "NOTA", "texto": "revisar planos\nmás", "recuerdaEn": now - day }),
+            json!({ "id": "viejo", "clase": "NOTA", "texto": "pasado", "recuerdaEn": now - 10 * day }),
+            json!({ "id": "cadena", "clase": "NOTA", "texto": "x", "recuerdaEn": "mañana" }),
+            json!({ "id": "sin", "clase": "NOTA" }),
+        ]);
+        // the local clock 5 hours behind UTC (Lima): 10:30 local is 15:30 UTC
+        let v = reminders(&r, now, -5 * 3600 * 1000);
+        let got: Vec<(&str, ReminderKind)> = v.iter().map(|r| (r.text.as_str(), r.kind)).collect();
+        assert_eq!(got, [("revisar planos", ReminderKind::Message), ("llamar", ReminderKind::Task), ("comprar cemento", ReminderKind::Voice)]);
+        assert_eq!(v[1].when, now + (15 * 60 + 30) * 60_000);
+        assert_eq!(v[1].task, Some(0));
+        assert_eq!(snooze(&v[1], 10), json!({ "pindesk": 1, "accion": "posponer", "proyecto": "P1", "mensaje": "t1", "indice": 0, "minutos": 10 }));
+        assert!(snooze(&v[2], 10).get("indice").is_none());
+        assert_eq!(reminder_done(&v[1]).unwrap()["accion"], "marcar_tarea");
+        assert!(reminder_done(&v[2]).is_none());
+        // the task list still reads as before
+        assert_eq!(tasks(&r).iter().filter(|t| !t.done).count(), 3);
         let _ = std::fs::remove_dir_all(&r);
     }
 }

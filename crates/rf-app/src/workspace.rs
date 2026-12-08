@@ -7131,6 +7131,7 @@ impl Render for Workspace {
             .on_action(|_: &PinDeskNewNote, window, cx| crate::pindesk::ask(false, window, cx))
             .on_action(|_: &PinDeskTasks, window, cx| crate::pindesk::send(rf_core::pindesk::window("tareas"), window, cx))
             .on_action(|_: &PinDeskOpen, window, cx| crate::pindesk::send(rf_core::pindesk::main_window(), window, cx))
+            .on_action(|_: &PinDeskPinClipboard, window, cx| crate::pindesk::send(rf_core::pindesk::pin_clipboard(), window, cx))
             .on_action(cx.listener(|this, _: &DuplicateTab, window, cx| {
                 let loc = this.active_tab().read(cx).location().clone();
                 this.open_tab(loc, window, cx);

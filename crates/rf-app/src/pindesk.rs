@@ -69,23 +69,43 @@ pub struct HomeData {
     pub open_tasks: usize,
     /// The chats touched last (at most [`HOME_PROJECTS`]).
     pub projects: Vec<pd::Project>,
+    /// The saved work groups, the one changed last first.
+    pub groups: Vec<pd::WorkGroup>,
+    /// The newest captures (at most [`HOME_CAPTURES`]).
+    pub captures: Vec<pd::Capture>,
+    /// The pending reminders, the soonest first (at most [`HOME_REMINDERS`]), and how many there are in all.
+    pub reminders: Vec<pd::Reminder>,
+    pub all_reminders: usize,
 }
 
 pub const HOME_TASKS: usize = 10;
 /// Only the few chats touched last: Home is about files, the full list is PinDesk's.
 pub const HOME_PROJECTS: usize = 4;
+/// One row of thumbnails: the gallery has the rest.
+pub const HOME_CAPTURES: usize = 8;
+pub const HOME_REMINDERS: usize = 6;
 
 /// Reads it (blocks: disk).
 pub fn read_home() -> HomeData {
     let installed = pd::installed();
     let Some(root) = pd::data_root().filter(|r| r.is_dir()) else { return HomeData { installed, ..Default::default() } };
     let all: Vec<pd::Task> = pd::tasks(&root).into_iter().filter(|t| !t.done).collect();
+    let reminders = pd::reminders(&root, now_ms(), local_offset_ms());
     HomeData {
         installed,
         open_tasks: all.len(),
         tasks: all.into_iter().take(HOME_TASKS).collect(),
         projects: pd::projects(&root).into_iter().take(HOME_PROJECTS).collect(),
+        groups: pd::work_groups(&root),
+        captures: pd::captures(&root, HOME_CAPTURES),
+        all_reminders: reminders.len(),
+        reminders: reminders.into_iter().take(HOME_REMINDERS).collect(),
     }
+}
+
+/// How far this PC's clock is ahead of UTC now, in ms: a task's reminder time is written in local time.
+fn local_offset_ms() -> i64 {
+    i64::from(chrono::Local::now().offset().local_minus_utc()) * 1000
 }
 
 /// [`send`] from a place without a window (the desktop, the quick search, a download's "Watch"): on a thread of its own, a
@@ -145,6 +165,8 @@ pub fn ask_then(task: bool, sent: impl Fn(&mut App) + 'static, window: &mut Wind
 pub struct MenuData {
     pub projects: Vec<pd::Project>,
     pub devices: Vec<pd::Device>,
+    /// The work groups "Add to PinDesk group" offers.
+    pub groups: Vec<pd::WorkGroup>,
 }
 
 /// How many chats "Send to chat" lists (the ones touched last); the rest are a click away in PinDesk.
@@ -153,7 +175,7 @@ pub const MENU_PROJECTS: usize = 12;
 static MENU: std::sync::Mutex<Option<(std::time::Instant, MenuData)>> = std::sync::Mutex::new(None);
 static MENU_READING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-fn now_ms() -> i64 {
+pub(crate) fn now_ms() -> i64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0)
 }
 
@@ -175,7 +197,11 @@ pub fn refresh_menu_data() {
     }
     std::thread::spawn(|| {
         let data = match pd::data_root().filter(|r| r.is_dir()) {
-            Some(root) => MenuData { projects: pd::projects(&root).into_iter().take(MENU_PROJECTS).collect(), devices: pd::devices(&root, now_ms()) },
+            Some(root) => MenuData {
+                projects: pd::projects(&root).into_iter().take(MENU_PROJECTS).collect(),
+                devices: pd::devices(&root, now_ms()),
+                groups: pd::work_groups(&root),
+            },
             None => MenuData::default(),
         };
         if let Ok(mut m) = MENU.lock() {
@@ -218,4 +244,50 @@ pub fn send_to_chat(project: pd::Project, paths: Vec<PathBuf>, window: &mut Wind
 /// "Send to device › <device>" (or every device, [`pd::ALL_DEVICES`]): PinDesk sends the files to what it has open.
 pub fn send_to_device(device: String, paths: Vec<PathBuf>, window: &mut Window, cx: &mut App) {
     send_files(paths, move |f| pd::send_to_device(&device, f), window, cx);
+}
+
+/// "Add to PinDesk group › <group>": PinDesk opens the files in its viewers and keeps them in that group (`None`: a new group it
+/// names itself).
+pub fn add_to_group(name: Option<String>, paths: Vec<PathBuf>, window: &mut Window, cx: &mut App) {
+    send_files(paths, move |f| pd::group_add(f, name.as_deref()), window, cx);
+    // the menu shows the new group next time
+    refresh_menu_data();
+}
+
+/// "Add to PinDesk group › New group…": the name is asked for (empty: PinDesk names it).
+pub fn add_to_new_group(paths: Vec<PathBuf>, window: &mut Window, cx: &mut App) {
+    use crate::prompt::{Button, Kind};
+    let go = Button::new(t!("Ekle"), Kind::Primary, move |text, window, cx| {
+        let name = text.map(|t| t.trim().to_string()).filter(|t| !t.is_empty());
+        add_to_group(name, paths.clone(), window, cx);
+        Ok(())
+    });
+    crate::prompt::show(t!("Yeni PinDesk grubu"), None, Some((String::new(), t!("Grubun adı (boş bırakılırsa PinDesk adlandırır)").to_string())), vec![go, Button::cancel()], window, cx);
+}
+
+/// What PinDesk read in its captures, kept for the quick search: the index is read again when it is older than this.
+const CAPTURE_INDEX_AGE: std::time::Duration = std::time::Duration::from_secs(60);
+
+static CAPTURES: std::sync::Mutex<Option<(std::time::Instant, std::sync::Arc<pd::CaptureIndex>)>> = std::sync::Mutex::new(None);
+
+/// The captures whose text PinDesk read (its OCR, kept in its gallery's cache) has every word of `query`, the best first. Blocks
+/// (the disk, when the index is missing or old): call it off the interface thread, as the quick search does. Nothing without
+/// PinDesk.
+pub fn search_captures(query: &str, most: usize) -> Vec<pd::CaptureHit> {
+    if !installed_cached() || query.trim().chars().count() < 2 {
+        return Vec::new();
+    }
+    let held = CAPTURES.lock().ok().and_then(|c| c.clone()).filter(|(at, _)| at.elapsed() < CAPTURE_INDEX_AGE);
+    let index = match held {
+        Some((_, index)) => index,
+        None => {
+            let Some(root) = pd::data_root().filter(|r| r.is_dir()) else { return Vec::new() };
+            let index = std::sync::Arc::new(pd::CaptureIndex::read(&root));
+            if let Ok(mut c) = CAPTURES.lock() {
+                *c = Some((std::time::Instant::now(), index.clone()));
+            }
+            index
+        }
+    };
+    index.search(query, most)
 }

@@ -78,6 +78,7 @@ gpui_kit::actions!(
         PinDeskNewNote,
         PinDeskTasks,
         PinDeskOpen,
+        PinDeskPinClipboard,
         ToggleSidebar,
         ToggleDualPane,
         SwitchPane,

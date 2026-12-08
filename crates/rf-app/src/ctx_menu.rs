@@ -734,6 +734,22 @@ impl FolderView {
                 chats.push(Item::action(t!("PinDesk'i aç"), icon(L::Pin), |w, cx| crate::pindesk::send(rf_core::pindesk::main_window(), w, cx)));
             }
             sub.push(Item::sub(t!("Sohbete gönder"), icon(L::MessageSquareShare), chats));
+            // "Add to PinDesk group": PinDesk opens the files in its viewers and keeps them in a work group, which opens again later
+            // with each where it was (the groups were read with the chats)
+            let mut groups = Vec::new();
+            for g in known.as_ref().map(|d| d.groups.clone()).unwrap_or_default() {
+                let (files, name) = (files.clone(), g.name.clone());
+                let label = if g.current { format!("{}  ●", g.name) } else { g.name.clone() };
+                groups.push(Item::action(label, icon(L::LayoutPanelLeft), move |w, cx| crate::pindesk::add_to_group(Some(name.clone()), files.clone(), w, cx)));
+            }
+            if !groups.is_empty() {
+                groups.push(Item::Separator);
+            }
+            {
+                let files = files.clone();
+                groups.push(Item::action(t!("Yeni grup…"), icon(L::CirclePlus), move |w, cx| crate::pindesk::add_to_new_group(files.clone(), w, cx)));
+            }
+            sub.push(Item::sub(t!("PinDesk grubuna ekle"), icon(L::LayoutPanelLeft), groups));
             // "Send to device": the other devices of PinDesk's sync group, every one of them first
             let devices = known.map(|d| d.devices).unwrap_or_default();
             if !devices.is_empty() {
@@ -879,6 +895,15 @@ impl FolderView {
             let (m, d) = (me.clone(), dir.to_path_buf());
             git_items.push(Item::action(t!("Depoyu klonla…"), icon(L::GitFork), move |w, cx| crate::git_ui::clone_dialog(m.clone(), d.clone(), w, cx)));
             v.push(Item::sub("Git", icon(L::GitBranch), git_items));
+        }
+        // PinDesk on the folder's background: what was copied goes on screen as a pin (a picture, a text, copied files)
+        if !in_archive && crate::pindesk::installed_cached() {
+            let sub = vec![
+                Item::action(t!("Panoyu PinDesk'te sabitle"), icon(L::ClipboardPaste), |w, cx| crate::pindesk::send(rf_core::pindesk::pin_clipboard(), w, cx)),
+                Item::action(t!("Galeri"), icon(L::Images), |w, cx| crate::pindesk::send(rf_core::pindesk::window("galeria"), w, cx)),
+                Item::action(t!("PinDesk'i aç"), icon(L::Pin), |w, cx| crate::pindesk::send(rf_core::pindesk::main_window(), w, cx)),
+            ];
+            v.push(Item::sub("PinDesk", icon(L::Pin), sub));
         }
         v.push(Item::Separator);
         v.push(Item::Sub { hint: None, mnemonic: None, label: t!("Diğer seçenekleri göster").into(), icon: icon(L::Ellipsis), items: Sub::Pending { key: "more", fallback: None }, click: None });

@@ -102,6 +102,7 @@ fn commands() -> Vec<Cmd> {
         cmd!("PinDesk: yeni not…", "", L::NotebookPen, PinDeskNewNote),
         cmd!("PinDesk: görevler", "", L::ListChecks, PinDeskTasks),
         cmd!("PinDesk'i aç", "", L::Pin, PinDeskOpen),
+        cmd!("Panoyu PinDesk'te sabitle", "", L::ClipboardPaste, PinDeskPinClipboard),
         cmd!("Kenar çubuğu", "Ctrl+B", L::PanelLeft, ToggleSidebar),
         cmd!("Terminalde aç", "Ctrl+Shift+`", L::SquareTerminal, OpenTerminal),
         cmd!("Terminalde yönetici olarak aç", "", L::ShieldCheck, OpenTerminalAdmin),
