@@ -1,6 +1,8 @@
 # Opens rustyfiles on a sample folder tree, with a settings folder of its own and PinDesk installed with sample data, and takes
 # screenshots of what it shows. For the Screenshots workflow (a Windows runner: nothing here is meant for a real PC).
 param([string]$Exe, [string]$Out)
+# (PowerShell's names ignore case: nothing below may be called $exe, or it replaces this)
+$rfExe = (Resolve-Path $Exe).Path
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -56,9 +58,9 @@ try {
     $x = Join-Path $env:RUNNER_TEMP 'pindesk-x'
     Expand-Archive -Path $zip -DestinationPath $x -Force
     Write-Host "PinDesk zip: $((Get-Item $zip).Length) bytes"; Get-ChildItem $x -Recurse | ForEach-Object { Write-Host "  zip: $($_.FullName)" }
-    $exe = Get-ChildItem $x -Recurse -File | Where-Object { $_.Name -ieq 'pindesk.exe' } | Select-Object -First 1
+    $pdExe = Get-ChildItem $x -Recurse -File | Where-Object { $_.Name -ieq 'pindesk.exe' } | Select-Object -First 1
     New-Item -ItemType Directory -Force $pdDir | Out-Null
-    Copy-Item (Join-Path $exe.DirectoryName '*') $pdDir -Recurse -Force
+    Copy-Item (Join-Path $pdExe.DirectoryName '*') $pdDir -Recurse -Force
     Write-Host "PinDesk in $pdDir"; Get-ChildItem $pdDir | Select-Object -First 20 | ForEach-Object { Write-Host "  $($_.Name)" }
 } catch { Write-Host "PinDesk download failed: $_" }
 $pdRoot = if (Test-Path (Join-Path $pdDir 'pindesk.toml')) { $pdDir } else { Join-Path $env:APPDATA 'PinDesk' }
@@ -106,7 +108,7 @@ function Step([string]$what, [scriptblock]$do) {
 }
 
 # --- the program -------------------------------------------------------------------------------------------------------------
-$p = Start-Process -FilePath (Resolve-Path $Exe).Path -ArgumentList $demo -PassThru
+$p = Start-Process -FilePath $rfExe -ArgumentList $demo -PassThru
 for ($i = 0; $i -lt 60 -and $p.MainWindowHandle -eq 0; $i++) { Start-Sleep -Milliseconds 500; $p.Refresh() }
 if ($p.HasExited) { throw "rustyfiles exited with $($p.ExitCode)" }
 $script:hwnd = $p.MainWindowHandle
