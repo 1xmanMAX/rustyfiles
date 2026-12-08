@@ -1280,6 +1280,8 @@ impl QuickSearch {
 
     fn run_search(&mut self, cx: &mut Context<Self>) {
         self.generation += 1;
+        // (a new query: a command waiting for its second Enter asks again; the index's own look-again keeps it)
+        self.confirm = None;
         self.search_again(cx);
     }
 
@@ -1290,7 +1292,6 @@ impl QuickSearch {
         let s = cx.global::<Settings>();
         let (engine, with_bookmarks, index_on, show_recent) = (s.web_search, s.quick_search_bookmarks, s.name_index, s.quick_search_recent);
         let mode = Mode { under: self.folder.clone().filter(|_| !self.whole), inside: self.inside.clone() };
-        self.confirm = None;
         let work = cx.background_spawn(async move { search(&query, engine, with_bookmarks, index_on, show_recent, mode) });
         self._search = Some(cx.spawn(async move |this, cx| {
             let found = work.await;
