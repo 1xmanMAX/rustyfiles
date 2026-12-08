@@ -187,3 +187,21 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
+
+/// Calls `on_created` (from a background thread) for each file created or moved into `dir` or any folder under it, as Windows
+/// tells it; folders are left out. For what arrives somewhere over time (PinDesk's received files), not for listings.
+pub fn watch_created(dir: &Path, on_created: impl Fn(std::path::PathBuf) + Send + Sync + 'static) -> anyhow::Result<DirWatch> {
+    let mut w = notify::recommended_watcher(move |res: notify::Result<notify::Event>| {
+        if let Ok(ev) = res
+            && matches!(ev.kind, notify::EventKind::Create(_) | notify::EventKind::Modify(notify::event::ModifyKind::Name(notify::event::RenameMode::To)))
+        {
+            for p in ev.paths {
+                if p.is_file() {
+                    on_created(p);
+                }
+            }
+        }
+    })?;
+    w.watch(dir, RecursiveMode::Recursive)?;
+    Ok(DirWatch { _w: w })
+}

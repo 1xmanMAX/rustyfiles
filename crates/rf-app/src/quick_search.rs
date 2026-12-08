@@ -1019,6 +1019,23 @@ pub fn close(cx: &mut App) {
     }
 }
 
+/// Opens the window with `text` already typed (a letter typed in a folder's list: Settings → "Typing in a folder"), or types it
+/// into the window when it is open.
+pub fn open_with(text: String, cx: &mut App) {
+    let open = host(cx).window.is_some_and(|w| w.update(cx, |_, _, _| ()).is_ok());
+    if !open {
+        host(cx).window = None;
+        toggle(cx);
+    }
+    if let Some(w) = host(cx).window {
+        let _ = w.update(cx, |qs, window, cx| {
+            let q = if open { format!("{}{text}", qs.input.read(cx).value()) } else { text.clone() };
+            qs.input.update(cx, |s, cx| s.set_value(q, window, cx));
+            qs.run_search(cx);
+        });
+    }
+}
+
 /// The hotkey: opens the window, or closes it when it is open.
 pub fn toggle(cx: &mut App) {
     if let Some(w) = host(cx).window {
@@ -1186,6 +1203,11 @@ impl QuickSearch {
 
     fn run_search(&mut self, cx: &mut Context<Self>) {
         self.generation += 1;
+        self.search_again(cx);
+    }
+
+    /// Looks the current query up, as the search numbered `generation`; [`Self::run_search`] numbers a new one.
+    fn search_again(&mut self, cx: &mut Context<Self>) {
         let generation = self.generation;
         let query = self.input.read(cx).value().to_string();
         let s = cx.global::<Settings>();
@@ -1197,15 +1219,34 @@ impl QuickSearch {
                 if this.generation != generation {
                     return;
                 }
+                // the same query looked up again (the index was being built): keep the selection where it was
+                let again = this.items_generation == generation;
                 this.items = found.items;
                 this.index_building = found.index_building;
                 this.index_off = found.index_off;
                 this.items_generation = generation;
-                this.selected = 0;
-                this.reveal = true;
+                if !again {
+                    this.selected = 0;
+                    this.reveal = true;
+                } else {
+                    this.selected = this.selected.min(this.items.len().saturating_sub(1));
+                }
                 cx.notify();
                 if let Some(how) = this.pending.take() {
                     this.activate(how, cx);
+                }
+                // Typed while the file index is still being built: look again until it is ready, so the files show up without
+                // typing the query again (the first search after starting found nothing but the web line).
+                if found.index_building {
+                    cx.spawn(async move |this, cx| {
+                        cx.background_executor().timer(std::time::Duration::from_millis(1500)).await;
+                        let _ = this.update(cx, |this, cx| {
+                            if this.generation == generation {
+                                this.search_again(cx);
+                            }
+                        });
+                    })
+                    .detach();
                 }
             });
         }));

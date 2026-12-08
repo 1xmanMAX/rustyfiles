@@ -2303,6 +2303,17 @@ impl Workspace {
         self.focus_active(window, cx);
     }
 
+    /// A file that arrived in PinDesk goes on the Shelf of the window used last, marked with where it came from (its tab shows the
+    /// count; the shelf opens with a click).
+    pub(crate) fn shelf_received(path: PathBuf, label: String, cx: &mut App) {
+        let list = open_workspaces(cx);
+        let Some(ws) = list.iter().rev().find_map(|(_, w)| w.upgrade()) else { return };
+        ws.update(cx, |w, cx| {
+            w.shelf.update(cx, |s, cx| s.add_labeled(path, label, cx));
+            cx.notify();
+        });
+    }
+
     /// How near the window's right edge a dragged file opens the shelf.
     const SHELF_EDGE: f32 = 36.;
 
@@ -2500,21 +2511,45 @@ impl Workspace {
             })
             .detach();
             self.compact = Some(CompactRestore { rect: restore, maximized, topmost });
+            // The overlay is narrow: a Shelf left open would cover most of its columns. It stays on the edge as its tab, and a
+            // file dragged to the edge still opens it.
+            self.shelf_open = false;
+            self.shelf_auto = false;
         }
+        self.apply_compact_columns(window, cx);
         cx.notify();
     }
 
-    /// In the compact overlay (which hides the sidebar), a strip of places over the list: Home, the pinned folders (Quick access)
-    /// and the drives, each a click away, scrolled sideways when they do not fit. Elsewhere nothing.
+    /// The compact overlay's list is the column view from the drives down (the user: "the first layer is the disks, the next one
+    /// inside the disk, the next inside the folder"); leaving it gives the folder its own layout back. From Home it starts at the
+    /// first drive, so that there are columns to walk.
+    fn apply_compact_columns(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let drives: Option<Vec<(String, PathBuf)>> = self.compact.is_some().then(|| {
+            self.places
+                .read(cx)
+                .drives
+                .iter()
+                .map(|d| (if d.label.is_empty() { format!("{}:", d.letter) } else { format!("{} ({}:)", d.label, d.letter) }, d.root.clone()))
+                .collect()
+        });
+        let view = self.active_view();
+        let first = drives.as_ref().and_then(|d| d.first()).map(|(_, r)| r.clone());
+        let at_home = !matches!(view.read(cx).location(), Location::Path(_));
+        view.update(cx, |v, cx| v.set_compact_columns(drives, cx));
+        if self.compact.is_some() && at_home {
+            if let Some(root) = first {
+                self.navigate(Location::Path(root), window, cx);
+            }
+        }
+    }
+
+    /// In the compact overlay (which hides the sidebar), a strip of places over the list: Home and the pinned folders (Quick
+    /// access), each a click away (the drives are the first column of its list), scrolled sideways when they do not fit. Elsewhere nothing.
     fn compact_places(&self, p: &Palette, cx: &mut Context<Self>) -> Option<AnyElement> {
         self.compact.as_ref()?;
         let places = self.places.read(cx);
         let mut to: Vec<(SharedString, L, Location)> = vec![(t!("Ana sayfa").into(), L::House, Location::Home)];
         to.extend(places.pinned.iter().map(|f| (crate::i18n::td(&f.title).into(), f.icon, Location::Path(f.path.clone()))));
-        to.extend(places.drives.iter().map(|d| {
-            let label = if d.label.is_empty() { format!("{}:", d.letter) } else { format!("{} ({}:)", d.label, d.letter) };
-            (label.into(), L::HardDrive, Location::Path(d.root.clone()))
-        }));
         let here = self.tabs.get(self.active).map(|t| t.left.read(cx).location().clone());
         let p = *p;
         let mut strip = h_flex().id("compact-places").flex_none().gap_1().px_2().py_1().overflow_x_scroll().border_b_1().border_color(p.divider);
@@ -7085,16 +7120,55 @@ impl Render for Workspace {
             }
         };
         // (narrower in the compact overlay, whose 420 px it would otherwise more than half fill)
-        let shelf_w = if self.compact.is_some() { 180. } else { 260. };
-        let shelf = self.shelf_open.then(|| {
-            div()
-                .w(px(shelf_w))
-                .flex_shrink_0()
-                .h_full()
-                .border_l_1()
-                .border_color(p.divider)
-                .child(self.shelf.clone())
-        });
+        // The Shelf floats over the list at the window's right edge, as a card of its own, and takes no room from the list (the user:
+        // "not a window of its own that takes a space"): open while files are dragged near the edge (or when asked for), and while
+        // it holds items and is closed, a small tab on the edge that opens it.
+        let shelf_w = if self.compact.is_some() { 200. } else { 280. };
+        let shelf_count = self.shelf.read(cx).len();
+        let shelf: Option<AnyElement> = if self.shelf_open {
+            Some(
+                div()
+                    .id("shelf-float")
+                    .absolute()
+                    .top(px(8.))
+                    .bottom(px(8.))
+                    .right(px(8.))
+                    .w(px(shelf_w))
+                    .rounded(theme::RADIUS)
+                    .bg(p.card_bg)
+                    .border_1()
+                    .border_color(p.border)
+                    .shadow_lg()
+                    .occlude()
+                    .child(self.shelf.clone())
+                    .into_any_element(),
+            )
+        } else if shelf_count > 0 {
+            Some(
+                v_flex()
+                    .id("shelf-tab")
+                    .absolute()
+                    .top(relative(0.4))
+                    .right_0()
+                    .gap_1()
+                    .items_center()
+                    .px_1()
+                    .py_2()
+                    .rounded_l(theme::RADIUS)
+                    .bg(p.accent)
+                    .text_color(p.accent_text)
+                    .shadow_lg()
+                    .cursor_pointer()
+                    .tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new(t!("Raf")).build(w, cx))
+                    .child(Icon::new(L::Inbox).size(px(14.)))
+                    .child(div().text_xs().font_weight(FontWeight::SEMIBOLD).child(shelf_count.to_string()))
+                    .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                    .on_click(cx.listener(|this, _, _, cx| this.toggle_shelf(cx)))
+                    .into_any_element(),
+            )
+        } else {
+            None
+        };
         // the window the shell engine's questions belong to (issue 187: they opened behind it)
         if window.is_window_active() {
             rf_win::fileops::set_dialog_owner(crate::look::window::hwnd_of(window));
@@ -7119,15 +7193,19 @@ impl Render for Workspace {
             // files dragged up to the right edge open the shelf, to drop them there (Settings › PinDesk › "Shelf at the right edge")
             .on_drag_move::<ExternalPaths>(cx.listener(|this, ev: &DragMoveEvent<ExternalPaths>, _, cx| this.shelf_edge_drag(ev, cx)))
             // a shelf the edge opened and nothing was put on: closed once the drag is over and the pointer moves on in the window
-            .on_mouse_move(cx.listener(|this, ev: &MouseMoveEvent, _, cx| {
+            // a shelf the edge opened goes away once the drag is over and the pointer has left it (to its tab when it holds
+            // something)
+            .on_mouse_move(cx.listener(move |this, ev: &MouseMoveEvent, window, cx| {
                 if this.shelf_auto && !ev.dragging() && !cx.has_active_drag() {
-                    this.shelf_auto = false;
-                    if this.shelf_open && this.shelf.read(cx).is_empty() {
+                    let edge = window.viewport_size().width - px(shelf_w + 24.);
+                    if ev.position.x < edge {
+                        this.shelf_auto = false;
                         this.shelf_open = false;
                         cx.notify();
                     }
                 }
             }))
+            .relative()
             .child(list_slot)
             .children(shelf)
             .into_any_element();

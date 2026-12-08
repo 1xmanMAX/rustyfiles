@@ -219,6 +219,7 @@ fn send_files(paths: Vec<PathBuf>, make: impl FnOnce(&[PathBuf]) -> serde_json::
     });
     cx.spawn(async move |cx| {
         let files = check.await;
+        note_sent(&files);
         let _ = cx.update_window(handle, move |_, window, cx| {
             if files.is_empty() {
                 crate::prompt::notice("PinDesk", t!("PinDesk yalnızca dosya alır: seçimde dosya yok.").to_string(), window, cx);
@@ -238,4 +239,97 @@ pub fn send_to_chat(project: pd::Project, paths: Vec<PathBuf>, window: &mut Wind
 /// "Send to device › <device>" (or every device, [`pd::ALL_DEVICES`]): PinDesk sends the files to what it has open.
 pub fn send_to_device(device: String, paths: Vec<PathBuf>, window: &mut Window, cx: &mut App) {
     send_files(paths, move |f| pd::send_to_device(&device, f), window, cx);
+}
+
+/// "Send to chat ›" and "Send to device ›" (with "Receive from devices") for `files`, for the context menu's PinDesk submenu and
+/// the Shelf. The chats and devices were read on a worker (a menu must not read PinDesk's files); the first menu of a run may
+/// come before that read, and then offers PinDesk itself.
+pub fn send_items(files: Vec<PathBuf>) -> Vec<crate::fluent_menu::Item> {
+    use crate::fluent_menu::{Item, MenuIcon};
+    use gpui_kit::assets::IconName as L;
+    let icon = MenuIcon::Lucide;
+    let mut out = Vec::new();
+    let known = menu_data();
+    // "Send to chat": the files go as one message of that chat, as when they are dropped on it
+    let mut chats = Vec::new();
+    for project in known.as_ref().map(|d| d.projects.clone()).unwrap_or_default() {
+        let (files, name) = (files.clone(), project.name.clone());
+        let icon_of = if project.saved { L::Bookmark } else { L::MessageSquare };
+        chats.push(Item::action(name, icon(icon_of), move |w, cx| send_to_chat(project.clone(), files.clone(), w, cx)));
+    }
+    if chats.is_empty() {
+        chats.push(Item::action(t!("PinDesk'i aç"), icon(L::Pin), |w, cx| send(pd::main_window(), w, cx)));
+    }
+    out.push(Item::sub(t!("Sohbete gönder"), icon(L::MessageSquareShare), chats));
+    // "Send to device": the other devices of PinDesk's sync group, every one of them first
+    let devices = known.map(|d| d.devices).unwrap_or_default();
+    if !devices.is_empty() {
+        let mut to = Vec::new();
+        if devices.len() > 1 {
+            let files = files.clone();
+            to.push(Item::action(t!("Tüm cihazlar"), icon(L::MonitorSmartphone), move |w, cx| send_to_device(pd::ALL_DEVICES.to_string(), files.clone(), w, cx)));
+        }
+        for d in devices.iter() {
+            let (files, id) = (files.clone(), d.id.clone());
+            let label = if d.online == Some(true) { format!("{}  ●", d.name) } else { d.name.clone() };
+            to.push(Item::action(label, icon(L::Smartphone), move |w, cx| send_to_device(id.clone(), files.clone(), w, cx)));
+        }
+        out.push(Item::sub(t!("Cihaza gönder"), icon(L::Smartphone), to));
+        // what the devices have new comes to this PC (PinDesk puts it in its chats, and the Shelf shows it: `received`)
+        out.push(Item::action(t!("Cihazlardan al (eşitle)"), icon(L::RefreshCw), |w, cx| send(pd::sync(pd::ALL_DEVICES), w, cx)));
+    }
+    out
+}
+
+/// The names of the files sent to PinDesk lately, and when: PinDesk keeps its own copy of each among its received files, which the
+/// Shelf must not take for something that arrived.
+static SENT: std::sync::Mutex<Vec<(String, std::time::Instant)>> = std::sync::Mutex::new(Vec::new());
+const SENT_FOR: std::time::Duration = std::time::Duration::from_secs(60);
+
+fn note_sent(files: &[PathBuf]) {
+    if let Ok(mut v) = SENT.lock() {
+        v.retain(|(_, at)| at.elapsed() < SENT_FOR);
+        v.extend(files.iter().filter_map(|f| f.file_name()).map(|n| (n.to_string_lossy().to_lowercase(), std::time::Instant::now())));
+    }
+}
+
+fn sent_lately(name: &str) -> bool {
+    let name = name.to_lowercase();
+    SENT.lock().is_ok_and(|v| v.iter().any(|(n, at)| at.elapsed() < SENT_FOR && (name == *n || name.ends_with(&format!(" {n}")) || name.contains(n.as_str()))))
+}
+
+/// The chat a received file belongs to: `<root>\proyectos\<id>\archivos\…` gives `<id>`.
+pub fn received_chat(root: &std::path::Path, file: &std::path::Path) -> Option<String> {
+    let rel = file.strip_prefix(root.join("proyectos")).ok()?;
+    let mut parts = rel.components().map(|c| c.as_os_str().to_string_lossy().to_string());
+    let id = parts.next()?;
+    (parts.next()?.eq_ignore_ascii_case("archivos") && parts.next().is_some()).then_some(id)
+}
+
+/// Watches PinDesk's received files (the attachments of its chats, `proyectos\<chat>\archivos`, where what another device sends
+/// lands) and calls `on_new(file, label)` on a worker for each one that arrives, the chat's name in the label; what we sent
+/// ourselves is left out. The watch lasts for the process. Nothing when PinDesk keeps no data here.
+pub fn watch_received(on_new: impl Fn(PathBuf, String) + Send + Sync + 'static) {
+    std::thread::spawn(move || {
+        let Some(root) = pd::data_root().filter(|r| r.join("proyectos").is_dir()) else { return };
+        let names: std::collections::HashMap<String, String> = pd::projects(&root).into_iter().map(|p| (p.id, p.name)).collect();
+        let base = root.clone();
+        let watch = rf_win::watch::watch_created(&root.join("proyectos"), move |file| {
+            let Some(chat) = received_chat(&base, &file) else { return };
+            let name = file.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+            if name.starts_with('.') || name.ends_with(".tmp") || name.ends_with(".part") || sent_lately(&name) {
+                return;
+            }
+            let chat_name = names.get(&chat).cloned().unwrap_or_else(|| pd::SAVED_NAME.to_string());
+            log::info!("pindesk: received {} in {chat_name}", file.display());
+            on_new(file, format!("PinDesk · {chat_name}"));
+        });
+        match watch {
+            // (kept for the life of the process: this thread only holds it)
+            Ok(w) => {
+                std::mem::forget(w);
+            }
+            Err(e) => log::warn!("pindesk: cannot watch the received files: {e}"),
+        }
+    });
 }

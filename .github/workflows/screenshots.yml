@@ -1,14 +1,13 @@
 name: Screenshots
 
-# Takes screenshots of the last x64 build (the `rustyfiles-x64` download of "Build exe" on main) on a Windows machine, with a
-# settings folder of its own and a sample folder tree, and keeps them as the `screenshots` download of the run. Nothing is built.
+# Builds the branch's x64 program and takes screenshots of it on a Windows machine, with a settings folder of its own, a sample
+# folder tree and PinDesk with sample data (scripts/screenshots.ps1), kept as the `screenshots` download of the run.
 on:
   push:
     branches: [claude/sweet-rubin-8oen9y]
   workflow_dispatch:
 
 permissions:
-  actions: read
   contents: read
 
 jobs:
@@ -16,17 +15,16 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Get the last build
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $id = gh run list -R $env:GITHUB_REPOSITORY -w "Build exe" -b main -s success -L 1 --json databaseId -q '.[0].databaseId'
-          gh run download $id -R $env:GITHUB_REPOSITORY -n rustyfiles-x64 -D app
-          Get-ChildItem app
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: release-x64
+          save-if: false
+      - name: Release build
+        run: cargo build --release -p rf-app
       - name: Take the screenshots
         shell: pwsh
-        run: ./scripts/screenshots.ps1 -Exe app/rustyfiles.exe -Out shots
+        run: ./scripts/screenshots.ps1 -Exe target/release/rustyfiles.exe -Out shots
       - uses: actions/upload-artifact@v4
         if: always()
         with:

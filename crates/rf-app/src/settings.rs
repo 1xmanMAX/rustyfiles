@@ -755,6 +755,9 @@ pub struct Settings {
     /// user); a shelf opened that way and left empty closes again once the drag is over. On by default: it was asked for, and it
     /// does nothing until a file is dragged to the edge.
     pub shelf_edge: bool,
+    /// What arrives in PinDesk from another device (its chats' received files) goes on the Shelf too, marked "PinDesk · <chat>",
+    /// to be dragged on from there. On by default: asked for, and nothing happens without PinDesk.
+    pub shelf_pindesk: bool,
     /// "Clear" on Home's recent items: only items used after this moment are listed (Windows'
     /// own list of recent items is left alone).
     pub recent_cleared_ms: i64,
@@ -1090,6 +1093,9 @@ pub struct Settings {
     /// searches"): the folder is filtered live by the letters and Enter searches its subfolders too, as the search box always does.
     /// Wins over `type_to_filter`; Settings shows the two as one three-way choice.
     pub type_to_search: bool,
+    /// Typing in a folder's list opens HyperSearch (the name index of every drive, Everything's way) with the letters typed: the
+    /// user asked to "start typing and find the file at once, in any mode". Wins over the other two; on by default, as asked.
+    pub type_to_hypersearch: bool,
     pub double_click_up: bool,
     /// In the Details and Columns views a press on the empty space of a row starts a selection box, as in Explorer (issue 239). Off:
     /// the item is dragged from anywhere on its row, as before 0.9.9 (asked for on Discord, 2026-11-24: "It feels off").
@@ -1483,6 +1489,7 @@ impl Default for Settings {
             home_split_drives: false,
             columns_three: true,
             shelf_edge: true,
+            shelf_pindesk: true,
             recent_cleared_ms: 0,
             search_history: Vec::new(),
             toolbar_hidden: Vec::new(),
@@ -1628,6 +1635,7 @@ impl Default for Settings {
             tab_terminal_button: true,
             type_to_filter: false,
             type_to_search: false,
+            type_to_hypersearch: true,
             double_click_up: true,
             row_selection_box: true,
             select_previous_on_up: true,
