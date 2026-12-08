@@ -195,3 +195,97 @@ mod tests {
     }
 }
 
+
+// ---------------------------------------------------------------------------------------------
+// An app that is already running: go to it, or bring it here
+
+/// Whether a task window is one of `app`'s: by the AppUserModelID it (or its process's package) carries, else by the program the
+/// All-apps entry starts (pure).
+pub fn window_is_of(id: &str, target: Option<&std::path::Path>, window_id: Option<&str>, exe: Option<&std::path::Path>) -> bool {
+    if window_id.is_some_and(|w| w.eq_ignore_ascii_case(id)) {
+        return true;
+    }
+    match (target, exe) {
+        (Some(t), Some(e)) => t.as_os_str().to_string_lossy().eq_ignore_ascii_case(&e.as_os_str().to_string_lossy()),
+        _ => false,
+    }
+}
+
+/// The task windows of `app` that are open now, the one in front first (the order of the window list). Blocks: a worker thread.
+pub fn windows_of(app: &App) -> Vec<isize> {
+    let target = crate::dock::startapps::target_of(&app.parsing());
+    crate::dock::identity::with_process_ids(crate::tasklist::tasks(), crate::dock::identity::process_aumid)
+        .into_iter()
+        .filter(|t| window_is_of(&app.id, target.as_deref(), t.app_id.as_deref(), t.exe.as_deref()))
+        .map(|t| t.hwnd)
+        .collect()
+}
+
+/// Where a window of `size` goes on a screen whose work area is `work` (`[left, top, right, bottom]`): centred, made smaller when
+/// it is bigger than the screen (pure).
+pub fn centred_in(work: [i32; 4], size: (i32, i32)) -> [i32; 4] {
+    let (ww, wh) = (work[2] - work[0], work[3] - work[1]);
+    let (w, h) = (size.0.clamp(200, ww.max(200)), size.1.clamp(150, wh.max(150)));
+    let (x, y) = (work[0] + (ww - w) / 2, work[1] + (wh - h) / 2);
+    [x, y, x + w, y + h]
+}
+
+/// Brings a window to the screen the pointer is on (the one the search was used on), in the middle of it, and gives it the
+/// keyboard. A maximised window comes maximised; a minimised one is restored. On its own screen already, it only comes forward.
+pub fn bring_here(hwnd: isize) {
+    use windows::Win32::Foundation::{HWND, POINT, RECT};
+    use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromPoint, MonitorFromWindow};
+    use windows::Win32::UI::WindowsAndMessaging::{
+        GetCursorPos, GetWindowRect, IsIconic, IsWindow, IsZoomed, SW_MAXIMIZE, SW_RESTORE, SWP_NOACTIVATE, SWP_NOZORDER, SetWindowPos, ShowWindow,
+    };
+    let h = HWND(hwnd as *mut _);
+    unsafe {
+        if !IsWindow(Some(h)).as_bool() {
+            return;
+        }
+        let mut pt = POINT::default();
+        if GetCursorPos(&mut pt).is_ok() {
+            let here = MonitorFromPoint(pt, MONITOR_DEFAULTTONEAREST);
+            if here != MonitorFromWindow(h, MONITOR_DEFAULTTONEAREST) {
+                let mut mi = MONITORINFO { cbSize: std::mem::size_of::<MONITORINFO>() as u32, ..Default::default() };
+                if GetMonitorInfoW(here, &mut mi).as_bool() {
+                    let maximized = IsZoomed(h).as_bool();
+                    // a maximised or minimised window is moved as its normal self, then maximised again there
+                    if maximized || IsIconic(h).as_bool() {
+                        let _ = ShowWindow(h, SW_RESTORE);
+                    }
+                    let mut r = RECT::default();
+                    let _ = GetWindowRect(h, &mut r);
+                    let w = mi.rcWork;
+                    let to = centred_in([w.left, w.top, w.right, w.bottom], (r.right - r.left, r.bottom - r.top));
+                    let _ = SetWindowPos(h, None, to[0], to[1], to[2] - to[0], to[3] - to[1], SWP_NOZORDER | SWP_NOACTIVATE);
+                    if maximized {
+                        let _ = ShowWindow(h, SW_MAXIMIZE);
+                    }
+                }
+            }
+        }
+    }
+    crate::dock::launch::activate(hwnd);
+}
+
+#[cfg(test)]
+mod running_tests {
+    use super::*;
+    use std::path::Path;
+
+    #[test]
+    fn a_window_is_the_app_s_by_its_id_or_its_program() {
+        let chrome = Path::new(r"C:\Program Files\Google\Chrome\Application\chrome.exe");
+        assert!(window_is_of("Chrome", None, Some("chrome"), None));
+        assert!(window_is_of(r"{6D809377}\Google\Chrome\Application\chrome.exe", Some(chrome), None, Some(Path::new(r"c:\program files\google\chrome\application\CHROME.EXE"))));
+        assert!(!window_is_of("Chrome", Some(chrome), Some("MSEdge"), Some(Path::new(r"C:\Program Files\Microsoft\Edge\msedge.exe"))));
+        assert!(!window_is_of("Notepad", None, None, None));
+    }
+
+    #[test]
+    fn a_window_brought_here_is_centred_and_fits() {
+        assert_eq!(centred_in([1920, 0, 3840, 1040], (800, 600)), [2480, 220, 3280, 820]);
+        assert_eq!(centred_in([0, 0, 1280, 680], (1920, 1040)), [0, 0, 1280, 680]);
+    }
+}
