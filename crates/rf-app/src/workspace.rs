@@ -2543,16 +2543,23 @@ impl Workspace {
         }
     }
 
-    /// In the compact overlay (which hides the sidebar), a strip of places over the list: Home and the pinned folders (Quick
-    /// access), each a click away (the drives are the first column of its list), scrolled sideways when they do not fit. Elsewhere nothing.
+    /// In the compact overlay (which hides the sidebar), a strip over the list: back, forward, up and refresh (moved here off the
+    /// address row, so the path shows whole), then the places: Home and the pinned folders (Quick access), each a click away (the drives are
+    /// the first column of its list), scrolled sideways when they do not fit. Elsewhere nothing.
     fn compact_places(&self, p: &Palette, cx: &mut Context<Self>) -> Option<AnyElement> {
         self.compact.as_ref()?;
+        let (can_back, can_fwd, can_up) = {
+            let v = self.active_tab().read(cx);
+            (v.history.can_back(), v.history.can_forward(), v.location().parent().is_some())
+        };
+        // back, forward, up and refresh live here in the compact overlay, under the address bar, which keeps the whole width
+        let nav = h_flex().flex_none().gap_0p5().items_center().children(self.nav_buttons(can_back, can_fwd, can_up, 26., p, cx));
         let places = self.places.read(cx);
         let mut to: Vec<(SharedString, L, Location)> = vec![(t!("Ana sayfa").into(), L::House, Location::Home)];
         to.extend(places.pinned.iter().map(|f| (crate::i18n::td(&f.title).into(), f.icon, Location::Path(f.path.clone()))));
         let here = self.tabs.get(self.active).map(|t| t.left.read(cx).location().clone());
         let p = *p;
-        let mut strip = h_flex().id("compact-places").flex_none().gap_1().px_2().py_1().overflow_x_scroll().border_b_1().border_color(p.divider);
+        let mut strip = h_flex().id("compact-places").flex_1().min_w_0().gap_1().overflow_x_scroll();
         for (i, (label, icon, loc)) in to.into_iter().enumerate() {
             let on = here.as_ref() == Some(&loc);
             strip = strip.child(
@@ -2574,7 +2581,20 @@ impl Workspace {
                     .on_click(cx.listener(move |this, _, window, cx| this.navigate(loc.clone(), window, cx))),
             );
         }
-        Some(strip.into_any_element())
+        Some(
+            h_flex()
+                .flex_none()
+                .gap_1()
+                .items_center()
+                .px_1()
+                .py_0p5()
+                .border_b_1()
+                .border_color(p.divider)
+                .child(nav)
+                .child(div().flex_none().w(px(1.)).h(px(16.)).bg(p.divider))
+                .child(strip)
+                .into_any_element(),
+        )
     }
 
     fn toggle_always_on_top(&mut self, window: &mut Window) {
@@ -3929,6 +3949,20 @@ impl Workspace {
         cx: &mut Context<Self>,
         f: impl Fn(&mut Self, &mut Window, &mut Context<Self>) + 'static,
     ) -> AnyElement {
+        self.nav_button_sized(id, icon, enabled, 32., p, cx, f)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn nav_button_sized(
+        &self,
+        id: &'static str,
+        icon: L,
+        enabled: bool,
+        size: f32,
+        p: &Palette,
+        cx: &mut Context<Self>,
+        f: impl Fn(&mut Self, &mut Window, &mut Context<Self>) + 'static,
+    ) -> AnyElement {
         #[cfg(target_os = "windows")]
         let windows_nav_icon = cx
             .global::<crate::settings::Settings>()
@@ -3941,7 +3975,7 @@ impl Workspace {
         div()
             .id(id)
             .tooltip(move |w, cx| gpui_kit::component::tooltip::Tooltip::new(tooltip_text(id)).build(w, cx))
-            .size(px(32.))
+            .size(px(size))
             .flex_shrink_0()
             .flex()
             .items_center()
@@ -3955,6 +3989,24 @@ impl Workspace {
             })
             .child(windows_nav_icon.unwrap_or_else(|| Icon::new(icon).size(px(16.)).into_any_element()))
             .into_any_element()
+    }
+
+    /// Back (its history on a right click), forward (the same), up and refresh, `size` px square each.
+    fn nav_buttons(&self, can_back: bool, can_fwd: bool, can_up: bool, size: f32, p: &Palette, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        vec![
+            div()
+                .flex_shrink_0()
+                .on_mouse_down(MouseButton::Right, cx.listener(|this, _, window, cx| this.show_history_menu(true, window, cx)))
+                .child(self.nav_button_sized("back", L::ArrowLeft, can_back, size, p, cx, |this, _, cx| this.with_tab(cx, |v, cx| v.back(cx))))
+                .into_any_element(),
+            div()
+                .flex_shrink_0()
+                .on_mouse_down(MouseButton::Right, cx.listener(|this, _, window, cx| this.show_history_menu(false, window, cx)))
+                .child(self.nav_button_sized("fwd", L::ArrowRight, can_fwd, size, p, cx, |this, _, cx| this.with_tab(cx, |v, cx| v.forward(cx))))
+                .into_any_element(),
+            self.nav_button_sized("up", L::ArrowUp, can_up, size, p, cx, |this, _, cx| this.with_tab(cx, |v, cx| v.up(cx))),
+            self.nav_button_sized("refresh", L::RotateCw, true, size, p, cx, |this, _, cx| this.with_tab(cx, |v, cx| v.refresh(cx))),
+        ]
     }
 
     /// Navigation row: back / forward / up / refresh, the Omnibar (one box for path, search and
@@ -4106,20 +4158,9 @@ impl Workspace {
             .px_2()
             .gap(if explorer_look { px(16.) } else { px(4.) })
             .items_center()
-            .child(
-                div()
-                    .flex_shrink_0()
-                    .on_mouse_down(MouseButton::Right, cx.listener(|this, _, window, cx| this.show_history_menu(true, window, cx)))
-                    .child(self.nav_button("back", L::ArrowLeft, can_back, p, cx, |this, _, cx| this.with_tab(cx, |v, cx| v.back(cx)))),
-            )
-            .child(
-                div()
-                    .flex_shrink_0()
-                    .on_mouse_down(MouseButton::Right, cx.listener(|this, _, window, cx| this.show_history_menu(false, window, cx)))
-                    .child(self.nav_button("fwd", L::ArrowRight, can_fwd, p, cx, |this, _, cx| this.with_tab(cx, |v, cx| v.forward(cx)))),
-            )
-            .child(self.nav_button("up", L::ArrowUp, can_up, p, cx, |this, _, cx| this.with_tab(cx, |v, cx| v.up(cx))))
-            .child(self.nav_button("refresh", L::RotateCw, true, p, cx, |this, _, cx| this.with_tab(cx, |v, cx| v.refresh(cx))))
+            // the compact overlay is narrow: there back, forward, up and refresh sit on the strip under this row, and the address
+            // bar has the whole width (the user: "that the address bar shows completely")
+            .when(self.compact.is_none(), |d| d.children(self.nav_buttons(can_back, can_fwd, can_up, 32., p, cx)))
             .child(omnibar)
             .child(crate::status_center::render_button(&self.ops, p, cx))
             // Settings as a button of its own (in place of the sidebar's row, when asked for): beside the Status Center, in the row
