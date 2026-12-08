@@ -864,6 +864,10 @@ fn search(query: &str, engine: WebSearch, with_bookmarks: bool, index_on: bool, 
     {
         return Found { items: crate::qs_more::pindesk_results(rest), index_building: false, index_off: false };
     }
+    // a scope typed first: `g ` Google with its suggestions, `f ` files, `folder ` folders, `.pdf ` one kind of file
+    if let Some((scope, rest)) = crate::qs_more::scoped(query) {
+        return scoped_search(&scope, rest, index_on, &mode);
+    }
     if let Some(folder) = &mode.under {
         if fold(query.trim()).is_empty() {
             return Found { items: Vec::new(), index_building: false, index_off: false };
@@ -898,6 +902,36 @@ fn search(query: &str, engine: WebSearch, with_bookmarks: bool, index_on: bool, 
         items.insert(0, Item { title: result.clone(), detail: t!("Panoya kopyala").to_string(), target: Target::Calc { result }, section: Section::Calc, score: 0 });
     }
     Found { items, index_building: files.index_building, index_off: files.index_off }
+}
+
+/// [`search`] within a scope typed first ([`crate::qs_more::scoped`]): in this folder or everywhere, as chosen.
+fn scoped_search(scope: &crate::qs_more::Scope, rest: &str, index_on: bool, mode: &Mode) -> Found {
+    use crate::qs_more::{Scope, scope_keeps_name};
+    if *scope == Scope::Google {
+        return Found { items: crate::qs_more::google_items(rest), index_building: false, index_off: false };
+    }
+    let keep = |name: &str| scope_keeps_name(scope, name);
+    let (mut items, building, off) = match &mode.under {
+        Some(folder) => {
+            let hidden = INCLUDE_HIDDEN.load(std::sync::atomic::Ordering::Relaxed);
+            let found = crate::qs_more::search_under(folder, rest, hidden);
+            (found.into_iter().filter(|i| matches!(&i.target, Target::Path { path, .. } if keep(&file_name(path)))).collect::<Vec<_>>(), false, false)
+        }
+        None => {
+            let f = search_files_where(rest, index_on, &keep);
+            (f.items, f.index_building, f.index_off)
+        }
+    };
+    // the name said what it may be; the disk says what it is
+    items.retain_mut(|i| match &mut i.target {
+        Target::Path { path, dir } => {
+            *dir = path.is_dir();
+            (*scope == Scope::Folders) == *dir
+        }
+        _ => false,
+    });
+    split_folders(&mut items);
+    Found { items, index_building: building, index_off: off }
 }
 
 /// Whether the app `id` is among the installed apps. An empty list (not read yet, or the read failed) keeps everything: nothing is
@@ -1004,6 +1038,11 @@ pub(crate) fn set_include_hidden(on: bool) {
 }
 
 pub(crate) fn search_files(query: &str, index_on: bool) -> FilesFound {
+    search_files_where(query, index_on, &|_| true)
+}
+
+/// [`search_files`] among the names `keep` takes (a scope typed first: `.pdf `, `folder `).
+pub(crate) fn search_files_where(query: &str, index_on: bool, keep: &(dyn Fn(&str) -> bool + Sync)) -> FilesFound {
     let q = fold(query.trim());
     // One letter matches millions of names: ranking them all only delays the second letter's search, which comes a moment later
     // (the window opens with the first letter typed in a folder). The files come from two letters on.
@@ -1046,7 +1085,7 @@ pub(crate) fn search_files(query: &str, index_on: bool) -> FilesFound {
         // tens of thousands of files)
         // (system, cache and temporary files never take a place among the best: `qs_more::noise_name`)
         let rank = |name: &str| {
-            if crate::qs_more::noise_name(name, &q) {
+            if crate::qs_more::noise_name(name, &q) || !keep(name) {
                 return None;
             }
             if glob { Some(500) } else { score(name, &q) }
@@ -1065,6 +1104,7 @@ pub(crate) fn search_files(query: &str, index_on: bool) -> FilesFound {
     for u in used.values() {
         if let Target::Path { path, .. } = &u.target
             && (glob || score(&file_name(path), &q).is_some())
+            && keep(&file_name(path))
             && path.exists()
         {
             add(path.clone(), &mut hits);
@@ -1490,10 +1530,23 @@ impl QuickSearch {
                 .into_any_element(),
             );
         }
-        let folder = self.folder.as_ref()?;
+        // the scope typed first, said in words (`g `, `f `, `folder `, `.pdf `)
+        let scope = crate::qs_more::scoped(self.input.read(cx).value().as_ref()).map(|(s, _)| s);
+        let scope_chip = scope.as_ref().map(|s| {
+            let (icon, label) = match s {
+                crate::qs_more::Scope::Google => (L::Globe, t!("Google · öneriler").to_string()),
+                crate::qs_more::Scope::Files => (L::File, t!("Yalnızca dosyalar").to_string()),
+                crate::qs_more::Scope::Folders => (L::Folder, t!("Yalnızca klasörler").to_string()),
+                crate::qs_more::Scope::Ext(e) => (L::FileType, format!("{} .{e}", t!("Yalnızca"))),
+            };
+            chip("qs-scope", icon, label, true)
+        });
+        let Some(folder) = self.folder.as_ref().filter(|_| scope != Some(crate::qs_more::Scope::Google)) else {
+            return scope_chip.map(|c| row.child(c).into_any_element());
+        };
         let here = format!("{} \u{201c}{}\u{201d}", t!("Bu klasörde"), file_name(folder));
         Some(
-            row.child(chip("qs-here", L::Folder, here, !self.whole).on_click(cx.listener(|this, _, _, cx| {
+            row.children(scope_chip).child(chip("qs-here", L::Folder, here, !self.whole).on_click(cx.listener(|this, _, _, cx| {
                 this.whole = false;
                 this.run_search(cx);
             })))
@@ -1564,12 +1617,16 @@ impl QuickSearch {
                 let msg = path.display().to_string();
                 cx.defer(move |cx| crate::workspace::route_ipc(msg, cx));
             }
-            (Target::Path { path, dir: false }, How::Open) if crate::qs_more::is_document_name(&file_name(path)) && crate::pindesk::installed_cached() => {
-                // a document opens in PinDesk's reader, quickly, as the user asked (a program or anything else the usual way)
-                rf_win::look::win::allow_any_foreground();
-                crate::pindesk::show_quietly(path.clone());
-            }
             (Target::Path { path, dir: false }, How::Open) => {
+                // a file opens in PinDesk's quick viewer when PinDesk is installed, as a double click in a folder does (programs,
+                // scripts and archives the usual way): quick, as the user asked
+                rf_win::look::win::allow_any_foreground();
+                if crate::pindesk::open_in_viewer(path) {
+                    let query = self.input.read(cx).value().to_string();
+                    remember_for(&query, &item);
+                    close_later(cx);
+                    return;
+                }
                 let p = path.clone();
                 launch(move || {
                     if let Err(e) = rf_win::openrules::open(&p) {

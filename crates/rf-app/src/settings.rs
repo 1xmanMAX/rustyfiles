@@ -1243,6 +1243,10 @@ pub struct Settings {
     pub quick_search_common_only: bool,
     /// The order of HyperSearch's sections ("apps", "settings", "folders", "documents", "files"): `quick_search::ORDERED`.
     pub quick_search_order: Vec<String>,
+    /// The words typed first that search Google with its suggestions, only files, only folders (`qs_more::scoped`); empty: off.
+    pub quick_search_word_google: String,
+    pub quick_search_word_files: String,
+    pub quick_search_word_folders: String,
     /// The command palette (Ctrl+Shift+P) lists past folders among the commands once something is typed (`folder_history`). Off:
     /// commands only; Ctrl+P still searches past folders.
     pub palette_folder_history: bool,
@@ -1702,6 +1706,9 @@ impl Default for Settings {
             quick_search_hide_noise: true,
             quick_search_common_only: true,
             quick_search_order: crate::quick_search::ORDERED.iter().map(|(k, _)| k.to_string()).collect(),
+            quick_search_word_google: crate::qs_more::DEFAULT_SCOPE_WORDS[0].into(),
+            quick_search_word_files: crate::qs_more::DEFAULT_SCOPE_WORDS[1].into(),
+            quick_search_word_folders: crate::qs_more::DEFAULT_SCOPE_WORDS[2].into(),
             palette_folder_history: true,
             dock_enabled: false,
             dock_reserve: true,
@@ -2202,6 +2209,7 @@ impl Settings {
         crate::qs_more::set_hide_noise(self.quick_search_hide_noise);
         crate::qs_more::set_common_only(self.quick_search_common_only);
         crate::quick_search::set_order(&self.quick_search_order);
+        crate::qs_more::set_scope_words(&self.quick_search_word_google, &self.quick_search_word_files, &self.quick_search_word_folders);
         rf_win::openrules::set(self.open_rules.clone());
         rf_win::shell::set_terminal(&self.terminal_path);
         rf_win::git_program::set(&self.git_path);

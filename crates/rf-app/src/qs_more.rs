@@ -9,6 +9,9 @@
 //! - **Inside a file**: the lines of a text file that hold the words, or a PDF, Word or PowerPoint document opened in PinDesk's
 //!   reader with the words already in its search box.
 //!
+//! - **Scopes typed first**: `g ` and Google's suggestions as you type, `f ` files only, `folder ` folders only, `.pdf ` one kind of
+//!   file only (the words in Settings).
+//!
 //! Everything that reads the disk or starts a process here blocks: it runs on the search's background task.
 
 use std::path::{Path, PathBuf};
@@ -543,5 +546,144 @@ mod tests {
         let a: serde_json::Value = serde_json::from_str(&action).unwrap();
         assert_eq!(a["method"], "pedir");
         assert_eq!(a["parameters"][0]["accion"], "abrir");
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Scopes typed before the query
+
+/// What a word typed first asks for (the user: "g and my search, with Google's suggestions"; "f for files, folder for folders";
+/// ".pdf and the name: only PDFs").
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Scope {
+    Google,
+    Files,
+    Folders,
+    /// Files of this extension (lowercase, without the dot).
+    Ext(String),
+}
+
+/// The words of the scopes (Settings → HyperSearch): Google's, the files', the folders'.
+static SCOPE_WORDS: std::sync::RwLock<Option<[String; 3]>> = std::sync::RwLock::new(None);
+
+pub const DEFAULT_SCOPE_WORDS: [&str; 3] = ["g", "f", "folder"];
+
+pub fn set_scope_words(google: &str, files: &str, folders: &str) {
+    if let Ok(mut w) = SCOPE_WORDS.write() {
+        *w = Some([google, files, folders].map(|s| s.trim().to_lowercase()));
+    }
+}
+
+/// The scope a query starts with, and the query after it: `g hola`, `F informe`, `folder clientes`, `.pdf informe`. The word must
+/// be followed by a space (`gato` is a search for gato); an empty word in Settings turns that scope off.
+pub fn scoped(query: &str) -> Option<(Scope, &str)> {
+    let q = query.trim_start();
+    let (first, rest) = q.split_once(' ')?;
+    let lower = first.to_lowercase();
+    if let Some(ext) = lower.strip_prefix('.') {
+        return ((1..=6).contains(&ext.len()) && ext.bytes().all(|b| b.is_ascii_alphanumeric())).then(|| (Scope::Ext(ext.to_string()), rest.trim_start()));
+    }
+    let words = SCOPE_WORDS.read().ok().and_then(|w| w.clone()).unwrap_or(DEFAULT_SCOPE_WORDS.map(String::from));
+    let scope = [Scope::Google, Scope::Files, Scope::Folders].into_iter().zip(words).find(|(_, w)| !w.is_empty() && *w == lower)?.0;
+    Some((scope, rest.trim_start()))
+}
+
+/// Whether a name found by the index can be what `scope` asks for, from the name alone: a folder rarely has an extension, a file
+/// does (the disk says it for sure afterwards).
+pub fn scope_keeps_name(scope: &Scope, name: &str) -> bool {
+    let ext = extension(&name.to_lowercase()).map(str::to_string);
+    match scope {
+        Scope::Google => false,
+        Scope::Files => ext.is_some(),
+        Scope::Folders => ext.is_none(),
+        Scope::Ext(e) => ext.as_deref() == Some(e.as_str()),
+    }
+}
+
+/// Google's suggestions for what is typed, as its search box shows them while typing (its public suggestion service; asked only
+/// once `g ` was typed, so nothing else typed in HyperSearch leaves this PC). At most 8; none when it does not answer in time.
+pub fn google_suggestions(text: &str) -> Vec<String> {
+    let text = text.trim();
+    if text.is_empty() {
+        return Vec::new();
+    }
+    let url = format!("https://suggestqueries.google.com/complete/search?client=firefox&q={}", encode(text));
+    let agent: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(Duration::from_millis(1500))).http_status_as_error(false).build().into();
+    let Ok(mut resp) = agent.get(&url).call() else { return Vec::new() };
+    let Ok(body) = resp.body_mut().read_to_string() else { return Vec::new() };
+    parse_suggestions(&body)
+}
+
+/// `["hola",["hola mundo","hola soy german",...]]`: the second element's strings.
+pub fn parse_suggestions(body: &str) -> Vec<String> {
+    let Ok(v) = serde_json::from_str::<serde_json::Value>(body) else { return Vec::new() };
+    v.get(1)
+        .and_then(|a| a.as_array())
+        .map(|a| a.iter().filter_map(|s| s.as_str().map(str::to_string)).take(8).collect())
+        .unwrap_or_default()
+}
+
+fn encode(q: &str) -> String {
+    q.bytes()
+        .map(|b| match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => (b as char).to_string(),
+            b' ' => "+".to_string(),
+            _ => format!("%{b:02X}"),
+        })
+        .collect()
+}
+
+/// The rows of `g ...`: what was typed first, then Google's suggestions; Enter searches Google for the row.
+pub fn google_items(text: &str) -> Vec<Item> {
+    let text = text.trim();
+    if text.is_empty() {
+        return Vec::new();
+    }
+    let mut rows = vec![text.to_string()];
+    for s in google_suggestions(text) {
+        if !rows.iter().any(|r| r.eq_ignore_ascii_case(&s)) {
+            rows.push(s);
+        }
+    }
+    rows.into_iter()
+        .map(|q| Item {
+            target: Target::Url { url: crate::quick_search::web_url(crate::settings::WebSearch::Google, &q) },
+            detail: t!("Google'da ara").to_string(),
+            title: q,
+            section: Section::Web,
+            score: 0,
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod scope_tests {
+    use super::*;
+
+    #[test]
+    fn a_scope_is_a_word_and_a_space() {
+        assert_eq!(scoped("g hola soy"), Some((Scope::Google, "hola soy")));
+        assert_eq!(scoped("G hola"), Some((Scope::Google, "hola")));
+        assert_eq!(scoped("f informe"), Some((Scope::Files, "informe")));
+        assert_eq!(scoped("Folder clientes"), Some((Scope::Folders, "clientes")));
+        assert_eq!(scoped(".PDF informe cb"), Some((Scope::Ext("pdf".into()), "informe cb")));
+        assert_eq!(scoped("g "), Some((Scope::Google, "")));
+        assert_eq!(scoped("gato"), None);
+        assert_eq!(scoped("informe g"), None);
+        assert_eq!(scoped(".tar.gz x"), None);
+    }
+
+    #[test]
+    fn a_scope_keeps_the_names_it_asks_for() {
+        assert!(scope_keeps_name(&Scope::Ext("pdf".into()), "Informe CB.PDF"));
+        assert!(!scope_keeps_name(&Scope::Ext("pdf".into()), "Informe CB.docx"));
+        assert!(scope_keeps_name(&Scope::Folders, "Clientes antiguos") && !scope_keeps_name(&Scope::Folders, "Lista.xlsx"));
+        assert!(scope_keeps_name(&Scope::Files, "Lista.xlsx") && !scope_keeps_name(&Scope::Files, "Clientes antiguos"));
+    }
+
+    #[test]
+    fn google_s_answer_is_read() {
+        assert_eq!(parse_suggestions(r#"["hola",["hola mundo","hola soy german"]]"#), ["hola mundo", "hola soy german"]);
+        assert!(parse_suggestions("<html>").is_empty());
     }
 }

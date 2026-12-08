@@ -264,6 +264,12 @@ Step 'inside-pdf' {
     Press 'b' 3
     Shot '12k-cb-por-tipos'
     Press '^a' 1
+    Press '.pdf inform' 3
+    Shot '12n-solo-pdf'
+    Press '^a' 1
+    Press 'g hola so' 5
+    Shot '12m-google-sugerencias'
+    Press '^a' 1
     Press 'informe cb' 3
     Press '^f' 1
     Press 'max' 4
