@@ -9,7 +9,7 @@
 //! - **Inside a file**: each place the words are in a PDF, Word, PowerPoint, Excel, OpenDocument or text file, with its page
 //!   (slide, sheet, line) and the words around it (`rf_win::doc_text`); Enter opens PinDesk's reader at that page.
 //!
-//! - **Scopes typed first**: `g ` and Google's suggestions as you type, `f ` files only, `folder ` folders only, `.pdf ` one kind of
+//! - **Scopes typed first**: `g ` and Google's suggestions as you type, `y ` YouTube's, `f ` files only, `folder ` folders only, `.pdf ` one kind of
 //!   file only (the words in Settings).
 //!
 //! Everything that reads the disk or starts a process here blocks: it runs on the search's background task.
@@ -572,20 +572,22 @@ mod tests {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Scope {
     Google,
+    /// YouTube, with its own suggestions (the user: "in YouTube, YouTube's logo and its results").
+    YouTube,
     Files,
     Folders,
     /// Files of this extension (lowercase, without the dot).
     Ext(String),
 }
 
-/// The words of the scopes (Settings → HyperSearch): Google's, the files', the folders'.
-static SCOPE_WORDS: std::sync::RwLock<Option<[String; 3]>> = std::sync::RwLock::new(None);
+/// The words of the scopes (Settings → HyperSearch): Google's, YouTube's, the files', the folders'.
+static SCOPE_WORDS: std::sync::RwLock<Option<[String; 4]>> = std::sync::RwLock::new(None);
 
-pub const DEFAULT_SCOPE_WORDS: [&str; 3] = ["g", "f", "folder"];
+pub const DEFAULT_SCOPE_WORDS: [&str; 4] = ["g", "y", "f", "folder"];
 
-pub fn set_scope_words(google: &str, files: &str, folders: &str) {
+pub fn set_scope_words(google: &str, youtube: &str, files: &str, folders: &str) {
     if let Ok(mut w) = SCOPE_WORDS.write() {
-        *w = Some([google, files, folders].map(|s| s.trim().to_lowercase()));
+        *w = Some([google, youtube, files, folders].map(|s| s.trim().to_lowercase()));
     }
 }
 
@@ -599,7 +601,7 @@ pub fn scoped(query: &str) -> Option<(Scope, &str)> {
         return ((1..=6).contains(&ext.len()) && ext.bytes().all(|b| b.is_ascii_alphanumeric())).then(|| (Scope::Ext(ext.to_string()), rest.trim_start()));
     }
     let words = SCOPE_WORDS.read().ok().and_then(|w| w.clone()).unwrap_or(DEFAULT_SCOPE_WORDS.map(String::from));
-    let scope = [Scope::Google, Scope::Files, Scope::Folders].into_iter().zip(words).find(|(_, w)| !w.is_empty() && *w == lower)?.0;
+    let scope = [Scope::Google, Scope::YouTube, Scope::Files, Scope::Folders].into_iter().zip(words).find(|(_, w)| !w.is_empty() && *w == lower)?.0;
     Some((scope, rest.trim_start()))
 }
 
@@ -608,7 +610,7 @@ pub fn scoped(query: &str) -> Option<(Scope, &str)> {
 pub fn scope_keeps_name(scope: &Scope, name: &str) -> bool {
     let ext = extension(&name.to_lowercase()).map(str::to_string);
     match scope {
-        Scope::Google => false,
+        Scope::Google | Scope::YouTube => false,
         Scope::Files => ext.is_some(),
         Scope::Folders => ext.is_none(),
         Scope::Ext(e) => ext.as_deref() == Some(e.as_str()),
@@ -616,13 +618,14 @@ pub fn scope_keeps_name(scope: &Scope, name: &str) -> bool {
 }
 
 /// Google's suggestions for what is typed, as its search box shows them while typing (its public suggestion service; asked only
-/// once `g ` was typed, so nothing else typed in HyperSearch leaves this PC). At most 8; none when it does not answer in time.
-pub fn google_suggestions(text: &str) -> Vec<String> {
+/// once `g ` or `y ` was typed, so nothing else typed in HyperSearch leaves this PC), YouTube's with `youtube`. At most 8; none
+/// when it does not answer in time.
+pub fn google_suggestions(text: &str, youtube: bool) -> Vec<String> {
     let text = text.trim();
     if text.is_empty() {
         return Vec::new();
     }
-    let url = format!("https://suggestqueries.google.com/complete/search?client=firefox&q={}", encode(text));
+    let url = format!("https://suggestqueries.google.com/complete/search?client=firefox{}&q={}", if youtube { "&ds=yt" } else { "" }, encode(text));
     let agent: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(Duration::from_millis(1500))).http_status_as_error(false).build().into();
     let Ok(mut resp) = agent.get(&url).call() else { return Vec::new() };
     let Ok(body) = resp.body_mut().read_to_string() else { return Vec::new() };
@@ -648,22 +651,38 @@ fn encode(q: &str) -> String {
         .collect()
 }
 
-/// The rows of `g ...`: what was typed first, then Google's suggestions; Enter searches Google for the row.
-pub fn google_items(text: &str) -> Vec<Item> {
+/// Where YouTube searches for `q`.
+pub fn youtube_url(q: &str) -> String {
+    format!("https://www.youtube.com/results?search_query={}", encode(q))
+}
+
+/// Which site's logo a web row shows.
+pub fn site_of(url: &str) -> Option<Scope> {
+    if url.starts_with("https://www.youtube.com/") {
+        Some(Scope::YouTube)
+    } else if url.starts_with("https://www.google.com/search") {
+        Some(Scope::Google)
+    } else {
+        None
+    }
+}
+
+/// The rows of `g ...` (`y ...`): what was typed first, then Google's (YouTube's) suggestions; Enter searches there for the row.
+pub fn google_items(text: &str, youtube: bool) -> Vec<Item> {
     let text = text.trim();
     if text.is_empty() {
         return Vec::new();
     }
     let mut rows = vec![text.to_string()];
-    for s in google_suggestions(text) {
+    for s in google_suggestions(text, youtube) {
         if !rows.iter().any(|r| r.eq_ignore_ascii_case(&s)) {
             rows.push(s);
         }
     }
     rows.into_iter()
         .map(|q| Item {
-            target: Target::Url { url: crate::quick_search::web_url(crate::settings::WebSearch::Google, &q) },
-            detail: t!("Google'da ara").to_string(),
+            target: Target::Url { url: if youtube { youtube_url(&q) } else { crate::quick_search::web_url(crate::settings::WebSearch::Google, &q) } },
+            detail: if youtube { t!("YouTube'da ara").to_string() } else { t!("Google'da ara").to_string() },
             title: q,
             section: Section::Web,
             score: 0,
@@ -679,6 +698,7 @@ mod scope_tests {
     fn a_scope_is_a_word_and_a_space() {
         assert_eq!(scoped("g hola soy"), Some((Scope::Google, "hola soy")));
         assert_eq!(scoped("G hola"), Some((Scope::Google, "hola")));
+        assert_eq!(scoped("y musica relajante"), Some((Scope::YouTube, "musica relajante")));
         assert_eq!(scoped("f informe"), Some((Scope::Files, "informe")));
         assert_eq!(scoped("Folder clientes"), Some((Scope::Folders, "clientes")));
         assert_eq!(scoped(".PDF informe cb"), Some((Scope::Ext("pdf".into()), "informe cb")));
@@ -700,5 +720,9 @@ mod scope_tests {
     fn google_s_answer_is_read() {
         assert_eq!(parse_suggestions(r#"["hola",["hola mundo","hola soy german"]]"#), ["hola mundo", "hola soy german"]);
         assert!(parse_suggestions("<html>").is_empty());
+        assert_eq!(site_of(&youtube_url("hola mundo")), Some(Scope::YouTube));
+        assert_eq!(youtube_url("a b"), "https://www.youtube.com/results?search_query=a+b");
+        assert_eq!(site_of("https://www.google.com/search?q=x"), Some(Scope::Google));
+        assert_eq!(site_of("https://example.com"), None);
     }
 }

@@ -907,8 +907,8 @@ fn search(query: &str, engine: WebSearch, with_bookmarks: bool, index_on: bool, 
 /// [`search`] within a scope typed first ([`crate::qs_more::scoped`]): in this folder or everywhere, as chosen.
 fn scoped_search(scope: &crate::qs_more::Scope, rest: &str, index_on: bool, mode: &Mode) -> Found {
     use crate::qs_more::{Scope, scope_keeps_name};
-    if *scope == Scope::Google {
-        return Found { items: crate::qs_more::google_items(rest), index_building: false, index_off: false };
+    if matches!(scope, Scope::Google | Scope::YouTube) {
+        return Found { items: crate::qs_more::google_items(rest, *scope == Scope::YouTube), index_building: false, index_off: false };
     }
     let keep = |name: &str| scope_keeps_name(scope, name);
     let (mut items, building, off) = match &mode.under {
@@ -932,6 +932,29 @@ fn scoped_search(scope: &crate::qs_more::Scope, rest: &str, index_on: bool, mode
     });
     split_folders(&mut items);
     Found { items, index_building: building, index_off: off }
+}
+
+/// Google's or YouTube's logo, drawn (no picture of theirs is shipped): Google's blue G on white, YouTube's white play triangle
+/// on its red.
+fn site_logo(site: &crate::qs_more::Scope, size: f32) -> AnyElement {
+    let base = div().size(px(size)).flex_none().flex().items_center().justify_center();
+    match site {
+        crate::qs_more::Scope::YouTube => base
+            .rounded(px(size * 0.25))
+            .bg(gpui_kit::rgb(0xFF0000))
+            .child(Icon::new(L::Play).size(px(size * 0.55)).text_color(gpui_kit::rgb(0xFFFFFF)))
+            .into_any_element(),
+        _ => base
+            .rounded_full()
+            .bg(gpui_kit::rgb(0xFFFFFF))
+            .border_1()
+            .border_color(gpui_kit::rgb(0xDADCE0))
+            .text_size(px(size * 0.68))
+            .font_weight(FontWeight::BOLD)
+            .text_color(gpui_kit::rgb(0x4285F4))
+            .child("G")
+            .into_any_element(),
+    }
 }
 
 /// Whether the app `id` is among the installed apps. An empty list (not read yet, or the read failed) keeps everything: nothing is
@@ -1535,13 +1558,32 @@ impl QuickSearch {
         let scope_chip = scope.as_ref().map(|s| {
             let (icon, label) = match s {
                 crate::qs_more::Scope::Google => (L::Globe, t!("Google · öneriler").to_string()),
+                crate::qs_more::Scope::YouTube => (L::Play, t!("YouTube · öneriler").to_string()),
                 crate::qs_more::Scope::Files => (L::File, t!("Yalnızca dosyalar").to_string()),
                 crate::qs_more::Scope::Folders => (L::Folder, t!("Yalnızca klasörler").to_string()),
                 crate::qs_more::Scope::Ext(e) => (L::FileType, format!("{} .{e}", t!("Yalnızca"))),
             };
-            chip("qs-scope", icon, label, true)
+            // (Google and YouTube show their own logo in place of the picture)
+            match s {
+                crate::qs_more::Scope::Google | crate::qs_more::Scope::YouTube => h_flex()
+                    .id("qs-scope")
+                    .gap_1p5()
+                    .items_center()
+                    .pl_1()
+                    .pr_2()
+                    .py(px(3.))
+                    .rounded(theme::RADIUS_SM)
+                    .border_1()
+                    .bg(p.selection)
+                    .border_color(p.accent)
+                    .text_xs()
+                    .text_color(p.text)
+                    .child(site_logo(s, 16.))
+                    .child(label),
+                _ => chip("qs-scope", icon, label, true),
+            }
         });
-        let Some(folder) = self.folder.as_ref().filter(|_| scope != Some(crate::qs_more::Scope::Google)) else {
+        let Some(folder) = self.folder.as_ref().filter(|_| !matches!(scope, Some(crate::qs_more::Scope::Google | crate::qs_more::Scope::YouTube))) else {
             return scope_chip.map(|c| row.child(c).into_any_element());
         };
         let here = format!("{} \u{201c}{}\u{201d}", t!("Bu klasörde"), file_name(folder));
@@ -1817,6 +1859,12 @@ impl QuickSearch {
             Target::Inside { line: Some(_), .. } => L::TextSearch,
             Target::Inside { .. } => L::FileSearch,
         };
+        // a search on Google or YouTube shows the site's logo
+        if let Target::Url { url } = &item.target
+            && let Some(site) = crate::qs_more::site_of(url)
+        {
+            return div().size(px(28.)).flex_shrink_0().flex().items_center().justify_center().child(site_logo(&site, 22.)).into_any_element();
+        }
         // PinDesk's results bring their own picture: a Segoe Fluent Icons glyph, or an image file (Flow's `glyph` and `icoPath`)
         if let Target::PinDesk { icon, .. } = &item.target {
             let pic = div().size(px(28.)).flex_shrink_0().flex().items_center().justify_center();

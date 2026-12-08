@@ -272,6 +272,9 @@ Step 'inside-pdf' {
     Press 'g hola so' 5
     Shot '12m-google-sugerencias'
     Press '^a' 1
+    Press 'y musica relaj' 5
+    Shot '12o-youtube-sugerencias'
+    Press '^a' 1
     Press 'informe cb' 3
     Press '^f' 1
     Press 'max' 4

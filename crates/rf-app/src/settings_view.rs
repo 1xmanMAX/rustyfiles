@@ -1084,6 +1084,13 @@ fn quick_search_cards(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement
         ),
         card(
             p,
+            L::Play,
+            t!("YouTube'da öneriyle ara"),
+            None,
+            word_choice("qs-word-y", p, &s.quick_search_word_youtube, &YOUTUBE_WORDS, |s, i| s.quick_search_word_youtube = YOUTUBE_WORDS[i as usize].into()),
+        ),
+        card(
+            p,
             L::File,
             t!("Yalnızca dosyaları ara"),
             Some(t!("Bir uzantı da olur: .pdf ve adı yalnızca PDF'leri arar")),
@@ -1101,6 +1108,7 @@ fn quick_search_cards(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement
 
 /// The words a scope of HyperSearch can start with (the last, empty, turns it off).
 const GOOGLE_WORDS: [&str; 4] = ["g", "gg", "google", ""];
+const YOUTUBE_WORDS: [&str; 4] = ["y", "yt", "youtube", ""];
 const FILE_WORDS: [&str; 5] = ["f", "file", "archivo", "dosya", ""];
 const FOLDER_WORDS: [&str; 5] = ["folder", "fo", "carpeta", "klasör", ""];
 
