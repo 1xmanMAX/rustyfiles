@@ -26,7 +26,7 @@ $Out = (Resolve-Path $Out).Path
 $demo = 'C:\Demo'
 $deep = Join-Path $demo 'Proyectos\Cliente A\2026\Diseno\Entregas'
 New-Item -ItemType Directory -Force $deep | Out-Null
-foreach ($d in 'Documentos', 'Fotos', 'Música', 'Descargas', 'Proyectos\Cliente B', 'Proyectos\Interno', 'Proyectos\Cliente A\2025', 'Proyectos\Cliente A\2026\Facturas') {
+foreach ($d in 'Documentos', 'Fotos', 'Música', 'Descargas', 'Clientes antiguos', 'Proyectos\Cliente B', 'Proyectos\Interno', 'Proyectos\Cliente A\2025', 'Proyectos\Cliente A\2026\Facturas') {
     New-Item -ItemType Directory -Force (Join-Path $demo $d) | Out-Null
 }
 foreach ($f in 'Notas.txt', 'Presupuesto.xlsx', 'Informe final.pdf', 'Logo.png', 'Contrato.docx') {
@@ -36,6 +36,7 @@ foreach ($f in 'Portada.png', 'Boceto 1.png', 'Boceto 2.png', 'Guía de estilo.p
     Set-Content -Path (Join-Path $deep $f) -Value "muestra $f"
 }
 Set-Content -Path (Join-Path $deep 'Paleta.txt') -Value "Colores del cliente A`nAzul corporativo #0A84FF`nRojo de alerta #FF453A`nGris de fondo #F2F2F2`nAzul claro para enlaces #64B5F6"
+Set-Content -Path (Join-Path $demo 'Lista de clientes.xlsx') -Value 'muestra'
 foreach ($f in 'Brief.docx', 'Cronograma.xlsx') { Set-Content -Path (Join-Path (Split-Path $deep) $f) -Value "muestra $f" }
 
 # --- rustyfiles' own settings folder, a few files tagged (default tag ids: 1 red, 2 orange, 4 green, 5 blue) -----------------
@@ -209,6 +210,26 @@ Step 'search' {
     Press 't comprar leche' 4
     Shot '12g-pindesk-tarea'
     Press '{ESC}' 1
+}
+
+# folders apart from files, and Enter on a result takes the tab to it, selected
+Step 'search pick' {
+    Keys '^l'
+    Keys "$demo{ENTER}" 3
+    # (back to the details list: in the columns a click in the selected folder's column goes into it)
+    Keys '^+1' 2
+    Click 900 650
+    Press 'c' 2
+    Press 'liente' 3
+    Shot '12h-carpetas-y-archivos'
+    Press '{ESC}' 1
+    Keys '^l'
+    Keys "$deep{ENTER}" 3
+    Click 900 600
+    Press 'b' 2
+    Press 'oceto 2' 3
+    Press '{ENTER}' 3
+    Shot '12i-enter-va-al-archivo-seleccionado'
 }
 
 Step 'home' {

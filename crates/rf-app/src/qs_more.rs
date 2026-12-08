@@ -52,7 +52,7 @@ pub fn find_commands(query: &str) -> Vec<Item> {
     }
     let mut found: Vec<Item> = commands()
         .into_iter()
-        .filter(|c| c.id != "hibernate" || rf_win::dock::power::hibernate_offered())
+        .filter(|c| c.id != "hibernate" || hibernate_offered())
         .filter_map(|c| {
             let s = std::iter::once(c.name).chain(c.words.iter().copied()).filter_map(|w| score_with(w, &q, false)).max()?;
             Some(Item { title: c.name.to_string(), detail: t!("Sistem komutu").to_string(), target: Target::Command { id: c.id.to_string() }, section: Section::Commands, score: s })
@@ -61,6 +61,12 @@ pub fn find_commands(query: &str) -> Vec<Item> {
     found.sort_by_key(|i| std::cmp::Reverse(i.score));
     found.truncate(3);
     found
+}
+
+/// Whether this PC offers Hibernate, read once (it reads the registry: not on every keystroke).
+fn hibernate_offered() -> bool {
+    static OFFERED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *OFFERED.get_or_init(rf_win::dock::power::hibernate_offered)
 }
 
 /// Runs a command (on a worker: the calls wait for Windows).
@@ -292,16 +298,39 @@ const MAX_UNDER: usize = 40;
 const WALK_MOST: usize = 200_000;
 const WALK_TIME: Duration = Duration::from_millis(1500);
 
+/// The names under a folder (`walk`), kept for the next keystrokes: without the index (a network folder, a drive still being
+/// indexed) the folder is read once, not at every letter.
+type Listing = std::sync::Arc<Vec<(String, PathBuf)>>;
+static WALKED: std::sync::Mutex<Option<(PathBuf, bool, std::time::Instant, Listing)>> = std::sync::Mutex::new(None);
+/// A listing older than this is read again (files come and go).
+const WALK_FRESH: Duration = Duration::from_secs(20);
+
 fn walk(folder: &Path, q: &str, include_hidden: bool) -> Vec<(i32, PathBuf)> {
+    let listing = {
+        let held = WALKED.lock().ok().and_then(|w| w.clone());
+        match held {
+            Some((f, h, at, l)) if f == folder && h == include_hidden && at.elapsed() < WALK_FRESH => l,
+            _ => {
+                let l: Listing = std::sync::Arc::new(list_under(folder, include_hidden));
+                if let Ok(mut w) = WALKED.lock() {
+                    *w = Some((folder.to_path_buf(), include_hidden, std::time::Instant::now(), l.clone()));
+                }
+                l
+            }
+        }
+    };
+    listing.iter().filter_map(|(name, p)| crate::quick_search::score(name, q).map(|s| (s, p.clone()))).collect()
+}
+
+/// Every name under `folder`, nearest first (at most `WALK_MOST` entries and `WALK_TIME`).
+fn list_under(folder: &Path, include_hidden: bool) -> Vec<(String, PathBuf)> {
     let start = std::time::Instant::now();
     let mut out = Vec::new();
     let mut queue = std::collections::VecDeque::from([folder.to_path_buf()]);
-    let mut seen = 0usize;
     while let Some(dir) = queue.pop_front() {
         let Ok(rd) = std::fs::read_dir(&dir) else { continue };
         for e in rd.flatten() {
-            seen += 1;
-            if seen > WALK_MOST || start.elapsed() > WALK_TIME {
+            if out.len() >= WALK_MOST || start.elapsed() > WALK_TIME {
                 return out;
             }
             let name = e.file_name().to_string_lossy().into_owned();
@@ -309,12 +338,10 @@ fn walk(folder: &Path, q: &str, include_hidden: bool) -> Vec<(i32, PathBuf)> {
                 continue;
             }
             let Ok(ft) = e.file_type() else { continue };
-            if let Some(s) = crate::quick_search::score(&name, q) {
-                out.push((s, e.path()));
-            }
             if ft.is_dir() && !ft.is_symlink() {
                 queue.push_back(e.path());
             }
+            out.push((name, e.path()));
         }
     }
     out
