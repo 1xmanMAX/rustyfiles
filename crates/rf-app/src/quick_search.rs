@@ -1762,6 +1762,7 @@ impl Render for QuickSearch {
                 match &item.target {
                     Target::Path { dir: false, .. } if self.back.is_some() => t!("Enter: seç · Ctrl+F: içinde ara"),
                     Target::Path { dir: false, .. } => t!("Ctrl+F: içinde ara"),
+                    Target::Path { .. } if self.back.is_some() => t!("Enter: klasöre gir"),
                     Target::Path { .. } => t!("Ctrl+Enter: klasörde göster"),
                     _ => "Enter",
                 }

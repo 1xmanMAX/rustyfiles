@@ -2804,4 +2804,5 @@ pub const EN: &[(&str, &str)] = &[
     ("Ctrl+Enter: aç", "Ctrl+Enter: open"),
     ("Enter: seç · Ctrl+F: içinde ara", "Enter: select · Ctrl+F: search inside"),
     ("Dosyalar", "Files"),
+    ("Enter: klasöre gir", "Enter: go into it"),
 ];
