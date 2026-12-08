@@ -77,8 +77,13 @@ foreach ($id in 'p1', 'p2', 'g') { New-Item -ItemType Directory -Force (Join-Pat
 ) } | ConvertTo-Json -Depth 5 | Set-Content -Path (Join-Path $proj 'indice.json') -Encoding utf8
 $l1 = @{ id = 'm1'; cuando = $now; clase = 'MINIAPP'; miniapp = 'tareas'; texto = "# Entrega cliente A`n- [ ] Revisar bocetos`n- [ ] Enviar la guía de estilo`n- [x] Llamar al cliente" } | ConvertTo-Json -Compress
 $l2 = @{ id = 'm2'; cuando = $now - 5000; clase = 'MINIAPP'; miniapp = 'tareas'; texto = "# Compras`n- [ ] Leche`n- [ ] Pan integral" } | ConvertTo-Json -Compress
-Set-Content -Path (Join-Path $proj 'p1\guardados.jsonl') -Value $l1 -Encoding utf8
-Set-Content -Path (Join-Path $proj 'p2\guardados.jsonl') -Value $l2 -Encoding utf8
+# more lists, so Home shows one card per list side by side: a long one ("+N more"), a finished one, one in the saved messages
+$l3 = @{ id = 'm3'; cuando = $now - 2000; clase = 'MINIAPP'; miniapp = 'tareas'; texto = "# Web nueva`n" + ((1..11 | ForEach-Object { "- [ ] Página $_" }) -join "`n") } | ConvertTo-Json -Compress
+$l4 = @{ id = 'm4'; cuando = $now - 9000; clase = 'MINIAPP'; miniapp = 'tareas'; texto = "# Limpieza`n- [x] Cocina`n- [x] Baño" } | ConvertTo-Json -Compress
+$l5 = @{ id = 'm5'; cuando = $now - 7000; clase = 'MINIAPP'; miniapp = 'tareas'; texto = "# Ideas`n- [ ] App de recetas`n- [ ] Curso de Rust`n- [x] Comprar dominio" } | ConvertTo-Json -Compress
+Set-Content -Path (Join-Path $proj 'p1\guardados.jsonl') -Value @($l1, $l3) -Encoding utf8
+Set-Content -Path (Join-Path $proj 'p2\guardados.jsonl') -Value @($l2, $l4) -Encoding utf8
+Set-Content -Path (Join-Path $proj 'g\guardados.jsonl') -Value $l5 -Encoding utf8
 $sync = Join-Path $pdRoot 'sincro'
 New-Item -ItemType Directory -Force $sync | Out-Null
 @{ yo = @{ id = 'pc' }; codigo = 'ABC123'; miembros = @(@{ id = 'pc'; nombre = 'Este PC' }, @{ id = 'm1'; nombre = 'Móvil de Max' }, @{ id = 't1'; nombre = 'Tablet' }) } |
