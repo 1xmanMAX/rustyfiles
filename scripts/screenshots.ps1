@@ -216,7 +216,9 @@ Step 'search' {
 Step 'search pick' {
     Keys '^l'
     Keys "$demo{ENTER}" 3
-    Click 900 600
+    # (back to the details list: in the columns a click in the selected folder's column goes into it)
+    Keys '^+1' 2
+    Click 900 650
     Press 'c' 2
     Press 'liente' 3
     Shot '12h-carpetas-y-archivos'
