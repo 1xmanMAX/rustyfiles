@@ -36,6 +36,7 @@ pub mod dnd;
 pub mod lockers;
 pub mod dock;
 pub mod docs;
+pub mod doc_text;
 pub mod drives;
 pub mod encoding;
 pub mod engine_guard;

@@ -6,8 +6,11 @@
 //!   (`PIXPIN_PRO_PLUGIN_FLOWLAUNCHER`, `pindesk-lanzador`), asked the way Flow asks it (one process per query, the request as a JSON
 //!   argument, Flow's result list on stdout). So everything `p` does in Flow (chats, tasks, notes, lessons, the gallery, `p t` a new
 //!   task, `p s` the devices, `p = 2x+3=7`) works here with the same words, icons and actions, and stays PinDesk's to change.
-//! - **Inside a file**: the lines of a text file that hold the words, or a PDF, Word or PowerPoint document opened in PinDesk's
-//!   reader with the words already in its search box.
+//! - **Inside a file**: each place the words are in a PDF, Word, PowerPoint, Excel, OpenDocument or text file, with its page
+//!   (slide, sheet, line) and the words around it (`rf_win::doc_text`); Enter opens PinDesk's reader at that page.
+//!
+//! - **Scopes typed first**: `g ` and Google's suggestions as you type, `y ` YouTube's, `f ` files only, `folder ` folders only, `.pdf ` one kind of
+//!   file only (the words in Settings).
 //!
 //! Everything that reads the disk or starts a process here blocks: it runs on the search's background task.
 
@@ -194,69 +197,120 @@ pub fn pindesk_action(action: &str) -> After {
 // ---------------------------------------------------------------------------------------------
 // Inside a file
 
-/// Documents PinDesk's reader searches (`abrir` with `buscar`).
-pub fn is_document(path: &Path) -> bool {
+/// PDF, Word and PowerPoint: PinDesk's reader opens them at a page with the words marked (`abrir` with `pagina` and `buscar`).
+fn reader_opens_at_page(path: &Path) -> bool {
     let ext = path.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
-    matches!(ext.as_str(), "pdf" | "docx" | "doc" | "pptx" | "ppt")
+    matches!(ext.as_str(), "pdf" | "docx" | "docm" | "doc" | "pptx" | "pptm" | "ppt")
 }
 
-/// The most lines listed from one file.
-const MAX_LINES: usize = 60;
-/// A larger file is not read whole for its lines.
-const MAX_TEXT: u64 = 32 * 1024 * 1024;
+/// The most places listed from one file.
+const MAX_HITS: usize = 60;
 
-/// What `text` finds inside `path`: its lines that hold every word, or for a document one row that opens it in PinDesk searching.
+/// The text of the file searched last, kept while the words are typed (a PDF is read once, not at every letter), with the time
+/// the file was changed: a file saved meanwhile is read again.
+type Read = std::sync::Arc<Result<Vec<rf_win::doc_text::Part>, rf_win::doc_text::NoText>>;
+static READ: std::sync::Mutex<Option<(PathBuf, Option<std::time::SystemTime>, Read)>> = std::sync::Mutex::new(None);
+
+fn text_of(path: &Path) -> Read {
+    let changed = std::fs::metadata(path).and_then(|m| m.modified()).ok();
+    if let Some((p, c, r)) = READ.lock().ok().and_then(|g| g.clone())
+        && p == path
+        && c == changed
+    {
+        return r;
+    }
+    let r: Read = std::sync::Arc::new(rf_win::doc_text::text_of(path));
+    if let Ok(mut g) = READ.lock() {
+        *g = Some((path.to_path_buf(), changed, r.clone()));
+    }
+    r
+}
+
+/// How a place in a file is said on its row: "Sayfa 3", "Slayt 2", "Sayfa: Ventas", "Satır 12".
+fn place_label(place: &rf_win::doc_text::Place) -> String {
+    use rf_win::doc_text::Place;
+    match place {
+        Place::Page(n) => format!("{} {n}", t!("Belge sayfası")),
+        Place::Slide(n) => format!("{} {n}", t!("Slayt")),
+        Place::Sheet(name) => format!("{}: {name}", t!("Çalışma sayfası")),
+        Place::Line(n) => format!("{} {n}", t!("Satır")),
+    }
+}
+
+/// What `text` finds inside `path` (the user: "Max, and right there the results: on page such, with a few words before and after,
+/// on one line"): one row per place, with its page (slide, sheet, line) and the words around it; Enter opens the document there.
+/// PDF, Word, PowerPoint, Excel, OpenDocument, RTF and any text file (`rf_win::doc_text`).
 pub fn inside(path: &Path, text: &str) -> Vec<Item> {
-    let words: Vec<String> = fold(text).split_whitespace().map(str::to_string).collect();
-    if words.is_empty() {
+    use rf_win::doc_text::{NoText, Place};
+    let query = text.trim();
+    if query.is_empty() {
         return Vec::new();
     }
     let name = crate::quick_search::file_name(path);
-    if is_document(path) {
-        return vec![Item {
-            title: format!("\u{201c}{}\u{201d} · {name}", text.trim()),
-            detail: if crate::pindesk::installed_cached() { t!("PinDesk'te bu sözcükler aranmış olarak açılır").to_string() } else { t!("Belge açılır (PinDesk ile içinde aranır)").to_string() },
-            target: Target::Inside { path: path.to_path_buf(), line: None, query: text.trim().to_string() },
-            section: Section::Inside,
-            score: 0,
-        }];
+    let pindesk = crate::pindesk::installed_cached();
+    let row = |title: String, detail: String, page: Option<u32>, line: Option<u32>| Item {
+        title,
+        detail,
+        target: Target::Inside { path: path.to_path_buf(), page, line, query: query.to_string() },
+        section: Section::Inside,
+        score: 0,
+    };
+    let read = text_of(path);
+    let parts = match &*read {
+        Ok(parts) => parts,
+        Err(why) => {
+            let said = match why {
+                NoText::Scanned => t!("Bu PDF taranmış bir resim: içinde aranacak metin yok"),
+                NoText::Encrypted => t!("Dosya parolayla korunuyor: içi okunamıyor"),
+                NoText::TooBig => t!("Dosya içinde aramak için çok büyük"),
+                NoText::Unsupported | NoText::Unreadable => t!("Bu dosyanın içi okunamıyor"),
+            };
+            // PinDesk may still read it (its reader decrypts, and reads pictures' text): one row that opens it searching
+            let detail = if pindesk && reader_opens_at_page(path) { t!("PinDesk'te bu sözcükler aranmış olarak açılır").to_string() } else { name.clone() };
+            return vec![row(said.to_string(), detail, None, None)];
+        }
+    };
+    let hits = rf_win::doc_text::find_in(parts, query, MAX_HITS);
+    if hits.is_empty() {
+        return vec![row(format!("\u{201c}{query}\u{201d} {}", t!("bulunamadı")), name, None, None)];
     }
-    if std::fs::metadata(path).map(|m| m.len() > MAX_TEXT).unwrap_or(true) {
-        return Vec::new();
-    }
-    let Ok(bytes) = std::fs::read(path) else { return Vec::new() };
-    // a file with NUL bytes near its start is not text: no lines to show
-    if bytes.iter().take(8192).any(|b| *b == 0) {
-        return Vec::new();
-    }
-    let body = String::from_utf8_lossy(&bytes);
-    lines_with(&body, &words)
-        .into_iter()
-        .take(MAX_LINES)
-        .map(|(n, line)| Item {
-            title: line,
-            detail: format!("{} {n} · {name}", t!("Satır")),
-            target: Target::Inside { path: path.to_path_buf(), line: Some(n as u32), query: text.trim().to_string() },
-            section: Section::Inside,
-            score: 0,
+    hits.into_iter()
+        .map(|h| {
+            let (page, line) = match &h.place {
+                Place::Page(n) | Place::Slide(n) => (Some(*n), None),
+                Place::Line(n) => (None, Some(*n)),
+                Place::Sheet(_) => (None, None),
+            };
+            row(format!("{}{}{}", h.before, h.matched, h.after), format!("{} · {name}", place_label(&h.place)), page, line)
         })
         .collect()
 }
 
-/// The lines of `body` (numbered from 1, trimmed and cut to 200 characters) that hold every one of the folded `words`.
-pub fn lines_with(body: &str, words: &[String]) -> Vec<(usize, String)> {
-    body.lines()
-        .enumerate()
-        .filter(|(_, l)| {
-            let f = fold(l);
-            words.iter().all(|w| f.contains(w.as_str()))
-        })
-        .map(|(i, l)| {
-            let t = l.trim();
-            let cut: String = t.chars().take(200).collect();
-            (i + 1, if cut.len() < t.len() { format!("{cut}…") } else { cut })
-        })
-        .collect()
+/// Where `query` stands in `text`, as a byte range of `text`, matched as the search matches (case and accents folded, any run of
+/// spaces between its words): for the row to show the words found in bold. The first word alone when the whole is not there.
+pub fn match_range(text: &str, query: &str) -> Option<std::ops::Range<usize>> {
+    // the folded text, and for each of its bytes the original character's start and end
+    let mut folded = String::new();
+    let mut origin: Vec<(usize, usize)> = Vec::new();
+    let mut last_space = false;
+    for (at, ch) in text.char_indices() {
+        let f = if ch.is_whitespace() { " ".to_string() } else { fold(&ch.to_string()) };
+        if f == " " && last_space {
+            // runs of spaces are one, in the text as in the query
+            if let Some(o) = origin.last_mut() {
+                o.1 = at + ch.len_utf8();
+            }
+            continue;
+        }
+        last_space = f == " ";
+        for _ in 0..f.len() {
+            origin.push((at, at + ch.len_utf8()));
+        }
+        folded.push_str(&f);
+    }
+    let words: Vec<String> = fold(query).split_whitespace().map(str::to_string).collect();
+    let find = |q: &str| folded.find(q).filter(|_| !q.is_empty()).map(|i| origin[i].0..origin[i + q.len() - 1].1);
+    find(&words.join(" ")).or_else(|| find(words.first()?))
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -280,15 +334,62 @@ const NOISE_EXT: &[&str] = &[
 /// Whether a file named `name` is left out of the results for `query` (folded): one of [`NOISE_EXT`], a Thumbs.db or desktop.ini,
 /// or an Office lock file (`~$Report.docx`). A query that names the extension (`.ico`, `logo.ico`, `*.dll`) still finds them.
 pub fn noise_name(name: &str, query: &str) -> bool {
-    if !HIDE_NOISE.load(std::sync::atomic::Ordering::Relaxed) {
+    let (noise, common) = (HIDE_NOISE.load(std::sync::atomic::Ordering::Relaxed), COMMON_ONLY.load(std::sync::atomic::Ordering::Relaxed));
+    if !(noise || common) {
         return false;
     }
     let lower = name.to_lowercase();
-    if lower == "thumbs.db" || lower == "desktop.ini" || lower.starts_with("~$") {
+    if noise && (lower == "thumbs.db" || lower == "desktop.ini" || lower.starts_with("~$")) {
         return true;
     }
-    let Some((_, ext)) = lower.rsplit_once('.') else { return false };
-    NOISE_EXT.contains(&ext) && !query.contains(&format!(".{ext}"))
+    let Some(ext) = extension(&lower) else { return false };
+    // a query that names the extension ("informe.h", ".tgz") wants exactly those
+    if query.contains(&format!(".{ext}")) {
+        return false;
+    }
+    (noise && NOISE_EXT.contains(&ext)) || (common && !is_common_ext(ext))
+}
+
+/// What reads as a file's extension: after the last dot, one to six characters with a letter among them and nothing but letters
+/// and digits. "Python3.12" or "v1.0" (folders, versions) have none, so the common-types filter never hides them.
+fn extension(lower: &str) -> Option<&str> {
+    let (stem, ext) = lower.rsplit_once('.')?;
+    (!stem.is_empty() && (1..=6).contains(&ext.len()) && ext.bytes().all(|b| b.is_ascii_alphanumeric()) && ext.bytes().any(|b| b.is_ascii_alphabetic()))
+        .then_some(ext)
+}
+
+/// Settings → HyperSearch → "Only common file types" (on): files whose extension is not one people open themselves (.h, .pod,
+/// .tgz, .json...) are left out of the results, as the user asked ("I don't know what those formats are"). Naming the extension
+/// in the query still finds them.
+static COMMON_ONLY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+pub fn set_common_only(on: bool) {
+    COMMON_ONLY.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Documents: their own section in the results, and Enter opens them in PinDesk's reader when it is installed.
+const DOC_EXT: &[&str] = &[
+    "pdf", "doc", "docx", "docm", "dot", "dotx", "odt", "rtf", "txt", "md", "xls", "xlsx", "xlsm", "xlsb", "csv", "ods", "ppt", "pptx",
+    "pptm", "pps", "ppsx", "odp", "epub", "xps", "oxps", "one", "pages", "numbers", "key", "dwg", "dxf",
+];
+
+/// The other kinds of file people look for by name: pictures, sound, video, archives, programs and shortcuts, web pages and
+/// design files.
+const COMMON_EXT: &[&str] = &[
+    "jpg", "jpeg", "png", "gif", "bmp", "webp", "heic", "heif", "avif", "tif", "tiff", "svg", "raw", "cr2", "cr3", "nef", "arw", "dng",
+    "psd", "ai", "eps", "xd", "fig", "sketch", "cdr", "indd", "afdesign", "afphoto", "kra", "blend", "skp", "rvt", "ifc", "mp3", "wav",
+    "flac", "m4a", "aac", "ogg", "opus", "wma", "mid", "mp4", "mkv", "avi", "mov", "wmv", "webm", "m4v", "flv", "3gp", "zip", "rar",
+    "7z", "iso", "exe", "msi", "lnk", "url", "appref", "html", "htm", "mht", "mhtml", "eml", "msg", "vcf", "ics", "ttf", "otf",
+    "srt", "apk", "torrent", "leccion",
+];
+
+fn is_common_ext(ext: &str) -> bool {
+    DOC_EXT.contains(&ext) || COMMON_EXT.contains(&ext)
+}
+
+/// Whether a file of this name is a document (see [`DOC_EXT`]).
+pub fn is_document_name(name: &str) -> bool {
+    extension(&name.to_lowercase()).is_some_and(|e| DOC_EXT.contains(&e))
 }
 
 /// Folders whose contents nobody looks for by name: Windows' own stores, caches, version control and package folders, the
@@ -417,16 +518,21 @@ mod tests {
     }
 
     #[test]
-    fn lines_hold_every_word() {
-        let body = "Primera línea\nel informe FINAL de obra\n\notra cosa final\n";
-        let words: Vec<String> = ["final", "informe"].iter().map(|s| s.to_string()).collect();
-        assert_eq!(lines_with(body, &words), vec![(2, "el informe FINAL de obra".to_string())]);
-        let one = vec![fold("línea")];
-        assert_eq!(lines_with(body, &one), vec![(1, "Primera línea".to_string())]);
-    }
-
-    #[test]
     fn noise_is_left_out_unless_asked_for() {
+        let t = "…el informe lo firmó  José Pérez el martes…";
+        assert_eq!(&t[match_range(t, "jose perez").unwrap()], "José Pérez");
+        assert_eq!(&t[match_range(t, "FIRMO").unwrap()], "firmó");
+        assert_eq!(&t[match_range(t, "informe nada").unwrap()], "informe", "the first word when the whole is not there");
+        assert_eq!(match_range(t, "xyz"), None);
+        assert!(noise_name("stdio.h", "stdio"), "a header file is not a common type");
+        assert!(noise_name("perlfunc.pod", "perl"));
+        assert!(noise_name("paquete.tgz", "paq"));
+        assert!(!noise_name("stdio.h", "stdio.h"), "unless the query names it");
+        assert!(!noise_name("Python3.12", "python"), "a version is not an extension");
+        assert!(!noise_name("Clientes antiguos", "client"));
+        assert!(!noise_name("Informe CB.pdf", "cb"));
+        assert!(!noise_name("foto.JPG", "foto"));
+        assert!(is_document_name("Informe.DOCX") && !is_document_name("foto.jpg") && !is_document_name("Documentos"));
         assert!(noise_name("app.ico", "app"));
         assert!(!noise_name("app.ico", "app.ico"));
         assert!(noise_name("~$Informe.docx", "informe"));
@@ -455,5 +561,168 @@ mod tests {
         let a: serde_json::Value = serde_json::from_str(&action).unwrap();
         assert_eq!(a["method"], "pedir");
         assert_eq!(a["parameters"][0]["accion"], "abrir");
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Scopes typed before the query
+
+/// What a word typed first asks for (the user: "g and my search, with Google's suggestions"; "f for files, folder for folders";
+/// ".pdf and the name: only PDFs").
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Scope {
+    Google,
+    /// YouTube, with its own suggestions (the user: "in YouTube, YouTube's logo and its results").
+    YouTube,
+    Files,
+    Folders,
+    /// Files of this extension (lowercase, without the dot).
+    Ext(String),
+}
+
+/// The words of the scopes (Settings → HyperSearch): Google's, YouTube's, the files', the folders'.
+static SCOPE_WORDS: std::sync::RwLock<Option<[String; 4]>> = std::sync::RwLock::new(None);
+
+pub const DEFAULT_SCOPE_WORDS: [&str; 4] = ["g", "y", "f", "folder"];
+
+pub fn set_scope_words(google: &str, youtube: &str, files: &str, folders: &str) {
+    if let Ok(mut w) = SCOPE_WORDS.write() {
+        *w = Some([google, youtube, files, folders].map(|s| s.trim().to_lowercase()));
+    }
+}
+
+/// The scope a query starts with, and the query after it: `g hola`, `F informe`, `folder clientes`, `.pdf informe`. The word must
+/// be followed by a space (`gato` is a search for gato); an empty word in Settings turns that scope off.
+pub fn scoped(query: &str) -> Option<(Scope, &str)> {
+    let q = query.trim_start();
+    let (first, rest) = q.split_once(' ')?;
+    let lower = first.to_lowercase();
+    if let Some(ext) = lower.strip_prefix('.') {
+        return ((1..=6).contains(&ext.len()) && ext.bytes().all(|b| b.is_ascii_alphanumeric())).then(|| (Scope::Ext(ext.to_string()), rest.trim_start()));
+    }
+    let words = SCOPE_WORDS.read().ok().and_then(|w| w.clone()).unwrap_or(DEFAULT_SCOPE_WORDS.map(String::from));
+    let scope = [Scope::Google, Scope::YouTube, Scope::Files, Scope::Folders].into_iter().zip(words).find(|(_, w)| !w.is_empty() && *w == lower)?.0;
+    Some((scope, rest.trim_start()))
+}
+
+/// Whether a name found by the index can be what `scope` asks for, from the name alone: a folder rarely has an extension, a file
+/// does (the disk says it for sure afterwards).
+pub fn scope_keeps_name(scope: &Scope, name: &str) -> bool {
+    let ext = extension(&name.to_lowercase()).map(str::to_string);
+    match scope {
+        Scope::Google | Scope::YouTube => false,
+        Scope::Files => ext.is_some(),
+        Scope::Folders => ext.is_none(),
+        Scope::Ext(e) => ext.as_deref() == Some(e.as_str()),
+    }
+}
+
+/// Google's suggestions for what is typed, as its search box shows them while typing (its public suggestion service; asked only
+/// once `g ` or `y ` was typed, so nothing else typed in HyperSearch leaves this PC), YouTube's with `youtube`. At most 8; none
+/// when it does not answer in time.
+pub fn google_suggestions(text: &str, youtube: bool) -> Vec<String> {
+    let text = text.trim();
+    if text.is_empty() {
+        return Vec::new();
+    }
+    let url = format!("https://suggestqueries.google.com/complete/search?client=firefox{}&q={}", if youtube { "&ds=yt" } else { "" }, encode(text));
+    let agent: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(Duration::from_millis(1500))).http_status_as_error(false).build().into();
+    let Ok(mut resp) = agent.get(&url).call() else { return Vec::new() };
+    let Ok(body) = resp.body_mut().read_to_string() else { return Vec::new() };
+    parse_suggestions(&body)
+}
+
+/// `["hola",["hola mundo","hola soy german",...]]`: the second element's strings.
+pub fn parse_suggestions(body: &str) -> Vec<String> {
+    let Ok(v) = serde_json::from_str::<serde_json::Value>(body) else { return Vec::new() };
+    v.get(1)
+        .and_then(|a| a.as_array())
+        .map(|a| a.iter().filter_map(|s| s.as_str().map(str::to_string)).take(8).collect())
+        .unwrap_or_default()
+}
+
+fn encode(q: &str) -> String {
+    q.bytes()
+        .map(|b| match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => (b as char).to_string(),
+            b' ' => "+".to_string(),
+            _ => format!("%{b:02X}"),
+        })
+        .collect()
+}
+
+/// Where YouTube searches for `q`.
+pub fn youtube_url(q: &str) -> String {
+    format!("https://www.youtube.com/results?search_query={}", encode(q))
+}
+
+/// Which site's logo a web row shows.
+pub fn site_of(url: &str) -> Option<Scope> {
+    if url.starts_with("https://www.youtube.com/") {
+        Some(Scope::YouTube)
+    } else if url.starts_with("https://www.google.com/search") {
+        Some(Scope::Google)
+    } else {
+        None
+    }
+}
+
+/// The rows of `g ...` (`y ...`): what was typed first, then Google's (YouTube's) suggestions; Enter searches there for the row.
+pub fn google_items(text: &str, youtube: bool) -> Vec<Item> {
+    let text = text.trim();
+    if text.is_empty() {
+        return Vec::new();
+    }
+    let mut rows = vec![text.to_string()];
+    for s in google_suggestions(text, youtube) {
+        if !rows.iter().any(|r| r.eq_ignore_ascii_case(&s)) {
+            rows.push(s);
+        }
+    }
+    rows.into_iter()
+        .map(|q| Item {
+            target: Target::Url { url: if youtube { youtube_url(&q) } else { crate::quick_search::web_url(crate::settings::WebSearch::Google, &q) } },
+            detail: if youtube { t!("YouTube'da ara").to_string() } else { t!("Google'da ara").to_string() },
+            title: q,
+            section: Section::Web,
+            score: 0,
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod scope_tests {
+    use super::*;
+
+    #[test]
+    fn a_scope_is_a_word_and_a_space() {
+        assert_eq!(scoped("g hola soy"), Some((Scope::Google, "hola soy")));
+        assert_eq!(scoped("G hola"), Some((Scope::Google, "hola")));
+        assert_eq!(scoped("y musica relajante"), Some((Scope::YouTube, "musica relajante")));
+        assert_eq!(scoped("f informe"), Some((Scope::Files, "informe")));
+        assert_eq!(scoped("Folder clientes"), Some((Scope::Folders, "clientes")));
+        assert_eq!(scoped(".PDF informe cb"), Some((Scope::Ext("pdf".into()), "informe cb")));
+        assert_eq!(scoped("g "), Some((Scope::Google, "")));
+        assert_eq!(scoped("gato"), None);
+        assert_eq!(scoped("informe g"), None);
+        assert_eq!(scoped(".tar.gz x"), None);
+    }
+
+    #[test]
+    fn a_scope_keeps_the_names_it_asks_for() {
+        assert!(scope_keeps_name(&Scope::Ext("pdf".into()), "Informe CB.PDF"));
+        assert!(!scope_keeps_name(&Scope::Ext("pdf".into()), "Informe CB.docx"));
+        assert!(scope_keeps_name(&Scope::Folders, "Clientes antiguos") && !scope_keeps_name(&Scope::Folders, "Lista.xlsx"));
+        assert!(scope_keeps_name(&Scope::Files, "Lista.xlsx") && !scope_keeps_name(&Scope::Files, "Clientes antiguos"));
+    }
+
+    #[test]
+    fn google_s_answer_is_read() {
+        assert_eq!(parse_suggestions(r#"["hola",["hola mundo","hola soy german"]]"#), ["hola mundo", "hola soy german"]);
+        assert!(parse_suggestions("<html>").is_empty());
+        assert_eq!(site_of(&youtube_url("hola mundo")), Some(Scope::YouTube));
+        assert_eq!(youtube_url("a b"), "https://www.youtube.com/results?search_query=a+b");
+        assert_eq!(site_of("https://www.google.com/search?q=x"), Some(Scope::Google));
+        assert_eq!(site_of("https://example.com"), None);
     }
 }

@@ -619,11 +619,13 @@ pub fn fold(s: &str) -> String {
         .map(|c| match c {
             'ş' => 's',
             'ğ' => 'g',
-            'ü' | 'û' => 'u',
-            'ö' => 'o',
+            // (and the accents of Spanish, French, Portuguese: "pagina" finds "Página", "jose" finds "José")
+            'ü' | 'û' | 'ú' | 'ù' => 'u',
+            'ö' | 'ó' | 'ò' | 'ô' | 'õ' => 'o',
             'ç' => 'c',
-            'ı' | 'î' => 'i',
-            'â' | 'á' | 'à' | 'ä' => 'a',
+            'ñ' => 'n',
+            'ı' | 'î' | 'í' | 'ì' | 'ï' => 'i',
+            'â' | 'á' | 'à' | 'ä' | 'ã' | 'å' => 'a',
             'é' | 'è' | 'ê' | 'ë' => 'e',
             c => c,
         })
@@ -691,8 +693,9 @@ pub enum Target {
     /// A result of PinDesk's launcher (`qs_more::pindesk_results`): the Flow request Enter sends it, its picture (a file, or
     /// `glyph:` and a Segoe Fluent Icons character) and whether the search stays open after it. Never remembered.
     PinDesk { action: String, icon: String, keep: bool },
-    /// A line inside a file (from 1), or a document to open in PinDesk searching `query` (`line` None). Never remembered.
-    Inside { path: PathBuf, line: Option<u32>, query: String },
+    /// A place inside a file where `query` was found: a page (from 1; a slide of a presentation) PinDesk's reader opens at, or a
+    /// line of a text file; neither: the document opens in PinDesk searching `query`. Never remembered.
+    Inside { path: PathBuf, page: Option<u32>, line: Option<u32>, query: String },
 }
 
 impl Target {
@@ -706,7 +709,7 @@ impl Target {
             Target::Calc { result } => format!("calc:{result}"),
             Target::Command { id } => format!("cmd:{id}"),
             Target::PinDesk { action, .. } => format!("pindesk:{action}"),
-            Target::Inside { path, line, .. } => format!("inside:{}:{line:?}", path.to_string_lossy().to_lowercase()),
+            Target::Inside { path, page, line, .. } => format!("inside:{}:{page:?}:{line:?}", path.to_string_lossy().to_lowercase()),
         }
     }
 }
@@ -728,6 +731,9 @@ pub enum Section {
     PinDesk,
     /// Folders found by name, above the files (the user: "tell folders and files apart").
     Folders,
+    /// PDFs, Word, Excel, PowerPoint, text... (`qs_more::is_document_name`): apart from the other files; Enter opens them in
+    /// PinDesk's reader.
+    Documents,
     Files,
     /// Lines inside the file being searched (`QuickSearch::inside`).
     Inside,
@@ -783,14 +789,59 @@ pub(crate) fn file_name(p: &Path) -> String {
     p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| p.to_string_lossy().into_owned())
 }
 
-/// Folders found by name get a section of their own, above the files.
+/// Folders and documents found by name get sections of their own, apart from the other files.
 pub(crate) fn split_folders(items: &mut [Item]) {
     for i in items.iter_mut() {
-        if i.section == Section::Files && matches!(i.target, Target::Path { dir: true, .. }) {
-            i.section = Section::Folders;
+        if i.section != Section::Files {
+            continue;
+        }
+        match &i.target {
+            Target::Path { dir: true, .. } => i.section = Section::Folders,
+            Target::Path { path, dir: false } if crate::qs_more::is_document_name(&file_name(path)) => i.section = Section::Documents,
+            _ => {}
         }
     }
-    items.sort_by_key(|i| i.section);
+    items.sort_by_key(|i| section_rank(i.section));
+}
+
+/// The sections whose order Settings → HyperSearch → "Order of the results" sets, by their names in the settings file.
+pub(crate) const ORDERED: [(&str, Section); 5] =
+    [("apps", Section::Apps), ("settings", Section::Settings), ("folders", Section::Folders), ("documents", Section::Documents), ("files", Section::Files)];
+
+/// The order chosen in Settings (names of [`ORDERED`]); a name missing from it keeps its default place after the others.
+static ORDER: std::sync::RwLock<Vec<Section>> = std::sync::RwLock::new(Vec::new());
+
+pub(crate) fn set_order(names: &[String]) {
+    let mut order: Vec<Section> = names.iter().filter_map(|n| ORDERED.iter().find(|(k, _)| k == n).map(|(_, s)| *s)).collect();
+    for (_, s) in ORDERED {
+        if !order.contains(&s) {
+            order.push(s);
+        }
+    }
+    order.dedup();
+    if let Ok(mut o) = ORDER.write() {
+        *o = order;
+    }
+}
+
+/// Where a section is shown: the recent ones, the answer and the best match first, the system's commands and PinDesk's answers
+/// (asked for by their words or `p `), then the sections in the chosen order, then lines inside a file, bookmarks and the web.
+pub(crate) fn section_rank(s: Section) -> u8 {
+    match s {
+        Section::Recent => 0,
+        Section::Calc => 1,
+        Section::Best => 2,
+        Section::Commands => 3,
+        Section::PinDesk => 4,
+        Section::Inside => 20,
+        Section::Bookmarks => 21,
+        Section::Web => 22,
+        _ => {
+            let at = ORDER.read().ok().and_then(|o| o.iter().position(|x| *x == s));
+            // (nothing set yet: the default order of [`ORDERED`])
+            5 + at.or_else(|| ORDERED.iter().position(|(_, x)| *x == s)).unwrap_or(9) as u8
+        }
+    }
 }
 
 /// Where the search looks besides everywhere: one folder and what is under it, or inside one file.
@@ -812,6 +863,10 @@ fn search(query: &str, engine: WebSearch, with_bookmarks: bool, index_on: bool, 
         && let Some(rest) = crate::qs_more::pindesk_query(query)
     {
         return Found { items: crate::qs_more::pindesk_results(rest), index_building: false, index_off: false };
+    }
+    // a scope typed first: `g ` Google with its suggestions, `f ` files, `folder ` folders, `.pdf ` one kind of file
+    if let Some((scope, rest)) = crate::qs_more::scoped(query) {
+        return scoped_search(&scope, rest, index_on, &mode);
     }
     if let Some(folder) = &mode.under {
         if fold(query.trim()).is_empty() {
@@ -847,6 +902,59 @@ fn search(query: &str, engine: WebSearch, with_bookmarks: bool, index_on: bool, 
         items.insert(0, Item { title: result.clone(), detail: t!("Panoya kopyala").to_string(), target: Target::Calc { result }, section: Section::Calc, score: 0 });
     }
     Found { items, index_building: files.index_building, index_off: files.index_off }
+}
+
+/// [`search`] within a scope typed first ([`crate::qs_more::scoped`]): in this folder or everywhere, as chosen.
+fn scoped_search(scope: &crate::qs_more::Scope, rest: &str, index_on: bool, mode: &Mode) -> Found {
+    use crate::qs_more::{Scope, scope_keeps_name};
+    if matches!(scope, Scope::Google | Scope::YouTube) {
+        return Found { items: crate::qs_more::google_items(rest, *scope == Scope::YouTube), index_building: false, index_off: false };
+    }
+    let keep = |name: &str| scope_keeps_name(scope, name);
+    let (mut items, building, off) = match &mode.under {
+        Some(folder) => {
+            let hidden = INCLUDE_HIDDEN.load(std::sync::atomic::Ordering::Relaxed);
+            let found = crate::qs_more::search_under(folder, rest, hidden);
+            (found.into_iter().filter(|i| matches!(&i.target, Target::Path { path, .. } if keep(&file_name(path)))).collect::<Vec<_>>(), false, false)
+        }
+        None => {
+            let f = search_files_where(rest, index_on, &keep);
+            (f.items, f.index_building, f.index_off)
+        }
+    };
+    // the name said what it may be; the disk says what it is
+    items.retain_mut(|i| match &mut i.target {
+        Target::Path { path, dir } => {
+            *dir = path.is_dir();
+            (*scope == Scope::Folders) == *dir
+        }
+        _ => false,
+    });
+    split_folders(&mut items);
+    Found { items, index_building: building, index_off: off }
+}
+
+/// Google's or YouTube's logo, drawn (no picture of theirs is shipped): Google's blue G on white, YouTube's white play triangle
+/// on its red.
+fn site_logo(site: &crate::qs_more::Scope, size: f32) -> AnyElement {
+    let base = div().size(px(size)).flex_none().flex().items_center().justify_center();
+    match site {
+        crate::qs_more::Scope::YouTube => base
+            .rounded(px(size * 0.25))
+            .bg(gpui_kit::rgb(0xFF0000))
+            .child(Icon::new(L::Play).size(px(size * 0.55)).text_color(gpui_kit::rgb(0xFFFFFF)))
+            .into_any_element(),
+        _ => base
+            .rounded_full()
+            .bg(gpui_kit::rgb(0xFFFFFF))
+            .border_1()
+            .border_color(gpui_kit::rgb(0xDADCE0))
+            .text_size(px(size * 0.68))
+            .font_weight(FontWeight::BOLD)
+            .text_color(gpui_kit::rgb(0x4285F4))
+            .child("G")
+            .into_any_element(),
+    }
 }
 
 /// Whether the app `id` is among the installed apps. An empty list (not read yet, or the read failed) keeps everything: nothing is
@@ -953,6 +1061,11 @@ pub(crate) fn set_include_hidden(on: bool) {
 }
 
 pub(crate) fn search_files(query: &str, index_on: bool) -> FilesFound {
+    search_files_where(query, index_on, &|_| true)
+}
+
+/// [`search_files`] among the names `keep` takes (a scope typed first: `.pdf `, `folder `).
+pub(crate) fn search_files_where(query: &str, index_on: bool, keep: &(dyn Fn(&str) -> bool + Sync)) -> FilesFound {
     let q = fold(query.trim());
     // One letter matches millions of names: ranking them all only delays the second letter's search, which comes a moment later
     // (the window opens with the first letter typed in a folder). The files come from two letters on.
@@ -995,7 +1108,7 @@ pub(crate) fn search_files(query: &str, index_on: bool) -> FilesFound {
         // tens of thousands of files)
         // (system, cache and temporary files never take a place among the best: `qs_more::noise_name`)
         let rank = |name: &str| {
-            if crate::qs_more::noise_name(name, &q) {
+            if crate::qs_more::noise_name(name, &q) || !keep(name) {
                 return None;
             }
             if glob { Some(500) } else { score(name, &q) }
@@ -1014,6 +1127,7 @@ pub(crate) fn search_files(query: &str, index_on: bool) -> FilesFound {
     for u in used.values() {
         if let Target::Path { path, .. } = &u.target
             && (glob || score(&file_name(path), &q).is_some())
+            && keep(&file_name(path))
             && path.exists()
         {
             add(path.clone(), &mut hits);
@@ -1070,7 +1184,7 @@ pub(crate) fn merge_with(weights: &HashMap<String, f64>, local: Vec<Item>, files
     if let Some(ix) = best {
         all[ix].section = Section::Best;
     }
-    all.sort_by_key(|i| i.section);
+    all.sort_by_key(|i| section_rank(i.section));
     all
 }
 
@@ -1439,10 +1553,42 @@ impl QuickSearch {
                 .into_any_element(),
             );
         }
-        let folder = self.folder.as_ref()?;
+        // the scope typed first, said in words (`g `, `f `, `folder `, `.pdf `)
+        let scope = crate::qs_more::scoped(self.input.read(cx).value().as_ref()).map(|(s, _)| s);
+        let scope_chip = scope.as_ref().map(|s| {
+            let (icon, label) = match s {
+                crate::qs_more::Scope::Google => (L::Globe, t!("Google · öneriler").to_string()),
+                crate::qs_more::Scope::YouTube => (L::Play, t!("YouTube · öneriler").to_string()),
+                crate::qs_more::Scope::Files => (L::File, t!("Yalnızca dosyalar").to_string()),
+                crate::qs_more::Scope::Folders => (L::Folder, t!("Yalnızca klasörler").to_string()),
+                crate::qs_more::Scope::Ext(e) => (L::FileType, format!("{} .{e}", t!("Yalnızca"))),
+            };
+            // (Google and YouTube show their own logo in place of the picture)
+            match s {
+                crate::qs_more::Scope::Google | crate::qs_more::Scope::YouTube => h_flex()
+                    .id("qs-scope")
+                    .gap_1p5()
+                    .items_center()
+                    .pl_1()
+                    .pr_2()
+                    .py(px(3.))
+                    .rounded(theme::RADIUS_SM)
+                    .border_1()
+                    .bg(p.selection)
+                    .border_color(p.accent)
+                    .text_xs()
+                    .text_color(p.text)
+                    .child(site_logo(s, 16.))
+                    .child(label),
+                _ => chip("qs-scope", icon, label, true),
+            }
+        });
+        let Some(folder) = self.folder.as_ref().filter(|_| !matches!(scope, Some(crate::qs_more::Scope::Google | crate::qs_more::Scope::YouTube))) else {
+            return scope_chip.map(|c| row.child(c).into_any_element());
+        };
         let here = format!("{} \u{201c}{}\u{201d}", t!("Bu klasörde"), file_name(folder));
         Some(
-            row.child(chip("qs-here", L::Folder, here, !self.whole).on_click(cx.listener(|this, _, _, cx| {
+            row.children(scope_chip).child(chip("qs-here", L::Folder, here, !self.whole).on_click(cx.listener(|this, _, _, cx| {
                 this.whole = false;
                 this.run_search(cx);
             })))
@@ -1464,7 +1610,8 @@ impl QuickSearch {
         let mut how = how;
         // Opened by typing in a list: Enter (or a click) takes that list to the file, selected, or into the folder; Ctrl+Enter
         // opens it instead.
-        if let (Some(back), Target::Path { path, .. } | Target::Inside { path, .. }) = (&self.back, &item.target) {
+        // (a place inside a file opens the document there, as everywhere: going to the file would lose the page)
+        if let (Some(back), Target::Path { path, .. }) = (&self.back, &item.target) {
             match how {
                 How::Open => {
                     let (view, win, path) = (back.view.clone(), back.window, path.clone());
@@ -1485,11 +1632,18 @@ impl QuickSearch {
         }
         let engine = cx.global::<Settings>().web_search;
         match (&item.target, how) {
-            (Target::App { id, name }, _) => {
+            (Target::App { id, name }, how) => {
+                // an app that is open already: Enter goes to it (its window comes forward), Shift+Enter brings it to the screen the
+                // search was used on (the user: "I go to the app, or the app comes to me"); one that is not open starts
                 let app = rf_win::apps::App { id: id.clone(), name: name.clone() };
-                launch(move || {
-                    if let Err(e) = rf_win::apps::launch(&app) {
-                        log::warn!("quick search: start {}: {e:#}", app.name);
+                let here = how == How::Preview;
+                launch(move || match rf_win::apps::windows_of(&app).first() {
+                    Some(&hwnd) if here => rf_win::apps::bring_here(hwnd),
+                    Some(&hwnd) => rf_win::dock::launch::activate(hwnd),
+                    None => {
+                        if let Err(e) = rf_win::apps::launch(&app) {
+                            log::warn!("quick search: start {}: {e:#}", app.name);
+                        }
                     }
                 });
             }
@@ -1507,6 +1661,15 @@ impl QuickSearch {
                 cx.defer(move |cx| crate::workspace::route_ipc(msg, cx));
             }
             (Target::Path { path, dir: false }, How::Open) => {
+                // a file opens in PinDesk's quick viewer when PinDesk is installed, as a double click in a folder does (programs,
+                // scripts and archives the usual way): quick, as the user asked
+                rf_win::look::win::allow_any_foreground();
+                if crate::pindesk::open_in_viewer(path) {
+                    let query = self.input.read(cx).value().to_string();
+                    remember_for(&query, &item);
+                    close_later(cx);
+                    return;
+                }
                 let p = path.clone();
                 launch(move || {
                     if let Err(e) = rf_win::openrules::open(&p) {
@@ -1572,7 +1735,12 @@ impl QuickSearch {
                 let msg = format!("{}{}", crate::workspace::SELECT_HERE_PREFIX, path.display());
                 cx.defer(move |cx| crate::workspace::route_ipc(msg, cx));
             }
-            (Target::Inside { path, line: None, query }, _) if crate::pindesk::installed_cached() => {
+            (Target::Inside { path, page: Some(page), query, .. }, _) if crate::pindesk::installed_cached() => {
+                // the page the words were found on: PinDesk's reader opens there with them marked
+                rf_win::look::win::allow_any_foreground();
+                crate::pindesk::send_quietly(rf_core::pindesk::open_file_at(path, *page, query));
+            }
+            (Target::Inside { path, line: None, query, .. }, _) if crate::pindesk::installed_cached() => {
                 // a PDF, Word or PowerPoint document: PinDesk's reader opens it with the words in its search box
                 rf_win::look::win::allow_any_foreground();
                 crate::pindesk::send_quietly(rf_core::pindesk::open_file_searching(path, query));
@@ -1587,7 +1755,7 @@ impl QuickSearch {
             }
         }
         // (an answer has nothing to preview: every way of choosing it copies and closes)
-        if !matches!(how, How::Preview) || matches!(item.target, Target::Calc { .. }) {
+        if !matches!(how, How::Preview) || matches!(item.target, Target::Calc { .. } | Target::App { .. }) {
             let query = self.input.read(cx).value().to_string();
             remember_for(&query, &item);
             close_later(cx);
@@ -1644,6 +1812,7 @@ pub(crate) fn section_title(s: Section) -> &'static str {
         Section::Apps => t!("Uygulamalar"),
         Section::Files => t!("Dosyalar"),
         Section::Folders => t!("Klasörler"),
+        Section::Documents => t!("Belgeler"),
         Section::Settings => t!("Ayarlar"),
         Section::Bookmarks => t!("Yer imleri"),
         Section::Web => t!("Web"),
@@ -1690,6 +1859,12 @@ impl QuickSearch {
             Target::Inside { line: Some(_), .. } => L::TextSearch,
             Target::Inside { .. } => L::FileSearch,
         };
+        // a search on Google or YouTube shows the site's logo
+        if let Target::Url { url } = &item.target
+            && let Some(site) = crate::qs_more::site_of(url)
+        {
+            return div().size(px(28.)).flex_shrink_0().flex().items_center().justify_center().child(site_logo(&site, 22.)).into_any_element();
+        }
         // PinDesk's results bring their own picture: a Segoe Fluent Icons glyph, or an image file (Flow's `glyph` and `icoPath`)
         if let Target::PinDesk { icon, .. } = &item.target {
             let pic = div().size(px(28.)).flex_shrink_0().flex().items_center().justify_center();
@@ -1776,6 +1951,7 @@ impl Render for QuickSearch {
                     Target::Path { dir: false, .. } => t!("Ctrl+F: içinde ara"),
                     Target::Path { .. } if self.back.is_some() => t!("Enter: klasöre gir"),
                     Target::Path { .. } => t!("Ctrl+Enter: klasörde göster"),
+                    Target::App { .. } => t!("Enter: uygulamaya git · Shift+Enter: buraya getir"),
                     _ => "Enter",
                 }
             } else {
@@ -1800,7 +1976,16 @@ impl Render for QuickSearch {
                         v_flex()
                             .flex_1()
                             .min_w_0()
-                            .child(div().text_sm().truncate().child(title))
+                            .child(div().text_sm().truncate().child(match &item.target {
+                                // a place found inside a file: the words searched for stand out in their context
+                                Target::Inside { query, .. } => match crate::qs_more::match_range(&title, query) {
+                                    Some(r) => StyledText::new(title.clone())
+                                        .with_highlights(vec![(r, HighlightStyle { font_weight: Some(FontWeight::BOLD), color: Some(p.accent), ..Default::default() })])
+                                        .into_any_element(),
+                                    None => title.clone().into_any_element(),
+                                },
+                                _ => title.clone().into_any_element(),
+                            }))
                             .map(|d| {
                                 // the command waiting for its second Enter says so on its own row
                                 let asking = matches!(&item.target, Target::Command { id } if self.confirm.as_deref() == Some(id.as_str()));
@@ -1839,6 +2024,7 @@ impl Render for QuickSearch {
             );
         }
         let on_answer = matches!(self.items.get(self.selected), Some(Item { target: Target::Calc { .. }, .. }));
+        let inside_mode = self.inside.is_some();
         let chips = self.chips(&p, cx);
         let back = self.back.is_some();
         let width = WIDTH;
@@ -1938,8 +2124,9 @@ impl Render for QuickSearch {
                                     .border_color(p.divider)
                                     .text_xs()
                                     .text_color(p.text_tertiary)
-                                    .when(!on_answer && !back, |d| d.child(t!("Enter: aç")).child(t!("Ctrl+Enter: klasörde göster")).child(t!("Shift+Enter: önizle")))
-                                    .when(!on_answer && back, |d| d.child(t!("Enter: konumuna git ve seç")).child(t!("Ctrl+Enter: aç")).child(t!("Shift+Enter: önizle")))
+                                    .when(!on_answer && !back && !inside_mode, |d| d.child(t!("Enter: aç")).child(t!("Ctrl+Enter: klasörde göster")).child(t!("Shift+Enter: önizle")))
+                                    .when(!on_answer && back && !inside_mode, |d| d.child(t!("Enter: konumuna git ve seç")).child(t!("Ctrl+Enter: aç")).child(t!("Shift+Enter: önizle")))
+                                    .when(!on_answer && inside_mode, |d| d.child(t!("Enter: o sayfada aç")).child(t!("Ctrl+Enter: klasörde göster")))
                                     .when(on_answer, |d| d.child(format!("Enter: {}", t!("Panoya kopyala"))))
                                     .child(t!("Esc: kapat")),
                             )
@@ -1990,6 +2177,7 @@ mod tests {
     #[test]
     fn folding_and_scores() {
         assert_eq!(fold("Şarkılar İçin"), "sarkilar icin");
+        assert_eq!(fold("Página de José Muñoz"), "pagina de jose munoz");
         // whole > start > word start > anywhere > initials
         let whole = score("Chrome", "chrome").unwrap();
         let start = score("Chrome Remote Desktop", "chrome").unwrap();

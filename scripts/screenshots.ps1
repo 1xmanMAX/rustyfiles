@@ -37,6 +37,43 @@ foreach ($f in 'Portada.png', 'Boceto 1.png', 'Boceto 2.png', 'Guía de estilo.p
 }
 Set-Content -Path (Join-Path $deep 'Paleta.txt') -Value "Colores del cliente A`nAzul corporativo #0A84FF`nRojo de alerta #FF453A`nGris de fondo #F2F2F2`nAzul claro para enlaces #64B5F6"
 Set-Content -Path (Join-Path $demo 'Lista de clientes.xlsx') -Value 'muestra'
+# files named "CB" of every kind: the documents come in a section of their own, .h / .pod / .tgz are left out
+New-Item -ItemType Directory -Force (Join-Path $deep 'CB fotos') | Out-Null
+foreach ($f in 'CB presupuesto.xlsx', 'CB logo.png', 'cb.h', 'cb.pod', 'cb.tgz') { Set-Content -Path (Join-Path $deep $f) -Value "muestra $f" }
+# a real two-page PDF with text, written by hand (offsets counted), to search inside
+function Write-Pdf([string]$path, [string[]]$pages) {
+    $objs = New-Object System.Collections.Generic.List[string]
+    $n = $pages.Count
+    $kids = (0..($n - 1) | ForEach-Object { "$(3 + 2 * $_) 0 R" }) -join ' '
+    $objs.Add('<< /Type /Catalog /Pages 2 0 R >>')
+    $objs.Add("<< /Type /Pages /Kids [$kids] /Count $n >>")
+    $fontId = 3 + 2 * $n
+    for ($i = 0; $i -lt $n; $i++) {
+        $lines = $pages[$i] -split "`n"
+        $body = "BT /F1 14 Tf 72 760 Td 18 TL"
+        foreach ($l in $lines) { $body += " ($l) Tj T*" }
+        $body += " ET"
+        $objs.Add("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 $fontId 0 R >> >> /Contents $(4 + 2 * $i) 0 R >>")
+        $objs.Add("<< /Length $($body.Length) >>`nstream`n$body`nendstream")
+    }
+    $objs.Add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>')
+    $enc = [System.Text.Encoding]::GetEncoding(1252)
+    $out = "%PDF-1.4`n"
+    $offsets = @()
+    for ($i = 0; $i -lt $objs.Count; $i++) {
+        $offsets += $enc.GetByteCount($out)
+        $out += "$($i + 1) 0 obj`n$($objs[$i])`nendobj`n"
+    }
+    $xref = $enc.GetByteCount($out)
+    $out += "xref`n0 $($objs.Count + 1)`n0000000000 65535 f `n"
+    foreach ($o in $offsets) { $out += ('{0:D10} 00000 n {1}' -f $o, "`n") }
+    $out += "trailer`n<< /Size $($objs.Count + 1) /Root 1 0 R >>`nstartxref`n$xref`n%%EOF`n"
+    [System.IO.File]::WriteAllBytes($path, $enc.GetBytes($out))
+}
+Write-Pdf (Join-Path $deep 'Informe CB.pdf') @(
+    "Informe mensual CB`nPreparado por el estudio para el cliente A.`nLos planos se revisaron con calma esta semana.",
+    "Resumen de entregas`nEl equipo de Max entrego los planos el martes por la tarde.`nLa siguiente revision la firma Max Antony en enero."
+)
 foreach ($f in 'Brief.docx', 'Cronograma.xlsx') { Set-Content -Path (Join-Path (Split-Path $deep) $f) -Value "muestra $f" }
 
 # --- rustyfiles' own settings folder, a few files tagged (default tag ids: 1 red, 2 orange, 4 green, 5 blue) -----------------
@@ -214,6 +251,34 @@ Step 'search' {
     Shot '12f-pindesk'
     Press 't comprar leche' 4
     Shot '12g-pindesk-tarea'
+    Press '{ESC}' 1
+}
+
+# "cb": folders, documents and the other files apart; no .h, .pod, .tgz. Then inside the PDF: each place with its page and the
+# words around it
+Step 'inside-pdf' {
+    Keys '^l'
+    Keys "$deep{ENTER}" 3
+    # (the details list, and a click below its rows: in columns a click there would enter the folder "CB fotos")
+    Keys '^+1' 2
+    Click 900 670
+    Press 'c' 2
+    Press 'b' 3
+    Shot '12k-cb-por-tipos'
+    Press '^a' 1
+    Press '.pdf inform' 3
+    Shot '12n-solo-pdf'
+    Press '^a' 1
+    Press 'g hola so' 5
+    Shot '12m-google-sugerencias'
+    Press '^a' 1
+    Press 'y musica relaj' 5
+    Shot '12o-youtube-sugerencias'
+    Press '^a' 1
+    Press 'informe cb' 3
+    Press '^f' 1
+    Press 'max' 4
+    Shot '12l-dentro-del-pdf-con-pagina'
     Press '{ESC}' 1
 }
 

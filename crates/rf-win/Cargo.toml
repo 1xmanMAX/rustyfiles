@@ -16,6 +16,8 @@ psd = "0.3"
 # design files' own pictures are ZIP entries (CorelDRAW, Krita, Sketch…): see design.rs
 zip.workspace = true
 roxmltree = "0.20"
+# the streams of a PDF whose text the quick search reads (doc_text/pdf_parse.rs); already in the tree through zip
+flate2.workspace = true
 encoding_rs = "0.8"
 rf-core.workspace = true
 rf-convert.workspace = true
