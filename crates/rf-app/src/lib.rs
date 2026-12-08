@@ -1099,6 +1099,42 @@ pub fn main() {
         // (the layout forms of Ctrl+Shift+digit follow the keyboard layout in use)
         cx.on_keyboard_layout_change(actions::rebind).detach();
         keymap_editor::init(cx);
+        // Back / Forward sent as application commands, not keys (a touchpad's three-finger swipe set to back and forward, mice and
+        // their drivers): a hook on this thread hears them (`rf_win::navcmd`) and they act as Alt+Left / Alt+Right on the window in
+        // front
+        {
+            let (tx, mut rx) = futures::channel::mpsc::unbounded::<bool>();
+            rf_win::navcmd::install(move |forward| {
+                let _ = tx.unbounded_send(forward);
+            });
+            cx.spawn(async move |cx| {
+                use futures::StreamExt as _;
+                while let Some(forward) = rx.next().await {
+                    log::info!("navcmd: {}", if forward { "forward" } else { "back" });
+                    cx.update(|cx| {
+                        if let Some(w) = cx.active_window() {
+                            let action: Box<dyn Action> = if forward { Box::new(actions::GoForward) } else { Box::new(actions::GoBack) };
+                            let _ = w.update(cx, |_, window, cx| window.dispatch_action(action, cx));
+                        }
+                    });
+                }
+            })
+            .detach();
+        }
+        // what arrives in PinDesk from another device also goes on the Shelf (Settings › PinDesk)
+        if cx.global::<settings::Settings>().shelf_pindesk && pindesk::installed_cached() {
+            let (tx, mut rx) = futures::channel::mpsc::unbounded::<(std::path::PathBuf, String)>();
+            pindesk::watch_received(move |file, label| {
+                let _ = tx.unbounded_send((file, label));
+            });
+            cx.spawn(async move |cx| {
+                use futures::StreamExt as _;
+                while let Some((file, label)) = rx.next().await {
+                    cx.update(|cx| workspace::Workspace::shelf_received(file, label, cx));
+                }
+            })
+            .detach();
+        }
         if let Some(page) = &settings_arg {
             settings_view::open_page(settings_view::page_from_arg(page), cx);
         }

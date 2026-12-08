@@ -29,6 +29,8 @@ impl EventEmitter<ShelfEvent> for ShelfView {}
 
 pub struct ShelfView {
     shelf: Shelf,
+    /// Where an item came from, when it was not put here by hand ("PinDesk · Chat"): shown instead of its folder.
+    labels: std::collections::HashMap<PathBuf, String>,
     _prune: Option<Task<()>>,
     /// An item (or all of them: `None` inside) pressed with the left button, and where: moved far enough, it is dragged out.
     press: Option<(Option<PathBuf>, Point<Pixels>)>,
@@ -36,7 +38,17 @@ pub struct ShelfView {
 
 impl ShelfView {
     pub fn new(_cx: &mut Context<Self>) -> Self {
-        Self { shelf: Shelf::default(), _prune: None, press: None }
+        Self { shelf: Shelf::default(), labels: Default::default(), _prune: None, press: None }
+    }
+
+    /// Adds a file that came from elsewhere (PinDesk), with what it came from.
+    pub fn add_labeled(&mut self, path: PathBuf, label: String, cx: &mut Context<Self>) -> usize {
+        self.labels.insert(path.clone(), label);
+        self.add(vec![path], cx)
+    }
+
+    pub fn len(&self) -> usize {
+        self.shelf.items().len()
     }
 
     pub fn is_empty(&self) -> bool {
@@ -182,7 +194,8 @@ impl Render for ShelfView {
             let mut list = v_flex().id("shelf-list").flex_1().overflow_y_scroll().gap_0p5();
             for (i, path) in items.iter().enumerate() {
                 let name = rf_core::history::display_name(path);
-                let parent = path.parent().map(rf_core::history::display_name).unwrap_or_default();
+                let label = self.labels.get(path).cloned();
+                let parent = label.clone().unwrap_or_else(|| path.parent().map(rf_core::history::display_name).unwrap_or_default());
                 let is_dir_guess = path.extension().is_none();
                 let reveal = path.clone();
                 let remove = path.clone();
@@ -219,7 +232,7 @@ impl Render for ShelfView {
                                 .child(
                                     div()
                                         .text_xs()
-                                        .text_color(p.text_tertiary)
+                                        .text_color(if label.is_some() { p.accent } else { p.text_tertiary })
                                         .overflow_hidden()
                                         .text_ellipsis()
                                         .whitespace_nowrap()
@@ -267,8 +280,17 @@ impl Render for ShelfView {
             })))
             .child(Self::button("shelf-clear", crate::t!("Temizle"), L::Trash, &p, false).on_click(cx.listener(|this, _, _, cx| {
                 this.shelf.clear();
+                this.labels.clear();
                 cx.notify();
-            })));
+            })))
+            // everything on the shelf to a PinDesk chat or device, from the same menu as the files' own
+            .when(crate::pindesk::installed_cached(), |d| {
+                d.child(Self::button("shelf-pindesk", "PinDesk", L::Send, &p, false).on_click(cx.listener(|this, ev: &ClickEvent, window, cx| {
+                    let items = this.shelf.items().to_vec();
+                    let menu = crate::fluent_menu::Menu { quick: Vec::new(), items: crate::pindesk::send_items(items) };
+                    crate::fluent_menu::show(menu, ev.position(), window, cx);
+                })))
+            });
 
         // files and folders dropped here go on the Shelf (issue 454: only the menu and Ctrl+Shift+S put them there); the panel shows
         // it takes them while they are over it

@@ -994,6 +994,9 @@ pub struct FolderView {
     col_view_w: Pixels,
     /// The width of one column as last drawn: [`COL_W`], or a share of the list in the three-column way (`columns_three`).
     col_w: Pixels,
+    /// The compact overlay's way (set by the workspace): the list is always the column view, its first column the drives (label,
+    /// root) and two columns share the window. `None` elsewhere.
+    compact_columns: Option<Vec<(String, PathBuf)>>,
     col_key: Option<(PathBuf, Option<PathBuf>)>,
     /// The folder of the leftmost column, as last drawn (`column_ancestors`).
     col_root: Option<PathBuf>,
@@ -1261,6 +1264,7 @@ impl FolderView {
             col_reveal: false,
             col_view_w: px(0.),
             col_w: COL_W,
+            compact_columns: None,
             col_key: None,
             col_root: None,
             col_scrolls: Default::default(),
@@ -1654,7 +1658,8 @@ impl FolderView {
         // (a place that is no folder, a tag or search results, is the current column alone: it was an empty view, issue 255)
         let cur = self.current_dir();
         // The ancestor columns, each highlighting the child on the current path.
-        let three = cx.global::<crate::settings::Settings>().columns_three;
+        let drives = self.compact_columns.clone();
+        let three = cx.global::<crate::settings::Settings>().columns_three || drives.is_some();
         let dirs = cur.as_deref().map(|c| column_ancestors_in(c, self.col_root.as_deref(), three)).unwrap_or_default();
         let ancestors: Vec<(PathBuf, String)> = dirs
             .iter()
@@ -1672,8 +1677,10 @@ impl FolderView {
         // drive down to the subfolder picked last is a column, each keeping the folder picked in it highlighted, and three share
         // the list's width: the strip shows the newest three while the older ones, back to the drive, wait to its left, a
         // sideways swipe of two fingers on the touchpad (or Shift+wheel) away.
-        let n_cols = ancestors.len() + 1 + usize::from(next_dir.is_some());
-        self.col_w = if three { (self.content_width / n_cols.min(3) as f32).floor().max(px(120.)) } else { COL_W };
+        let n_cols = ancestors.len() + 1 + usize::from(next_dir.is_some()) + usize::from(drives.is_some());
+        // (the compact overlay's narrow window holds two)
+        let fit = if drives.is_some() { 2 } else { 3 };
+        self.col_w = if three { (self.content_width / n_cols.min(fit) as f32).floor().max(px(120.)) } else { COL_W };
         let col_w = self.col_w;
         for (d, _) in &ancestors {
             self.ensure_column(d.clone(), cx);
@@ -1705,6 +1712,11 @@ impl FolderView {
         // scroll of a box that scrolls only sideways, and the column and the strip both moved). Sideways: Shift+wheel, a tilt wheel, a
         // touchpad, or clicking into a column.
         strip.style().restrict_scroll_to_axis = Some(true);
+        // the compact overlay's first column: the drives, the one of the current folder highlighted
+        if let Some(drives) = drives {
+            let on_drive = cur.as_deref().and_then(|c| c.ancestors().last()).map(Path::to_path_buf);
+            strip = strip.child(drives_column(drives, on_drive, col_w, p, entity.clone()));
+        }
         for (k, (dir, on_path)) in ancestors.into_iter().enumerate() {
             let list = self.column_cache.get(&dir).cloned();
             let handle = self.col_scrolls.entry(dir.clone()).or_insert_with(UniformListScrollHandle::new).clone();
@@ -3373,7 +3385,7 @@ impl FolderView {
             _ => false,
         };
         self.layout_dir = here;
-        if was_columns && walking {
+        if (was_columns && walking) || self.compact_columns.is_some() {
             self.view_mode = ViewMode::Columns;
         }
     }
@@ -4115,6 +4127,20 @@ impl FolderView {
             return;
         }
         base.set_offset(o);
+    }
+
+    /// The compact overlay goes in (`Some`: the drives for its first column) or out: in, the list is the column view from the
+    /// drives down; out, the folder's own layout comes back.
+    pub fn set_compact_columns(&mut self, drives: Option<Vec<(String, PathBuf)>>, cx: &mut Context<Self>) {
+        let on = drives.is_some();
+        self.compact_columns = drives;
+        if on {
+            self.view_mode = ViewMode::Columns;
+            self.col_reveal = true;
+        } else {
+            self.apply_folder_layout(cx);
+        }
+        cx.notify();
     }
 
     pub fn set_view_mode(&mut self, m: ViewMode, cx: &mut Context<Self>) {
@@ -5296,10 +5322,16 @@ impl FolderView {
         let Some(ch) = ev.keystroke.key_char.as_ref().filter(|c| !c.chars().any(|c| c.is_control())) else { return };
         // Settings → "Typing in a folder": the letters go to the search box (File Pilot's way, Discord 2026-11-30) or to the filter bar
         // (OneCommander's way, issue 106) instead of selecting the item they begin
-        let (to_search, to_filter) = {
+        let (to_search, to_filter, to_hyper) = {
             let s = cx.global::<crate::settings::Settings>();
-            (s.type_to_search, s.type_to_filter)
+            (s.type_to_search, s.type_to_filter, s.type_to_hypersearch)
         };
+        // (Settings → "Typing in a folder" → every drive: HyperSearch opens with the letter, over the index of every drive)
+        if !ch.is_empty() && to_hyper && !self.picking && !ch.trim().is_empty() {
+            crate::quick_search::open_with(ch.clone(), cx);
+            cx.stop_propagation();
+            return;
+        }
         if !ch.is_empty() && (to_search || to_filter) && self.location().path().is_some() && !self.picking {
             cx.emit(if to_search { FolderEvent::StartSearch(ch.clone()) } else { FolderEvent::StartFilter(ch.clone()) });
             cx.stop_propagation();
@@ -6206,8 +6238,9 @@ impl FolderView {
         let modified = take(c.modified, w[0]);
         let kind = take(c.kind, f32::from(self.type_col_w(cx)));
         let git = take(c.git && self.git.is_some(), w[5]);
-        // (the tag column only where an item has a tag, as the Git column only inside a repository)
-        let tags = take(c.tags && !self.is_search() && self.auto_cols.tags_any, w[4]);
+        // No tag column: a tag is the colored dot at the end of the name, which says it already (the user asked for the column to
+        // go). The setting is kept, so a settings file that has it still reads.
+        let tags = take(false && c.tags && !self.is_search() && self.auto_cols.tags_any, w[4]);
         let sync = take(cloud, w[6]);
         let created = take(c.created && !self.is_search(), w[1]);
         let repo = self.git.is_some() && !self.is_search();
@@ -8312,6 +8345,36 @@ fn column_ancestors_in(cur: &Path, root: Option<&Path>, three: bool) -> Vec<Path
         None => usual,
     };
     chain[..keep].iter().rev().map(|p| p.to_path_buf()).collect()
+}
+
+/// The compact overlay's first column: the drives (label, root), the current one highlighted; a click opens a drive.
+fn drives_column(drives: Vec<(String, PathBuf)>, on: Option<PathBuf>, width: Pixels, p: &Palette, view: Entity<FolderView>) -> impl IntoElement {
+    let pal = *p;
+    let mut col = v_flex().id("col-drives").w(width).flex_shrink_0().h_full().p_1().gap_0p5().border_r_1().border_color(p.divider).overflow_y_scroll();
+    for (i, (label, root)) in drives.into_iter().enumerate() {
+        let here = on.as_ref().is_some_and(|o| rf_core::entry::fold_case(&o.to_string_lossy()) == rf_core::entry::fold_case(&root.to_string_lossy()));
+        let view = view.clone();
+        col = col.child(
+            h_flex()
+                .id(("drive-row", i))
+                .w_full()
+                .h(px(28.))
+                .px_2()
+                .gap_2()
+                .items_center()
+                .rounded(theme::RADIUS_SM)
+                .text_sm()
+                .cursor_pointer()
+                .when(here, |d| d.bg(pal.hover).font_weight(FontWeight::MEDIUM))
+                .when(!here, |d| d.hover(|s| s.bg(pal.hover)).text_color(pal.text_secondary))
+                .child(Icon::new(L::HardDrive).size(px(16.)).text_color(pal.accent))
+                .child(div().flex_1().min_w_0().truncate().child(label))
+                .child(Icon::new(L::ChevronRight).size(px(12.)).text_color(pal.text_tertiary))
+                .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                .on_click(move |_, _, cx| view.update(cx, |v, cx| v.navigate(Location::Path(root.clone()), cx))),
+        );
+    }
+    col
 }
 
 /// A read-only column (ancestor or next folder) in the columns view.

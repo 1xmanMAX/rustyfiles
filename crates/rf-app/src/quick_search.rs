@@ -1019,6 +1019,23 @@ pub fn close(cx: &mut App) {
     }
 }
 
+/// Opens the window with `text` already typed (a letter typed in a folder's list: Settings → "Typing in a folder"), or types it
+/// into the window when it is open.
+pub fn open_with(text: String, cx: &mut App) {
+    let open = host(cx).window.is_some_and(|w| w.update(cx, |_, _, _| ()).is_ok());
+    if !open {
+        host(cx).window = None;
+        toggle(cx);
+    }
+    if let Some(w) = host(cx).window {
+        let _ = w.update(cx, |qs, window, cx| {
+            let q = if open { format!("{}{text}", qs.input.read(cx).value()) } else { text.clone() };
+            qs.input.update(cx, |s, cx| s.set_value(q, window, cx));
+            qs.run_search(cx);
+        });
+    }
+}
+
 /// The hotkey: opens the window, or closes it when it is open.
 pub fn toggle(cx: &mut App) {
     if let Some(w) = host(cx).window {

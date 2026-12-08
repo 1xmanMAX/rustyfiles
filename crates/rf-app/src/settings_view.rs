@@ -2991,12 +2991,11 @@ fn layout(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         None,
         move || {
             type Set = fn(&mut Settings, bool);
-            let rows: [(&str, bool, Set); 11] = [
+            let rows: [(&str, bool, Set); 10] = [
                 (t!("Değiştirme tarihi"), c.modified, |s, v| s.columns.modified = v),
                 (t!("Oluşturma tarihi"), c.created, |s, v| s.columns.created = v),
                 (t!("Tür"), c.kind, |s, v| s.columns.kind = v),
                 (t!("Boyut"), c.size, |s, v| s.columns.size = v),
-                (t!("Dosya etiketi"), c.tags, |s, v| s.columns.tags = v),
                 (t!("Git durumu"), c.git, |s, v| s.columns.git = v),
                 (t!("Eşitleme durumu"), c.sync, |s, v| s.columns.sync = v),
                 (t!("Son commit mesajı"), c.git_message, |s, v| s.columns.git_message = v),
@@ -3140,10 +3139,11 @@ fn files(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         sw("hover-details", p, s.item_hover_details, |s, v| s.item_hover_details = v),
     ));
     // what typing in a folder's list does: select (Explorer), filter (issue 106), or the search box (Discord, 2026-11-30)
-    let typing = |s: &Settings| if s.type_to_search { 2 } else if s.type_to_filter { 1 } else { 0 };
+    let typing = |s: &Settings| if s.type_to_hypersearch { 3 } else if s.type_to_search { 2 } else if s.type_to_filter { 1 } else { 0 };
     let typing_label = |n: u8| match n {
         1 => t!("Bu klasörü süzer"),
         2 => t!("Arama kutusuna yazar"),
+        3 => t!("Tüm sürücülerde arar (HyperSearch)"),
         _ => t!("Adı o harflerle başlayan öğeyi seçer"),
     };
     let now = typing(s);
@@ -3154,13 +3154,14 @@ fn files(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         Some(t!("Arama kutusunda yazılanlar bu klasörü süzer, Enter alt klasörlerde de arar.")),
         crate::select_box::select_box("type-action", p, typing_label(now), move |cx| {
             let now = typing(cx.global::<Settings>());
-            [0u8, 1, 2]
+            [3u8, 0, 1, 2]
                 .into_iter()
                 .map(|n| {
                     Choice::new(typing_label(n), n == now, move |_, cx| {
                         settings::update(cx, move |s| {
                             s.type_to_filter = n == 1;
                             s.type_to_search = n == 2;
+                            s.type_to_hypersearch = n == 3;
                         })
                     })
                 })
@@ -3862,6 +3863,13 @@ fn pindesk_page(p: &Palette, s: &Settings) -> Vec<AnyElement> {
         t!("Sağ kenarda raf"),
         Some(t!("Dosyaları pencerenin sağ kenarına sürüklemek rafı açar; boş kalırsa sürükleme bitince kapanır")),
         sw("shelf-edge", p, s.shelf_edge, |s, v| s.shelf_edge = v),
+    ));
+    v.push(card(
+        p,
+        L::Smartphone,
+        t!("PinDesk'ten gelenler rafta"),
+        Some(t!("Başka bir cihazdan PinDesk'e gelen dosyalar \"PinDesk\" etiketiyle rafa da konur (yeniden başlatınca)")),
+        sw("shelf-pindesk", p, s.shelf_pindesk, |s, v| s.shelf_pindesk = v),
     ));
     v
 }

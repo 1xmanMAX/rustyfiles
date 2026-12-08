@@ -2783,4 +2783,7 @@ pub const EN: &[(&str, &str)] = &[
     ("Sağ kenarda raf", "Shelf at the right edge"),
     ("Dosyaları pencerenin sağ kenarına sürüklemek rafı açar; boş kalırsa sürükleme bitince kapanır", "Dragging files to the window's right edge opens the Shelf; if nothing is put on it, it closes when the drag is over"),
     ("Dosyaları buraya sürükleyip bırakın (pencerenin sağ kenarına sürüklemek rafı açar) ya da sağ tık → \"Rafa ekle\" (Ctrl+Shift+S). Sonra hepsini bir klasöre kopyalayın, taşıyın veya buradan sürükleyin.", "Drop files here (dragging them to the window's right edge opens the Shelf) or right-click → \"Add to Shelf\" (Ctrl+Shift+S). Then copy or move them all into a folder, or drag them out from here."),
+    ("PinDesk'ten gelenler rafta", "PinDesk arrivals on the Shelf"),
+    ("Başka bir cihazdan PinDesk'e gelen dosyalar \"PinDesk\" etiketiyle rafa da konur (yeniden başlatınca)", "Files that reach PinDesk from another device also go on the Shelf, marked \"PinDesk\" (after a restart)"),
+    ("Tüm sürücülerde arar (HyperSearch)", "Searches every drive (HyperSearch)"),
 ];
