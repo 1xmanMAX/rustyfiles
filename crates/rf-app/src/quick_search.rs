@@ -1821,6 +1821,18 @@ impl QuickSearch {
                     None => {
                         if let Err(e) = rf_win::apps::launch(&app) {
                             log::warn!("quick search: start {}: {e:#}", app.name);
+                            return;
+                        }
+                        // Shift+Enter on an app with no window open (Telegram closed to the tray): its window, once it is up, is brought
+                        // here too, wherever the app opened it
+                        if here {
+                            for _ in 0..30 {
+                                std::thread::sleep(std::time::Duration::from_millis(100));
+                                if let Some(&hwnd) = rf_win::apps::windows_of(&app).first() {
+                                    rf_win::apps::bring_here(hwnd);
+                                    break;
+                                }
+                            }
                         }
                     }
                 });

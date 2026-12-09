@@ -212,13 +212,43 @@ pub fn window_is_of(id: &str, target: Option<&std::path::Path>, window_id: Optio
 }
 
 /// The task windows of `app` that are open now, the one in front first (the order of the window list). Blocks: a worker thread.
+///
+/// A Store app's window is matched by its package as well: Telegram from the Store gives its window an id of its own (or none),
+/// which is not the id Start lists it under, so its open window was not found and Shift+Enter started it again, which took the
+/// user to it instead of bringing it.
 pub fn windows_of(app: &App) -> Vec<isize> {
     let target = crate::dock::startapps::target_of(&app.parsing());
-    crate::dock::identity::with_process_ids(crate::tasklist::tasks(), crate::dock::identity::process_aumid)
+    let family = package_family(&app.id);
+    let mut by_process: std::collections::HashMap<u32, Option<String>> = std::collections::HashMap::new();
+    crate::tasklist::tasks()
         .into_iter()
-        .filter(|t| window_is_of(&app.id, target.as_deref(), t.app_id.as_deref(), t.exe.as_deref()))
+        .filter(|t| {
+            if window_is_of(&app.id, target.as_deref(), t.app_id.as_deref(), t.exe.as_deref()) {
+                return true;
+            }
+            let Some(family) = &family else { return false };
+            let process = by_process.entry(t.pid).or_insert_with(|| crate::dock::identity::process_aumid(t.pid));
+            [t.app_id.as_deref(), process.as_deref()].into_iter().flatten().any(|id| package_family(id).as_ref() == Some(family))
+                || t.exe.as_deref().and_then(family_of_package_path).as_ref() == Some(family)
+        })
         .map(|t| t.hwnd)
         .collect()
+}
+
+/// The package family of a Store app's id (`Name_publisherid!App` → `name_publisherid`), lower case; `None` for other ids.
+fn package_family(id: &str) -> Option<String> {
+    let (family, app) = id.split_once('!')?;
+    (!app.is_empty() && family.contains('_')).then(|| family.to_ascii_lowercase())
+}
+
+/// The package family of a program under `WindowsApps` (`…\WindowsApps\Name_1.2.3.0_x64__publisherid\app.exe` → `name_publisherid`).
+fn family_of_package_path(exe: &std::path::Path) -> Option<String> {
+    let mut parts = exe.iter().map(|p| p.to_string_lossy());
+    parts.find(|p| p.eq_ignore_ascii_case("WindowsApps"))?;
+    let folder = parts.next()?.to_ascii_lowercase();
+    let (head, publisher) = folder.rsplit_once("__")?;
+    let name = head.split('_').next()?;
+    (!name.is_empty() && !publisher.is_empty()).then(|| format!("{name}_{publisher}"))
 }
 
 /// Where a window of `size` goes on a screen whose work area is `work` (`[left, top, right, bottom]`): centred, made smaller when
@@ -305,6 +335,17 @@ mod running_tests {
         assert!(window_is_of(r"{6D809377}\Google\Chrome\Application\chrome.exe", Some(chrome), None, Some(Path::new(r"c:\program files\google\chrome\application\CHROME.EXE"))));
         assert!(!window_is_of("Chrome", Some(chrome), Some("MSEdge"), Some(Path::new(r"C:\Program Files\Microsoft\Edge\msedge.exe"))));
         assert!(!window_is_of("Notepad", None, None, None));
+    }
+
+    #[test]
+    fn a_store_app_s_window_is_found_by_its_package() {
+        let telegram = "TelegramMessengerLLP.TelegramDesktop_t4vj0pshhgkwm!Telegram.TelegramDesktop.Store";
+        assert_eq!(package_family(telegram).as_deref(), Some("telegrammessengerllp.telegramdesktop_t4vj0pshhgkwm"));
+        assert_eq!(package_family("Chrome"), None);
+        assert_eq!(package_family(r"{6D809377}\Google\Chrome\Application\chrome.exe"), None);
+        let exe = Path::new(r"C:\Program Files\WindowsApps\TelegramMessengerLLP.TelegramDesktop_7.3.3.0_x64__t4vj0pshhgkwm\Telegram.exe");
+        assert_eq!(family_of_package_path(exe), package_family(telegram));
+        assert_eq!(family_of_package_path(Path::new(r"C:\Program Files\Telegram\Telegram.exe")), None);
     }
 
     #[test]
