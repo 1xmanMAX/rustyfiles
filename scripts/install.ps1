@@ -3,6 +3,8 @@
 #   - from the source tree: builds the release binaries first (unless -NoBuild)
 #   - copies both to %LOCALAPPDATA%\Programs\rustyfiles
 #   - creates a Start Menu shortcut (and a desktop shortcut with -Desktop)
+#   - takes Explorer's place (once): other apps' Open/Save dialogs, folders and Win+E, Explorer windows
+#     other programs open; -KeepExplorer leaves Explorer as it is
 #   - -Default: also makes it the default file manager (folders and Win+E open in rustyfiles;
 #     same HKCU keys as Settings > Advanced, undone there or by -Uninstall)
 # Uninstall: install.ps1 -Uninstall
@@ -10,6 +12,7 @@ param(
     [switch]$NoBuild,
     [switch]$Desktop,
     [switch]$Default,
+    [switch]$KeepExplorer,
     [switch]$Uninstall
 )
 $classes = "HKCU:\Software\Classes"
@@ -123,15 +126,17 @@ foreach ($lnkPath in @($startMenu) + $(if ($Desktop) { @($desktopLnk) } else { @
     $lnk.Description = "rustyfiles - a fast file manager"
     $lnk.Save()
 }
-# Other apps' Open / Save as / folder dialogs show rustyfiles, as an install by the setup does: once (the switch in Settings >
-# Advanced turns them off, and a later install leaves them off)
-$dialogsAsked = Join-Path $dest ".dialogs-turned-on"
-if (-not (Test-Path $dialogsAsked)) {
-    $p = Start-Process -FilePath (Join-Path $dest "rustyfiles.exe") -ArgumentList "--register-dialogs" -Wait -PassThru
+# rustyfiles stands in for Explorer everywhere, once (each part is a switch in Settings > Advanced, and a later install leaves
+# what was turned off off; -KeepExplorer skips it): other apps' Open / Save as / folder dialogs, folders and Win+E, and the
+# Explorer windows other programs open ("Show in folder" of a download)
+$replaced = Join-Path $dest ".explorer-replaced"
+if (-not $KeepExplorer -and -not (Test-Path $replaced)) {
+    $p = Start-Process -FilePath (Join-Path $dest "rustyfiles.exe") -ArgumentList "--replace-explorer" -Wait -PassThru
     if ($p.ExitCode -eq 0) {
-        New-Item -ItemType File $dialogsAsked -Force | Out-Null
-        Write-Host "Open and Save dialogs of other apps now show rustyfiles (restart those apps). To undo: Settings > Advanced."
-    } else { Write-Warning "The Open/Save dialogs could not be turned on: Settings > Advanced" }
+        New-Item -ItemType File $replaced -Force | Out-Null
+        Write-Host "rustyfiles now opens instead of Explorer: Open/Save dialogs of other apps (restart them), folders, Win+E."
+        Write-Host "To undo any of it: Settings > Advanced."
+    } else { Write-Warning "rustyfiles could not take Explorer's place everywhere: see Settings > Advanced" }
 }
 if ($Default) {
     $app = Join-Path $dest "rustyfiles.exe"
