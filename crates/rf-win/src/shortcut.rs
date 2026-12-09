@@ -277,3 +277,59 @@ mod tests {
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }
+
+/// Gives the shortcuts to `exe` that carry no AppUserModelID, or another one, the id `app_id` its windows have: the Start menu's,
+/// the desktop's and the taskbar's pins. Returns how many were changed. Blocking + COM: off the UI thread.
+///
+/// WHY (the user: "I pin it to the taskbar, open it, and it opens as another icon beside the pin"). The install script's shortcut
+/// named only the program; the windows say "velopack.rustyfiles". The taskbar puts a window under a pin with the same id, so a pin
+/// with none, or made from that shortcut, got a second button next to it.
+pub fn stamp_app_id(exe: &Path, app_id: &str) -> usize {
+    use windows::Win32::Storage::EnhancedStorage::PKEY_AppUserModel_ID;
+    use windows::Win32::System::Com::STGM_READWRITE;
+    use windows::Win32::System::Com::StructuredStorage::PROPVARIANT;
+    use windows::Win32::UI::Shell::PropertiesSystem::IPropertyStore;
+    let mut dirs: Vec<PathBuf> = Vec::new();
+    if let Some(a) = std::env::var_os("APPDATA").map(PathBuf::from) {
+        dirs.push(a.join(r"Microsoft\Windows\Start Menu\Programs"));
+        dirs.push(a.join(r"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar"));
+    }
+    if let Some(u) = std::env::var_os("USERPROFILE").map(PathBuf::from) {
+        dirs.push(u.join("Desktop"));
+    }
+    let same = |a: &Path, b: &Path| a.as_os_str().to_string_lossy().eq_ignore_ascii_case(&b.as_os_str().to_string_lossy());
+    let mut changed = 0;
+    for dir in dirs {
+        let Ok(entries) = std::fs::read_dir(&dir) else { continue };
+        for path in entries.flatten().map(|e| e.path()) {
+            if !path.extension().is_some_and(|e| e.eq_ignore_ascii_case("lnk")) {
+                continue;
+            }
+            let Some(facts) = crate::dock::pins::read_link(&path) else { continue };
+            if !same(&facts.target, exe) || facts.aumid.as_deref().is_some_and(|id| id.eq_ignore_ascii_case(app_id)) {
+                continue;
+            }
+            let set = || -> windows::core::Result<()> {
+                ensure_com();
+                unsafe {
+                    let link: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER)?;
+                    let file: IPersistFile = link.cast()?;
+                    let w = wide(&path);
+                    file.Load(PCWSTR(w.as_ptr()), STGM_READWRITE)?;
+                    let store: IPropertyStore = link.cast()?;
+                    store.SetValue(&PKEY_AppUserModel_ID, &PROPVARIANT::from(app_id))?;
+                    store.Commit()?;
+                    file.Save(PCWSTR::null(), true)
+                }
+            };
+            match set() {
+                Ok(()) => {
+                    log::info!("shortcut {}: given the app id {app_id}", path.display());
+                    changed += 1;
+                }
+                Err(e) => log::warn!("shortcut {}: the app id could not be set: {e}", path.display()),
+            }
+        }
+    }
+    changed
+}

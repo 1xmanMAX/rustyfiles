@@ -722,6 +722,27 @@ pub fn main() {
         .format_timestamp_millis()
         .init();
     start_mark("logging");
+    // `--register-dialogs`: the install script turns on rustyfiles' Open/Save dialogs, as Velopack's install does (a zip's install
+    // left other apps on Windows' own "Save as" until the switch in Settings was found)
+    if std::env::args().nth(1).as_deref() == Some("--register-dialogs") {
+        let code = match dialog_registration(DialogReg::Enable) {
+            Ok(_) => 0,
+            Err(e) => {
+                log::warn!("--register-dialogs: {e:#}");
+                1
+            }
+        };
+        std::process::exit(code);
+    }
+    // the shortcuts to this exe (the install script's, a taskbar pin made from it) carry the windows' app id, so that its windows
+    // open on the pinned button and not as a second one beside it; for a start the user asked for, not a test copy
+    if installer::applies_update_at_start(std::env::args().nth(1).as_deref()) && std::env::var_os("RUSTYFILES_MULTI_INSTANCE").is_none() {
+        std::thread::spawn(|| {
+            if let Ok(exe) = std::env::current_exe() {
+                rf_win::shortcut::stamp_app_id(&exe, installer::window_app_id());
+            }
+        });
+    }
     // a copy of this exe showing the update window while the installed one is replaced
     if std::env::args().nth(1).as_deref() == Some(update_splash::ARG) {
         update_splash::run();
