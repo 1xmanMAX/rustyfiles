@@ -197,6 +197,9 @@ pub(crate) fn install_panic_log() {
 }
 
 /// Whether rustyfiles is registered as the default file manager (HKCU).
+/// See its use in `run`: the install script's "stand in for Explorer everywhere".
+const REPLACE_EXPLORER_ARG: &str = "--replace-explorer";
+
 pub static DEFAULT_FM: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 /// rustyfiles answers other apps' Open/Save dialogs (registry state, read off the UI thread).
 pub static FILE_DIALOGS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
@@ -722,16 +725,32 @@ pub fn main() {
         .format_timestamp_millis()
         .init();
     start_mark("logging");
-    // `--register-dialogs`: the install script turns on rustyfiles' Open/Save dialogs, as Velopack's install does (a zip's install
-    // left other apps on Windows' own "Save as" until the switch in Settings was found)
-    if std::env::args().nth(1).as_deref() == Some("--register-dialogs") {
-        let code = match dialog_registration(DialogReg::Enable) {
-            Ok(_) => 0,
-            Err(e) => {
-                log::warn!("--register-dialogs: {e:#}");
-                1
-            }
-        };
+    // `--replace-explorer`: the install script makes rustyfiles stand in for Explorer everywhere, as the user asked ("if something
+    // is to be saved or uploaded, this app opens"): other apps' Open / Save as / folder dialogs, folders and Win+E, and the Explorer
+    // windows other programs open ("Show in folder" of a download). Each stays a switch in Settings > Advanced.
+    if std::env::args().nth(1).as_deref() == Some(REPLACE_EXPLORER_ARG) {
+        let mut code = 0;
+        if let Err(e) = dialog_registration(DialogReg::Enable) {
+            log::warn!("{REPLACE_EXPLORER_ARG}, dialogs: {e:#}");
+            code = 1;
+        }
+        let exe = std::env::current_exe().map(|e| e.display().to_string()).unwrap_or_default();
+        if let Err(e) = rf_win::default_fm::enable(&exe, rf_win::default_fm::CLASSES) {
+            log::warn!("{REPLACE_EXPLORER_ARG}, folders: {e:#}");
+            code = 1;
+        }
+        // (catching Explorer's windows needs rustyfiles running: it starts, without a window, at sign-in)
+        if let Ok(me) = std::env::current_exe()
+            && !rf_win::dialogs::starts_with_windows()
+            && let Err(e) = rf_win::dialogs::set_start_with_windows(&me, true)
+        {
+            log::warn!("{REPLACE_EXPLORER_ARG}, start at sign-in: {e:#}");
+        }
+        let mut s = settings::Settings::load();
+        if !s.catch_explorer_windows {
+            s.catch_explorer_windows = true;
+            s.save();
+        }
         std::process::exit(code);
     }
     // the shortcuts to this exe (the install script's, a taskbar pin made from it) carry the windows' app id, so that its windows
