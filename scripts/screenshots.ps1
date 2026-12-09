@@ -40,6 +40,10 @@ Set-Content -Path (Join-Path $demo 'Lista de clientes.xlsx') -Value 'muestra'
 # files named "CB" of every kind: the documents come in a section of their own, .h / .pod / .tgz are left out
 New-Item -ItemType Directory -Force (Join-Path $deep 'CB fotos') | Out-Null
 foreach ($f in 'CB presupuesto.xlsx', 'CB logo.png', 'cb.h', 'cb.pod', 'cb.tgz') { Set-Content -Path (Join-Path $deep $f) -Value "muestra $f" }
+# what is in "CB fotos" (walked into with → in the search), and other folders named Downloads (the pinned one should come first)
+foreach ($f in 'Sesion 1.jpg', 'Sesion 2.jpg', 'Notas.txt') { Set-Content -Path (Join-Path (Join-Path $deep 'CB fotos') $f) -Value "muestra $f" }
+New-Item -ItemType Directory -Force (Join-Path (Join-Path $deep 'CB fotos') 'Elegidas') | Out-Null
+foreach ($d in 'Copia\Downloads', 'Viejo\Downloads') { New-Item -ItemType Directory -Force (Join-Path $demo $d) | Out-Null }
 # a real two-page PDF with text, written by hand (offsets counted), to search inside
 function Write-Pdf([string]$path, [string[]]$pages) {
     $objs = New-Object System.Collections.Generic.List[string]
@@ -149,6 +153,13 @@ function Click([int]$x, [int]$y, [switch]$Right) {
     else { [W]::mouse_event(0x2, 0, 0, 0, [UIntPtr]::Zero); [W]::mouse_event(0x4, 0, 0, 0, [UIntPtr]::Zero) }
     Start-Sleep -Milliseconds 600
 }
+# keys held together (virtual-key codes), as SendKeys cannot send the Windows key: down in order, up in reverse
+function Combo([byte[]]$vks, [int]$wait = 2) {
+    foreach ($v in $vks) { [W]::keybd_event($v, 0, 0, [UIntPtr]::Zero) }
+    [array]::Reverse($vks)
+    foreach ($v in $vks) { [W]::keybd_event($v, 0, 2, [UIntPtr]::Zero) }
+    Start-Sleep -Seconds $wait
+}
 function Step([string]$what, [scriptblock]$do) {
     try { & $do } catch { Write-Host "step '$what' failed: $_" }
 }
@@ -159,6 +170,24 @@ for ($i = 0; $i -lt 60 -and $p.MainWindowHandle -eq 0; $i++) { Start-Sleep -Mill
 if ($p.HasExited) { throw "rustyfiles exited with $($p.ExitCode)" }
 $script:hwnd = $p.MainWindowHandle
 Write-Host "rustyfiles pid $($p.Id) window $hwnd exited $($p.HasExited)"
+# Shift+Enter brings an app from another virtual desktop to this one: Notepad open on the first desktop, a second desktop
+# (Win+Ctrl+D), HyperSearch there (Alt+Space), "notep", Shift+Enter: Notepad should come up here
+Step 'bring-here' {
+    $np = Start-Process notepad -PassThru
+    Start-Sleep -Seconds 3
+    Combo @(0x5B, 0x11, 0x44) 4
+    Shot '16a-escritorio-2'
+    # (the search as its shortcut opens it: its own process, as the runner's Alt+Space does not reach it)
+    Start-Process -FilePath $rfExe -ArgumentList '--quick-search' | Out-Null
+    Start-Sleep -Seconds 4
+    Press 'notep' 3
+    Shot '16b-buscar-notepad'
+    Press '+{ENTER}' 4
+    Shot '16c-notepad-traido-aqui'
+    Combo @(0x5B, 0x11, 0x25) 3
+    Shot '16d-escritorio-1'
+}
+
 Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'rustyfiles|pindesk' } | ForEach-Object { Write-Host "  proc $($_.ProcessId) parent $($_.ParentProcessId) $($_.CommandLine)" }
 Get-ChildItem $config | ForEach-Object { Write-Host "  config: $($_.Name)" }
 [W]::ShowWindow($hwnd, 3) | Out-Null   # maximized
@@ -279,6 +308,26 @@ Step 'inside-pdf' {
     Press '^f' 1
     Press 'max' 4
     Shot '12l-dentro-del-pdf-con-pagina'
+    Press '{ESC}' 1
+}
+
+# walking folders in the search: → into "CB fotos", ← back out to the search; then "downl" on the whole PC: the pinned Downloads first
+Step 'browse' {
+    Keys '^l'
+    Keys "$deep{ENTER}" 3
+    Keys '^+1' 2
+    Click 900 670
+    Press 'c' 2
+    Press 'b fot' 3
+    Shot '17a-carpeta-en-busqueda'
+    Press '{RIGHT}' 3
+    Shot '17b-dentro-con-flecha-derecha'
+    Press '{LEFT}' 3
+    Shot '17c-fuera-con-flecha-izquierda'
+    Press '^a' 1
+    Press 'downl' 2
+    Press '{TAB}' 4
+    Shot '17d-descargas-ancladas-primero'
     Press '{ESC}' 1
 }
 

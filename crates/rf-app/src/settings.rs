@@ -2211,6 +2211,7 @@ impl Settings {
         crate::qs_more::set_hide_noise(self.quick_search_hide_noise);
         crate::qs_more::set_common_only(self.quick_search_common_only);
         crate::quick_search::set_order(&self.quick_search_order);
+        crate::qs_more::set_pinned(self.pinned.clone());
         crate::qs_more::set_scope_words(&self.quick_search_word_google, &self.quick_search_word_youtube, &self.quick_search_word_files, &self.quick_search_word_folders);
         rf_win::openrules::set(self.open_rules.clone());
         rf_win::shell::set_terminal(&self.terminal_path);
