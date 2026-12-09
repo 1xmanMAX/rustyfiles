@@ -123,6 +123,16 @@ foreach ($lnkPath in @($startMenu) + $(if ($Desktop) { @($desktopLnk) } else { @
     $lnk.Description = "rustyfiles - a fast file manager"
     $lnk.Save()
 }
+# Other apps' Open / Save as / folder dialogs show rustyfiles, as an install by the setup does: once (the switch in Settings >
+# Advanced turns them off, and a later install leaves them off)
+$dialogsAsked = Join-Path $dest ".dialogs-turned-on"
+if (-not (Test-Path $dialogsAsked)) {
+    $p = Start-Process -FilePath (Join-Path $dest "rustyfiles.exe") -ArgumentList "--register-dialogs" -Wait -PassThru
+    if ($p.ExitCode -eq 0) {
+        New-Item -ItemType File $dialogsAsked -Force | Out-Null
+        Write-Host "Open and Save dialogs of other apps now show rustyfiles (restart those apps). To undo: Settings > Advanced."
+    } else { Write-Warning "The Open/Save dialogs could not be turned on: Settings > Advanced" }
+}
 if ($Default) {
     $app = Join-Path $dest "rustyfiles.exe"
     # back up whatever per-user folder verbs exist before overwriting them (once)
