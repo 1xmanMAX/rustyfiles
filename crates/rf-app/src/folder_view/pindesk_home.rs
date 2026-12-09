@@ -96,6 +96,13 @@ impl FolderView {
         // list never drops out because others are long; a long list shows its first tasks and "+N more"
         let card = || v_flex().flex_none().w(px(260.)).gap_1().p_3().rounded(theme::RADIUS).bg(p.tile_bg).border_1().border_color(p.border);
         let mut tasks = h_flex().id("pd-cards").gap_3().items_start().w_full().min_w_0().max_w(px(avail.max(240.))).overflow_x_scroll().pb_1();
+        // The row turns the wheel sideways itself (GPUI's scroll for a row with only a sideways overflow), but the wheel went on to
+        // the page as well: the page went down while the row went a little sideways, and the cards on the right could not be
+        // reached (the user). When the cards are wider than the row, the wheel over them is the row's alone.
+        let cards = data.lists.len().max(1) as f32;
+        if cards * 260. + (cards - 1.) * 12. > avail.max(240.) {
+            tasks = tasks.on_scroll(|_, _, cx| cx.stop_propagation());
+        }
         if data.lists.is_empty() {
             tasks = tasks.child(card().child(div().text_sm().text_color(p.text_secondary).child(t!("Görev listesi yok"))));
         }
