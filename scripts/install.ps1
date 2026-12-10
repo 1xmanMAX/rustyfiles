@@ -129,7 +129,8 @@ foreach ($lnkPath in @($startMenu) + $(if ($Desktop) { @($desktopLnk) } else { @
 # rustyfiles stands in for Explorer everywhere, once (each part is a switch in Settings > Advanced, and a later install leaves
 # what was turned off off; -KeepExplorer skips it): other apps' Open / Save as / folder dialogs, folders and Win+E, and the
 # Explorer windows other programs open ("Show in folder" of a download)
-$replaced = Join-Path $dest ".explorer-replaced"
+# (the second time it was changed: it also keeps rustyfiles running, from sign-in on, for the search's shortcut)
+$replaced = Join-Path $dest ".explorer-replaced-2"
 if (-not $KeepExplorer -and -not (Test-Path $replaced)) {
     $p = Start-Process -FilePath (Join-Path $dest "rustyfiles.exe") -ArgumentList "--replace-explorer" -Wait -PassThru
     if ($p.ExitCode -eq 0) {
@@ -165,6 +166,10 @@ $autostart = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\
 if ($autostart -or ($running | Where-Object { $_.ProcessName -eq "directlook" })) {
     Start-Process -FilePath (Join-Path $dest "directlook.exe") -ArgumentList "--background"
     Write-Host "DirectLook was restarted."
+}
+# rustyfiles in the background from now on, as at sign-in: the search's shortcut answers before any window was opened
+if (-not $KeepExplorer -and -not (Get-Process rustyfiles -ErrorAction SilentlyContinue)) {
+    Start-Process -FilePath (Join-Path $dest "rustyfiles.exe") -ArgumentList "--background"
 }
 Write-Host "Installed to $dest (rustyfiles.exe and directlook.exe)."
 Write-Host "Start it from the Start menu: rustyfiles. Press Space on a file for DirectLook."

@@ -145,6 +145,19 @@ pub fn init(cx: &mut App) {
         }
     })
     .detach();
+    // A shortcut another program held when rustyfiles started (at sign-in, programs start together) is asked for again every
+    // 20 seconds until it is ours, instead of only when Settings change (the user: "it has to answer the shortcut always").
+    cx.spawn(async move |cx| {
+        loop {
+            cx.background_executor().timer(Duration::from_secs(20)).await;
+            cx.update(|cx| {
+                if problem() == Some(rf_win::hotkey::HotkeyError::Taken) {
+                    resync(cx);
+                }
+            });
+        }
+    })
+    .detach();
     // the first press should not wait for "All apps" (about a second cold)
     if cx.global::<Settings>().quick_search {
         std::thread::Builder::new()
@@ -1169,19 +1182,48 @@ pub(crate) fn newest_first(found: Vec<Item>) -> Vec<Item> {
     let mut files: Vec<(std::time::SystemTime, Item)> = Vec::new();
     for mut i in found {
         let Target::Path { path, dir } = &mut i.target else { continue };
-        let Ok(meta) = std::fs::metadata(&*path) else { continue };
-        *dir = meta.is_dir();
+        let Some((is_dir, modified)) = stat_kept(path) else { continue };
+        *dir = is_dir;
         if *dir {
             if dirs.len() < MAX_DIRS {
                 dirs.push(i);
             }
         } else {
-            files.push((meta.modified().unwrap_or(std::time::UNIX_EPOCH), i));
+            files.push((modified, i));
         }
     }
     files.sort_by(|a, b| b.0.cmp(&a.0));
     dirs.extend(files.into_iter().take(MAX_FILES).map(|(_, i)| i));
     dirs
+}
+
+/// The search of this number is the newest: an older one still waiting is not run ([`SETTLE_MS`]).
+static LATEST_SEARCH: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// How long a query waits before it is looked up: typing on in that time drops it. Low enough not to be seen; it spares the disk
+/// and the processor the searches for "p", "pi", "pin"... of a word typed quickly (the user: "searching with little consumption").
+const SETTLE_MS: u64 = 35;
+
+/// Whether a path is a folder, and when it was changed, kept for a minute: each letter typed finds mostly the same files again,
+/// and every one was asked of the disk again ([`newest_first`]).
+fn stat_kept(path: &Path) -> Option<(bool, std::time::SystemTime)> {
+    type Kept = HashMap<PathBuf, (bool, std::time::SystemTime, std::time::Instant)>;
+    static KEPT: std::sync::LazyLock<std::sync::Mutex<Kept>> = std::sync::LazyLock::new(Default::default);
+    const FOR: std::time::Duration = std::time::Duration::from_secs(60);
+    if let Some(&(d, m, at)) = KEPT.lock().ok()?.get(path)
+        && at.elapsed() < FOR
+    {
+        return Some((d, m));
+    }
+    let meta = std::fs::metadata(path).ok()?;
+    let v = (meta.is_dir(), meta.modified().unwrap_or(std::time::UNIX_EPOCH));
+    if let Ok(mut k) = KEPT.lock() {
+        if k.len() > 8192 {
+            k.clear();
+        }
+        k.insert(path.to_path_buf(), (v.0, v.1, std::time::Instant::now()));
+    }
+    Some(v)
 }
 
 /// What was opened before (for the candidates it adds) and what use lifts an item by for this query: how often it is opened
@@ -1545,7 +1587,16 @@ impl QuickSearch {
         let s = cx.global::<Settings>();
         let (engine, with_bookmarks, index_on, show_recent) = (s.web_search, s.quick_search_bookmarks, s.name_index, s.quick_search_recent);
         let mode = Mode { under: self.folder.clone().filter(|_| !self.whole), inside: self.inside.clone(), browse: self.browse.clone() };
-        let work = cx.background_spawn(async move { search(&query, engine, with_bookmarks, index_on, show_recent, mode) });
+        LATEST_SEARCH.store(generation, std::sync::atomic::Ordering::Relaxed);
+        let timer = cx.background_executor().timer(std::time::Duration::from_millis(SETTLE_MS));
+        let work = cx.background_spawn(async move {
+            // typed on since (a letter every few tens of milliseconds): this query is not looked up at all, only the last one is
+            timer.await;
+            if LATEST_SEARCH.load(std::sync::atomic::Ordering::Relaxed) != generation {
+                return Found { items: Vec::new(), index_building: false, index_off: false };
+            }
+            search(&query, engine, with_bookmarks, index_on, show_recent, mode)
+        });
         self._search = Some(cx.spawn(async move |this, cx| {
             let found = work.await;
             let _ = this.update(cx, |this, cx| {

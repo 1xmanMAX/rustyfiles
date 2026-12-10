@@ -746,9 +746,13 @@ pub fn main() {
         {
             log::warn!("{REPLACE_EXPLORER_ARG}, start at sign-in: {e:#}");
         }
+        // (and closing the last window leaves it running: the search's shortcut answers at any time, the user: "that it opens by
+        // itself when the PC starts, so the search gesture is always there")
         let mut s = settings::Settings::load();
-        if !s.catch_explorer_windows {
+        if !s.catch_explorer_windows || !s.run_in_background || !s.quick_search {
             s.catch_explorer_windows = true;
+            s.run_in_background = true;
+            s.quick_search = true;
             s.save();
         }
         std::process::exit(code);

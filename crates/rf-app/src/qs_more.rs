@@ -815,21 +815,9 @@ pub fn pinned_matches(query: &str) -> Vec<Item> {
     if q.chars().count() < 2 {
         return Vec::new();
     }
-    let known = rf_win::known_folders();
-    let pins: Vec<PathBuf> = match PINNED.read().ok().and_then(|p| p.clone()) {
-        Some(p) => p,
-        None => known.iter().map(|(_, p)| p.clone()).collect(),
-    };
-    let mut out: Vec<Item> = pins
+    let mut out: Vec<Item> = pinned_names()
         .into_iter()
-        .filter_map(|path| {
-            let mut names = vec![crate::quick_search::file_name(&path)];
-            if let Some(l) = rf_win::localized::folder_label(&path, None) {
-                names.push(l.to_string());
-            }
-            if let Some((k, _)) = known.iter().find(|(_, p)| *p == path) {
-                names.push(k.title().to_string());
-            }
+        .filter_map(|(path, names)| {
             let s = names.iter().filter_map(|n| score_with(n, &q, false)).max()?;
             let title = names.get(1).cloned().unwrap_or_else(|| names[0].clone());
             Some(Item {
@@ -843,6 +831,41 @@ pub fn pinned_matches(query: &str) -> Vec<Item> {
         .collect();
     out.sort_by_key(|i| std::cmp::Reverse(i.score));
     out
+}
+
+/// The pinned folders and the names each is found by, read once a minute (not at every letter typed: the shown name reads the
+/// folder's desktop.ini).
+fn pinned_names() -> Vec<(PathBuf, Vec<String>)> {
+    type Kept = Option<(std::time::Instant, Vec<(PathBuf, Vec<String>)>)>;
+    static KEPT: std::sync::Mutex<Kept> = std::sync::Mutex::new(None);
+    if let Ok(k) = KEPT.lock()
+        && let Some((at, v)) = k.as_ref()
+        && at.elapsed() < Duration::from_secs(60)
+    {
+        return v.clone();
+    }
+    let known = rf_win::known_folders();
+    let pins: Vec<PathBuf> = match PINNED.read().ok().and_then(|p| p.clone()) {
+        Some(p) => p,
+        None => known.iter().map(|(_, p)| p.clone()).collect(),
+    };
+    let v: Vec<(PathBuf, Vec<String>)> = pins
+        .into_iter()
+        .map(|path| {
+            let mut names = vec![crate::quick_search::file_name(&path)];
+            if let Some(l) = rf_win::localized::folder_label(&path, None) {
+                names.push(l.to_string());
+            }
+            if let Some((k, _)) = known.iter().find(|(_, p)| *p == path) {
+                names.push(k.title().to_string());
+            }
+            (path, names)
+        })
+        .collect();
+    if let Ok(mut k) = KEPT.lock() {
+        *k = Some((std::time::Instant::now(), v.clone()));
+    }
+    v
 }
 
 /// `pinned` first, and the same folders found again by the file search left out.
