@@ -988,6 +988,11 @@ pub struct FolderView {
     /// Folders whose size was asked for by hand ("Calculate size"): walked on the disk even with Everything's sizes on.
     pub(crate) size_walk_only: std::collections::HashSet<PathBuf>,
     col_scroll: ScrollHandle,
+    /// A sideways two-finger swipe on the touchpad, as a web browser reads it: Back or Forward once the list cannot scroll further
+    /// that way (see `swipe_nav`): the distance gathered, when it last moved, and whether this swipe already went.
+    swipe_acc: f32,
+    swipe_last: Option<Instant>,
+    swipe_done: bool,
     /// The columns strip is to show its last column at the next frame its width is known (see `render_columns`).
     col_reveal: bool,
     /// The list width the strip was last revealed for.
@@ -1261,6 +1266,9 @@ impl FolderView {
             size_polling: false,
             size_walk_only: Default::default(),
             col_scroll: ScrollHandle::new(),
+            swipe_acc: 0.,
+            swipe_last: None,
+            swipe_done: false,
             col_reveal: false,
             col_view_w: px(0.),
             col_w: COL_W,
@@ -1423,6 +1431,50 @@ impl FolderView {
             && let Some(name) = rf_core::history::came_from(from, self.location())
         {
             self.reselect = Some(name);
+        }
+    }
+
+    /// A sideways swipe of two fingers: Back (fingers to the right) or Forward (to the left), as in a web browser. WHY (the user:
+    /// "the back gesture takes me by the index, not to where I was before; it has to work like a web page's Back"): the swipe only
+    /// scrolled sideways, which in the columns walked the strip toward the drive, one parent folder after another. It goes back in
+    /// the history only where the list cannot scroll further that way (a strip already at its first column, a list as wide as its
+    /// window), once per swipe.
+    fn swipe_nav(&mut self, ev: &ScrollEvent, window: &Window, cx: &mut Context<Self>) {
+        const DISTANCE: f32 = 140.;
+        let d = ev.delta.pixel_delta(window.line_height());
+        let (dx, dy) = (f32::from(d.x), f32::from(d.y));
+        let now = Instant::now();
+        // a pause ends a swipe (Windows sends no start or end for a touchpad's wheel)
+        if self.swipe_last.is_none_or(|t| now.duration_since(t) > Duration::from_millis(350)) {
+            self.swipe_acc = 0.;
+            self.swipe_done = false;
+        }
+        if dx.abs() < 1. || dx.abs() < dy.abs() * 1.5 || ev.modifiers.shift {
+            return;
+        }
+        self.swipe_last = Some(now);
+        if self.swipe_done {
+            return;
+        }
+        // where the scroll this event already made stands (a container's own handler runs first; it is clamped at the next frame)
+        let h = if self.view_mode == ViewMode::Columns { self.col_scroll.clone() } else { self.scroll.0.borrow().base_handle.clone() };
+        let (off, max) = (f32::from(h.offset().x), f32::from(h.max_offset().x));
+        let at_edge = if dx > 0. { off >= -0.5 } else { off <= -max + 0.5 };
+        if !at_edge {
+            self.swipe_acc = 0.;
+            return;
+        }
+        if self.swipe_acc != 0. && self.swipe_acc.signum() != dx.signum() {
+            self.swipe_acc = 0.;
+        }
+        self.swipe_acc += dx;
+        if self.swipe_acc.abs() >= DISTANCE {
+            self.swipe_done = true;
+            if self.swipe_acc > 0. {
+                self.back(cx);
+            } else {
+                self.forward(cx);
+            }
         }
     }
 
@@ -8976,6 +9028,7 @@ impl Render for FolderView {
                 this.on_typeahead(ev, window, cx)
             }))
             .on_mouse_down(MouseButton::Middle, cx.listener(|this, ev: &MouseDownEvent, window, cx| this.begin_autoscroll(ev.position, window, cx)))
+            .on_scroll(cx.listener(|this, ev: &ScrollEvent, window, cx| this.swipe_nav(ev, window, cx)))
             .on_mouse_down(
                 MouseButton::Navigate(NavigationDirection::Back),
                 cx.listener(|this, _: &MouseDownEvent, _, cx| this.back(cx)),
