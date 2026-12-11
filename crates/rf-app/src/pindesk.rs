@@ -82,32 +82,61 @@ pub struct TaskList {
     /// The list's message id and its title (empty when it has none).
     pub list: String,
     pub title: String,
-    /// Its open tasks, in the list's order, and how many it has in all (done ones too).
-    pub open: Vec<pd::Task>,
+    /// Its open tasks, in the list's order, each with the subtasks inside it, and how many tasks it has in all (done ones too;
+    /// subtasks are counted in their task, as PinDesk's task window does).
+    pub open: Vec<OpenTask>,
     pub total: usize,
     pub when: i64,
 }
 
+/// An open task of a list, with every subtask inside it (all levels, done ones too, in the list's order).
+#[derive(Debug, Clone)]
+pub struct OpenTask {
+    pub task: pd::Task,
+    pub subs: Vec<pd::Task>,
+}
+
+impl OpenTask {
+    /// How many of its subtasks are done, and how many it has: PinDesk's "x/y" of a task.
+    pub fn progress(&self) -> (usize, usize) {
+        (self.subs.iter().filter(|s| s.done).count(), self.subs.len())
+    }
+}
+
 /// The flat task list of [`pd::tasks`] gathered by list, in the order [`HomeData::lists`] gives.
 pub fn task_lists(tasks: Vec<pd::Task>) -> Vec<TaskList> {
-    let mut lists: Vec<TaskList> = Vec::new();
+    let mut lists: Vec<(TaskList, Vec<pd::Task>)> = Vec::new();
     for task in tasks {
-        let i = match lists.iter().position(|l| l.project.id == task.project.id && l.list == task.list) {
+        let i = match lists.iter().position(|(l, _)| l.project.id == task.project.id && l.list == task.list) {
             Some(i) => i,
             None => {
-                lists.push(TaskList { project: task.project.clone(), list: task.list.clone(), title: task.list_title.clone(), when: task.when, open: Vec::new(), total: 0 });
+                let l = TaskList { project: task.project.clone(), list: task.list.clone(), title: task.list_title.clone(), when: task.when, open: Vec::new(), total: 0 };
+                lists.push((l, Vec::new()));
                 lists.len() - 1
             }
         };
-        let l = &mut lists[i];
-        l.total += 1;
-        if !task.done {
-            l.open.push(task);
-        }
+        lists[i].1.push(task);
     }
-    for l in &mut lists {
-        l.open.sort_by_key(|t| t.index);
-    }
+    // In the list's order, a subtask belongs to the task of the list above it (PinDesk's subtasks, 6-dec-2026). A done task is
+    // not shown, nor what is inside it.
+    let mut lists: Vec<TaskList> = lists
+        .into_iter()
+        .map(|(mut l, mut all)| {
+            all.sort_by_key(|t| t.index);
+            let mut current: Option<OpenTask> = None;
+            for t in all {
+                if t.level == 0 {
+                    l.total += 1;
+                    l.open.extend(current.take().filter(|o| !o.task.done));
+                    current = Some(OpenTask { task: t, subs: Vec::new() });
+                } else if let Some(o) = current.as_mut() {
+                    o.subs.push(t);
+                }
+            }
+            l.open.extend(current.filter(|o| !o.task.done));
+            l
+        })
+        .collect();
     // the lists with work left first, then the finished ones; newest first in each
     lists.sort_by(|a, b| a.open.is_empty().cmp(&b.open.is_empty()).then(b.when.cmp(&a.when)));
     lists
@@ -417,9 +446,15 @@ mod home_tests {
             list_title: list.into(),
             index,
             text: format!("{list} {index}"),
+            raw: format!("{list} {index}"),
             done,
             when,
+            level: 0,
         }
+    }
+
+    fn sub(project: &str, list: &str, index: usize, level: u8, done: bool) -> pd::Task {
+        pd::Task { level, ..task(project, list, index, done, 1) }
     }
 
     #[test]
@@ -431,10 +466,35 @@ mod home_tests {
         let lists = task_lists(all);
         let names: Vec<&str> = lists.iter().map(|l| l.list.as_str()).collect();
         assert_eq!(names, ["new", "big", "old", "done"]);
-        assert_eq!(lists[0].open.iter().map(|t| t.index).collect::<Vec<_>>(), [0, 1]);
+        assert_eq!(lists[0].open.iter().map(|t| t.task.index).collect::<Vec<_>>(), [0, 1]);
         assert_eq!(lists[0].total, 3);
         assert_eq!(lists[1].open.len(), 12, "no cap drops tasks or lists");
         assert!(lists[3].open.is_empty() && lists[3].total == 1);
+    }
+
+    #[test]
+    fn subtasks_go_inside_their_task() {
+        // 0 task ─ 1 sub (done) ─ 2 sub ─ 3 sub of 2 │ 4 done task ─ 5 its sub │ 6 task
+        let all = vec![
+            sub("a", "l", 3, 2, false),
+            task("a", "l", 0, false, 1),
+            sub("a", "l", 1, 1, true),
+            sub("a", "l", 2, 1, false),
+            task("a", "l", 4, true, 1),
+            sub("a", "l", 5, 1, false),
+            task("a", "l", 6, false, 1),
+        ];
+        let lists = task_lists(all);
+        assert_eq!(lists.len(), 1);
+        let l = &lists[0];
+        assert_eq!(l.total, 3, "subtasks are not tasks of the list");
+        assert_eq!(l.open.iter().map(|o| o.task.index).collect::<Vec<_>>(), [0, 6], "a done task goes, with what is inside it");
+        assert_eq!(l.open[0].subs.iter().map(|s| s.index).collect::<Vec<_>>(), [1, 2, 3]);
+        assert_eq!(l.open[0].progress(), (1, 3));
+        assert_eq!(l.open[1].progress(), (0, 0));
+        // a list whose only open lines are subtasks of a done task counts as finished
+        let lists = task_lists(vec![task("b", "m", 0, true, 1), sub("b", "m", 1, 1, false)]);
+        assert!(lists[0].open.is_empty());
     }
 
     #[test]
