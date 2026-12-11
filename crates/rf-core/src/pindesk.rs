@@ -119,7 +119,16 @@ pub struct Task {
     pub done: bool,
     /// When the list last changed (ms).
     pub when: i64,
+    /// 0 for a task of the list; 1 to [`MAX_LEVEL`] for a subtask inside the task (or subtask) above it with a lower level.
+    /// PinDesk writes subtasks as Markdown indentation, two spaces a level (6-dec-2026).
+    pub level: u8,
+    /// The line's text as PinDesk reads it (date and images included): `anadir_subtarea` sends it back, so PinDesk touches
+    /// nothing when the line changed since it was read.
+    pub raw: String,
 }
+
+/// How deep subtasks go (PinDesk's `mini::MAXIMO_NIVEL`).
+pub const MAX_LEVEL: u8 = 3;
 
 /// The projects in the index that are in use (not in the bin, with a folder), most recently touched first.
 pub fn projects(root: &Path) -> Vec<Project> {
@@ -199,15 +208,20 @@ pub fn tasks(root: &Path) -> Vec<Task> {
         {
             let doc = m.texto.as_deref().unwrap_or("");
             let title = document_title(doc);
-            for (index, (text, done)) in doc.lines().filter_map(checkbox).enumerate() {
+            let mut previous: Option<u8> = None;
+            for (index, (line, (text, done))) in doc.lines().filter_map(|l| Some((l, checkbox(l)?))).enumerate() {
+                let level = level_of(line, previous);
+                previous = Some(level);
                 out.push(Task {
                     project: project.clone(),
                     list: m.id.clone(),
                     list_title: title.clone(),
                     index,
                     text: task_text(&text),
+                    raw: text,
                     done,
                     when: m.cuando,
+                    level,
                 });
             }
         }
@@ -224,6 +238,23 @@ pub fn document_title(doc: &str) -> String {
         return String::new();
     }
     first[hashes..].trim().to_string()
+}
+
+/// A checkbox line's level from its indentation, knowing the level of the checkbox before it (`None` for the first), the way
+/// PinDesk reads it (`mini::nivel_de`): two columns a level (a tab is four), at most [`MAX_LEVEL`], never more than one deeper
+/// than the line before, and the first one is always a task of the list.
+fn level_of(line: &str, previous: Option<u8>) -> u8 {
+    let indent = &line[..line.len() - line.trim_start().len()];
+    let width: usize = indent.chars().map(|c| match c {
+        '\t' => 4,
+        '\r' => 0,
+        _ => 1,
+    }).sum();
+    let asked = (width / 2).min(usize::from(MAX_LEVEL)) as u8;
+    match previous {
+        None => 0,
+        Some(p) => asked.min(p + 1),
+    }
 }
 
 /// `- [ ] text` / `* [x] text`: the text and whether it is done.
@@ -337,6 +368,15 @@ pub fn add_task(text: &str) -> Value {
 /// Tick or untick a task.
 pub fn mark_task(task: &Task, done: bool) -> Value {
     request("marcar_tarea", json!({ "proyecto": task.project.request_id(), "codigo": task.list, "indice": task.index, "hecha": done }))
+}
+
+/// Write down a subtask inside `task` (a task or a subtask): PinDesk puts it after the ones already inside, one level deeper
+/// (`anadir_subtarea`, PinDesk's protocol since 11-dec-2026).
+pub fn add_subtask(task: &Task, text: &str) -> Value {
+    request(
+        "anadir_subtarea",
+        json!({ "proyecto": task.project.request_id(), "codigo": task.list, "indice": task.index, "texto": text, "crudo": task.raw }),
+    )
 }
 
 /// A new note in the saved messages.
@@ -561,6 +601,30 @@ mod tests {
         assert_eq!(mark_task(&t[0], true), json!({ "pindesk": 1, "accion": "marcar_tarea", "proyecto": "P1", "codigo": "t1", "indice": 1, "hecha": true }));
         // the saved messages are `null` in a request
         assert_eq!(mark_task(&t[2], true)["proyecto"], Value::Null);
+        let _ = std::fs::remove_dir_all(&r);
+    }
+
+    #[test]
+    fn subtasks_keep_their_level_and_the_line_as_read() {
+        let r = root("subtasks");
+        std::fs::write(r.join("proyectos").join("indice.json"), json!({ "proyectos": [{ "id": "P1", "nombre": "Obra", "tocado": 5 }] }).to_string()).unwrap();
+        // as PinDesk writes them: two spaces a level; a deeper jump or a fourth level is read the way PinDesk reads it
+        let doc = "# Tesis\n- [ ] capítulo 1 ➕ 2026-12-01\n  - [x] índice\n  - [ ] marco\n      - [ ] autores\n        - [ ] muy hondo\n- [ ] capítulo 2\n\t- [ ] con tab";
+        project(&r, "P1", &[json!({ "id": "t1", "cuando": 100, "clase": "MINIAPP", "miniapp": "tareas", "texto": doc })]);
+        let mut t = tasks(&r);
+        t.sort_by_key(|t| t.index);
+        let levels: Vec<(&str, u8)> = t.iter().map(|t| (t.text.as_str(), t.level)).collect();
+        assert_eq!(levels, [("capítulo 1", 0), ("índice", 1), ("marco", 1), ("autores", 2), ("muy hondo", 3), ("capítulo 2", 0), ("con tab", 1)]);
+        assert_eq!(t[0].raw, "capítulo 1 ➕ 2026-12-01", "the line as PinDesk compares it");
+        // the index counts subtasks too, as marcar_tarea and anadir_subtarea do
+        assert_eq!(t[3].index, 3);
+        assert_eq!(
+            add_subtask(&t[2], "Bourdieu"),
+            json!({ "pindesk": 1, "accion": "anadir_subtarea", "proyecto": "P1", "codigo": "t1", "indice": 2, "texto": "Bourdieu", "crudo": "marco" })
+        );
+        // a list written before subtasks has no indentation: every line is a task of the list
+        assert_eq!(level_of("- [ ] a", None), 0);
+        assert_eq!(level_of("    - [ ] b", None), 0, "the first checkbox is always a task");
         let _ = std::fs::remove_dir_all(&r);
     }
 
