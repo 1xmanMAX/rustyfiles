@@ -7268,7 +7268,11 @@ impl Render for Workspace {
                     rf_win::glass::pointer_over(this.glass_hwnd);
                 }
             }))
-            .on_action(cx.listener(|this, _: &GoBack, _, cx| this.with_tab(cx, |v, cx| v.back(cx))))
+            .on_action(cx.listener(|this, _: &GoBack, _, cx| {
+                if crate::folder_view::nav_once(crate::folder_view::action_source(), false) {
+                    this.with_tab(cx, |v, cx| v.back(cx))
+                }
+            }))
             // Windows' own dialogs (credentials, reconnect at sign-in); the drive list notices the new / removed drive by itself.
             // On a thread of their own, as every other Windows dialog here (`settings_view::pick_into`): run here, inside the
             // action, the dialog's modal loop handed our windows their messages while the app was borrowed, and the app closed
@@ -7283,7 +7287,11 @@ impl Render for Workspace {
                 let owner = Self::hwnd(window).unwrap_or(0);
                 std::thread::spawn(move || rf_win::network::disconnect_drive_dialog(owner));
             }))
-            .on_action(cx.listener(|this, _: &GoForward, _, cx| this.with_tab(cx, |v, cx| v.forward(cx))))
+            .on_action(cx.listener(|this, _: &GoForward, _, cx| {
+                if crate::folder_view::nav_once(crate::folder_view::action_source(), true) {
+                    this.with_tab(cx, |v, cx| v.forward(cx))
+                }
+            }))
             .on_action(cx.listener(|this, _: &GoUp, _, cx| this.with_tab(cx, |v, cx| v.up(cx))))
             .on_action(cx.listener(|this, _: &GoHome, window, cx| this.navigate(Location::Home, window, cx)))
             .on_action(cx.listener(|this, _: &Refresh, _, cx| this.with_tab(cx, |v, cx| v.refresh(cx))))

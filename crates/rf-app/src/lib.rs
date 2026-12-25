@@ -1158,6 +1158,8 @@ pub fn main() {
                     log::info!("navcmd: {}", if forward { "forward" } else { "back" });
                     cx.update(|cx| {
                         if let Some(w) = cx.active_window() {
+                            // (the handler then knows it came from here: `folder_view::nav_once`)
+                            *crate::folder_view::APP_COMMAND_AT.lock().unwrap_or_else(|e| e.into_inner()) = Some(std::time::Instant::now());
                             let action: Box<dyn Action> = if forward { Box::new(actions::GoForward) } else { Box::new(actions::GoBack) };
                             let _ = w.update(cx, |_, window, cx| window.dispatch_action(action, cx));
                         }
