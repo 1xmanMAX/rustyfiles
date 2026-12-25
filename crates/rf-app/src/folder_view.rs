@@ -26,6 +26,71 @@ use crate::image_cache::ImageCache;
 use crate::places::{self, Places};
 use crate::theme::{self, Palette};
 
+/// Where a Back or Forward came from: a key (Alt+Left, the Browser Back key), an application command (`rf_win::navcmd`), a mouse's
+/// side button, or a sideways swipe of two fingers on the touchpad (`FolderView::swipe_nav`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum NavFrom {
+    Key,
+    AppCommand,
+    Mouse,
+    Swipe,
+}
+
+/// How long a Back or Forward from another source still counts as the same one.
+const SAME_NAV: Duration = Duration::from_millis(700);
+
+static LAST_NAV: std::sync::Mutex<Option<(NavFrom, bool, Instant)>> = std::sync::Mutex::new(None);
+
+/// Whether a Back (`forward` false) or Forward should go: not when the same one just came from another source. WHY (the user:
+/// "the three-finger gesture goes back twice"): one gesture reaches the window by more than one road. Three fingers set to back and
+/// forward arrive as a key or an application command, and their first moment, before Windows knows it is three fingers, comes as
+/// a sideways two-finger scroll that `swipe_nav` reads as a swipe; a mouse's side button can also come with an application
+/// command from its driver. Two of the same source (a key pressed twice) both go.
+pub(crate) fn nav_once(from: NavFrom, forward: bool) -> bool {
+    nav_once_at(&mut LAST_NAV.lock().unwrap_or_else(|e| e.into_inner()), from, forward, Instant::now())
+}
+
+fn nav_once_at(last: &mut Option<(NavFrom, bool, Instant)>, from: NavFrom, forward: bool, now: Instant) -> bool {
+    if last.is_some_and(|(f, d, at)| f != from && d == forward && now.saturating_duration_since(at) < SAME_NAV) {
+        return false;
+    }
+    *last = Some((from, forward, now));
+    true
+}
+
+/// When an application command last sent Back or Forward as an action (`lib.rs`): the action's handler then knows it came from
+/// there, not from a key.
+pub(crate) static APP_COMMAND_AT: std::sync::Mutex<Option<Instant>> = std::sync::Mutex::new(None);
+
+/// The source of a `GoBack` / `GoForward` action being handled.
+pub(crate) fn action_source() -> NavFrom {
+    let mut at = APP_COMMAND_AT.lock().unwrap_or_else(|e| e.into_inner());
+    match at.take() {
+        Some(t) if t.elapsed() < Duration::from_millis(300) => NavFrom::AppCommand,
+        _ => NavFrom::Key,
+    }
+}
+
+#[cfg(test)]
+mod nav_once_tests {
+    use super::{NavFrom, nav_once_at};
+    use std::time::{Duration, Instant};
+
+    #[test]
+    fn one_gesture_by_two_roads_goes_back_once() {
+        let t = Instant::now();
+        let mut last = None;
+        assert!(nav_once_at(&mut last, NavFrom::Swipe, false, t));
+        assert!(!nav_once_at(&mut last, NavFrom::Key, false, t + Duration::from_millis(300)), "the gesture's key after its swipe");
+        assert!(!nav_once_at(&mut last, NavFrom::AppCommand, false, t + Duration::from_millis(400)));
+        // the same source twice is two presses
+        assert!(nav_once_at(&mut last, NavFrom::Swipe, false, t + Duration::from_millis(500)));
+        // the other way, or later, goes
+        assert!(nav_once_at(&mut last, NavFrom::Key, true, t + Duration::from_millis(600)));
+        assert!(nav_once_at(&mut last, NavFrom::Mouse, true, t + Duration::from_millis(1400)));
+    }
+}
+
 /// Details columns that are as wide as what they show.
 mod auto_cols;
 /// Columns for any Windows property (the "Diğer sütunlar…" columns).
@@ -1470,10 +1535,13 @@ impl FolderView {
         self.swipe_acc += dx;
         if self.swipe_acc.abs() >= DISTANCE {
             self.swipe_done = true;
-            if self.swipe_acc > 0. {
-                self.back(cx);
-            } else {
-                self.forward(cx);
+            let forward = self.swipe_acc < 0.;
+            if nav_once(NavFrom::Swipe, forward) {
+                if forward {
+                    self.forward(cx);
+                } else {
+                    self.back(cx);
+                }
             }
         }
     }
@@ -9031,11 +9099,19 @@ impl Render for FolderView {
             .on_scroll(cx.listener(|this, ev: &ScrollEvent, window, cx| this.swipe_nav(ev, window, cx)))
             .on_mouse_down(
                 MouseButton::Navigate(NavigationDirection::Back),
-                cx.listener(|this, _: &MouseDownEvent, _, cx| this.back(cx)),
+                cx.listener(|this, _: &MouseDownEvent, _, cx| {
+                    if nav_once(NavFrom::Mouse, false) {
+                        this.back(cx)
+                    }
+                }),
             )
             .on_mouse_down(
                 MouseButton::Navigate(NavigationDirection::Forward),
-                cx.listener(|this, _: &MouseDownEvent, _, cx| this.forward(cx)),
+                cx.listener(|this, _: &MouseDownEvent, _, cx| {
+                    if nav_once(NavFrom::Mouse, true) {
+                        this.forward(cx)
+                    }
+                }),
             )
             .relative()
             .child(content)
